@@ -18,7 +18,7 @@ _Last updated: 2026-12-06, end of Phase 3 (Stockfish integration), approved by t
 | 1     | Foundation, design system, shell, docs | Done, verified                             |
 | 2     | Layout + functional chessboard         | Done (2.1 to 2.6)                          |
 | 3     | Stockfish integration                  | Done, approved                             |
-| 4     | Italian Game repertoire + library      | Not started                                |
+| 4     | Italian Game repertoire + library      | Done, awaiting approval                    |
 | 5     | Learn + Practice                       | Not started                                |
 | 6     | Analysis                               | Not started                                |
 | 7     | Progress + spaced repetition           | Not started                                |
@@ -27,7 +27,9 @@ _Last updated: 2026-12-06, end of Phase 3 (Stockfish integration), approved by t
 
 Git history (branch `master`): `9e0c461` Phase 1 + 2.1 + 2.2, `5150b14` 2.3, `fd635f8` 2.4,
 `03af9b5` 2.5, `1a86899` 2.6, `9008770` Cburnett pieces, `d5c3aef` engine core,
-`947451a` workspace engine integration, then the Phase 3 docs commit.
+`947451a` workspace engine integration, `693c72b` Phase 3 docs, `d083450` Phase 3 approval,
+`4d79464` opening domain layer, `547eead` Italian Game data, `a39c268` opening UI, then the
+Phase 4 docs commit.
 
 ## Phase 2 summary
 
@@ -331,14 +333,99 @@ Production preview (`npm run build` + `npm run preview`, :4173):
   is not fully keyboard-operable (pieces cannot be moved by keyboard). Revisit in Phase 9.
 - `docs/SPEC.md` and `docs/PHASE2_SPEC.md` do not exist yet (original prompts not in the repo).
 
-## Phase 4 prerequisites (Italian Game repertoire)
+## Phase 4: Opening repertoire system and Italian Game library (2026-12-06)
 
-- Repertoire data must come from reputable, licensed sources (for example lichess chess-openings);
-  every line validated with chess.js. No invented names, ECO codes or statistics.
-- Opponent moves come from the repertoire, never from Stockfish. The engine store can analyze any
-  chess store (`connect(store)`), so library previews may reuse it, but engine evaluation must stay
-  separate from repertoire correctness.
-- Engine is optional: every Phase 4 feature must work with analysis off or the engine in error.
+### Architecture (`src/openings`, framework-free, no engine or React imports)
+
+- `position-key.ts`: canonical opening keys (placement, side to move, castling, en passant only
+  when a capture is legal; counters ignored). Separate from engine cache keys.
+- `opening.types.ts`: authoring types (opening, variation, line, notes, roles, endpoints, engine
+  check requests) and the derived graph types.
+- `line.parser.ts`: numbered SAN replay with chess.js (exact SAN, move numbers checked).
+- `repertoire.graph.ts`: builds the position graph from the lines (transpositions share nodes,
+  cycle check per line, orphan check) and validates everything (see docs/OPENINGS_GUIDE.md §6).
+  Contextual roles per (variation, move); main-track coherence (one primary White move per
+  position). End positions of lines that transpose into another variation belong to the target.
+- `repertoire.service.ts`: variations, ancestry, lines, principal/trap lines, continuations with
+  roles, primary/alternative/opponent moves, notes (variation-specific, with fallback),
+  endpoints, variation matching (most specific or ambiguous with common ancestor),
+  transpositions, coverage metrics.
+- `opening.matcher.ts`: recognition of a displayed history: `in-repertoire` (approach flag,
+  match, transposed flag, endpoint lines), `left-repertoire` (last match, leaving move),
+  `not-in-repertoire`; plus the lichess classification of the deepest named position.
+- `classification/`: lichess-org/chess-openings (CC0-1.0, commit
+  `48a8c0e733facfdc9a3723fe882e51ec28014074`): 3,865 positions, lazy chunk.
+- `engine-checks.ts`: typed access to the recorded engine checks.
+- `repertoire.registry.ts`: registered openings; throws `RepertoireValidationError` on issues.
+
+### Italian Game content (`src/openings/data/italian-game`, data v1.0.0)
+
+Modules: Fundamentals (with Philidor, Petrov, Damiano trap), Giuoco Piano (grouping), Classical
+4.c3/d4 (aggressive track, incl. Greco and Krause lines), Giuoco Pianissimo (main track, three
+move orders), Evans Gambit (aggressive), Two Knights (grouping), Quiet 4.d3, Knight Attack 4.Ng5
+(aggressive), Fried Liver (aggressive), Hungarian Defense, Blackburne Shilling Gambit, Paris
+Defense 3...d6, Rousseau Gambit 3...f5, Anti-Fried Liver 3...h6.
+
+Measured coverage (`RepertoireService.coverage()`): 14 variations, 59 lines (12 principal,
+9 trap), 394 positions, 401 moves, 196 prepared opponent replies, 18 opponent branch points,
+251 annotated moves, 58 distinct endpoints, 8 transposition positions, longest main line 13
+moves. Names and ECO codes of all 13 named variation starts match the dataset (test).
+
+### Engine verification (scripts/verify-engine-claims.mjs, real run)
+
+Stockfish 19 WASM, network `nn-1a298aa575a0.nnue`, npm `stockfish` "single" build (full NNUE,
+single thread, 64 MB hash). 17 claim checks at depth 20; audit of 167 White repertoire moves at
+depth 14 (threshold 60 cp), about 116 s.
+
+The first run contradicted several authored claims and lines. Fixed before commit:
+Fried Liver main line now 9.O-O (9.Qe4 kept as an alternative whose recorded check favours
+Black), Blackburne Shilling main line now 5.O-O (5.c3 lines kept as alternatives), Rousseau main
+line 9...Ng6 instead of the blunder 9...Bf5, Rousseau 4...d6 answered by 5.Ng5, Levenfish and
+Blackburne 5.Bxf7+ evaluations rewritten. Remaining audit flags (2): 9.Qe4 and 5.c3, both
+intentional alternatives whose notes say a better move exists.
+
+### UI
+
+- `/openings`: library with board preview and graph-derived numbers.
+- `/openings/:openingId`: objectives, ideas, coverage, variations by category, traps, sources and
+  engine metadata.
+- `/openings/:openingId/explore?variation=&line=`: variation tree, lines, read-only board on its
+  own chess store (`ChessBoard interactive={false}`), keyboard navigation, notes with teaching
+  arrows (owner "hint"), continuations with roles (clicking switches line), endpoints with
+  transposition links, recorded engine checks.
+- `/practice`: "Opening" section (lazy classification + repertoire status), recomputed for every
+  displayed position (moves, undo/redo, navigation, restart, FEN/PGN import, custom FEN).
+- No Learn/Practice training buttons were added (Phase 5).
+
+### Test results (real runs, 2026-12-06)
+
+- `npm run check`: typecheck passed, lint passed (0 warnings), 21 test files / 337 tests passed,
+  build passed. New: opening-position-key (11), opening-repertoire (20), opening-recognition (19),
+  openings-ui (7), plus App test updates.
+- Build: main chunk 584.54 kB (gzip 181.54 kB, Vite >500 kB warning), lichess classification
+  chunk 660.71 kB (gzip 104.75 kB, loaded only when the Opening section first renders).
+- Browser (in-app Chromium, dev and preview): library, detail, explorer (Fried Liver to the end,
+  continuation click to 9.a3, Blackburne trap line), practice identification through a
+  transposed PGN with backward navigation (left / transposed / ambiguous / not covered). Only
+  localhost requests, no console errors, no horizontal overflow at 375 px and 1440 px.
+
+### Phase 4 limitations
+
+- The main bundle grew past Vite's 500 kB warning (repertoire data + engine checks are
+  imported eagerly); code splitting is a Phase 9 task.
+- Recorded engine checks are single-threaded depth 20 snapshots, not live analysis.
+- Explorer notes are per move and variation; there is no per-position free text yet.
+- Black repertoires are supported by the model (`trainingSide`) but untested; only White content
+  exists.
+
+## Phase 5 prerequisites (Learn + Practice)
+
+- Use `RepertoireService` for expected moves (`getPrimaryMoves`, `getMoveRole`,
+  `getContinuations`) and line endpoints for session ends; never Stockfish for opponent moves.
+- A legal move outside the repertoire is not a mistake by itself: use `getMoveRole`
+  (`mistake` exists only where a line marks it).
+- The explorer's isolated store pattern (`createChessStore(new ChessService())`) is the model for
+  training boards; `OpeningInfo` shows how to derive recognition input from a snapshot.
 
 ## Installed versions (`npm ls --depth=0`, 2026-12-06)
 

@@ -19,10 +19,17 @@ npm run dev
 Open http://localhost:5173. The dev server sends COOP/COEP headers so
 `window.crossOriginIsolated` is `true` (needed for multithreaded Stockfish).
 
-## What works today (Phase 3)
+## What works today (Phase 4)
 
-- **Practice** (`/practice`): a free movement board preview. It is not a training mode yet: moves
-  are not checked against any opening and nothing is recorded.
+- **Openings** (`/openings`): the opening library. The Italian Game repertoire for White has 14
+  variations and 59 validated lines (Giuoco Piano and Pianissimo, Evans Gambit, Two Knights with
+  4.d3 and 4.Ng5, Fried Liver, Hungarian, Blackburne Shilling, Paris, Rousseau, 3...h6).
+  - Detail page: objectives, plans, coverage counted from the data, traps, sources.
+  - Explorer: variation tree, read-only board, move notes with arrows, covered continuations,
+    line endpoints and recorded Stockfish checks (score, depth, engine version).
+- **Practice** (`/practice`): a free movement board. It is not a training mode yet: moves are not
+  graded and nothing is recorded. The "Opening" section names the position (lichess dataset)
+  and shows where it stands in the repertoire (covered, transposed, left, not covered).
   - Move by clicking (legal moves are shown) or by drag and drop. Illegal drops snap back.
   - Promotion picker (mouse or keyboard: arrows, Enter, Q / R / B / N, Escape cancels).
   - Right-drag to draw arrows (plain green, Shift red, Ctrl orange, Alt blue); right-click a square
@@ -51,6 +58,17 @@ npm run engine:prepare
   `npm run engine:prepare`, then click Retry. The board keeps working without the engine.
 - Defaults: 2 threads, 64 MB hash, MultiPV 3, depth 16 (deep 22).
 
+## Opening content
+
+Opening data lives in `src/openings/data/`. See `docs/OPENINGS_GUIDE.md` for the model and for
+adding openings, variations, branches, endpoints and notes.
+
+```powershell
+npm run validate:openings              # validate all opening data (Vitest)
+npm run openings:verify-engine         # re-run the recorded Stockfish checks (about 2 min)
+npm run openings:import-classification # re-import the lichess names / ECO dataset
+```
+
 ## Checks
 
 ```powershell
@@ -68,6 +86,7 @@ Playwright end-to-end tests exist (`e2e/`) but are deferred to Phase 9.
 ```
 src/chess        framework-free rules layer (ChessService, FEN / notation utilities)
 src/engine       Stockfish service, UCI parser, worker transport, scores (no React)
+src/openings     repertoire graph, service, recognition, classification, opening data (no React)
 src/stores       Zustand stores (chess interaction, engine, UI)
 src/themes       piece and board themes, highlight precedence
 src/components   board, workspace, layout, analysis, ui
@@ -85,4 +104,7 @@ by Alexis Luengas (Apache License 2.0), both unmodified. See
 Engine: Stockfish 19 (GPLv3) via stockfish.js 19.0.1, unmodified. The GPL text ships with the
 binaries as `Copying.txt`.
 
-(Adding openings and the full troubleshooting guide will be completed in later phases.)
+Opening names and ECO codes: lichess-org/chess-openings (CC0-1.0). Opening notes are original;
+Wikipedia articles were used only to cross-check facts.
+
+(The full troubleshooting guide will be completed in Phase 9.)

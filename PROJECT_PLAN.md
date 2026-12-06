@@ -31,6 +31,11 @@ Lucide React · Vitest · Playwright · React Router.
 | 15  | Full Stockfish 19 (stockfish.js 19.0.1) copied from npm by a hash-checked script  | Reproducible and local, no binaries in git; never Lite or ASM                    |
 | 16  | Engine worker started from a same-origin Blob URL                                 | Nested pthread workers from network URLs fail in some Chromium shells            |
 | 17  | Engine store follows the chess store; its arrows use owner "engine"              | Displayed position only, stale results dropped, user drawings untouched          |
+| 18  | Repertoire graph derived from authored lines, keyed by canonical position keys     | Transpositions share nodes; content stays simple numbered SAN                    |
+| 19  | Classification (lichess names/ECO) separate from the curated repertoire          | A named position is not automatically a supported one                            |
+| 20  | Move roles are contextual (per variation); main track has one primary per position | No global "good/bad" labels; coherent repertoire for training                    |
+| 21  | Engine claims verified offline by a Node script, results recorded with metadata   | No fake or live-computed evaluations in content; reproducible                    |
+| 22  | Domain files use relative `.ts` imports (type-only `@/` imports)                  | Node scripts (validation, engine checks) import the same data directly           |
 
 ## Folder architecture
 
@@ -54,7 +59,7 @@ e2e/              Playwright tests
 1. Foundation, design system, shell (done)
 2. Layout and functional chessboard (done)
 3. Full-strength Stockfish integration (done)
-4. Italian Game repertoire and opening library
+4. Italian Game repertoire and opening library (done)
 5. Learn and Practice modes
 6. Analysis mode
 7. Progress tracking and spaced repetition
