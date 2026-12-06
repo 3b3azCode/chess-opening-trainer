@@ -18,7 +18,7 @@ _Last updated: 2026-12-06, end of Phase 3 (Stockfish integration), approved by t
 | 1     | Foundation, design system, shell, docs | Done, verified                             |
 | 2     | Layout + functional chessboard         | Done (2.1 to 2.6)                          |
 | 3     | Stockfish integration                  | Done, approved                             |
-| 4     | Italian Game repertoire + library      | Done, awaiting approval                    |
+| 4     | Italian Game repertoire + library      | Done, approved 2026-12-06                  |
 | 5     | Learn + Practice                       | Not started                                |
 | 6     | Analysis                               | Not started                                |
 | 7     | Progress + spaced repetition           | Not started                                |

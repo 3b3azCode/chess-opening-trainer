@@ -48,7 +48,7 @@ Key product rules to keep in mind:
    IMPLEMENTATION_STATUS.md "Phase 3" before touching src/engine.
 4. Italian Game repertoire + Opening Library: DONE 2026-12-06 (commits 4d79464, 547eead, a39c268
    + docs). Feedback round (declutter/colors 5c7a2a0, synthesized sounds 46d0638, Arabic + RTL
-   d2b6b8b and 4e19991) awaiting my approval. Read IMPLEMENTATION_STATUS.md "Phase 4" and the
+   d2b6b8b and 4e19991). Phase 4 APPROVED 2026-12-06. Read IMPLEMENTATION_STATUS.md "Phase 4" and the
    "feedback round" section and docs/OPENINGS_GUIDE.md before touching src/openings; opening data
    changes need `npm run validate:openings`, `npm run openings:verify-engine` and an Arabic
    catalog entry (src/tests/i18n.test.ts). New UI text goes into src/i18n/messages.en.ts and
