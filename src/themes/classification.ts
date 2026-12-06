@@ -30,6 +30,7 @@ export const CLASSIFICATION_BADGES: Readonly<Record<BadgeKind, BadgeStyle>> = {
   great: { background: '#5c8bb0', foreground: '#ffffff', icon: null, symbol: '!' },
   brilliant: { background: '#22a99a', foreground: '#ffffff', icon: null, symbol: '!!' },
   'missed-win': { background: '#c06a8f', foreground: '#ffffff', icon: 'x', symbol: null },
+  miss: { background: '#ee6a5b', foreground: '#ffffff', icon: 'x', symbol: null },
   'opening-mistake': { background: '#b5552b', foreground: '#ffffff', icon: 'x', symbol: null },
   unclassified: { background: '#5b5853', foreground: '#e6e4e0', icon: 'minus', symbol: null },
   pending: { background: '#3c3935', foreground: '#bababa', icon: 'loader', symbol: null },

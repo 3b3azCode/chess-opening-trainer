@@ -481,6 +481,7 @@ export const ar: Messages = {
       great: 'نقلة رائعة',
       brilliant: 'عبقرية',
       'missed-win': 'فوز ضائع',
+      miss: 'فرصة ضائعة',
       'opening-mistake': 'خطأ افتتاحي',
       unclassified: 'غير مصنّفة',
       pending: 'جارٍ التحليل',

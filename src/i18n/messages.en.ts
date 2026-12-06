@@ -440,6 +440,7 @@ export const en = {
       great: 'Great move',
       brilliant: 'Brilliant',
       'missed-win': 'Missed win',
+      miss: 'Miss',
       'opening-mistake': 'Opening mistake',
       unclassified: 'Not classified',
       pending: 'Analyzing',

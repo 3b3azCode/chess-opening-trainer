@@ -49,6 +49,11 @@ export interface ChessStoreState {
   /** King square of the side to move when it is in check (displayed position). */
   readonly checkSquare: Square | null
   readonly lastError: ChessError | null
+  /**
+   * The latest move the USER committed through this store (not navigation, imports or session
+   * moves). Classification trackers watch it so only played moves are classified.
+   */
+  readonly lastCommit: { readonly nodeId: string; readonly seq: number } | null
 }
 
 export interface ChessStoreActions {
@@ -118,6 +123,10 @@ const NO_ANNOTATIONS: readonly Annotation[] = Object.freeze([])
 
 function checkSquareOf(snapshot: GameSnapshot): Square | null {
   return snapshot.status.isCheck ? findKingSquare(snapshot.fen, snapshot.turn) : null
+}
+
+function commitOf(snapshot: GameSnapshot, previous: ChessStoreState['lastCommit']): { nodeId: string; seq: number } {
+  return { nodeId: snapshot.nodeId, seq: (previous?.seq ?? 0) + 1 }
 }
 
 function withoutOwner(annotations: readonly Annotation[], owner: AnnotationOwner): readonly Annotation[] {
@@ -204,6 +213,7 @@ export function createChessStore(
       annotations: NO_ANNOTATIONS,
       checkSquare: checkSquareOf(initial),
       lastError: null,
+      lastCommit: null,
 
       selectSquare: (square) => {
         const { selectedSquare, legalTargets, pendingPromotion, snapshot } = get()
@@ -258,7 +268,7 @@ export function createChessStore(
         }
         const result = service.move({ from, to })
         if (result.ok) {
-          set(positionState(result.value))
+          set({ ...positionState(result.value), lastCommit: commitOf(result.value, get().lastCommit) })
           return 'moved'
         }
         if (result.error.code === 'PROMOTION_REQUIRED') {
@@ -288,7 +298,7 @@ export function createChessStore(
           set({ pendingPromotion: null, lastError: result.error })
           return false
         }
-        set(positionState(result.value))
+        set({ ...positionState(result.value), lastCommit: commitOf(result.value, get().lastCommit) })
         return true
       },
 

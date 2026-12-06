@@ -180,6 +180,7 @@ export type BadgeKind =
   | 'great'
   | 'brilliant'
   | 'missed-win'
+  | 'miss'
   | 'opening-mistake'
   | 'unclassified'
   | 'pending'
