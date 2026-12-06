@@ -286,6 +286,10 @@ export class EngineMoveClassifier implements MoveClassifierPort {
         playedLineSan,
         cpLoss: verdict.cpLoss,
         mateTransition: verdict.mateTransition,
+        candidates: baseline.lines.flatMap((line) => {
+          const uci = line.pvUci[0]
+          return uci === undefined ? [] : [{ uci, san: line.pvSan[0] ?? null, score: toMoverScore(line.rawScore) }]
+        }),
         method,
       },
     }

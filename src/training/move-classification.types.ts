@@ -112,6 +112,12 @@ export interface SearchSettings {
   readonly multiPv: number
 }
 
+export interface EvidenceCandidate {
+  readonly uci: string
+  readonly san: string | null
+  readonly score: MoverScore
+}
+
 export interface EngineEvidence {
   readonly engineName: string
   readonly buildId: EngineBuildId | null
@@ -131,6 +137,8 @@ export interface EngineEvidence {
   /** Centipawn loss (>= 0), only when both scores are centipawns. */
   readonly cpLoss: number | null
   readonly mateTransition: MateTransition
+  /** Top MultiPV lines of the baseline search (mover's view), best first. Optional: older records lack it. */
+  readonly candidates?: readonly EvidenceCandidate[]
   /** How the played move was evaluated. */
   readonly method: 'baseline-line' | 'searchmoves' | 'terminal'
 }
