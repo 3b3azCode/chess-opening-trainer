@@ -3,12 +3,17 @@
   "version": "0.1.0",
   "description": "",
   "scripts": {
-    "test": "vitest run",
+    "engine:prepare": "node scripts/prepare-engine.mjs",
+    "postinstall": "node scripts/prepare-engine.mjs",
+    "predev": "node scripts/prepare-engine.mjs",
     "dev": "vite",
+    "prebuild": "node scripts/prepare-engine.mjs",
+    "build": "npm run typecheck && vite build",
+    "prepreview": "node scripts/prepare-engine.mjs",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.node.json",
-    "build": "npm run typecheck && vite build",
     "lint": "eslint .",
+    "test": "vitest run",
     "test:watch": "vitest",
     "e2e": "playwright test",
     "check": "npm run typecheck && npm run lint && npm run test && npm run build"
@@ -24,6 +29,7 @@
     "react-chessboard": "^5.12.4",
     "react-dom": "^19.3.1",
     "react-router-dom": "^7.18.7",
+    "stockfish": "19.0.1",
     "zustand": "^5.1.0"
   },
   "devDependencies": {

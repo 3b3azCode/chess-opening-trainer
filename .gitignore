@@ -33,3 +33,6 @@ npm-debug.log*
 .idea/
 .DS_Store
 Thumbs.db
+
+# Stockfish engine assets, regenerated from node_modules/stockfish by scripts/prepare-engine.mjs
+public/engine/stockfish/

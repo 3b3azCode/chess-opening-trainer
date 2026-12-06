@@ -17,7 +17,8 @@ export type {
   PromotionPiece,
   Square,
 } from './chess.types'
-export { parseUci, sanToUci, toUci, uciToSan } from './notation.utils'
+export { parseUci, sanToUci, toUci, uciLineToSan, uciToSan } from './notation.utils'
+export type { UciLineConversion } from './notation.utils'
 export {
   PIECE_VALUES,
   STARTING_FEN,

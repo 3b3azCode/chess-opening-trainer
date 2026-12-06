@@ -43,6 +43,42 @@ export function sanToUci(fen: string, san: string): ChessResult<string> {
   }
 }
 
+/** Result of converting a UCI move sequence (e.g. an engine principal variation) to SAN. */
+export interface UciLineConversion {
+  /** SAN of the leading legal moves, in order. */
+  readonly san: readonly string[]
+  /** UCI of the same leading legal moves. */
+  readonly uci: readonly string[]
+  /** false when a move was malformed or illegal; conversion stops at that move. */
+  readonly complete: boolean
+}
+
+/**
+ * Applies UCI moves one after another from `fen` on a temporary chess.js instance and
+ * returns their SAN. Never touches any shared game state. Stops at the first malformed or
+ * illegal move, so the returned moves are always a legal sequence from `fen`.
+ */
+export function uciLineToSan(fen: string, moves: readonly string[]): UciLineConversion {
+  const created = tryCreateChess(fen)
+  if (!created.ok) return { san: [], uci: [], complete: moves.length === 0 }
+  const chess: Chess = created.value
+  const san: string[] = []
+  const uci: string[] = []
+  for (const text of moves) {
+    const parsed = parseUci(text)
+    if (!parsed.ok) return { san, uci, complete: false }
+    const { from, to, promotion } = parsed.value
+    try {
+      const move = chess.move(promotion === undefined ? { from, to } : { from, to, promotion })
+      san.push(move.san)
+      uci.push(text)
+    } catch {
+      return { san, uci, complete: false }
+    }
+  }
+  return { san, uci, complete: true }
+}
+
 /** Converts a UCI move to SAN in the context of the given position. */
 export function uciToSan(fen: string, uci: string): ChessResult<string> {
   const parsed = parseUci(uci)
