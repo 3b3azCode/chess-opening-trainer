@@ -2,7 +2,9 @@ import { Info } from 'lucide-react'
 import { useStore } from 'zustand'
 import { useShallow } from 'zustand/react/shallow'
 import type { StoreApi } from 'zustand/vanilla'
+import { EnginePanel } from '@/components/analysis/EnginePanel'
 import type { ChessStore } from '@/stores/chess.store'
+import type { EngineStore } from '@/stores/engine.store'
 import { GameStatus } from './GameStatus'
 import { MoveHistory } from './MoveHistory'
 import { PositionIO } from './PositionIO'
@@ -10,10 +12,12 @@ import { WorkspaceControls } from './WorkspaceControls'
 
 interface FreeMovementPanelProps {
   store: StoreApi<ChessStore>
+  /** Optional engine store: adds the engine status, controls and candidate moves. */
+  engine?: StoreApi<EngineStore>
 }
 
 /** Right panel of the free movement board: status, moves, controls, FEN / PGN. */
-export function FreeMovementPanel({ store }: FreeMovementPanelProps) {
+export function FreeMovementPanel({ store, engine }: FreeMovementPanelProps) {
   const { snapshot, lastError } = useStore(
     store,
     useShallow((state) => ({ snapshot: state.snapshot, lastError: state.lastError })),
@@ -33,6 +37,7 @@ export function FreeMovementPanel({ store }: FreeMovementPanelProps) {
         </p>
       </header>
       <GameStatus snapshot={snapshot} error={lastError} onDismissError={() => store.getState().clearError()} />
+      {engine !== undefined && <EnginePanel engine={engine} />}
       <MoveHistory
         moves={snapshot.moves}
         cursor={snapshot.cursor}

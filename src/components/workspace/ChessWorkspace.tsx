@@ -3,23 +3,27 @@ import type { ReactNode } from 'react'
 import { useStore } from 'zustand'
 import { useShallow } from 'zustand/react/shallow'
 import type { StoreApi } from 'zustand/vanilla'
+import { EvalBar, EVAL_BAR_WIDTH } from '@/components/analysis/EvalBar'
 import { EvalBarPlaceholder } from '@/components/analysis/EvalBarPlaceholder'
+import { evalBarStateOf } from '@/components/analysis/evalBarState'
 import { ChessBoard } from '@/components/board/ChessBoard'
 import { useActivePieceTheme } from '@/hooks/useActiveThemes'
 import { useBoardSize } from '@/hooks/useBoardSize'
 import { chessStore } from '@/stores/chess.store'
 import type { ChessStore } from '@/stores/chess.store'
+import type { EngineStore } from '@/stores/engine.store'
 import { PlayerBar } from './PlayerBar'
 
 const PLAYER_BAR_HEIGHT = 36
 const GAP = 8
-const EVAL_BAR_WIDTH = 16
 
 interface ChessWorkspaceProps {
   /** Right panel content (header, status, moves, controls). */
   panel: ReactNode
   /** Defaults to the app-wide chess store. */
   store?: StoreApi<ChessStore>
+  /** Optional engine store: drives the evaluation bar. Without it the bar stays inactive. */
+  engine?: StoreApi<EngineStore>
 }
 
 /**
@@ -30,7 +34,7 @@ interface ChessWorkspaceProps {
  * viewport height without page scrolling. Narrow screens: stacked, board
  * sized to the available width.
  */
-export function ChessWorkspace({ panel, store = chessStore }: ChessWorkspaceProps) {
+export function ChessWorkspace({ panel, store = chessStore, engine }: ChessWorkspaceProps) {
   const pieceTheme = useActivePieceTheme()
   const stageRef = useRef<HTMLDivElement>(null)
   const boardSize = useBoardSize(stageRef, {
@@ -70,7 +74,11 @@ export function ChessWorkspace({ panel, store = chessStore }: ChessWorkspaceProp
         <div className="flex flex-col" style={{ gap: GAP, width: boardSize + EVAL_BAR_WIDTH + GAP }}>
           <div style={{ paddingLeft: EVAL_BAR_WIDTH + GAP }}>{playerBar(topColor)}</div>
           <div className="flex" style={{ gap: GAP }}>
-            <EvalBarPlaceholder height={boardSize} />
+            {engine === undefined ? (
+              <EvalBarPlaceholder height={boardSize} />
+            ) : (
+              <EngineEvalBar engine={engine} height={boardSize} orientation={orientation} />
+            )}
             <div style={{ width: boardSize, height: boardSize }}>
               <ChessBoard store={store} />
             </div>
@@ -86,5 +94,26 @@ export function ChessWorkspace({ panel, store = chessStore }: ChessWorkspaceProp
         {panel}
       </aside>
     </div>
+  )
+}
+
+function EngineEvalBar({
+  engine,
+  height,
+  orientation,
+}: {
+  engine: StoreApi<EngineStore>
+  height: number
+  orientation: 'w' | 'b'
+}) {
+  const state = useStore(
+    engine,
+    useShallow((s) => ({ enabled: s.enabled, status: s.status, analysis: s.analysis, terminal: s.terminal })),
+  )
+  const barState = evalBarStateOf(state)
+  return barState === null ? (
+    <EvalBarPlaceholder height={height} />
+  ) : (
+    <EvalBar height={height} orientation={orientation} state={barState} />
   )
 }

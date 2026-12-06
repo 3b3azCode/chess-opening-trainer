@@ -12,8 +12,8 @@
  *   The bytes are exactly the verified script; nothing is modified.
  * - Output arrives as strings via postMessage (one or more UCI lines). Non-string messages
  *   (download progress objects) are ignored.
- * - A WASM download/compile failure or a pthread start failure surfaces as an uncaught
- *   error in the worker, i.e. a `worker.onerror` event here.
+ * - A pthread start failure surfaces as an uncaught error in the worker (`worker.onerror`).
+ *   A MISSING WASM does not (the worker just hangs), so the WASM URL is checked up front.
  */
 import type { EngineBuild } from './engine.types'
 
@@ -38,6 +38,17 @@ export const createWorkerTransport: TransportFactory = async (build, handlers) =
   // A missing file can come back as the SPA's index.html: never run HTML as a worker.
   if (source.trimStart().startsWith('<')) {
     throw new Error(`Engine script ${build.scriptUrl} is missing (got an HTML page). Run "npm run engine:prepare".`)
+  }
+
+  // stockfish.js fails SILENTLY when its WASM is missing (an unhandled rejection inside the
+  // worker, no error event), so check the file up front with a cheap HEAD request.
+  const wasm = await fetch(build.wasmUrl, { method: 'HEAD', credentials: 'same-origin' })
+  const wasmType = wasm.headers.get('content-type') ?? ''
+  if (!wasm.ok || !wasmType.includes('application/wasm')) {
+    throw new Error(
+      `Engine WASM ${build.wasmUrl} is missing or not served as application/wasm ` +
+        `(HTTP ${wasm.status}, ${wasmType || 'no content type'}). Run "npm run engine:prepare".`,
+    )
   }
 
   const blobUrl = URL.createObjectURL(new Blob([source], { type: 'text/javascript' }))

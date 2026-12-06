@@ -22,6 +22,7 @@ export type { UciLineConversion } from './notation.utils'
 export {
   PIECE_VALUES,
   STARTING_FEN,
+  countLegalMoves,
   findKingSquare,
   isPromotionPiece,
   isSquare,

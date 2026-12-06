@@ -113,6 +113,12 @@ export function tryCreateChess(rawFen: string): ChessResult<Chess> {
   return ok(chess)
 }
 
+/** Number of legal moves in a position (0 for checkmate/stalemate or an invalid FEN). */
+export function countLegalMoves(fen: string): number {
+  const created = tryCreateChess(fen)
+  return created.ok ? created.value.moves().length : 0
+}
+
 /** Material count from the piece placement: positive = White ahead. Not an engine evaluation. */
 export function materialBalance(fen: string): number {
   const fields = parseFenFields(fen)
