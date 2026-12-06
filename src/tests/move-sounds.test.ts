@@ -1,0 +1,71 @@
+import { describe, expect, it } from 'vitest'
+import { soundForMove, soundForTransition } from '@/audio/move-sounds'
+import { playSound } from '@/audio/synth'
+import { ChessService } from '@/chess'
+import type { GameSnapshot, Square } from '@/chess'
+
+function play(service: ChessService, from: Square, to: Square): GameSnapshot {
+  const result = service.move({ from, to })
+  if (!result.ok) throw new Error(`${from}${to}: ${result.error.code}`)
+  return result.value
+}
+
+describe('soundForMove', () => {
+  it('distinguishes move, capture, castle, check and game end', () => {
+    const s = new ChessService()
+    const start = s.getSnapshot()
+    const e4 = play(s, 'e2', 'e4')
+    expect(soundForMove(e4.lastMove!)).toBe('move')
+    expect(soundForTransition(start, e4)).toBe('move')
+
+    play(s, 'd7', 'd5')
+    const capture = play(s, 'e4', 'd5')
+    expect(soundForMove(capture.lastMove!)).toBe('capture')
+
+    const castle = new ChessService()
+    castle.loadFen('r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1')
+    expect(soundForMove(play(castle, 'e1', 'g1').lastMove!)).toBe('castle')
+
+    const check = new ChessService()
+    check.loadFen('4k3/8/8/8/8/8/8/R3K3 w - - 0 1')
+    expect(soundForMove(play(check, 'a1', 'a8').lastMove!)).toBe('check')
+
+    const mate = new ChessService()
+    mate.loadFen('6k1/5ppp/8/8/8/8/8/R5K1 w - - 0 1')
+    expect(soundForMove(play(mate, 'a1', 'a8').lastMove!)).toBe('game-end')
+  })
+})
+
+describe('soundForTransition', () => {
+  it('plays on one-ply navigation and undo, stays silent on jumps and no-ops', () => {
+    const s = new ChessService()
+    const start = s.getSnapshot()
+    play(s, 'e2', 'e4')
+    play(s, 'e7', 'e5')
+    const live = play(s, 'g1', 'f3')
+
+    const back = s.goToPrevious()
+    expect(soundForTransition(live, back)).toBe('move')
+
+    const forward = s.goToNext()
+    expect(soundForTransition(back, forward)).toBe('move')
+
+    const first = s.goToStart()
+    expect(soundForTransition(forward, first)).toBeNull()
+    expect(soundForTransition(start, s.restart())).toBeNull()
+    expect(soundForTransition(live, live)).toBeNull()
+
+    const undo = new ChessService()
+    play(undo, 'e2', 'e4')
+    const before = play(undo, 'e7', 'e5')
+    const undone = undo.undo()
+    if (!undone.ok) throw new Error('undo')
+    expect(soundForTransition(before, undone.value)).toBe('move')
+  })
+})
+
+describe('playSound', () => {
+  it('is a safe no-op without Web Audio (jsdom)', () => {
+    expect(() => playSound('capture')).not.toThrow()
+  })
+})

@@ -33,7 +33,7 @@ export function ControlButton({ label, shortcut, icon: Icon, onClick, disabled =
       aria-label={label}
       aria-keyshortcuts={shortcut}
       title={shortcut !== undefined ? `${label} (${shortcut})` : label}
-      className="flex h-9 flex-1 items-center justify-center rounded-sm bg-elevated text-fg-muted transition-colors hover:bg-line hover:text-fg disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:bg-elevated disabled:hover:text-fg-muted"
+      className="flex h-9 flex-1 items-center justify-center rounded-sm bg-elevated text-fg-muted transition-[color,background-color,transform] hover:bg-line hover:text-fg active:scale-95 disabled:cursor-not-allowed disabled:active:scale-100 disabled:opacity-35 disabled:hover:bg-elevated disabled:hover:text-fg-muted"
     >
       <Icon className="size-[18px]" aria-hidden="true" />
     </button>

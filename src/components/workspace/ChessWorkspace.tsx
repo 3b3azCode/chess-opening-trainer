@@ -9,6 +9,7 @@ import { evalBarStateOf } from '@/components/analysis/evalBarState'
 import { ChessBoard } from '@/components/board/ChessBoard'
 import { useActivePieceTheme } from '@/hooks/useActiveThemes'
 import { useBoardSize } from '@/hooks/useBoardSize'
+import { useMoveSounds } from '@/hooks/useMoveSounds'
 import { chessStore } from '@/stores/chess.store'
 import type { ChessStore } from '@/stores/chess.store'
 import type { EngineStore } from '@/stores/engine.store'
@@ -38,6 +39,7 @@ interface ChessWorkspaceProps {
  */
 export function ChessWorkspace({ panel, store = chessStore, engine, boardInteractive = true }: ChessWorkspaceProps) {
   const pieceTheme = useActivePieceTheme()
+  useMoveSounds(store)
   const stageRef = useRef<HTMLDivElement>(null)
   const boardSize = useBoardSize(stageRef, {
     reservedWidth: EVAL_BAR_WIDTH + GAP,
