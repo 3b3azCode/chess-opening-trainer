@@ -1,6 +1,7 @@
-import { ChevronRight } from 'lucide-react'
+import { ChevronRight, GraduationCap, Shuffle, Target } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { BoardPreview } from '@/components/openings/BoardPreview'
+import { trainingPath } from '@/components/openings/labels'
 import { useI18n } from '@/i18n'
 import { contentText } from '@/i18n/content'
 import { keyToFen } from '@/openings/position-key'
@@ -23,10 +24,10 @@ export function OpeningLibraryPage() {
           const content = contentText(locale, opening.id)
           const name = content.openingName(opening.name)
           return (
-            <li key={opening.id}>
+            <li key={opening.id} className="flex flex-col">
               <Link
                 to={`/openings/${opening.id}`}
-                className="group flex h-full flex-col rounded-lg border border-line bg-panel p-4 transition-all hover:-translate-y-1 hover:border-accent/60 hover:shadow-xl"
+                className="group flex flex-1 flex-col rounded-lg border border-line bg-panel p-4 transition-all hover:-translate-y-1 hover:border-accent/60 hover:shadow-xl"
               >
                 <div className="mx-auto w-full max-w-64">
                   <BoardPreview
@@ -53,6 +54,17 @@ export function OpeningLibraryPage() {
                 </dl>
                 <p className="mt-3 text-xs text-fg-subtle">🎓 {m.library.andUp(m.labels.difficulty[opening.difficulty])}</p>
               </Link>
+              <div className="mt-2 grid grid-cols-3 gap-2">
+                <Link to={trainingPath('learn', opening.id, 'all')} aria-label={m.training.library.learnVariation(name)} className={ACTION}>
+                  <GraduationCap className="size-4" aria-hidden="true" /> {m.training.library.learn}
+                </Link>
+                <Link to={trainingPath('practice', opening.id, 'all')} aria-label={m.training.library.practiceVariation(name)} className={ACTION}>
+                  <Target className="size-4" aria-hidden="true" /> {m.training.library.practice}
+                </Link>
+                <Link to={trainingPath('practice', opening.id, 'all', { strategy: 'random', length: 'all' })} className={ACTION}>
+                  <Shuffle className="size-4" aria-hidden="true" /> {m.training.library.mixed}
+                </Link>
+              </div>
             </li>
           )
         })}
@@ -69,3 +81,6 @@ function Stat({ label, value }: { label: string; value: number }) {
     </div>
   )
 }
+
+const ACTION =
+  'flex h-9 items-center justify-center gap-1.5 rounded-md bg-elevated px-2 text-xs font-semibold text-fg-muted transition-colors hover:bg-line hover:text-fg'

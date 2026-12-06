@@ -1,9 +1,9 @@
-import { ChevronDown, ChevronRight, ExternalLink, Play } from 'lucide-react'
+import { ChevronDown, ChevronRight, Dumbbell, ExternalLink, GraduationCap, Play, Shuffle, Target } from 'lucide-react'
 import { Link, Navigate, useParams } from 'react-router-dom'
 import { BoardPreview } from '@/components/openings/BoardPreview'
 import { Breadcrumbs } from '@/components/openings/Breadcrumbs'
 import { DifficultyDots } from '@/components/openings/DifficultyDots'
-import { explorerPath, LINE_KIND_EMOJI } from '@/components/openings/labels'
+import { explorerPath, LINE_KIND_EMOJI, trainingPath } from '@/components/openings/labels'
 import { definingMoves } from '@/components/openings/opening-view.utils'
 import { TONES } from '@/components/openings/tones'
 import { useI18n } from '@/i18n'
@@ -62,6 +62,14 @@ function OpeningDetail({ repertoire }: { repertoire: RepertoireService }) {
         >
           <Play className="size-4 fill-current rtl:-scale-x-100" aria-hidden="true" /> {m.detail.explore}
         </Link>
+        <div className="flex flex-col gap-2">
+          <Link to={trainingPath('learn', opening.id, 'all')} className={HEADER_ACTION}>
+            <GraduationCap className="size-4" aria-hidden="true" /> {m.training.library.learn}
+          </Link>
+          <Link to={trainingPath('practice', opening.id, 'all', { strategy: 'random', length: 'all' })} className={HEADER_ACTION}>
+            <Shuffle className="size-4" aria-hidden="true" /> {m.training.library.mixed}
+          </Link>
+        </div>
       </header>
 
       <div className="mt-4 grid gap-3 md:grid-cols-2">
@@ -85,6 +93,13 @@ function OpeningDetail({ repertoire }: { repertoire: RepertoireService }) {
                   {content.categoryName(category)}
                 </h3>
                 <p className="mt-1 text-sm text-fg-subtle">{content.categoryDescription(category)}</p>
+                <Link
+                  to={trainingPath('practice', opening.id, `category:${category.id}`)}
+                  aria-label={m.training.library.practiceGroup(content.categoryName(category))}
+                  className="mt-2 inline-flex items-center gap-1.5 rounded-md bg-elevated px-2.5 py-1.5 text-xs font-semibold text-fg-muted transition-colors hover:bg-line hover:text-fg"
+                >
+                  <Target className="size-3.5" aria-hidden="true" /> {m.training.library.practiceGroup(content.categoryName(category))}
+                </Link>
                 <ul className="mt-3 grid gap-3 md:grid-cols-2">
                   {variations.map((variation, index) => (
                     <VariationCard key={variation.id} repertoire={repertoire} variation={variation} tone={category.tone} index={index} m={m} content={content} />
@@ -230,11 +245,11 @@ function VariationCard({
   const traps = lines.filter((line) => line.kind === 'trap').length
   const classes = TONES[tone]
   return (
-    <li className="animate-fade-up" style={{ animationDelay: `${Math.min(index, 6) * 40}ms` }}>
+    <li className="flex animate-fade-up flex-col" style={{ animationDelay: `${Math.min(index, 6) * 40}ms` }}>
       <Link
         to={explorerPath(repertoire.opening.id, variation.id)}
         aria-label={name}
-        className={`group flex h-full gap-3 rounded-lg border border-line border-s-4 ${classes.edge} bg-panel p-3 transition-all hover:-translate-y-0.5 hover:bg-elevated/60 hover:shadow-lg`}
+        className={`group flex flex-1 gap-3 rounded-lg border border-line border-s-4 ${classes.edge} bg-panel p-3 transition-all hover:-translate-y-0.5 hover:bg-elevated/60 hover:shadow-lg`}
       >
         <div className="w-20 shrink-0 sm:w-24">
           <BoardPreview id={`var-${variation.id}`} fen={keyToFen(variation.startKey)} label={m.detail.positionLabel(name)} />
@@ -264,6 +279,26 @@ function VariationCard({
           </span>
         </div>
       </Link>
+      <div className="mt-1.5 flex gap-1.5">
+        <Link to={trainingPath('learn', repertoire.opening.id, `variation:${variation.id}`)} aria-label={m.training.library.learnVariation(name)} className={CARD_ACTION}>
+          <GraduationCap className="size-3.5" aria-hidden="true" /> {m.training.library.learn}
+        </Link>
+        <Link to={trainingPath('practice', repertoire.opening.id, `variation:${variation.id}`)} aria-label={m.training.library.practiceVariation(name)} className={CARD_ACTION}>
+          <Target className="size-3.5" aria-hidden="true" /> {m.training.library.practice}
+        </Link>
+        <Link
+          to={trainingPath('practice', repertoire.opening.id, `variation:${variation.id}`, { mode: 'drill' })}
+          aria-label={`${m.training.modes.drill}: ${name}`}
+          className={CARD_ACTION}
+        >
+          <Dumbbell className="size-3.5" aria-hidden="true" /> {m.training.library.drill}
+        </Link>
+      </div>
     </li>
   )
 }
+
+const HEADER_ACTION =
+  'inline-flex items-center justify-center gap-2 rounded-md bg-elevated px-4 py-2 text-sm font-semibold text-fg transition-colors hover:bg-line'
+const CARD_ACTION =
+  'flex h-8 flex-1 items-center justify-center gap-1.5 rounded-md bg-elevated text-xs font-semibold text-fg-muted transition-colors hover:bg-line hover:text-fg'

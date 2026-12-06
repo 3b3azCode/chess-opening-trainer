@@ -11,6 +11,7 @@ export const contentKey = {
   noteField: (lineId: string, label: string, field: 'text' | 'plan' | 'threat' | 'warning') => `note.${lineId}.${label}.${field}`,
   claim: (lineId: string, label: string) => `claim.${lineId}.${label}`,
   motif: (motif: string) => `motif.${motif}`,
+  theme: (theme: string) => `theme.${theme}`,
 }
 
 export function collectContentStrings(opening: OpeningDefinition): Map<string, string> {
@@ -30,6 +31,7 @@ export function collectContentStrings(opening: OpeningDefinition): Map<string, s
   for (const variation of opening.variations) {
     add(`variation.${variation.id}.name`, variation.name)
     add(`variation.${variation.id}.description`, variation.description)
+    for (const theme of variation.strategicThemes) add(contentKey.theme(theme), theme)
     for (const line of variation.lines) {
       add(`line.${line.id}.name`, line.name)
       add(`line.${line.id}.endpoint.title`, line.endpoint.title)

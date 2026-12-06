@@ -28,6 +28,8 @@ interface ChessWorkspaceProps {
   engine?: StoreApi<EngineStore>
   /** false: read-only board (navigation and arrows only). Default true. */
   boardInteractive?: boolean
+  /** Optional layer drawn over the board (e.g. move classification badges). Must not take pointer events. */
+  boardOverlay?: ReactNode
 }
 
 /**
@@ -38,7 +40,7 @@ interface ChessWorkspaceProps {
  * viewport height without page scrolling. Narrow screens: stacked, board
  * sized to the available width.
  */
-export function ChessWorkspace({ panel, store = chessStore, engine, boardInteractive = true }: ChessWorkspaceProps) {
+export function ChessWorkspace({ panel, store = chessStore, engine, boardInteractive = true, boardOverlay }: ChessWorkspaceProps) {
   const pieceTheme = useActivePieceTheme()
   useMoveSounds(store)
   const { m } = useI18n()
@@ -86,8 +88,9 @@ export function ChessWorkspace({ panel, store = chessStore, engine, boardInterac
             ) : (
               <EngineEvalBar engine={engine} height={boardSize} orientation={orientation} />
             )}
-            <div style={{ width: boardSize, height: boardSize }}>
+            <div className="relative" style={{ width: boardSize, height: boardSize }}>
               <ChessBoard store={store} interactive={boardInteractive} />
+              {boardOverlay}
             </div>
           </div>
           <div style={{ paddingLeft: EVAL_BAR_WIDTH + GAP }}>{playerBar(orientation)}</div>

@@ -1,0 +1,364 @@
+import { Play } from 'lucide-react'
+import { useId, useMemo, useState } from 'react'
+import type { ReactNode } from 'react'
+import { useI18n } from '@/i18n'
+import { useContent } from '@/i18n/content'
+import { getRepertoire, listOpenings } from '@/openings/repertoire.registry'
+import type { RepertoireService } from '@/openings/repertoire.service'
+import {
+  defaultConfig,
+  defaultTeachingLine,
+  OPPONENT_DELAY_OPTIONS,
+  parseScope,
+  ROUND_OPTIONS,
+  scopeToParam,
+  STRATEGIES,
+  teachableLines,
+  validateConfig,
+} from '@/training/training.config'
+import type { OpponentStrategyId, ScopeSelection, TrainingConfig, TrainingMode } from '@/training/training.types'
+
+interface TrainingSetupProps {
+  /** Initial values (from the URL or the previous session). */
+  initial: TrainingConfig
+  /** Modes offered by the page (Practice: guided and drill; Learn: learn). */
+  modes: readonly TrainingMode[]
+  onStart: (config: TrainingConfig) => void
+}
+
+/**
+ * Session configuration form. Every option maps to real data: scopes are variations and
+ * categories of the registered opening, lesson lines are its repertoire lines. Invalid
+ * combinations are reported and block the start button.
+ */
+export function TrainingSetup({ initial, modes, onStart }: TrainingSetupProps) {
+  const { m } = useI18n()
+  const [config, setConfig] = useState<TrainingConfig>(initial)
+  const repertoire = getRepertoire(config.openingId)
+  const issues = validateConfig(config, repertoire)
+  const update = (patch: Partial<TrainingConfig>): void => setConfig((current) => ({ ...current, ...patch }))
+
+  return (
+    <form
+      className="mx-auto flex max-w-2xl animate-fade-up flex-col gap-5 p-4 sm:p-6 lg:p-8"
+      onSubmit={(event) => {
+        event.preventDefault()
+        if (issues.length === 0) onStart(config)
+      }}
+    >
+      <header>
+        <h1 className="text-2xl font-bold">{m.training.modes[config.mode]}</h1>
+        <p className="mt-1 text-sm text-fg-muted">{m.training.modeDescriptions[config.mode]}</p>
+      </header>
+
+      <div className="flex flex-col gap-4 rounded-lg border border-line bg-panel p-4 sm:p-5">
+        <h2 className="text-sm font-bold uppercase tracking-wide text-fg-subtle">{m.training.setup.heading}</h2>
+
+        {modes.length > 1 && (
+          <fieldset className="flex flex-col gap-2">
+            <legend className="mb-1 text-sm font-semibold">{m.nav['/practice']?.label}</legend>
+            <div className="grid gap-2 sm:grid-cols-2">
+              {modes.map((mode) => (
+                <label
+                  key={mode}
+                  className={`flex cursor-pointer flex-col gap-1 rounded-md border p-3 text-sm transition-colors ${
+                    config.mode === mode ? 'border-accent bg-accent/10' : 'border-line hover:bg-elevated'
+                  }`}
+                >
+                  <span className="flex items-center gap-2 font-semibold">
+                    <input
+                      type="radio"
+                      name="training-mode"
+                      value={mode}
+                      checked={config.mode === mode}
+                      onChange={() => {
+                        const base = defaultConfig(config.openingId, mode, config.side)
+                        update({ mode, hintsEnabled: base.hintsEnabled })
+                      }}
+                      className="accent-[#81b64c]"
+                    />
+                    {m.training.modes[mode]}
+                  </span>
+                  <span className="text-xs text-fg-muted">{m.training.modeDescriptions[mode]}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        )}
+
+        <Field label={m.training.setup.opening}>
+          {(id) => (
+            <select
+              id={id}
+              value={config.openingId}
+              onChange={(event) => {
+                const next = defaultConfig(event.target.value, config.mode, config.side)
+                setConfig({ ...next, hintsEnabled: config.hintsEnabled && config.mode !== 'drill' })
+              }}
+              className={SELECT}
+            >
+              {listOpenings().map((opening) => (
+                <OpeningOption key={opening.id} id={opening.id} name={opening.name} />
+              ))}
+            </select>
+          )}
+        </Field>
+
+        {repertoire !== null && (
+          <>
+            <ScopeField
+              repertoire={repertoire}
+              scope={config.scope}
+              onChange={(scope) =>
+                setConfig((current) => withoutLine({
+                  ...current,
+                  scope,
+                  startFrom: scope.kind === 'variation' ? current.startFrom : 'standard',
+                }))
+              }
+            />
+
+            <Field label={m.training.setup.side}>
+              {(id) => (
+                <p id={id} className="text-sm text-fg-muted">
+                  {m.training.setup.sideOnly(repertoire.opening.trainingSide)}
+                </p>
+              )}
+            </Field>
+
+            {config.mode === 'learn' ? (
+              <LessonLineField repertoire={repertoire} config={config} onChange={(lineId) => update({ lineId })} />
+            ) : (
+              <>
+                <Field label={m.training.setup.strategy} hint={m.training.strategyDescriptions[config.strategy]}>
+                  {(id) => (
+                    <select
+                      id={id}
+                      value={config.strategy}
+                      onChange={(event) => update({ strategy: event.target.value as OpponentStrategyId })}
+                      className={SELECT}
+                    >
+                      {STRATEGIES.map((strategy) => (
+                        <option key={strategy} value={strategy}>
+                          {m.training.strategies[strategy]}
+                        </option>
+                      ))}
+                    </select>
+                  )}
+                </Field>
+                <Field label={m.training.setup.length}>
+                  {(id) => (
+                    <select
+                      id={id}
+                      value={config.length.kind === 'all-lines' ? 'all' : String(config.length.count)}
+                      onChange={(event) =>
+                        update({
+                          length:
+                            event.target.value === 'all'
+                              ? { kind: 'all-lines' }
+                              : { kind: 'rounds', count: Number(event.target.value) },
+                        })
+                      }
+                      className={SELECT}
+                    >
+                      {ROUND_OPTIONS.map((count) => (
+                        <option key={count} value={count}>
+                          {m.training.setup.rounds(count)}
+                        </option>
+                      ))}
+                      <option value="all">{m.training.setup.allLines}</option>
+                    </select>
+                  )}
+                </Field>
+                <Toggle
+                  label={m.training.setup.traps}
+                  checked={config.includeTraps}
+                  onChange={(includeTraps) => update({ includeTraps })}
+                />
+              </>
+            )}
+
+            <Field label={m.training.setup.startFrom}>
+              {(id) => (
+                <select
+                  id={id}
+                  value={config.startFrom}
+                  disabled={config.scope.kind !== 'variation'}
+                  onChange={(event) => update({ startFrom: event.target.value === 'variation-start' ? 'variation-start' : 'standard' })}
+                  className={SELECT}
+                >
+                  <option value="standard">{m.training.setup.startStandard}</option>
+                  <option value="variation-start">{m.training.setup.startVariation}</option>
+                </select>
+              )}
+            </Field>
+
+            <Field label={m.training.setup.delay}>
+              {(id) => (
+                <select
+                  id={id}
+                  value={config.opponentDelayMs}
+                  onChange={(event) => update({ opponentDelayMs: Number(event.target.value) })}
+                  className={SELECT}
+                >
+                  {OPPONENT_DELAY_OPTIONS.map((delay) => (
+                    <option key={delay} value={delay}>
+                      {m.training.setup.delayValue(delay)}
+                    </option>
+                  ))}
+                </select>
+              )}
+            </Field>
+
+            <div className="flex flex-col gap-2.5">
+              {config.mode === 'guided' && (
+                <Toggle label={m.training.setup.hints} checked={config.hintsEnabled} onChange={(hintsEnabled) => update({ hintsEnabled })} />
+              )}
+              <Toggle label={m.training.setup.badges} checked={config.showBadges} onChange={(showBadges) => update({ showBadges })} />
+              <Toggle
+                label={m.training.setup.engine}
+                hint={m.training.setup.engineNote}
+                checked={config.engineFeedback}
+                onChange={(engineFeedback) => update({ engineFeedback })}
+              />
+            </div>
+          </>
+        )}
+
+        {issues.length > 0 && (
+          <ul role="alert" className="flex flex-col gap-1 rounded-md border border-danger/40 bg-danger/10 px-3 py-2 text-sm text-danger">
+            {issues.map((issue) => (
+              <li key={issue}>{m.training.setup.issues[issue]}</li>
+            ))}
+          </ul>
+        )}
+
+        <button
+          type="submit"
+          disabled={issues.length > 0}
+          className="flex h-11 items-center justify-center gap-2 rounded-md bg-accent px-5 font-bold text-white shadow-[0_3px_0_#5d8a32] transition-[background-color,transform] hover:bg-accent-hover active:translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-40"
+        >
+          <Play className="size-4 fill-current" aria-hidden="true" />
+          {m.training.setup.start}
+        </button>
+      </div>
+    </form>
+  )
+}
+
+/** The lesson line belongs to a scope: drop it when the scope changes. */
+function withoutLine(config: TrainingConfig): TrainingConfig {
+  const copy = { ...config }
+  delete (copy as { lineId?: string }).lineId
+  return copy
+}
+
+const SELECT =
+  'h-9 w-full rounded-md border border-line bg-elevated px-2.5 text-sm text-fg focus:border-accent focus:outline-none disabled:cursor-not-allowed disabled:opacity-50'
+
+function Field({ label, hint, children }: { label: string; hint?: string; children: (id: string) => ReactNode }) {
+  const id = useId()
+  return (
+    <div className="flex flex-col gap-1.5">
+      <label htmlFor={id} className="text-sm font-semibold">
+        {label}
+      </label>
+      {children(id)}
+      {hint !== undefined && <p className="text-xs text-fg-subtle">{hint}</p>}
+    </div>
+  )
+}
+
+function Toggle({ label, hint, checked, onChange }: { label: string; hint?: string; checked: boolean; onChange: (value: boolean) => void }) {
+  return (
+    <label className="flex cursor-pointer items-start gap-2.5 text-sm">
+      <input
+        type="checkbox"
+        checked={checked}
+        onChange={(event) => onChange(event.target.checked)}
+        className="mt-0.5 size-4 shrink-0 accent-[#81b64c]"
+      />
+      <span>
+        <span className="font-semibold">{label}</span>
+        {hint !== undefined && <span className="block text-xs text-fg-subtle">{hint}</span>}
+      </span>
+    </label>
+  )
+}
+
+function OpeningOption({ id, name }: { id: string; name: string }) {
+  const content = useContent(id)
+  return <option value={id}>{content.openingName(name)}</option>
+}
+
+function ScopeField({
+  repertoire,
+  scope,
+  onChange,
+}: {
+  repertoire: RepertoireService
+  scope: ScopeSelection
+  onChange: (scope: ScopeSelection) => void
+}) {
+  const { m } = useI18n()
+  const content = useContent(repertoire.opening.id)
+  const variations = repertoire.getVariations()
+  return (
+    <Field label={m.training.setup.scope}>
+      {(id) => (
+        <select
+          id={id}
+          value={scopeToParam(scope)}
+          onChange={(event) => onChange(parseScope(event.target.value) ?? { kind: 'all' })}
+          className={SELECT}
+        >
+          <option value="all">{m.training.setup.scopeAll}</option>
+          {repertoire.opening.categories.map((category) => (
+            <optgroup key={category.id} label={content.categoryName(category)}>
+              <option value={scopeToParam({ kind: 'category', categoryId: category.id })}>
+                {m.training.setup.group(content.categoryName(category))}
+              </option>
+              {variations
+                .filter((variation) => variation.category === category.id)
+                .map((variation) => (
+                  <option key={variation.id} value={scopeToParam({ kind: 'variation', variationId: variation.id })}>
+                    {'\u00a0\u00a0'.repeat(repertoire.getAncestry(variation.id).length - 1)}
+                    {content.variationName(variation)}
+                  </option>
+                ))}
+            </optgroup>
+          ))}
+        </select>
+      )}
+    </Field>
+  )
+}
+
+function LessonLineField({
+  repertoire,
+  config,
+  onChange,
+}: {
+  repertoire: RepertoireService
+  config: TrainingConfig
+  onChange: (lineId: string) => void
+}) {
+  const { m } = useI18n()
+  const content = useContent(repertoire.opening.id)
+  const lines = useMemo(() => teachableLines(repertoire, config.scope, config.side), [repertoire, config.scope, config.side])
+  const fallback = defaultTeachingLine(repertoire, config.scope, config.side)
+  if (lines.length === 0) return null
+  return (
+    <Field label={m.training.setup.line}>
+      {(id) => (
+        <select id={id} value={config.lineId ?? fallback?.id ?? ''} onChange={(event) => onChange(event.target.value)} className={SELECT}>
+          {lines.map((line) => (
+            <option key={line.id} value={line.id}>
+              {content.lineName(line)}
+            </option>
+          ))}
+        </select>
+      )}
+    </Field>
+  )
+}

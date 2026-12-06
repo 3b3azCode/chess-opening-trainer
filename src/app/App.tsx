@@ -4,9 +4,18 @@ import { HomePage } from '@/app/pages/HomePage'
 import { OpeningDetailPage } from '@/app/pages/OpeningDetailPage'
 import { OpeningExplorerPage } from '@/app/pages/OpeningExplorerPage'
 import { OpeningLibraryPage } from '@/app/pages/OpeningLibraryPage'
+import { AnalysisPage } from '@/app/pages/AnalysisPage'
+import { LearnPage } from '@/app/pages/LearnPage'
 import { PracticePage } from '@/app/pages/PracticePage'
 import { AppLayout } from '@/components/layout/AppLayout'
 import { PlaceholderPage } from '@/components/ui/PlaceholderPage'
+
+/** Sections that are already functional (the rest show their scheduled phase). */
+const PAGES: Readonly<Record<string, () => React.JSX.Element>> = {
+  '/learn': LearnPage,
+  '/practice': PracticePage,
+  '/analysis': AnalysisPage,
+}
 
 export function App() {
   return (
@@ -20,18 +29,14 @@ export function App() {
           <Route
             key={item.path}
             path={item.path}
-            element={
-              item.path === '/practice' ? (
-                <PracticePage />
+            element={(() => {
+              const Page = PAGES[item.path]
+              return Page !== undefined ? (
+                <Page />
               ) : (
-                <PlaceholderPage
-                  path={item.path}
-                  title={item.label}
-                  description={item.description}
-                  phase={item.phase}
-                />
+                <PlaceholderPage path={item.path} title={item.label} description={item.description} phase={item.phase} />
               )
-            }
+            })()}
           />
         ))}
         <Route path="*" element={<Navigate to="/" replace />} />

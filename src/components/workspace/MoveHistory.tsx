@@ -1,6 +1,8 @@
 import { useEffect, useRef } from 'react'
 import type { Color, MoveRecord } from '@/chess'
+import { MoveClassificationBadge } from '@/components/training/MoveClassificationBadge'
 import { useI18n } from '@/i18n'
+import type { BadgeKind } from '@/training/move-classification.types'
 import { buildMoveRows } from './moveRows'
 import type { MoveCell } from './moveRows'
 
@@ -10,10 +12,18 @@ interface MoveHistoryProps {
   cursor: number
   onSelect: (ply: number) => void
   className?: string
+  /** Optional classification badge per move (index = ply - 1), shown after the SAN. */
+  badges?: readonly (MoveBadge | null)[]
+}
+
+export interface MoveBadge {
+  readonly kind: BadgeKind
+  /** Classification name, e.g. "Best move" (used in the accessible label and tooltip). */
+  readonly label: string
 }
 
 /** SAN move list. Click a move to view that position; the current move stays in view. */
-export function MoveHistory({ moves, cursor, onSelect, className }: MoveHistoryProps) {
+export function MoveHistory({ moves, cursor, onSelect, className, badges }: MoveHistoryProps) {
   const { m } = useI18n()
   const listRef = useRef<HTMLOListElement>(null)
   const rows = buildMoveRows(moves)
@@ -46,17 +56,21 @@ export function MoveHistory({ moves, cursor, onSelect, className }: MoveHistoryP
   const cell = (data: MoveCell | null, color: Color, number: number) => {
     if (data === null) return <span className="px-2 py-1 text-fg-subtle">...</span>
     const isCurrent = data.ply === cursor
+    const badge = badges?.[data.ply - 1] ?? null
+    const label = m.moves.moveAria(color, number, data.san)
     return (
       <button
         type="button"
         onClick={() => onSelect(data.ply)}
         aria-current={isCurrent ? 'step' : undefined}
-        aria-label={m.moves.moveAria(color, number, data.san)}
-        className={`truncate rounded-sm px-2 py-1 text-start font-semibold transition-colors ${
+        aria-label={badge === null ? label : `${label} — ${badge.label}`}
+        title={badge === null ? undefined : `${number}${color === 'w' ? '.' : '...'} ${data.san} — ${badge.label}`}
+        className={`flex min-w-0 items-center gap-1.5 truncate rounded-sm px-2 py-1 text-start font-semibold transition-colors ${
           isCurrent ? 'bg-elevated text-fg' : 'text-fg-muted hover:bg-elevated/60 hover:text-fg'
         }`}
       >
-        {data.san}
+        {badge !== null && <MoveClassificationBadge kind={badge.kind} label={badge.label} size={16} />}
+        <span className="truncate">{data.san}</span>
       </button>
     )
   }

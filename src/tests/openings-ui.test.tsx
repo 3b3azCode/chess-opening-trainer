@@ -27,10 +27,20 @@ const metrics = repertoire.coverage()
 describe('Opening Library', () => {
   it('lists the Italian Game with metrics taken from the graph', () => {
     renderRoutes('/openings')
-    const link = screen.getByRole('link', { name: /Italian Game/ })
-    expect(link).toHaveAttribute('href', '/openings/italian-game')
+    const link = screen.getAllByRole('link', { name: /Italian Game/ }).find((item) => item.getAttribute('href') === '/openings/italian-game')!
+    expect(link).toBeDefined()
     expect(within(link).getByText(String(metrics.lines))).toBeInTheDocument()
     expect(within(link).getByText(String(metrics.trapLines))).toBeInTheDocument()
+  })
+
+  it('offers Learn, Practice and mixed practice for the opening', () => {
+    renderRoutes('/openings')
+    expect(screen.getByRole('link', { name: 'Learn Italian Game' })).toHaveAttribute('href', '/learn?opening=italian-game&scope=all&run=1')
+    expect(screen.getByRole('link', { name: 'Practice Italian Game' })).toHaveAttribute('href', '/practice?opening=italian-game&scope=all&run=1')
+    expect(screen.getByRole('link', { name: /Mixed practice/ })).toHaveAttribute(
+      'href',
+      '/practice?opening=italian-game&scope=all&strategy=random&length=all&run=1',
+    )
   })
 })
 

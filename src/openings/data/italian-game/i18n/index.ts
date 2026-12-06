@@ -9,6 +9,7 @@ import { hungarianDefenseAr } from './hungarian-defense.ar'
 import { motifsAr } from './motifs.ar'
 import { openingAr } from './opening.ar'
 import { otherResponsesAr } from './other-responses.ar'
+import { themesAr } from './themes.ar'
 import { twoKnightsAr } from './two-knights.ar'
 
 /**
@@ -18,6 +19,7 @@ import { twoKnightsAr } from './two-knights.ar'
 export const italianGameAr: ContentCatalog = {
   ...openingAr,
   ...motifsAr,
+  ...themesAr,
   ...fundamentalsAr,
   ...giuocoPianoAr,
   ...giuocoPianissimoAr,

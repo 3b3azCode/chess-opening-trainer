@@ -37,6 +37,8 @@ export interface ContentText {
   readonly endpointSummary: (line: { id: string; endpoint: { summary: string } }) => string
   readonly note: (note: MoveNote) => TranslatedNote
   readonly claim: (lineId: string, label: string, english: string) => string
+  readonly motif: (english: string) => string
+  readonly theme: (english: string) => string
 }
 
 export function contentText(locale: Locale, openingId: string): ContentText {
@@ -75,6 +77,8 @@ export function contentText(locale: Locale, openingId: string): ContentText {
       return translated
     },
     claim: (lineId, label, english) => t(contentKey.claim(lineId, label), english),
+    motif: (english) => t(contentKey.motif(english), english),
+    theme: (english) => t(contentKey.theme(english), english),
   }
 }
 

@@ -240,3 +240,9 @@ export function reviewItemsFromResult(result: SessionResult): ReviewItem[] {
   }
   return items
 }
+
+/** Review items for a mistake review of a session (wrong attempts, hints and reveals; one per position). */
+export function sessionReviewItems(state: TrainingState): ReviewItem[] {
+  const accepted = new Map(state.attempts.map((attempt) => [attempt.attemptId, attempt.accepted]))
+  return toReviewItems(positionsForReview(state.positions, (id) => accepted.get(id) === true))
+}

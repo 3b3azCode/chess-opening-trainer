@@ -36,3 +36,20 @@ export function explorerPath(openingId: string, variationId?: string, lineId?: s
   const query = params.toString()
   return `/openings/${openingId}/explore${query.length > 0 ? `?${query}` : ''}`
 }
+
+/** Training route for a scope (Library buttons). `run` starts the session immediately. */
+export function trainingPath(
+  page: 'learn' | 'practice',
+  openingId: string,
+  scope: string,
+  options: { mode?: 'guided' | 'drill'; length?: string; strategy?: string; run?: boolean } = {},
+): string {
+  const params = new URLSearchParams()
+  params.set('opening', openingId)
+  params.set('scope', scope)
+  if (options.mode !== undefined) params.set('mode', options.mode)
+  if (options.strategy !== undefined) params.set('strategy', options.strategy)
+  if (options.length !== undefined) params.set('length', options.length)
+  if (options.run !== false) params.set('run', '1')
+  return `/${page}?${params.toString()}`
+}

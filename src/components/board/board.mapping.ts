@@ -162,3 +162,22 @@ export function promotionPlacement(
     fromTop: color === orientation,
   }
 }
+
+/** Size of a classification badge, as a percentage of the board width. */
+export const BADGE_SIZE_PCT = 5.4
+
+/**
+ * Position (percent of the board, from the top-left corner) of a classification badge on the
+ * top-right corner of a square, for the given orientation. The badge slightly overhangs the
+ * corner but is clamped inside the board, so edge squares never clip it.
+ */
+export function badgeAnchor(square: Square, orientation: Color): { readonly left: number; readonly top: number } {
+  const file = square.charCodeAt(0) - 97
+  const rank = Number(square.charAt(1))
+  const col = orientation === 'w' ? file : 7 - file
+  const row = orientation === 'w' ? 8 - rank : rank - 1
+  const cornerX = (col + 1) * 12.5
+  const cornerY = row * 12.5
+  const clamp = (value: number): number => Math.min(100 - BADGE_SIZE_PCT, Math.max(0, value))
+  return { left: clamp(cornerX - BADGE_SIZE_PCT * 0.8), top: clamp(cornerY - BADGE_SIZE_PCT * 0.2) }
+}

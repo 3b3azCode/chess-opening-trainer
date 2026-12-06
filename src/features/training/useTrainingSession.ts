@@ -1,0 +1,163 @@
+/**
+ * React bridge for one training session.
+ *
+ * - Creates the TrainingSession, its chess store (moves go through session.attemptMove) and,
+ *   when engine feedback is on, an EngineMoveClassifier on a LEASE of the app's single engine
+ *   worker (free analysis pauses meanwhile; no second worker is created).
+ * - Everything is created inside an effect and disposed in its cleanup, so StrictMode's double
+ *   mount, restarts (new key) and leaving the route never leave timers, opponent moves or
+ *   engine searches behind.
+ * - Board annotations: owner "hint" (hints and Learn teaching arrow), owner "training"
+ *   (rejected attempt arrow). User drawings and engine arrows are never touched.
+ * - Finished practice / review sessions are saved to local session history (and saved again
+ *   when late engine classifications arrive).
+ */
+import { useEffect, useState, useSyncExternalStore } from 'react'
+import type { StoreApi } from 'zustand/vanilla'
+import { loadClassifier } from '@/openings/classification/classifier'
+import type { Classifier } from '@/openings/classification/classifier'
+import { openingPositionKey } from '@/openings/position-key'
+import { getRepertoire } from '@/openings/repertoire.registry'
+import { saveSessionResult } from '@/storage/session-results'
+import { createChessStore } from '@/stores/chess.store'
+import type { ChessStore } from '@/stores/chess.store'
+import { engineStore } from '@/stores/engine.store'
+import type { EngineLease } from '@/stores/engine.store'
+import type { Annotation } from '@/types/annotation.types'
+import { EngineMoveClassifier } from '@/training/engine-classifier'
+import { hintAnnotations } from '@/training/hint.service'
+import { buildSessionResult } from '@/training/session-summary.service'
+import { TrainingSession } from '@/training/training.session'
+import type { TrainingConfig, TrainingState } from '@/training/training.types'
+
+export interface TrainingController {
+  readonly session: TrainingSession
+  readonly store: StoreApi<ChessStore>
+  /** True once the finished session was written to local session history. */
+  readonly wasSaved: () => boolean
+}
+
+/** Annotations derived from the session state (pure, exported for tests). */
+export function sessionAnnotations(state: TrainingState): { hint: Annotation[]; training: Annotation[] } {
+  const hint = state.hint === null ? [] : hintAnnotations(state.hint.content)
+  // Learn mode shows the recommended move as a teaching arrow (unless a hint already does).
+  if (state.config.mode === 'learn' && state.decision !== null && hint.length === 0 && state.phase !== 'feedback') {
+    const { from, to } = state.decision.recommended
+    hint.push({ kind: 'arrow', owner: 'hint', from, to, color: 'green' })
+  }
+  const training: Annotation[] =
+    state.rejected === null ? [] : [{ kind: 'arrow', owner: 'training', from: state.rejected.from, to: state.rejected.to, color: 'red' }]
+  return { hint, training }
+}
+
+/**
+ * Keeps a chess store in step with a session: board snapshot, hint / teaching marks (owner
+ * "hint") and the rejected-attempt arrow (owner "training"). Returns the unsubscribe function.
+ */
+export function connectSession(
+  session: TrainingSession,
+  store: StoreApi<ChessStore>,
+  onState?: (state: TrainingState) => void,
+): () => void {
+  let lastHint: Annotation[] = []
+  let lastTraining: Annotation[] = []
+  const apply = (state: TrainingState): void => {
+    store.getState().sync()
+    const { hint, training } = sessionAnnotations(state)
+    if (!sameAnnotations(hint, lastHint)) {
+      lastHint = hint
+      store.getState().setAnnotations('hint', hint)
+    }
+    if (!sameAnnotations(training, lastTraining)) {
+      lastTraining = training
+      store.getState().setAnnotations('training', training)
+    }
+    onState?.(state)
+  }
+  const unsubscribe = session.subscribe(apply)
+  apply(session.getState())
+  return unsubscribe
+}
+
+let sharedBook: Classifier | null = null
+
+export function useTrainingController(config: TrainingConfig | null, runKey: number): TrainingController | null {
+  const [controller, setController] = useState<TrainingController | null>(null)
+
+  useEffect(() => {
+    if (config === null) {
+      setController(null)
+      return
+    }
+    const repertoire = getRepertoire(config.openingId)
+    if (repertoire === null) return
+
+    let lease: EngineLease | null = null
+    let classifier: EngineMoveClassifier | null = null
+    if (config.engineFeedback) {
+      lease = engineStore.getState().lease('training')
+      classifier = new EngineMoveClassifier(lease.service)
+    }
+    let book: Classifier | null = sharedBook
+    let active = true
+    if (book === null) {
+      // Named opening positions (lichess dataset) refine "book move outside the selection".
+      loadClassifier().then(
+        (loaded) => {
+          sharedBook = loaded
+          if (active) book = loaded
+        },
+        () => undefined,
+      )
+    }
+
+    const session = new TrainingSession(config, {
+      repertoire,
+      classifier,
+      isBookPosition: (fen) => {
+        const key = openingPositionKey(fen)
+        return key !== null && book !== null && book.lookup(key) !== null
+      },
+    })
+    const store = createChessStore(session.chess, { moveHandler: (move) => session.attemptMove(move) })
+    store.getState().setOrientation(config.side)
+
+    let savedSignature = ''
+    let saved = false
+    const unsubscribe = connectSession(session, store, (state) => {
+      if (state.phase !== 'completed' || state.config.mode === 'learn') return
+      const signature = `${state.attempts.length}|${Object.values(state.attemptClassifications)
+        .map((move) => move.engine.status)
+        .join(',')}`
+      if (signature === savedSignature) return
+      savedSignature = signature
+      saved = saveSessionResult(buildSessionResult(state, session.chess.exportPgn())) || saved
+    })
+    session.start()
+    setController({ session, store, wasSaved: () => saved })
+
+    return () => {
+      active = false
+      unsubscribe()
+      session.dispose()
+      classifier?.dispose()
+      lease?.release()
+    }
+    // runKey restarts the session with the same configuration.
+  }, [config, runKey])
+
+  return controller
+}
+
+/** Subscribes a component to the session state. */
+export function useTrainingState(session: TrainingSession): TrainingState {
+  return useSyncExternalStore(
+    (listener) => session.subscribe(listener),
+    () => session.getState(),
+  )
+}
+
+function sameAnnotations(a: readonly Annotation[], b: readonly Annotation[]): boolean {
+  if (a.length !== b.length) return false
+  return a.every((item, index) => JSON.stringify(item) === JSON.stringify(b[index]))
+}

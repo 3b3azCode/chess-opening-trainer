@@ -18,9 +18,21 @@ describe('App shell', () => {
     expect(screen.getByRole('link', { name: 'Openings' })).toBeInTheDocument()
   })
 
-  it('renders a section page for a known route', () => {
+  it('renders the Learn setup on the learn route', () => {
     renderAt('/learn')
     expect(screen.getByRole('heading', { name: 'Learn' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Start session' })).toBeEnabled()
+  })
+
+  it('renders the practice setup on the practice route', () => {
+    renderAt('/practice')
+    expect(screen.getByRole('heading', { name: 'Guided practice' })).toBeInTheDocument()
+    expect(screen.getByRole('radio', { name: /Repertoire drill/ })).toBeInTheDocument()
+  })
+
+  it('renders a placeholder for a section of a later phase', () => {
+    renderAt('/progress')
+    expect(screen.getByRole('heading', { name: 'My Progress' })).toBeInTheDocument()
   })
 
   it('renders the opening library on the openings route', () => {
@@ -28,10 +40,9 @@ describe('App shell', () => {
     expect(screen.getByRole('heading', { name: 'Opening Library' })).toBeInTheDocument()
   })
 
-  it('renders the free movement board preview on the practice route', () => {
-    renderAt('/practice')
-    expect(screen.getByRole('heading', { name: 'Chess Workspace' })).toBeInTheDocument()
-    expect(screen.getByText('Free Movement')).toBeInTheDocument()
+  it('renders the free movement board on the analysis route', () => {
+    renderAt('/analysis')
+    expect(screen.getByRole('heading', { name: 'Analysis Board' })).toBeInTheDocument()
     expect(screen.getByText(/Free play · not graded/)).toBeInTheDocument()
     expect(screen.getByTestId('chess-board')).toBeInTheDocument()
   })

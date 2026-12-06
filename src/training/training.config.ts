@@ -161,6 +161,10 @@ export function configFromParams(params: URLSearchParams, mode: TrainingMode, fa
     length: parseLength(params.get('length')) ?? base.length,
     startFrom: start === 'variation-start' || start === 'standard' ? (start as StartPosition) : base.startFrom,
     includeTraps: params.get('traps') === '1' ? true : base.includeTraps,
+    hintsEnabled: flag(params.get('hints'), base.hintsEnabled) && actualMode !== 'drill',
+    showBadges: flag(params.get('badges'), base.showBadges),
+    engineFeedback: flag(params.get('engine'), base.engineFeedback),
+    opponentDelayMs: parseDelay(params.get('delay')) ?? base.opponentDelayMs,
     ...(line !== null && line !== '' ? { lineId: line } : {}),
   }
 }
@@ -177,5 +181,19 @@ export function configToParams(config: TrainingConfig): URLSearchParams {
   if (config.startFrom !== 'standard') params.set('start', config.startFrom)
   if (config.includeTraps) params.set('traps', '1')
   if (config.lineId !== undefined) params.set('line', config.lineId)
+  const base = defaultConfig(config.openingId, config.mode, config.side)
+  if (config.hintsEnabled !== base.hintsEnabled) params.set('hints', config.hintsEnabled ? '1' : '0')
+  if (config.showBadges !== base.showBadges) params.set('badges', config.showBadges ? '1' : '0')
+  if (config.engineFeedback !== base.engineFeedback) params.set('engine', config.engineFeedback ? '1' : '0')
+  if (config.opponentDelayMs !== base.opponentDelayMs) params.set('delay', String(config.opponentDelayMs))
   return params
+}
+
+function flag(value: string | null, fallback: boolean): boolean {
+  return value === '1' ? true : value === '0' ? false : fallback
+}
+
+function parseDelay(value: string | null): number | null {
+  const delay = Number(value)
+  return value !== null && (OPPONENT_DELAY_OPTIONS as readonly number[]).includes(delay) ? delay : null
 }
