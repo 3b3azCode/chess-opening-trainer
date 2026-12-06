@@ -104,6 +104,33 @@ export interface GameSnapshot {
   /** Material count of the displayed position (positive = White ahead). Not an engine score. */
   readonly materialBalance: number
   readonly headers: Readonly<Record<string, string>>
+  /** Node ids of the ACTIVE LINE, parallel to `moves`. */
+  readonly nodeIds: readonly string[]
+  /** Node id of the displayed position ('root' at the start position). */
+  readonly nodeId: string
+  /** 'main' while the displayed position is reached by main-line moves only. */
+  readonly lineKind: 'main' | 'variation'
+  readonly hasVariations: boolean
+  /** Changes whenever the move tree changes (cache key for tree views). */
+  readonly treeVersion: number
+}
+
+export interface TreeNodeView {
+  readonly id: string
+  readonly parentId: string | null
+  /** null for the root. */
+  readonly record: MoveRecord | null
+  /** Child ids; the first one is the main continuation. */
+  readonly children: readonly string[]
+  /** Plies from the start position. */
+  readonly ply: number
+  readonly onMainLine: boolean
+}
+
+export interface MoveTreeView {
+  readonly rootId: string
+  readonly nodes: ReadonlyMap<string, TreeNodeView>
+  readonly version: number
 }
 
 export type ChessErrorCode =

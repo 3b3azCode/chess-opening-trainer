@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import type { StoreApi } from 'zustand/vanilla'
-import { STARTING_FEN } from '@/chess'
+import { ChessService, STARTING_FEN } from '@/chess'
 import { createChessStore } from '@/stores/chess.store'
 import type { ChessStore } from '@/stores/chess.store'
 
@@ -62,11 +62,19 @@ describe('selectSquare (click-to-move)', () => {
     expect(state().snapshot.moves).toHaveLength(0)
   })
 
-  it('does not select pieces while viewing history', () => {
+  it('does not select pieces while viewing history when variations are not allowed', () => {
+    store = createChessStore(new ChessService())
     state().tryMove('e2', 'e4')
     state().goToStart()
     state().selectSquare('d2')
     expect(state().selectedSquare).toBeNull()
+  })
+
+  it('selects pieces on a historical position when variations are allowed', () => {
+    state().tryMove('e2', 'e4')
+    state().goToStart()
+    state().selectSquare('d2')
+    expect(state().selectedSquare).toBe('d2')
   })
 })
 
@@ -89,7 +97,20 @@ describe('tryMove', () => {
     expect(state().lastError?.code).toBe('WRONG_TURN')
   })
 
-  it('reports moves on a historical position', () => {
+  it('creates a variation from a historical position and keeps the original line', () => {
+    state().tryMove('e2', 'e4')
+    state().tryMove('e7', 'e5')
+    state().goTo(1)
+    expect(state().tryMove('c7', 'c5')).toBe('moved')
+    expect(state().snapshot.moves.map((m) => m.san)).toEqual(['e4', 'c5'])
+    expect(state().snapshot.lineKind).toBe('variation')
+    state().goToNode(state().snapshot.nodeIds[0] as string)
+    expect(state().snapshot.moves.map((m) => m.san)).toEqual(['e4', 'e5'])
+    expect(state().snapshot.lineKind).toBe('main')
+  })
+
+  it('reports moves on a historical position when variations are not allowed', () => {
+    store = createChessStore(new ChessService())
     state().tryMove('e2', 'e4')
     state().goToStart()
     expect(state().tryMove('d2', 'd4')).toBe('rejected')

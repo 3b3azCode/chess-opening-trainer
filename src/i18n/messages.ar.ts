@@ -103,6 +103,18 @@ export const ar: Messages = {
   moves: {
     empty: 'لا توجد نقلات بعد. حرّك قطعة على الرقعة لتبدأ.',
     history: 'سجل النقلات',
+    mainLine: 'الخط الرئيسي',
+    variationLine: 'تفريعة',
+    exploratoryLine: 'استكشاف',
+    returnToMain: 'العودة إلى الخط الرئيسي',
+    toBranchPoint: 'نقطة التفرّع',
+    deleteVariation: 'حذف التفريعة',
+    confirmDelete: 'حذف هذه التفريعة ونقلاتها؟ الخط الرئيسي لن يتأثر.',
+    confirmYes: 'حذف',
+    confirmNo: 'إبقاء',
+    collapse: 'طيّ التفريعة',
+    expand: 'فتح التفريعة',
+    variationAria: (count) => `تفريعة، ${count} نقلات`,
     moveAria: (color, number, san) => `نقلة ${SIDE[color]} رقم ${number}: ${ltr(san)}`,
   },
   controls: {

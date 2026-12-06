@@ -8,7 +8,8 @@ import { useI18n } from '@/i18n'
 import type { ChessStore } from '@/stores/chess.store'
 import type { EngineStore } from '@/stores/engine.store'
 import { GameStatus } from './GameStatus'
-import { MoveHistory } from './MoveHistory'
+import type { MoveBadge } from './MoveHistory'
+import { VariationMoveList } from './VariationMoveList'
 import { PositionIO } from './PositionIO'
 import { WorkspaceControls } from './WorkspaceControls'
 
@@ -16,10 +17,12 @@ interface FreeMovementPanelProps {
   store: StoreApi<ChessStore>
   /** Optional engine store: adds the engine status, controls and candidate moves. */
   engine?: StoreApi<EngineStore>
+  /** Optional classification badge per move-tree node (free analysis, review). */
+  badgeFor?: (nodeId: string) => MoveBadge | null
 }
 
 /** Right panel of the analysis (free movement) board: status, moves, controls, FEN / PGN. */
-export function FreeMovementPanel({ store, engine }: FreeMovementPanelProps) {
+export function FreeMovementPanel({ store, engine, badgeFor }: FreeMovementPanelProps) {
   const { m } = useI18n()
   const { snapshot, lastError } = useStore(
     store,
@@ -43,10 +46,9 @@ export function FreeMovementPanel({ store, engine }: FreeMovementPanelProps) {
       <GameStatus snapshot={snapshot} error={lastError} onDismissError={() => store.getState().clearError()} />
       <OpeningInfo store={store} />
       {engine !== undefined && <EnginePanel engine={engine} />}
-      <MoveHistory
-        moves={snapshot.moves}
-        cursor={snapshot.cursor}
-        onSelect={(ply) => store.getState().goTo(ply)}
+      <VariationMoveList
+        store={store}
+        badgeFor={badgeFor}
         className="max-h-72 min-h-24 lg:max-h-none lg:flex-1"
       />
       <WorkspaceControls store={store} />

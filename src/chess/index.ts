@@ -1,4 +1,4 @@
-export { ChessService } from './chess.service'
+export { ChessService, ROOT_NODE_ID } from './chess.service'
 export { errorMessage, fail, ok } from './chess.types'
 export type {
   CapturedPieces,
@@ -12,10 +12,12 @@ export type {
   LegalMove,
   MoveInput,
   MoveRecord,
+  MoveTreeView,
   PieceSymbol,
   PositionStatus,
   PromotionPiece,
   Square,
+  TreeNodeView,
 } from './chess.types'
 export { parseUci, previewMove, sanToUci, toUci, uciLineToSan, uciToSan } from './notation.utils'
 export type { MovePreview, UciLineConversion } from './notation.utils'
@@ -30,3 +32,5 @@ export {
   normalizeFen,
   parseFenFields,
 } from './position.utils'
+export { parseRavPgn } from './pgn.rav'
+export type { RavGame, RavMove } from './pgn.rav'

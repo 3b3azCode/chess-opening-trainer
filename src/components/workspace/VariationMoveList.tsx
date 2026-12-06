@@ -1,0 +1,230 @@
+import { ChevronDown, ChevronRight, CornerUpLeft, GitBranch, Trash2 } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import type { ReactNode } from 'react'
+import { useStore } from 'zustand'
+import type { StoreApi } from 'zustand/vanilla'
+import type { MoveTreeView, TreeNodeView } from '@/chess'
+import { MoveClassificationBadge } from '@/components/training/MoveClassificationBadge'
+import { useI18n } from '@/i18n'
+import type { ChessStore } from '@/stores/chess.store'
+import type { MoveBadge } from './MoveHistory'
+
+interface VariationMoveListProps {
+  store: StoreApi<ChessStore>
+  /** Classification badge for a node (original, variation and exploration badges stay separate). */
+  badgeFor?: (nodeId: string) => MoveBadge | null
+  className?: string
+  /** Label shown for non-main lines (default: Variation). */
+  variationKind?: 'variation' | 'exploratory'
+}
+
+/**
+ * Compact chess notation for the whole move tree: the main line flows inline, every alternative
+ * continuation is an indented, collapsible block (nested to any depth). Clicking a move makes
+ * its line active and shows that position. Numbering follows the start FEN (Black-first aware).
+ */
+export function VariationMoveList({ store, badgeFor, className, variationKind = 'variation' }: VariationMoveListProps) {
+  const { m } = useI18n()
+  const snapshot = useStore(store, (s) => s.snapshot)
+  const tree = store.getState().getTree()
+  const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(new Set())
+  const [confirming, setConfirming] = useState<string | null>(null)
+  const containerRef = useRef<HTMLDivElement>(null)
+  const actions = store.getState()
+
+  useEffect(() => {
+    const active = containerRef.current?.querySelector<HTMLElement>('[aria-current="step"]')
+    active?.scrollIntoView?.({ block: 'nearest' })
+  }, [snapshot.nodeId, snapshot.treeVersion])
+
+  const nodes = tree.nodes
+  const at = (id: string): TreeNodeView | undefined => nodes.get(id)
+
+  // The first node of the active line that is not on the main line = the active variation root.
+  const variationRoot = firstOffMain(snapshot.nodeIds, tree, snapshot.nodeId)
+  const branchPointId = variationRoot === null ? null : (at(variationRoot)?.parentId ?? null)
+  const mainAncestor = nearestMainAncestor(tree, snapshot.nodeId)
+
+  if (snapshot.moves.length === 0 && !snapshot.hasVariations) {
+    return <div className={`px-4 py-3 text-sm text-fg-subtle ${className ?? ''}`}>{m.moves.empty}</div>
+  }
+
+  const token = (node: TreeNodeView, forceNumber: boolean): ReactNode => {
+    const record = node.record
+    if (record === null) return null
+    const badge = badgeFor?.(node.id) ?? null
+    const current = node.id === snapshot.nodeId
+    const numberText = record.color === 'w' ? `${record.moveNumber}.` : forceNumber ? `${record.moveNumber}...` : ''
+    const label = m.moves.moveAria(record.color, record.moveNumber, record.san)
+    return (
+      <span key={node.id} className="inline-flex items-center">
+        {numberText !== '' && <span className="ps-1 pe-0.5 text-fg-subtle tabular-nums">{numberText}</span>}
+        <button
+          type="button"
+          onClick={() => actions.goToNode(node.id)}
+          aria-current={current ? 'step' : undefined}
+          aria-label={badge === null ? label : `${label} — ${badge.label}`}
+          title={badge?.label}
+          className={`inline-flex items-center gap-1 rounded-sm px-1.5 py-0.5 font-semibold transition-colors ${
+            current ? 'bg-elevated text-fg' : 'text-fg-muted hover:bg-elevated/60 hover:text-fg'
+          }`}
+        >
+          {badge !== null && <MoveClassificationBadge kind={badge.kind} label={badge.label} size={14} />}
+          {record.san}
+        </button>
+      </span>
+    )
+  }
+
+  const renderFrom = (parentId: string, forceNumber: boolean, depth: number): ReactNode[] => {
+    const out: ReactNode[] = []
+    let current = at(parentId)
+    let force = forceNumber
+    while (current !== undefined && current.children.length > 0) {
+      const mainId = current.children[0] as string
+      const main = at(mainId) as TreeNodeView
+      out.push(token(main, force))
+      force = false
+      for (const alternativeId of current.children.slice(1)) {
+        out.push(renderVariation(alternativeId, depth + 1))
+        force = true
+      }
+      current = main
+    }
+    return out
+  }
+
+  const renderVariation = (firstId: string, depth: number): ReactNode => {
+    const first = at(firstId) as TreeNodeView
+    const isCollapsed = collapsed.has(firstId)
+    const length = countLine(tree, firstId)
+    return (
+      <div
+        key={`v-${firstId}`}
+        data-testid="variation-block"
+        data-depth={depth}
+        className="my-0.5 basis-full border-s-2 border-line ps-2"
+        style={{ marginInlineStart: Math.min(depth, 4) * 6 }}
+      >
+        <div className="flex flex-wrap items-center gap-y-0.5">
+          <button
+            type="button"
+            aria-expanded={!isCollapsed}
+            aria-label={isCollapsed ? m.moves.expand : m.moves.collapse}
+            title={m.moves.variationAria(length)}
+            onClick={() =>
+              setCollapsed((previous) => {
+                const next = new Set(previous)
+                if (next.has(firstId)) next.delete(firstId)
+                else next.add(firstId)
+                return next
+              })
+            }
+            className="me-0.5 text-fg-subtle hover:text-fg"
+          >
+            {isCollapsed ? <ChevronRight className="size-3.5" aria-hidden="true" /> : <ChevronDown className="size-3.5" aria-hidden="true" />}
+          </button>
+          {isCollapsed ? (
+            <>
+              {token(first, true)}
+              <span className="text-fg-subtle">…</span>
+            </>
+          ) : (
+            <>
+              {token(first, true)}
+              {renderFrom(firstId, false, depth)}
+            </>
+          )}
+        </div>
+      </div>
+    )
+  }
+
+  const onMain = snapshot.lineKind === 'main'
+  const kindLabel = onMain ? m.moves.mainLine : variationKind === 'exploratory' ? m.moves.exploratoryLine : m.moves.variationLine
+
+  return (
+    <div className={`flex min-h-0 flex-col ${className ?? ''}`}>
+      <div className="flex items-center gap-1.5 border-b border-line px-3 py-1 text-xs">
+        <GitBranch className="size-3.5 text-fg-subtle" aria-hidden="true" />
+        <span data-testid="line-kind" data-kind={snapshot.lineKind} className={`font-semibold ${onMain ? 'text-fg-muted' : 'text-accent'}`}>
+          {kindLabel}
+        </span>
+        <span className="flex-1" />
+        {!onMain && branchPointId !== null && (
+          <button type="button" onClick={() => actions.goToNode(branchPointId)} className="rounded-sm px-1.5 py-0.5 text-fg-muted hover:bg-elevated hover:text-fg">
+            {m.moves.toBranchPoint}
+          </button>
+        )}
+        {!onMain && (
+          <button
+            type="button"
+            onClick={() => actions.goToNode(mainAncestor)}
+            className="inline-flex items-center gap-1 rounded-sm px-1.5 py-0.5 font-semibold text-fg-muted hover:bg-elevated hover:text-fg"
+          >
+            <CornerUpLeft className="size-3.5" aria-hidden="true" />
+            {m.moves.returnToMain}
+          </button>
+        )}
+        {!onMain && variationRoot !== null && confirming !== variationRoot && (
+          <button
+            type="button"
+            aria-label={m.moves.deleteVariation}
+            title={m.moves.deleteVariation}
+            onClick={() => setConfirming(variationRoot)}
+            className="rounded-sm p-1 text-fg-muted hover:bg-elevated hover:text-danger"
+          >
+            <Trash2 className="size-3.5" aria-hidden="true" />
+          </button>
+        )}
+      </div>
+      {confirming !== null && variationRoot === confirming && (
+        <div role="alertdialog" aria-label={m.moves.deleteVariation} className="flex flex-wrap items-center gap-2 border-b border-line bg-danger/10 px-3 py-1.5 text-xs">
+          <span className="min-w-0 flex-1">{m.moves.confirmDelete}</span>
+          <button
+            type="button"
+            onClick={() => {
+              actions.deleteBranch(confirming)
+              setConfirming(null)
+            }}
+            className="rounded-sm bg-danger px-2 py-0.5 font-semibold text-white"
+          >
+            {m.moves.confirmYes}
+          </button>
+          <button type="button" onClick={() => setConfirming(null)} className="rounded-sm bg-elevated px-2 py-0.5 font-semibold">
+            {m.moves.confirmNo}
+          </button>
+        </div>
+      )}
+      <div
+        ref={containerRef}
+        role="list"
+        aria-label={m.moves.history}
+        dir="ltr"
+        className="flex min-h-0 flex-1 flex-wrap content-start items-start gap-y-0.5 overflow-y-auto px-2 py-1 text-sm"
+      >
+        {renderFrom(tree.rootId, true, 0)}
+      </div>
+    </div>
+  )
+}
+
+function countLine(tree: MoveTreeView, firstId: string): number {
+  let count = 0
+  for (let node = tree.nodes.get(firstId); node !== undefined; node = tree.nodes.get(node.children[0] ?? '')) count += 1
+  return count
+}
+
+/** First node of the active line (root to current) that is not on the main line. */
+function firstOffMain(nodeIds: readonly string[], tree: MoveTreeView, currentId: string): string | null {
+  const index = nodeIds.indexOf(currentId)
+  const upTo = index === -1 ? [] : nodeIds.slice(0, index + 1)
+  for (const id of upTo) if (tree.nodes.get(id)?.onMainLine === false) return id
+  return null
+}
+
+function nearestMainAncestor(tree: MoveTreeView, id: string): string {
+  let node = tree.nodes.get(id)
+  while (node !== undefined && !node.onMainLine && node.parentId !== null) node = tree.nodes.get(node.parentId)
+  return node?.id ?? tree.rootId
+}

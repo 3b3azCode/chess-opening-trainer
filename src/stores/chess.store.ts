@@ -19,6 +19,7 @@ import type {
   GameSnapshot,
   LegalMove,
   MoveInput,
+  MoveTreeView,
   PromotionPiece,
   Square,
 } from '@/chess'
@@ -65,7 +66,14 @@ export interface ChessStoreActions {
   newGame: () => void
   loadFen: (fen: string) => boolean
   loadPgn: (pgn: string) => boolean
-  exportPgn: () => string
+  exportPgn: (mode?: 'selected-line' | 'main-line' | 'with-variations') => string
+
+  /** Immutable view of the whole move tree (all variations). */
+  getTree: () => MoveTreeView
+  /** Makes the line through a move-tree node active and shows its position. */
+  goToNode: (id: string) => void
+  /** Deletes a user-created variation (never the main line). Returns false when refused. */
+  deleteBranch: (id: string) => boolean
 
   goTo: (index: number) => void
   goToStart: () => void
@@ -117,8 +125,15 @@ function withoutOwner(annotations: readonly Annotation[], owner: AnnotationOwner
   return kept.length === annotations.length ? annotations : Object.freeze(kept)
 }
 
+/** A service for analysis workspaces: playing a move on a historical position makes a variation. */
+export function createBranchingService(): ChessService {
+  const service = new ChessService()
+  service.setAllowBranching(true)
+  return service
+}
+
 export function createChessStore(
-  service: ChessService = new ChessService(),
+  service: ChessService = createBranchingService(),
   options: ChessStoreOptions = {},
 ): StoreApi<ChessStore> {
   const { moveHandler } = options
@@ -160,7 +175,9 @@ export function createChessStore(
       if (
         snapshot.cursor === current.cursor &&
         snapshot.moves.length === current.moves.length &&
-        snapshot.fen === current.fen
+        snapshot.fen === current.fen &&
+        snapshot.nodeId === current.nodeId &&
+        snapshot.treeVersion === current.treeVersion
       ) {
         return
       }
@@ -196,7 +213,7 @@ export function createChessStore(
           get().tryMove(selectedSquare, square)
           return
         }
-        if (square === selectedSquare || !snapshot.isLive) {
+        if (square === selectedSquare || !(snapshot.isLive || service.branchingAllowed)) {
           get().clearSelection()
           return
         }
@@ -216,7 +233,7 @@ export function createChessStore(
       tryMove: (from, to) => {
         if (get().pendingPromotion !== null) return 'rejected'
         if (moveHandler !== undefined) {
-          const candidates = get().snapshot.isLive ? service.getLegalMoves(from).filter((move) => move.to === to) : []
+          const candidates = get().snapshot.isLive || service.branchingAllowed ? service.getLegalMoves(from).filter((move) => move.to === to) : []
           if (candidates.length === 0) {
             set({
               lastError: { code: 'ILLEGAL_MOVE', message: `Illegal move: ${from}${to}` },
@@ -294,7 +311,25 @@ export function createChessStore(
       },
       loadFen: (fen) => applyResult(service.loadFen(fen), { clearAllAnnotations: true }),
       loadPgn: (pgn) => applyResult(service.loadPgn(pgn), { clearAllAnnotations: true }),
-      exportPgn: () => service.exportPgn(),
+      exportPgn: (mode) => service.exportPgn(mode),
+      getTree: () => service.getTree(),
+      goToNode: (id) => {
+        const result = service.goToNode(id)
+        if (!result.ok) {
+          set({ lastError: result.error })
+          return
+        }
+        applySnapshot(result.value)
+      },
+      deleteBranch: (id) => {
+        const result = service.deleteBranch(id)
+        if (!result.ok) {
+          set({ lastError: result.error })
+          return false
+        }
+        applySnapshot(result.value)
+        return true
+      },
 
       goTo: (index) => {
         const result = service.goTo(index)
@@ -358,6 +393,7 @@ export function createChessStore(
         const current = get().snapshot
         if (next === current) return
         const samePosition =
+          next.nodeId === current.nodeId &&
           next.cursor === current.cursor &&
           next.moves.length === current.moves.length &&
           next.fen === current.fen &&

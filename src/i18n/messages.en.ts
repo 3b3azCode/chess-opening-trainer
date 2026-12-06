@@ -79,6 +79,18 @@ export const en = {
   moves: {
     empty: 'No moves yet. Move a piece on the board to start.',
     history: 'Move history',
+    mainLine: 'Main line',
+    variationLine: 'Variation',
+    exploratoryLine: 'Exploration',
+    returnToMain: 'Return to Main Line',
+    toBranchPoint: 'Branch point',
+    deleteVariation: 'Delete variation',
+    confirmDelete: 'Delete this variation and its moves? The main line is not affected.',
+    confirmYes: 'Delete',
+    confirmNo: 'Keep',
+    collapse: 'Collapse variation',
+    expand: 'Expand variation',
+    variationAria: (count: number) => `Variation, ${count} moves`,
     moveAria: (color: Color, number: number, san: string) => `${SIDE[color]} move ${number}: ${san}`,
   },
   controls: {
