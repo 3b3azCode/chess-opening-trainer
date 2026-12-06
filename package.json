@@ -15,6 +15,9 @@
     "lint": "eslint .",
     "test": "vitest run",
     "test:watch": "vitest",
+    "validate:openings": "vitest run src/tests/opening-",
+    "openings:verify-engine": "node scripts/verify-engine-claims.mjs",
+    "openings:import-classification": "node scripts/import-lichess-openings.mjs",
     "e2e": "playwright test",
     "check": "npm run typecheck && npm run lint && npm run test && npm run build"
   },
