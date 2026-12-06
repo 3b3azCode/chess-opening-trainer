@@ -1,0 +1,198 @@
+import { useEffect, useMemo, useRef, useState } from 'react'
+import type { MouseEvent } from 'react'
+import { Chessboard } from 'react-chessboard'
+import type { ChessboardOptions } from 'react-chessboard'
+import { useStore } from 'zustand'
+import { useShallow } from 'zustand/react/shallow'
+import type { StoreApi } from 'zustand/vanilla'
+import { isSquare } from '@/chess'
+import type { Square } from '@/chess'
+import { useActiveBoardTheme, useActivePieceTheme } from '@/hooks/useActiveThemes'
+import { chessStore } from '@/stores/chess.store'
+import type { ChessStore } from '@/stores/chess.store'
+import type { AnnotationColor } from '@/types/annotation.types'
+import {
+  annotationColorFor,
+  buildSquareStyles,
+  toBoardArrows,
+  toBoardOrientation,
+} from './board.mapping'
+import { createPieceRenderer } from './pieceRenderer'
+import { PromotionDialog } from './PromotionDialog'
+
+interface ChessBoardProps {
+  /** Defaults to the app-wide chess store. Tests pass their own. */
+  store?: StoreApi<ChessStore>
+  id?: string
+}
+
+interface DrawingState {
+  readonly from: Square
+  readonly over: Square
+  readonly color: AnnotationColor
+}
+
+/**
+ * Interactive board. It only renders store state and forwards user intent;
+ * ChessService (behind the store) decides legality. Rejected drops snap back.
+ *
+ * Arrows are owned by the store: react-chessboard's internal arrow drawing is
+ * disabled and right-drag is handled here, so user, hint and engine arrows
+ * share one source of truth.
+ */
+export function ChessBoard({ store = chessStore, id = 'chess-board' }: ChessBoardProps) {
+  const pieceTheme = useActivePieceTheme()
+  const boardTheme = useActiveBoardTheme()
+  const { snapshot, selectedSquare, legalTargets, pendingPromotion, orientation, annotations, checkSquare } =
+    useStore(
+      store,
+      useShallow((state) => ({
+        snapshot: state.snapshot,
+        selectedSquare: state.selectedSquare,
+        legalTargets: state.legalTargets,
+        pendingPromotion: state.pendingPromotion,
+        orientation: state.orientation,
+        annotations: state.annotations,
+        checkSquare: state.checkSquare,
+      })),
+    )
+  const [drawing, setDrawingState] = useState<DrawingState | null>(null)
+  // Mirror of `drawing` for event handlers: a quick right-click can deliver mouseup
+  // before React re-renders with the new state.
+  const drawingRef = useRef<DrawingState | null>(null)
+  const setDrawing = (next: DrawingState | null): void => {
+    drawingRef.current = next
+    setDrawingState(next)
+  }
+
+  // Releasing the right button outside the board cancels the arrow being drawn.
+  useEffect(() => {
+    if (drawing === null) return
+    const cancel = (): void => {
+      drawingRef.current = null
+      setDrawingState(null)
+    }
+    window.addEventListener('mouseup', cancel)
+    return () => window.removeEventListener('mouseup', cancel)
+  }, [drawing])
+
+  const pieces = useMemo(() => createPieceRenderer(pieceTheme), [pieceTheme])
+
+  const lastMove = snapshot.lastMove
+  const squareStyles = useMemo(
+    () =>
+      buildSquareStyles(
+        {
+          selectedSquare,
+          lastMove: lastMove === null ? null : { from: lastMove.from, to: lastMove.to },
+          checkSquare,
+          legalTargets,
+          annotations,
+        },
+        boardTheme,
+      ),
+    [selectedSquare, lastMove, checkSquare, legalTargets, annotations, boardTheme],
+  )
+
+  const arrows = useMemo(
+    () =>
+      toBoardArrows(
+        annotations,
+        boardTheme,
+        drawing !== null && drawing.over !== drawing.from
+          ? { from: drawing.from, to: drawing.over, color: drawing.color }
+          : null,
+      ),
+    [annotations, boardTheme, drawing],
+  )
+
+  const options: ChessboardOptions = {
+    id,
+    position: snapshot.fen,
+    boardOrientation: toBoardOrientation(orientation),
+    pieces,
+    squareStyles,
+    arrows,
+    allowDrawingArrows: false,
+    showNotation: true,
+    showAnimations: true,
+    animationDurationInMs: 180,
+    allowDragOffBoard: false,
+    lightSquareStyle: { backgroundColor: boardTheme.light },
+    darkSquareStyle: { backgroundColor: boardTheme.dark },
+    lightSquareNotationStyle: { color: boardTheme.dark, fontWeight: 600 },
+    darkSquareNotationStyle: { color: boardTheme.light, fontWeight: 600 },
+    dropSquareStyle: { boxShadow: 'inset 0 0 0 4px rgba(255, 255, 255, 0.65)' },
+    boardStyle: { borderRadius: '3px', overflow: 'hidden' },
+
+    canDragPiece: ({ piece }) => {
+      const state = store.getState()
+      return (
+        state.snapshot.isLive &&
+        !state.snapshot.status.isGameOver &&
+        state.pendingPromotion === null &&
+        piece.pieceType.charAt(0) === state.snapshot.turn
+      )
+    },
+    onPieceDrag: ({ square }) => {
+      if (square === null || !isSquare(square)) return
+      const state = store.getState()
+      if (state.selectedSquare !== square) state.selectSquare(square)
+    },
+    onPieceDrop: ({ sourceSquare, targetSquare }) => {
+      // Read fresh state: react-chessboard may hold an older handler during a drag.
+      if (targetSquare === null || targetSquare === sourceSquare) return false
+      if (!isSquare(sourceSquare) || !isSquare(targetSquare)) return false
+      return store.getState().tryMove(sourceSquare, targetSquare) === 'moved'
+    },
+    onSquareClick: ({ square }) => {
+      if (isSquare(square)) store.getState().selectSquare(square)
+    },
+    onSquareMouseDown: ({ square }, event) => {
+      if (!isSquare(square)) return
+      if (event.button === 2) {
+        setDrawing({ from: square, over: square, color: annotationColorFor(event) })
+      } else if (event.button === 0) {
+        const state = store.getState()
+        if (state.annotations.some((annotation) => annotation.owner === 'user')) {
+          state.clearAnnotations('user')
+        }
+      }
+    },
+    onMouseOverSquare: ({ square }) => {
+      if (!isSquare(square)) return
+      const current = drawingRef.current
+      if (current !== null && current.over !== square) setDrawing({ ...current, over: square })
+    },
+    onSquareMouseUp: ({ square }, event) => {
+      const current = drawingRef.current
+      if (event.button !== 2 || current === null || !isSquare(square)) return
+      const color = annotationColorFor(event)
+      const state = store.getState()
+      if (square === current.from) state.toggleUserSquare(square, color)
+      else state.toggleUserArrow(current.from, square, color)
+      setDrawing(null)
+    },
+  }
+
+  return (
+    <div
+      className="relative aspect-square w-full select-none"
+      data-testid="chess-board"
+      onContextMenu={(event: MouseEvent) => event.preventDefault()}
+    >
+      <Chessboard options={options} />
+      {pendingPromotion !== null && (
+        <PromotionDialog
+          key={`${pendingPromotion.from}-${pendingPromotion.to}`}
+          to={pendingPromotion.to}
+          color={pendingPromotion.color}
+          orientation={orientation}
+          theme={pieceTheme}
+          onSelect={(piece) => store.getState().confirmPromotion(piece)}
+          onCancel={() => store.getState().cancelPromotion()}
+        />
+      )}
+    </div>
+  )
+}

@@ -21,4 +21,10 @@ export const greenBoardTheme: BoardTheme = {
     orange: 'rgba(230, 162, 60, 0.8)',
     blue: 'rgba(52, 120, 200, 0.8)',
   },
+  squareMarkColors: {
+    green: 'rgba(21, 120, 27, 0.5)',
+    red: 'rgba(224, 93, 85, 0.6)',
+    orange: 'rgba(230, 162, 60, 0.6)',
+    blue: 'rgba(52, 120, 200, 0.5)',
+  },
 }

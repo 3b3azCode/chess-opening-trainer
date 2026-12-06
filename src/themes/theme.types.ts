@@ -45,5 +45,8 @@ export interface BoardTheme {
   readonly legalMoveDot: string
   /** Ring on legal capture destinations. */
   readonly legalCaptureRing: string
+  /** Arrow colors. */
   readonly annotationColors: Readonly<Record<AnnotationColor, string>>
+  /** Marked-square overlays: lighter than arrows so the square stays readable. */
+  readonly squareMarkColors: Readonly<Record<AnnotationColor, string>>
 }
