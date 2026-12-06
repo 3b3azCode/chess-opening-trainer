@@ -49,7 +49,7 @@ export function OpeningInfo({ store }: { store: StoreApi<ChessStore> }) {
   return (
     <section aria-labelledby="opening-info-heading" className="border-b border-line px-4 py-3" data-testid="opening-info">
       <h2 id="opening-info-heading" className="flex items-center gap-1.5 text-sm font-bold">
-        <BookOpen className="size-4 text-fg-subtle" aria-hidden="true" /> Opening
+        <BookOpen className="size-4 text-accent" aria-hidden="true" /> Opening
       </h2>
       <ClassificationLine state={classifierState} recognition={recognition} snapshot={snapshot} onRetry={() => {
         setClassifierState({ status: 'loading' })

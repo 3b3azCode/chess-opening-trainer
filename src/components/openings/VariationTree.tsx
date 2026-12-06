@@ -36,7 +36,7 @@ function TreeItem({
       <button
         type="button"
         onClick={() => onSelect(variation.id)}
-        className={`flex w-full items-baseline justify-between gap-2 rounded-sm px-2 py-1 text-left text-sm transition-colors ${
+        className={`flex w-full items-baseline justify-between gap-2 rounded-md px-2 py-1 text-start text-sm transition-colors ${
           selected ? 'bg-elevated font-semibold text-fg' : 'text-fg-muted hover:bg-elevated/60 hover:text-fg'
         }`}
       >
@@ -44,7 +44,7 @@ function TreeItem({
         {variation.eco !== undefined && <span className="shrink-0 text-xs text-fg-subtle">{variation.eco}</span>}
       </button>
       {children.length > 0 && (
-        <ul role="group" className="ml-3 border-l border-line pl-2">
+        <ul role="group" className="ms-3 border-s border-line ps-2">
           {children.map((child) => (
             <TreeItem key={child.id} repertoire={repertoire} variation={child} selectedId={selectedId} onSelect={onSelect} />
           ))}

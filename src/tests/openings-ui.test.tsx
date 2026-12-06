@@ -30,7 +30,7 @@ describe('Opening Library', () => {
     const link = screen.getByRole('link', { name: /Italian Game/ })
     expect(link).toHaveAttribute('href', '/openings/italian-game')
     expect(within(link).getByText(String(metrics.lines))).toBeInTheDocument()
-    expect(within(link).getByText(String(metrics.positions))).toBeInTheDocument()
+    expect(within(link).getByText(String(metrics.trapLines))).toBeInTheDocument()
   })
 })
 
@@ -43,7 +43,7 @@ describe('Opening detail page', () => {
       'href',
       '/openings/italian-game/explore?variation=italian.giuoco-piano.evans',
     )
-    expect(screen.getByRole('heading', { name: 'Traps and instructive mistakes' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Traps' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: /lichess-org\/chess-openings/ })).toBeInTheDocument()
   })
 
@@ -69,14 +69,14 @@ describe('Variation explorer', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Last move' }))
     expect(screen.getByTestId('line-endpoint')).toHaveTextContent('Piece for attack')
     const check = screen.getByTestId('engine-check')
-    expect(check).toHaveTextContent('depth 20')
+    expect(check).toHaveTextContent(/depth 20/i)
     expect(check).toHaveTextContent('Stockfish')
   })
 
   it('switches line through a covered continuation', () => {
     renderRoutes('/openings/italian-game/explore?variation=italian.two-knights.fried-liver')
     for (let i = 0; i < 5; i += 1) fireEvent.click(screen.getByRole('button', { name: 'Next move' }))
-    const continuations = screen.getByRole('region', { name: 'Continuations covered here' })
+    const continuations = screen.getByRole('region', { name: 'Next moves' })
     fireEvent.click(within(continuations).getByRole('button', { name: /^a3/ }))
     const current = screen.getByRole('region', { name: 'Current move' })
     expect(within(current).getByText('9.a3')).toBeInTheDocument()

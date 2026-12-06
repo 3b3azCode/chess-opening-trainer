@@ -29,12 +29,12 @@ export function FreeMovementPanel({ store, engine }: FreeMovementPanelProps) {
       <header className="border-b border-line px-4 py-3">
         <h1 className="text-base font-bold">Chess Workspace</h1>
         <p className="text-sm text-fg-muted">Free Movement</p>
-        <p className="mt-2 flex gap-1.5 text-xs text-fg-subtle">
-          <Info className="mt-px size-3.5 shrink-0" aria-hidden="true" />
-          <span>
-            Free movement board: moves are not graded and nothing is recorded. The opening is identified for
-            reference only. Training modes arrive in Phase 5.
-          </span>
+        <p
+          className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-elevated px-2.5 py-1 text-xs text-fg-subtle"
+          title="Moves are not graded and nothing is recorded. Training modes arrive in Phase 5."
+        >
+          <Info className="size-3.5 shrink-0" aria-hidden="true" />
+          Free play · not graded
         </p>
       </header>
       <GameStatus snapshot={snapshot} error={lastError} onDismissError={() => store.getState().clearError()} />

@@ -32,7 +32,7 @@ describe('App shell', () => {
     renderAt('/practice')
     expect(screen.getByRole('heading', { name: 'Chess Workspace' })).toBeInTheDocument()
     expect(screen.getByText('Free Movement')).toBeInTheDocument()
-    expect(screen.getByText(/Free movement board: moves are not graded/)).toBeInTheDocument()
+    expect(screen.getByText(/Free play · not graded/)).toBeInTheDocument()
     expect(screen.getByTestId('chess-board')).toBeInTheDocument()
   })
 

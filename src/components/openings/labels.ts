@@ -34,6 +34,24 @@ export const ENDPOINT_LABELS: Readonly<Record<EndpointKind, string>> = {
   'theory-limit': 'End of covered theory',
 }
 
+export const LINE_KIND_EMOJI: Readonly<Record<LineKind, string>> = {
+  principal: '⭐',
+  alternative: '🔀',
+  'opponent-branch': '♟️',
+  trap: '🪤',
+}
+
+export const ENDPOINT_EMOJI: Readonly<Record<EndpointKind, string>> = {
+  'strategic-goal': '🎯',
+  'tactical-result': '⚡',
+  'outside-repertoire': '🚪',
+  transposition: '🔁',
+  'theory-limit': '🏁',
+}
+
+/** Number of filled dots (1-3) for a difficulty level. */
+export const DIFFICULTY_LEVEL: Readonly<Record<Difficulty, number>> = { beginner: 1, intermediate: 2, advanced: 3 }
+
 export const DIFFICULTY_LABELS: Readonly<Record<Difficulty, string>> = {
   beginner: 'Beginner',
   intermediate: 'Intermediate',

@@ -44,12 +44,12 @@ export const italianGame: OpeningDefinition = {
     'Against passive replies (3...Be7, 3...d6), take the center at once with d4',
   ],
   categories: [
-    { id: 'fundamentals', name: 'Fundamentals', description: 'How the Italian Game arises and the early deviations on moves 2 and 3.' },
-    { id: 'positional', name: 'Positional systems', description: 'Quiet set-ups with d3 that keep the tension and build up slowly.' },
-    { id: 'classical', name: 'Classical center', description: 'Giuoco Piano lines where White builds the c3-d4 center.' },
-    { id: 'aggressive', name: 'Aggressive lines', description: 'Direct attacks on f7, starting with 4.Ng5 against the Two Knights.' },
-    { id: 'gambits', name: 'Gambits', description: 'Lines where White gives material for development and attack.' },
-    { id: 'alternative-defenses', name: 'Other Black replies', description: 'Less common third moves for Black and how to meet them.' },
+    { id: 'fundamentals', emoji: '📘', tone: 'sky', name: 'Fundamentals', description: 'How the Italian Game arises and the early deviations on moves 2 and 3.' },
+    { id: 'positional', emoji: '🧱', tone: 'green', name: 'Positional systems', description: 'Quiet set-ups with d3 that keep the tension and build up slowly.' },
+    { id: 'classical', emoji: '🏛️', tone: 'amber', name: 'Classical center', description: 'Giuoco Piano lines where White builds the c3-d4 center.' },
+    { id: 'aggressive', emoji: '⚔️', tone: 'red', name: 'Aggressive lines', description: 'Direct attacks on f7, starting with 4.Ng5 against the Two Knights.' },
+    { id: 'gambits', emoji: '💥', tone: 'orange', name: 'Gambits', description: 'Lines where White gives material for development and attack.' },
+    { id: 'alternative-defenses', emoji: '🧭', tone: 'violet', name: 'Other Black replies', description: 'Less common third moves for Black and how to meet them.' },
   ],
   sources: [
     {

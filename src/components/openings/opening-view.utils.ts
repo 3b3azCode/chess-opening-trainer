@@ -22,3 +22,19 @@ export function recognitionInputOf(snapshot: GameSnapshot): { fens: string[]; mo
   const shown = snapshot.moves.slice(0, snapshot.cursor)
   return { fens: [snapshot.startFen, ...shown.map((move) => move.fenAfter)], moves: shown.map((move) => move.uci) }
 }
+
+/** The moves that define a variation, counted from the opening root ("3...Bc5 4.c3 Nf6 5.d3"). */
+export function definingMoves(repertoire: RepertoireService, variationId: string): string {
+  const variation = repertoire.getVariation(variationId)
+  // A line that enters through the canonical start (alternative starts use other move orders).
+  const line = repertoire
+    .getLines(variationId, { includeDescendants: true })
+    .find((candidate) => candidate.plies[variation?.startPly ? variation.startPly - 1 : 0]?.toKey === variation?.startKey || variation?.startPly === 0)
+  if (variation === null || line === undefined) return ''
+  const rootPly = repertoire.getRootNode().ply
+  const from = variation.startPly <= rootPly ? 0 : rootPly
+  const plies = line.plies.slice(from, Math.max(variation.startPly, rootPly))
+  return plies
+    .map((ply, index) => (ply.color === 'w' || index === 0 ? ply.label : ply.san))
+    .join(' ')
+}

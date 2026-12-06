@@ -67,10 +67,16 @@ export interface SourceReference {
   readonly usage: string
 }
 
+/** Accent used by the UI for a category (cards, badges, icons). */
+export type CategoryTone = 'green' | 'sky' | 'amber' | 'red' | 'orange' | 'violet'
+
 export interface OpeningCategory {
   readonly id: string
   readonly name: string
   readonly description: string
+  /** One emoji shown next to the category heading. */
+  readonly emoji: string
+  readonly tone: CategoryTone
 }
 
 /** Arrow "e2e4" or "e2e4:red"; square "f7" or "f7:red". Default color: green. */

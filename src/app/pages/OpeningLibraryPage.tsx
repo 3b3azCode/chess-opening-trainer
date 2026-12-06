@@ -9,13 +9,10 @@ import { getAllRepertoires } from '@/openings/repertoire.registry'
 export function OpeningLibraryPage() {
   const repertoires = getAllRepertoires()
   return (
-    <div className="mx-auto max-w-6xl p-4 sm:p-6 lg:p-8">
+    <div className="mx-auto max-w-6xl animate-fade-up p-4 sm:p-6 lg:p-8">
       <header>
-        <h1 className="text-2xl font-bold">Opening Library</h1>
-        <p className="mt-1 text-sm text-fg-muted">
-          Curated opening repertoires. Every line is validated move by move; names and ECO codes come from the
-          lichess chess-openings dataset.
-        </p>
+        <h1 className="text-2xl font-bold sm:text-3xl"><span aria-hidden="true">📚</span> Opening Library</h1>
+        <p className="mt-1 text-sm text-fg-muted">Pick an opening to explore its variations, plans and traps.</p>
       </header>
       <ul className="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         {repertoires.map((repertoire) => {
@@ -25,7 +22,7 @@ export function OpeningLibraryPage() {
             <li key={opening.id}>
               <Link
                 to={`/openings/${opening.id}`}
-                className="group flex h-full flex-col rounded-md border border-line bg-panel p-4 transition-colors hover:border-accent/60"
+                className="group flex h-full flex-col rounded-lg border border-line bg-panel p-4 transition-all hover:-translate-y-1 hover:border-accent/60 hover:shadow-xl"
               >
                 <div className="mx-auto w-full max-w-64">
                   <BoardPreview
@@ -42,15 +39,15 @@ export function OpeningLibraryPage() {
                       {opening.trainingSide === 'w' ? 'White' : 'Black'} repertoire
                     </p>
                   </div>
-                  <ChevronRight className="mt-1 size-5 shrink-0 text-fg-subtle group-hover:text-accent" aria-hidden="true" />
+                  <ChevronRight className="mt-1 size-5 shrink-0 text-fg-subtle transition-transform group-hover:translate-x-0.5 group-hover:text-accent rtl:rotate-180" aria-hidden="true" />
                 </div>
-                <p className="mt-2 line-clamp-3 text-sm text-fg-muted">{opening.description}</p>
+                <p className="mt-2 line-clamp-2 text-sm text-fg-muted">{opening.description}</p>
                 <dl className="mt-4 grid grid-cols-3 gap-2 text-center text-xs">
                   <Stat label="Variations" value={metrics.variations} />
                   <Stat label="Lines" value={metrics.lines} />
-                  <Stat label="Positions" value={metrics.positions} />
+                  <Stat label="Traps" value={metrics.trapLines} />
                 </dl>
-                <p className="mt-3 text-xs text-fg-subtle">Level: {DIFFICULTY_LABELS[opening.difficulty]} and up</p>
+                <p className="mt-3 text-xs text-fg-subtle">🎓 {DIFFICULTY_LABELS[opening.difficulty]} and up</p>
               </Link>
             </li>
           )
