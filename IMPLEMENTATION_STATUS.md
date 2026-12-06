@@ -89,7 +89,8 @@ Helper added in 2.2: `findKingSquare(fen, color)` (FEN parsing, used for the che
 
 - `PieceTheme {id, displayName, assetBasePath, pieces, license}`; `BoardTheme {id, displayName,
   light, dark, selected, lastMove, check, legalMoveDot, legalCaptureRing, annotationColors,
-  squareMarkColors}`. One of each: `modern` pieces, `green` board.
+  squareMarkColors}`. Piece themes: `cburnett` (default) and `modern` (Chessnut, kept registered).
+  Board theme: `green`. See "Piece theme change" below.
 - `pieceAssetUrl(theme, code)` is the only place that builds a piece URL. Board, captured pieces and
   promotion dialog all render through `PieceImage`. Active themes come from
   `src/hooks/useActiveThemes.ts` (Phase 8 plugs the persisted choice in there).
@@ -129,12 +130,25 @@ Helper added in 2.2: `findKingSquare(fen, color)` (FEN parsing, used for the che
 
 | Asset                         | Source                                                    | License                       |
 | ----------------------------- | --------------------------------------------------------- | ----------------------------- |
+| `public/pieces/cburnett/*.svg` | Cburnett by Colin M.L. Burnett, github.com/lichess-org/lila `public/piece/cburnett` @ `5b44d719` | GPLv2+ |
 | `public/pieces/modern/*.svg`  | Chessnut by Alexis Luengas, github.com/LexLuengas/chessnut-pieces @ `2b8eaf14` | Apache License 2.0 |
 
-Files are unmodified. Full license text and attribution: `public/pieces/modern/LICENSE.txt` and
-`THIRD_PARTY_NOTICES.md`. GPL/AGPL and non-commercial (NC) sets were deliberately excluded.
-The license was verified in the source repository (LICENSE.txt + COPYRIGHT.txt) before downloading;
-every SVG was validated (real `<svg>` root, no HTML, no scripts, no external references).
+Files are unmodified. Full license text and attribution: `public/pieces/<theme>/LICENSE.txt` and
+`THIRD_PARTY_NOTICES.md`. Licenses were verified at the source before downloading (Chessnut:
+LICENSE.txt + COPYRIGHT.txt; Cburnett: lila `COPYING.md`, GPLv2+, GPL v2 text from gnu.org).
+Every SVG was validated (real `<svg>` root, no HTML, no scripts, no external references).
+
+### Piece theme change (after Phase 2, user decision, 2026-12-06)
+
+The default piece theme is now **Cburnett** (the Lichess default set). This user decision overrides
+the earlier amendment that excluded classic-style and GPL sets. Chessnut stays registered as
+`modern`. Source: lila `public/piece/cburnett` at commit `5b44d719ec5913dd62aa965f4b8d21e60a00c2c1`,
+files already named `wK.svg` to `bP.svg`, copied byte-for-byte. The user chose the lila copies
+under GPLv2+; the same artwork on Wikimedia Commons is also offered under GFDL, BSD 3-clause and
+CC BY-SA 3.0. GPLv2+ obligations: keep the notice and license text with the files and offer the
+source (the SVGs are their own source). Only the registry changed (`src/themes/pieces/cburnett.ts`,
+`DEFAULT_PIECE_THEME_ID`); board and component code is untouched and still resolves images through
+`pieceAssetUrl()`.
 
 ## Test results (real runs, 2026-12-06)
 
@@ -142,12 +156,12 @@ every SVG was validated (real `<svg>` root, no HTML, no scripts, no external ref
 | ---------------------- | ---------------------------------------------- |
 | `npm run typecheck`    | Passed                                         |
 | `npm run lint`         | Passed, zero warnings                          |
-| `npm test`             | 12 files, 190 tests passed                     |
+| `npm test`             | 12 files, 195 tests passed                     |
 | `npm run build`        | Passed (vite 8.4.1)                            |
 | Playwright e2e         | Not run (deferred to Phase 9, browser not installed) |
 
 Test files: chess.service (39), chess.store (43), position.utils (15), notation.utils (15),
-themes (14), board.mapping (12), PromotionDialog (9), ChessBoard smoke (3), workspace (11),
+themes (19), board.mapping (12), PromotionDialog (9), ChessBoard smoke (3), workspace (11),
 panel (23), App (4), navigation (2).
 
 jsdom limits: drag-and-drop (dnd-kit pointer sensors) and right-drag arrows need real pointer
@@ -158,7 +172,7 @@ browser checklist below. `ChessBoard.test.tsx` is a smoke test only, on purpose.
 
 | Item                                                                     | Result |
 | ------------------------------------------------------------------------ | ------ |
-| Modern pieces render, 32 at start, no broken images                     | OK     |
+| Cburnett pieces render (board, captured pieces, promotion dialog), no broken images, all requests localhost | OK |
 | Click-to-move with legal dots and capture rings                         | OK     |
 | Drag-and-drop capture; dragging the wrong side is blocked               | OK     |
 | Castling both sides by real clicks (`4. O-O ... 6... O-O-O`)            | OK     |

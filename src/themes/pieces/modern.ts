@@ -1,7 +1,7 @@
 import type { PieceTheme } from '../theme.types'
 
 /**
- * Default piece theme: the Chessnut set by Alexis Luengas (Apache 2.0),
+ * Alternative piece theme: the Chessnut set by Alexis Luengas (Apache 2.0),
  * bundled unmodified in public/pieces/modern. See THIRD_PARTY_NOTICES.md.
  */
 export const modernPieceTheme: PieceTheme = {

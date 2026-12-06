@@ -8,6 +8,7 @@
  */
 import type { Color, PieceSymbol } from '@/chess'
 import { greenBoardTheme } from './boards/green'
+import { cburnettPieceTheme } from './pieces/cburnett'
 import { modernPieceTheme } from './pieces/modern'
 import type {
   BoardTheme,
@@ -19,6 +20,7 @@ import type {
 } from './theme.types'
 
 export const PIECE_THEMES: Readonly<Record<PieceThemeId, PieceTheme>> = {
+  cburnett: cburnettPieceTheme,
   modern: modernPieceTheme,
 }
 
@@ -26,7 +28,7 @@ export const BOARD_THEMES: Readonly<Record<BoardThemeId, BoardTheme>> = {
   green: greenBoardTheme,
 }
 
-export const DEFAULT_PIECE_THEME_ID: PieceThemeId = 'modern'
+export const DEFAULT_PIECE_THEME_ID: PieceThemeId = 'cburnett'
 export const DEFAULT_BOARD_THEME_ID: BoardThemeId = 'green'
 
 export const PIECE_CODES: readonly PieceCode[] = [

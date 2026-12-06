@@ -9,11 +9,11 @@ import { ChessBoard } from '@/components/board/ChessBoard'
 import { createChessStore } from '@/stores/chess.store'
 
 describe('ChessBoard (smoke)', () => {
-  it('renders the 32 starting pieces from the modern piece theme', () => {
+  it('renders the 32 starting pieces from the default (cburnett) piece theme', () => {
     render(<ChessBoard store={createChessStore()} />)
     const images = screen.getAllByRole('img')
     expect(images).toHaveLength(32)
-    expect(images.every((img) => img.getAttribute('src')?.startsWith('/pieces/modern/'))).toBe(true)
+    expect(images.every((img) => img.getAttribute('src')?.startsWith('/pieces/cburnett/'))).toBe(true)
     expect(screen.getAllByAltText('White pawn')).toHaveLength(8)
   })
 

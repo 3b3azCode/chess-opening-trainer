@@ -18,7 +18,7 @@ import {
   resolveSquareHighlights,
 } from '@/themes'
 
-const svgFiles = import.meta.glob<string>('/public/pieces/modern/*.svg', {
+const svgFiles = import.meta.glob<string>('/public/pieces/*/*.svg', {
   query: '?raw',
   import: 'default',
   eager: true,
@@ -32,41 +32,57 @@ function cssToken(name: string): string | undefined {
 }
 
 describe('piece themes', () => {
-  it('the default piece theme is registered', () => {
-    expect(getPieceTheme().id).toBe(DEFAULT_PIECE_THEME_ID)
-    expect(Object.keys(PIECE_THEMES)).toEqual(['modern'])
-  })
-
-  it('maps all 12 pieces to distinct files', () => {
-    const theme = getPieceTheme()
-    expect(PIECE_CODES).toHaveLength(12)
-    const files = PIECE_CODES.map((code) => theme.pieces[code])
-    expect(new Set(files).size).toBe(12)
+  it('cburnett is the default piece theme and modern stays registered', () => {
+    expect(DEFAULT_PIECE_THEME_ID).toBe('cburnett')
+    expect(getPieceTheme().id).toBe('cburnett')
+    expect(Object.keys(PIECE_THEMES)).toEqual(['cburnett', 'modern'])
+    expect(getPieceTheme('modern').id).toBe('modern')
   })
 
   it('resolves asset URLs through the theme base path', () => {
-    expect(pieceAssetUrl(getPieceTheme(), 'wK')).toBe('/pieces/modern/wK.svg')
-    expect(pieceAssetUrl(getPieceTheme(), 'bN')).toBe('/pieces/modern/bN.svg')
+    expect(pieceAssetUrl(getPieceTheme(), 'wK')).toBe('/pieces/cburnett/wK.svg')
+    expect(pieceAssetUrl(getPieceTheme(), 'bN')).toBe('/pieces/cburnett/bN.svg')
+    expect(pieceAssetUrl(getPieceTheme('modern'), 'bN')).toBe('/pieces/modern/bN.svg')
   })
 
-  it('has complete license attribution', () => {
-    const { license } = getPieceTheme()
-    expect(license.name).toBe('Apache License 2.0')
-    expect(license.author.length).toBeGreaterThan(0)
-    expect(license.copyright.length).toBeGreaterThan(0)
-    expect(license.sourceUrl).toMatch(/^https:\/\//)
-    expect(license.licenseFile).toBe('pieces/modern/LICENSE.txt')
+  it('records the expected licenses', () => {
+    expect(getPieceTheme('cburnett').license.name).toBe('GNU General Public License v2.0 or later')
+    expect(getPieceTheme('cburnett').license.licenseFile).toBe('pieces/cburnett/LICENSE.txt')
+    expect(getPieceTheme('modern').license.name).toBe('Apache License 2.0')
+    expect(getPieceTheme('modern').license.licenseFile).toBe('pieces/modern/LICENSE.txt')
   })
 
-  it('every mapped asset exists locally and is a real SVG (not an HTML page)', () => {
-    const theme = getPieceTheme()
-    for (const code of PIECE_CODES) {
-      const content = svgFiles[`/public/${theme.assetBasePath}/${theme.pieces[code]}`]
-      expect(content, code).toBeDefined()
-      expect(content).toMatch(/^\s*(<\?xml[^>]*>\s*)?(<!--[\s\S]*?-->\s*)?(<!DOCTYPE svg[^>]*>\s*)?<svg[\s>]/)
-      expect(content).toContain('</svg>')
-      expect(content).not.toMatch(/<html|<script/i)
+  it('has exactly 12 SVG files per theme folder', () => {
+    for (const theme of Object.values(PIECE_THEMES)) {
+      const files = Object.keys(svgFiles).filter((path) => path.startsWith(`/public/${theme.assetBasePath}/`))
+      expect(files, theme.id).toHaveLength(12)
     }
+  })
+
+  describe.each(Object.values(PIECE_THEMES))('$id theme', (theme) => {
+    it('maps all 12 pieces to distinct files', () => {
+      expect(PIECE_CODES).toHaveLength(12)
+      const files = PIECE_CODES.map((code) => theme.pieces[code])
+      expect(new Set(files).size).toBe(12)
+    })
+
+    it('has complete license attribution', () => {
+      const { license } = theme
+      expect(license.author.length).toBeGreaterThan(0)
+      expect(license.copyright.length).toBeGreaterThan(0)
+      expect(license.sourceUrl).toMatch(/^https:\/\//)
+      expect(license.licenseFile).toBe(`${theme.assetBasePath}/LICENSE.txt`)
+    })
+
+    it('every mapped asset exists locally and is a real SVG (not an HTML page)', () => {
+      for (const code of PIECE_CODES) {
+        const content = svgFiles[`/public/${theme.assetBasePath}/${theme.pieces[code]}`]
+        expect(content, code).toBeDefined()
+        expect(content).toMatch(/^\s*(<\?xml[^>]*>\s*)?(<!--[\s\S]*?-->\s*)?(<!DOCTYPE svg[^>]*>\s*)?<svg[\s>]/)
+        expect(content).toContain('</svg>')
+        expect(content).not.toMatch(/<html|<script/i)
+      }
+    })
   })
 })
 

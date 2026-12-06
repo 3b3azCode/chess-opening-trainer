@@ -55,8 +55,9 @@ public/pieces    local piece images (see licenses below)
 
 ## Third-party assets
 
-Piece images: Chessnut by Alexis Luengas, Apache License 2.0, unmodified. See
-`THIRD_PARTY_NOTICES.md` and `public/pieces/modern/LICENSE.txt`.
+Piece images: Cburnett by Colin M.L. Burnett (default, GPLv2+, from lichess-org/lila) and Chessnut
+by Alexis Luengas (Apache License 2.0), both unmodified. See
+`THIRD_PARTY_NOTICES.md` and `public/pieces/<theme>/LICENSE.txt`.
 
 (Engine configuration, adding openings and troubleshooting sections will be completed in later
 phases.)

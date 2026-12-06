@@ -33,10 +33,10 @@ describe('CapturedPieces', () => {
     )
     const sources = [...container.querySelectorAll('img')].map((img) => img.getAttribute('src'))
     expect(sources).toEqual([
-      '/pieces/modern/bP.svg',
-      '/pieces/modern/bP.svg',
-      '/pieces/modern/bN.svg',
-      '/pieces/modern/bQ.svg',
+      '/pieces/cburnett/bP.svg',
+      '/pieces/cburnett/bP.svg',
+      '/pieces/cburnett/bN.svg',
+      '/pieces/cburnett/bQ.svg',
     ])
     expect(screen.getByLabelText('Captured: 2 pawns, 1 knight, 1 queen')).toBeInTheDocument()
   })

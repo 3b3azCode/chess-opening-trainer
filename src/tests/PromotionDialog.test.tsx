@@ -43,10 +43,10 @@ describe('PromotionDialog', () => {
     )
     const sources = [...container.querySelectorAll('img')].map((img) => img.getAttribute('src'))
     expect(sources).toEqual([
-      '/pieces/modern/bQ.svg',
-      '/pieces/modern/bN.svg',
-      '/pieces/modern/bR.svg',
-      '/pieces/modern/bB.svg',
+      '/pieces/cburnett/bQ.svg',
+      '/pieces/cburnett/bN.svg',
+      '/pieces/cburnett/bR.svg',
+      '/pieces/cburnett/bB.svg',
     ])
   })
 

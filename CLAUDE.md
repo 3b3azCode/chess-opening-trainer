@@ -169,7 +169,7 @@ Do not re-verify 2.1 unless something breaks.
 ### Phase 2 completion (2.2 to 2.6): DONE
 
 All batches below are implemented and committed batch by batch on `master` (2.6 pending my
-approval). Final run: typecheck and lint passed, 12 test files / 190 tests passed, build passed,
+approval). Final run: typecheck and lint passed, 12 test files / 190 tests passed (195 after the Cburnett change), build passed,
 manual browser checklist passed, all network requests local. Key deviations from the original
 batch notes: react-chessboard's internal arrow drawing is disabled and right-drag arrows are
 store-owned; the sidebar is icon-only below 1024px. See IMPLEMENTATION_STATUS.md before Phase 3.
@@ -206,6 +206,10 @@ store-owned; the sidebar is icon-only below 1024px. See IMPLEMENTATION_STATUS.md
   I agree otherwise.
 
 ## 6. Amendment: modern pieces and theme architecture (overrides the earlier piece requirements)
+
+UPDATE 2026-12-06 (my decision, overrides the piece-style rules below): the default piece theme is
+now Cburnett (Lichess default), from lichess-org/lila public/piece/cburnett under GPLv2+, in
+public/pieces/cburnett. Chessnut stays registered as "modern". Still: nothing from Chess.com.
 
 - Do NOT use Cburnett-style classic pieces, Unicode symbols or emoji pieces.
 - Default piece style: modern, clean, Neo/Space-inspired (smooth geometric silhouettes, strong piece
