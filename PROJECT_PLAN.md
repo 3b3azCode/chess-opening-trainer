@@ -28,6 +28,9 @@ Lucide React · Vitest · Playwright · React Router.
 | 12  | Theme registry in `src/themes`; all piece images resolve through it              | One active piece theme everywhere; Phase 8 adds selection                        |
 | 13  | Board annotations are store-owned and tagged with an owner (user / hint / engine) | Future hint and engine arrows coexist with user drawings                         |
 | 14  | Board size computed in JS from the stage (ResizeObserver)                         | Square, large board without page scroll on wide screens                          |
+| 15  | Full Stockfish 19 (stockfish.js 19.0.1) copied from npm by a hash-checked script  | Reproducible and local, no binaries in git; never Lite or ASM                    |
+| 16  | Engine worker started from a same-origin Blob URL                                 | Nested pthread workers from network URLs fail in some Chromium shells            |
+| 17  | Engine store follows the chess store; its arrows use owner "engine"              | Displayed position only, stale results dropped, user drawings untouched          |
 
 ## Folder architecture
 
@@ -36,7 +39,7 @@ src/
   app/            App shell, routes, navigation, pages
   components/     board, workspace, layout, training, analysis, openings, progress, settings, ui
   features/       learn, practice, analysis, progress (feature-level hooks/logic)
-  engine/         engine.service.ts, engine.worker.ts, uci.parser.ts, engine.types.ts
+  engine/         engine.service.ts, engine.transport.ts, uci.parser.ts, score.ts, engine.types.ts
   chess/          chess.service.ts, position.utils.ts, notation.utils.ts
   openings/       repertoire services/types, matcher, data/italian-game/
   training/       training state machine, move validator, opponent strategy, mastery, repetition
@@ -49,8 +52,8 @@ e2e/              Playwright tests
 ## Phases
 
 1. Foundation, design system, shell (done)
-2. Layout and functional chessboard (done, awaiting sign-off)
-3. Full-strength Stockfish integration
+2. Layout and functional chessboard (done)
+3. Full-strength Stockfish integration (done, awaiting sign-off)
 4. Italian Game repertoire and opening library
 5. Learn and Practice modes
 6. Analysis mode

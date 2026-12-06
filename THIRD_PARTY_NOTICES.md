@@ -30,3 +30,22 @@ This project bundles the following third-party assets. Each is served locally
   (revision `2b8eaf14a31edad7e9deb53b1473e1d4857868a9`)
 - License: Apache License 2.0. Full text: `public/pieces/modern/LICENSE.txt`
 - Modifications: none (files are included as published)
+
+## Stockfish 19 (chess engine)
+
+- Used as: the analysis engine, `public/engine/stockfish/` (copied from the npm package at
+  install/dev/build time by `scripts/prepare-engine.mjs`; not committed to this repository)
+- Engine: Stockfish 19 by the Stockfish developers (see the AUTHORS file upstream),
+  https://github.com/official-stockfish/Stockfish, commit
+  `edb0d9db6731067ec50ce619ff372b463bc4dd5d`. NNUE network `nn-1a298aa575a0.nnue`, embedded in the
+  WASM files.
+- WASM build: stockfish.js 19.0.1 by Nathan Rugg, https://github.com/nmrugg/stockfish.js
+  (npm package `stockfish@19.0.1`). Files used unmodified: `stockfish-19.js`, `stockfish-19.wasm`,
+  `stockfish-19-single.js`, `stockfish-19-single.wasm` (SHA-256 values in
+  `scripts/prepare-engine.mjs`).
+- License: GNU General Public License v3 (the engine; the npm package is GPL-3.0 because it
+  contains the engine, and its non-engine code is MIT). Full text: `Copying.txt`, shipped next to
+  the binaries (`public/engine/stockfish/Copying.txt`, and `dist/engine/stockfish/Copying.txt` in
+  builds).
+- Source code: the corresponding source is available from the two repositories above (Stockfish
+  commit listed above; stockfish.js release v19.0.1).

@@ -1,6 +1,6 @@
 # Implementation Status
 
-_Last updated: 2026-12-06, end of Phase 2 (Batch 2.6), awaiting user confirmation._
+_Last updated: 2026-12-06, end of Phase 3 (Stockfish integration), awaiting user confirmation._
 
 ## Working agreement
 
@@ -16,8 +16,8 @@ _Last updated: 2026-12-06, end of Phase 2 (Batch 2.6), awaiting user confirmatio
 | Phase | Scope                                  | Status                                     |
 | ----- | -------------------------------------- | ------------------------------------------ |
 | 1     | Foundation, design system, shell, docs | Done, verified                             |
-| 2     | Layout + functional chessboard         | Done (2.1 to 2.6), awaiting user sign-off  |
-| 3     | Stockfish integration                  | Not started (prerequisites listed below)   |
+| 2     | Layout + functional chessboard         | Done (2.1 to 2.6)                          |
+| 3     | Stockfish integration                  | Done, awaiting user sign-off               |
 | 4     | Italian Game repertoire + library      | Not started                                |
 | 5     | Learn + Practice                       | Not started                                |
 | 6     | Analysis                               | Not started                                |
@@ -26,7 +26,8 @@ _Last updated: 2026-12-06, end of Phase 2 (Batch 2.6), awaiting user confirmatio
 | 9     | Testing, performance, polish           | Not started                                |
 
 Git history (branch `master`): `9e0c461` Phase 1 + 2.1 + 2.2, `5150b14` 2.3, `fd635f8` 2.4,
-`03af9b5` 2.5. Batch 2.6 is uncommitted until the user approves.
+`03af9b5` 2.5, `1a86899` 2.6, `9008770` Cburnett pieces, `d5c3aef` engine core,
+`947451a` workspace engine integration, then the Phase 3 docs commit.
 
 ## Phase 2 summary
 
@@ -191,6 +192,129 @@ browser checklist below. `ChessBoard.test.tsx` is a smoke test only, on purpose.
 | Network: all 71 requests to localhost:5173, no external requests         | OK     |
 | `crossOriginIsolated` and SharedArrayBuffer still available              | OK     |
 
+## Phase 3: Stockfish integration (2026-12-06)
+
+### Engine distribution (verified)
+
+- npm package `stockfish@19.0.1` (stockfish.js by Nathan Rugg, a WASM build of official Stockfish 19,
+  upstream commit `edb0d9db6731067ec50ce619ff372b463bc4dd5d`). Only the **Full** flavors are used:
+  `stockfish-19.js/.wasm` (multi-threaded) and `stockfish-19-single.js/.wasm` (single-threaded,
+  same network). The Lite flavors (smaller, weaker network) and the ASM-JS build are never used.
+- Evidence of full strength, from the running engine: `id name Stockfish 19 WASM Multithreaded`,
+  `EvalFile` default `nn-1a298aa575a0.nnue` (the full Stockfish 19 network), Threads max 32, MultiPV
+  max 256. The network is embedded in the WASM: the browser fetches only the `.js` and `.wasm` files.
+  `UCI_LimitStrength false`, `Skill Level 20` and `Ponder false` are set explicitly at startup.
+- Asset sizes: `stockfish-19.wasm` 99,076,105 bytes, `stockfish-19-single.wasm` 99,169,054 bytes,
+  scripts 33,326 / 28,130 bytes, `Copying.txt` (GPLv3) 35,821 bytes.
+- `scripts/prepare-engine.mjs` copies these files from `node_modules/stockfish/bin` to
+  `public/engine/stockfish/` and checks SHA-256 against fixed values (fails on mismatch or on a
+  package version other than 19.0.1). It runs from `postinstall`, `predev`, `prebuild` and
+  `prepreview`, or by hand with `npm run engine:prepare` (`-- --force` to recopy). The folder is
+  gitignored: engine binaries are never committed.
+
+### Architecture
+
+```
+React components ──► engine.store (Zustand) ──► EngineService ──► EngineTransport ──► Worker (stockfish.js)
+                          ▲  follows chess.store snapshot       (framework-free)     (Blob-URL classic worker)
+```
+
+- `src/engine/uci.parser.ts`: strict UCI line parser (id, option, uciok, readyok, info incl. bounds,
+  mate, MultiPV, PV; info string; bestmove incl. `(none)`).
+- `src/engine/engine.transport.ts`: the only code that knows how stockfish.js loads. It fetches the
+  script, rejects HTML (SPA fallback), checks the WASM with a HEAD request (must be
+  `application/wasm`; a missing WASM otherwise makes the worker hang silently), then starts the
+  worker from a same-origin **Blob URL** with the WASM URL in the hash. Reason: the embedded Chromium
+  used for verification refuses nested pthread workers started from a network URL, while nested
+  Blob-URL workers work. The script bytes are unmodified.
+- `src/engine/engine.service.ts`: lifecycle `uci → uciok → setoption (Threads on MT, Hash, MultiPV,
+  strength options) → isready → ready`. Lazy, idempotent `init()`, build fallback MT → ST with a
+  visible reason, timeouts (handshake 90 s, ready 20 s, stop 4 s, search 180 s), `retry()`,
+  `dispose()`. One running search plus one pending request (latest wins): a new request sends `stop`
+  once and waits for that search's `bestmove` before sending the next `position`/`go`; infos after
+  `stop` are ignored. Options and `ucinewgame` change only between searches, behind an `isready`
+  barrier. A stop timeout or a crash replaces the worker; output of dead workers is ignored.
+- MultiPV aggregation: a depth is published only when lines 1..min(MultiPV, legal moves) all
+  arrived; bound scores are skipped; PVs are converted to SAN on a temporary board
+  (`uciLineToSan`); emission is throttled (150 ms).
+- `src/engine/score.ts`: UCI scores are side-to-move; everything shown is converted to White's
+  perspective (`toWhiteScore`). Mate scores keep moves + winner. Bar fill
+  `0.5 + 0.45·tanh(cp/400)` is a bounded visual mapping, not a win probability; mate fills fully.
+- `src/stores/engine.store.ts`: off by default; the service (one worker for the session) starts on
+  the first "Enable analysis". It follows the chess store: on every displayed-position change the old
+  evaluation and engine arrow are cleared at once, the search is cancelled, and after a 150 ms
+  debounce the **displayed** position is analyzed as `startFen + history prefix` (history browsing
+  analyzes the historical position). Results are accepted only for the latest search id AND the
+  position on screen. Bounded LRU cache (64 results). Checkmate/stalemate/draws come from the rules
+  (ChessService), never from the engine. The best-move arrow is written under owner `engine`
+  (blue), so user arrows and squares are never touched; disabling or leaving the page removes only it.
+- UI: `EvalBar` (real result only; no fill without one; follows board orientation), `EnginePanel`
+  (status badge, build/threads/hash, single-threaded notice, error with Retry and "the board keeps
+  working", Enable/Disable, Stop, Restart, Standard 16 / Deep 22, best-move arrow toggle, MultiPV
+  candidate lines with SAN, depth and kN/s). Wired into `/practice` only.
+- Config (`src/engine/engine.config.ts`): Threads 2 (capped at half the cores and 4), Hash 64 MB,
+  MultiPV 3, depth 16 standard / 22 deep / 30 max. User-facing settings arrive in Phase 8.
+
+### Browser requirements
+
+Multi-threaded mode needs `crossOriginIsolated` (COOP/COEP, configured for dev and preview) and
+SharedArrayBuffer. Without them the single-threaded Full build is used and the panel says so. A
+production host must send the same COOP/COEP headers and serve `.wasm` as `application/wasm`.
+
+### Licensing
+
+Stockfish is GPLv3. `Copying.txt` is copied next to the binaries and lands in `dist/engine/stockfish/`.
+See `THIRD_PARTY_NOTICES.md` for source links. Distributing a build of this app means distributing
+GPLv3 binaries: keep the notice and the source references with it.
+
+### Test results (real runs, 2026-12-06)
+
+- `npm run typecheck`: passed. `npm run lint`: passed (no warnings).
+- `npm test`: **17 files, 279 tests passed**. New in Phase 3: `uci.parser.test.ts`,
+  `engine.score.test.ts`, `engine.service.test.ts` (mock transport: handshake, fallback, timeouts,
+  cancellation, stale results, stop timeout, crash/retry, dispose), `engine.store.test.ts` (real
+  service + chess store + mock transport: disabled = no worker, history prefix, White perspective,
+  rapid navigation, cache, checkmate without engine, user arrows untouched, error + retry, StrictMode
+  connect/disconnect), `evalBar.test.tsx` (bar state, orientation, mate, terminal, panel).
+  No unit test loads the WASM.
+- `npm run build`: passed (Vite 8.4.1; JS 451.76 kB, gzip 142.71 kB; engine files copied to `dist`).
+
+### Real browser results (in-app Chromium, 1440×900, 12 cores)
+
+Dev server (`npm run dev`, :5173):
+
+- Start position, depth 16, MultiPV 3: +0.26 (e4 / d4 / Nf3), ~714 kN/s, engine arrow e2→e4.
+- Deep mode: depth 22 in 3.95 s at ~835 kN/s. Re-enabling showed the cached depth-22 result.
+- Threads benchmark (3 s movetime): 1 thread ~390 kN/s (depth 23), 2 threads ~818 kN/s (depth 26).
+- Startup: `uciok` ~0.8 s after the worker starts (WASM cached).
+- Mate in 1 for either side shown as "White/Black mates in 1"; Fool's mate shows "Black has won"
+  with no engine call; stalemate shows a draw; a position with one legal move shows one line.
+- Rapid navigation (12 back, 5 forward): no stale result shown; final analysis matches the board.
+- User arrows/squares survive engine updates; flip moves the bar fill, not the arrow squares.
+- Missing WASM files: error with Retry shown in under 2 s, board stays playable; after restoring the
+  files, Retry recovered on the multi-threaded build (depth 16, +0.30).
+
+Production preview (`npm run build` + `npm run preview`, :4173):
+
+- `crossOriginIsolated` true, `.wasm` served as `application/wasm` with COOP/COEP, multi-threaded
+  build with 2 threads / 64 MB, depth 16 +0.29 (e4 / Nf3 / d4) at ~632 kN/s.
+- First enable with an empty cache took roughly 5–10 s to the first result (99 MB WASM download and
+  compile); later positions are sub-second at depth 16.
+- No console messages; every request went to `http://localhost:4173`.
+
+### Phase 3 limitations
+
+- First load downloads ~99 MB (once per browser cache). No progress percentage is shown (only
+  "Loading").
+- The single-threaded Full build was verified directly on preview (raw worker probe: `id name Stockfish 19 WASM`,
+  same `nn-1a298aa575a0.nnue`, uciok ~4.6 s uncached, depth 12 +0.32 e4), but the automatic
+  MT → ST fallback was exercised in unit tests only (the verification browser is cross-origin
+  isolated).
+- Engine settings (threads, hash, depth) are not user-editable yet (Phase 8).
+- The engine store keeps its worker alive for the session after the first enable.
+- The Blob-URL loader means the engine script is fetched by the page, then run; a strict CSP would
+  need `worker-src blob:`.
+
 ## Known limitations
 
 - Right-drag arrows were verified with synthetic mouse events; the browser tool cannot press the
@@ -207,20 +331,14 @@ browser checklist below. `ChessBoard.test.tsx` is a smoke test only, on purpose.
   is not fully keyboard-operable (pieces cannot be moved by keyboard). Revisit in Phase 9.
 - `docs/SPEC.md` and `docs/PHASE2_SPEC.md` do not exist yet (original prompts not in the repo).
 
-## Phase 3 prerequisites (Stockfish)
+## Phase 4 prerequisites (Italian Game repertoire)
 
-- Not installed. `npm view stockfish` reported 19.0.1 earlier; re-check before installing.
-- Verify before installing: full-strength (not Lite) build, NNUE network files and their size,
-  Web Worker compatibility with Vite 8 (`worker.format: 'es'` is configured), multithreading
-  (needs `crossOriginIsolated`: verified true on dev), GPL obligations (notices + source offer), and
-  whether assets go under `public/engine` (COEP: same-origin only).
-- Integration points already prepared: `EvalBarPlaceholder` (replace with a real bar),
-  `annotations` with owner `'engine'` (best-move arrows via `setAnnotations('engine', ...)`),
-  `snapshot.fen` of the displayed position as the analysis input.
-- Required behavior: `EngineService` (components never touch the Worker), UCI parsing, cancellation,
-  stale-result protection, MultiPV, mate scores, status (Loading/Ready/Analyzing/Error), clear error
-  and retry, no silent fallback, the board keeps working without the engine. Defaults: threads 2,
-  hash 64 MB, MultiPV 3, depth 16 (deep 22, max 30).
+- Repertoire data must come from reputable, licensed sources (for example lichess chess-openings);
+  every line validated with chess.js. No invented names, ECO codes or statistics.
+- Opponent moves come from the repertoire, never from Stockfish. The engine store can analyze any
+  chess store (`connect(store)`), so library previews may reuse it, but engine evaluation must stay
+  separate from repertoire correctness.
+- Engine is optional: every Phase 4 feature must work with analysis off or the engine in error.
 
 ## Installed versions (`npm ls --depth=0`, 2026-12-06)
 
@@ -238,4 +356,5 @@ typescript@6.0.3             vite@8.4.1                   vitest@5.1.2
 zustand@5.1.0
 ```
 
-No dependency was added or changed during Phase 2.
+No dependency was added or changed during Phase 2. Phase 3 added one runtime dependency:
+`stockfish@19.0.1` (engine binaries, copied to `public/engine/stockfish/` by `scripts/prepare-engine.mjs`).
