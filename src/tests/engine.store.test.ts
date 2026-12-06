@@ -13,7 +13,11 @@ import type { MockWorker } from './helpers/mockEngine'
 
 const DEBOUNCE = 50
 
-function setup(options: ConstructorParameters<typeof MockEngine>[0] = {}, builds: EngineBuild[] = [MT_BUILD]) {
+function setup(
+  options: ConstructorParameters<typeof MockEngine>[0] = {},
+  builds: EngineBuild[] = [MT_BUILD],
+  storeOptions: { maxRecoveries?: number; recoveryDelayMs?: number } = {},
+) {
   const mock = new MockEngine({ bestmoveOnStop: 'bestmove e2e4', ...options })
   let services = 0
   const engine = createEngineStore({
@@ -27,6 +31,8 @@ function setup(options: ConstructorParameters<typeof MockEngine>[0] = {}, builds
       })
     },
     debounceMs: DEBOUNCE,
+    maxRecoveries: 0,
+    ...storeOptions,
   })
   const chess = createChessStore()
   return { mock, engine, chess, services: () => services }
@@ -68,22 +74,22 @@ afterEach(() => {
   vi.useRealTimers()
 })
 
-describe('engine store: enabling and position changes', () => {
-  it('is disabled by default and never creates a worker while disabled', async () => {
+describe('engine store: always-on analysis and position changes', () => {
+  it('initializes the engine and analyzes automatically when a workspace connects', async () => {
     const { mock, engine, chess, services } = setup()
     engine.getState().connect(chess)
-    chess.getState().tryMove('e2', 'e4')
     await settle()
-    expect(engine.getState().enabled).toBe(false)
-    expect(services()).toBe(0)
-    expect(mock.workers).toHaveLength(0)
-    expect(engine.getState().analysis).toBeNull()
+    expect(services()).toBe(1)
+    expect(mock.workers).toHaveLength(1)
+    expect(positionsSent(mock.last)).toEqual(['position startpos'])
+    // There is no way to turn the engine off.
+    expect('enable' in engine.getState()).toBe(false)
+    expect('disable' in engine.getState()).toBe(false)
   })
 
-  it('analyzes the displayed position on enable and shows real results with an engine arrow', async () => {
+  it('analyzes the displayed position automatically and shows real results with an engine arrow', async () => {
     const { mock, engine, chess } = setup()
     engine.getState().connect(chess)
-    engine.getState().enable()
     await settle()
     expect(positionsSent(mock.last)).toEqual(['position startpos'])
     expect(mock.last.sent).toContain('go depth 16')
@@ -102,7 +108,6 @@ describe('engine store: enabling and position changes', () => {
     const { mock, engine, chess } = setup()
     engine.getState().connect(chess)
     chess.getState().tryMove('e2', 'e4')
-    engine.getState().enable()
     await settle()
     await answer(mock.last, [['e7e5'], ['c7c5'], ['e7e6']], [-30, -35, -40])
     expect(engine.getState().analysis?.lines[0]?.score).toEqual({ kind: 'cp', cp: 30 })
@@ -114,7 +119,6 @@ describe('engine store: enabling and position changes', () => {
     chess.getState().tryMove('e2', 'e4')
     chess.getState().tryMove('e7', 'e5')
     chess.getState().tryMove('g1', 'f3')
-    engine.getState().enable()
     await settle()
     expect(positionsSent(mock.last).at(-1)).toBe('position startpos moves e2e4 e7e5 g1f3')
     await answer(mock.last, [['b8c6'], ['g8f6'], ['d7d6']], [-30, -40, -50])
@@ -132,7 +136,6 @@ describe('engine store: enabling and position changes', () => {
     engine.getState().connect(chess)
     chess.getState().tryMove('e2', 'e4')
     chess.getState().tryMove('e7', 'e5')
-    engine.getState().enable()
     await settle()
     const worker = mock.last
     expect(positionsSent(worker).at(-1)).toBe('position startpos moves e2e4 e7e5')
@@ -161,7 +164,6 @@ describe('engine store: enabling and position changes', () => {
   it('reuses a cached deep-enough result instead of searching again', async () => {
     const { mock, engine, chess } = setup()
     engine.getState().connect(chess)
-    engine.getState().enable()
     await settle()
     await answer(mock.last, START_PVS)
 
@@ -179,7 +181,6 @@ describe('engine store: enabling and position changes', () => {
   it('does not ask the engine about checkmate: the rules decide the result', async () => {
     const { mock, engine, chess } = setup()
     engine.getState().connect(chess)
-    engine.getState().enable()
     await settle()
     await answer(mock.last, START_PVS)
     const goCount = mock.last.sent.filter((c) => c.startsWith('go ')).length
@@ -201,31 +202,40 @@ describe('engine store: enabling and position changes', () => {
 })
 
 describe('engine store: annotations', () => {
-  it('never touches user arrows, and disabling removes only the engine arrow', async () => {
+  it('never touches user arrows; hiding best moves removes only the engine arrow', async () => {
     const { mock, engine, chess } = setup()
     engine.getState().connect(chess)
     chess.getState().toggleUserArrow('g1', 'f3', 'green')
-    engine.getState().enable()
     await settle()
     await answer(mock.last, START_PVS)
     expect(chess.getState().annotations.map((a) => a.owner).sort()).toEqual(['engine', 'user'])
 
-    engine.getState().disable()
+    engine.getState().setShowBestMoves(false)
     expect(chess.getState().annotations).toEqual([
       { kind: 'arrow', owner: 'user', from: 'g1', to: 'f3', color: 'green' },
     ])
-    expect(engine.getState().analysis).toBeNull()
   })
 
-  it('hides the best-move arrow when the option is turned off', async () => {
+  it('Show Best Moves is presentation only: the engine keeps analyzing and evaluating', async () => {
     const { mock, engine, chess } = setup()
+    engine.getState().setShowBestMoves(false)
     engine.getState().connect(chess)
-    engine.getState().enable()
     await settle()
     await answer(mock.last, START_PVS)
-    engine.getState().setShowBestMoveArrow(false)
+    // Hidden: no arrow, but the evaluation is real and present.
     expect(chess.getState().annotations).toEqual([])
-    engine.getState().setShowBestMoveArrow(true)
+    expect(engine.getState().analysis?.lines[0]?.score).toEqual({ kind: 'cp', cp: 30 })
+
+    // A new position is still analyzed while hidden.
+    chess.getState().tryMove('e2', 'e4')
+    await settle()
+    expect(positionsSent(mock.last).at(-1)).toBe('position startpos moves e2e4')
+    await answer(mock.last, [['e7e5'], ['c7c5'], ['e7e6']], [-30, -35, -40])
+    expect(engine.getState().analysis?.lines[0]?.score).toEqual({ kind: 'cp', cp: 30 })
+    expect(chess.getState().annotations).toEqual([])
+    expect(mock.workers).toHaveLength(1)
+
+    engine.getState().setShowBestMoves(true)
     expect(chess.getState().annotations).toHaveLength(1)
   })
 })
@@ -235,7 +245,6 @@ describe('engine store: failures and lifecycle', () => {
     const failing = [MT_BUILD.id, ST_BUILD.id]
     const { mock, engine, chess } = setup({ failBuilds: failing }, [MT_BUILD, ST_BUILD])
     engine.getState().connect(chess)
-    engine.getState().enable()
     await settle()
     expect(engine.getState().status).toBe('error')
     expect(engine.getState().error?.message).toContain('cannot load')
@@ -251,12 +260,41 @@ describe('engine store: failures and lifecycle', () => {
     expect(positionsSent(mock.last).at(-1)).toBe('position startpos moves e2e4')
   })
 
+  it('recovers automatically a bounded number of times, then waits for Retry', async () => {
+    const failing = [MT_BUILD.id, ST_BUILD.id]
+    const { mock, engine, chess } = setup({ failBuilds: failing }, [MT_BUILD, ST_BUILD], {
+      maxRecoveries: 2,
+      recoveryDelayMs: 100,
+    })
+    engine.getState().connect(chess)
+    await settle()
+    expect(engine.getState().status).toBe('error')
+    expect(engine.getState().recoveryAttempts).toBe(1)
+
+    failing.length = 0
+    await settle(300)
+    expect(engine.getState().status).toBe('analyzing')
+    expect(engine.getState().recoveryAttempts).toBe(0)
+    expect(positionsSent(mock.last).at(-1)).toBe('position startpos')
+  })
+
+  it('stops auto-recovering after the bound and exposes the error for manual Retry', async () => {
+    const { engine, chess } = setup({ failBuilds: [MT_BUILD.id, ST_BUILD.id] }, [MT_BUILD, ST_BUILD], {
+      maxRecoveries: 1,
+      recoveryDelayMs: 50,
+    })
+    engine.getState().connect(chess)
+    await settle(500)
+    expect(engine.getState().status).toBe('error')
+    expect(engine.getState().recoveryAttempts).toBe(1)
+    expect(chess.getState().tryMove('e2', 'e4')).toBeTruthy()
+  })
+
   it('survives StrictMode connect/disconnect/connect with a single worker', async () => {
     const { mock, engine, chess, services } = setup()
     const first = engine.getState().connect(chess)
     first()
     const second = engine.getState().connect(chess)
-    engine.getState().enable()
     await settle()
     expect(services()).toBe(1)
     expect(mock.workers).toHaveLength(1)

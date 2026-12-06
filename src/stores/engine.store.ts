@@ -2,7 +2,7 @@
  * Engine store: bridges EngineService (framework-free) and the chess store for React.
  *
  * - Components never touch the worker or the service: they read this store and call its actions.
- * - The service is created lazily on the first enable() and then kept alive (one worker for the
+ * - Stockfish is ALWAYS ON: the service is created when a workspace connects and then kept alive (one worker for the
  *   whole session; leaving the workspace only cancels searches, so the ~95 MB WASM is not
  *   downloaded again on return).
  * - Every displayed result must match the CURRENT position key and the LATEST search id;
@@ -22,8 +22,11 @@ import {
   engineBuild,
   EngineService,
   planBuilds,
+  ENGINE_PRIORITY,
+  EngineScheduler,
   positionKey,
 } from '@/engine'
+import type { EngineClient } from '@/engine'
 import type {
   AnalysisMode,
   AnalysisResult,
@@ -42,7 +45,6 @@ export type TerminalEvaluation =
   | { readonly kind: 'draw'; readonly reason: string }
 
 export interface EngineStoreState {
-  readonly enabled: boolean
   readonly status: EngineStatus
   readonly build: EngineBuild | null
   readonly engineName: string | null
@@ -56,36 +58,32 @@ export interface EngineStoreState {
   readonly analysis: AnalysisResult | null
   readonly terminal: TerminalEvaluation | null
   /**
-   * Owner that currently holds an exclusive lease on the shared engine service (for example
-   * "training"). While leased, the free-analysis follower sends no searches, so training
-   * move classification and free analysis can never supersede each other's searches.
+   * PRESENTATION setting ("Show Best Moves"): whether best-move arrows, recommended continuations
+   * and candidate lines are shown. It never starts, stops or limits the engine.
    */
-  readonly leasedBy: string | null
-}
-
-export interface EngineLease {
-  readonly service: EngineService
-  /** Ends the lease: cancels the owner's searches. Idempotent. */
-  readonly release: () => void
+  readonly showBestMoves: boolean
+  /** Automatic recovery attempts used since the engine was last ready. */
+  readonly recoveryAttempts: number
 }
 
 export interface EngineStoreActions {
-  enable: () => void
-  disable: () => void
+  /** Makes sure the shared engine exists and is loading/ready (idempotent). */
+  ensure: () => void
   /** Stops the running search; its result stays on screen. */
   stop: () => void
   /** Analyzes the current position again from scratch (ignores the cache). */
   restart: () => void
   setMode: (mode: AnalysisMode) => void
-  setShowBestMoveArrow: (show: boolean) => void
+  setShowBestMoves: (show: boolean) => void
   retry: () => void
   /** Starts following a chess store. Returns the disconnect function. */
   connect: (chess: StoreApi<ChessStore>) => () => void
   /**
-   * Exclusive use of the shared engine service (one worker for the whole app). Free analysis is
-   * paused (searches cancelled) until the lease is released. A new lease replaces an older one.
+   * A client of the shared engine scheduler (one worker for the whole app). Classification uses
+   * ENGINE_PRIORITY.classify, full-game review ENGINE_PRIORITY.review. Clients never overlap
+   * searches; call dispose() when done.
    */
-  lease: (owner: string) => EngineLease
+  client: (name: string, priority: number) => EngineClient
 }
 
 export type EngineStore = EngineStoreState & EngineStoreActions
@@ -95,6 +93,9 @@ export interface EngineStoreDeps {
   /** Debounce before analyzing a new position (ms). */
   readonly debounceMs?: number
   readonly cacheSize?: number
+  /** Automatic restarts after a worker failure before only Retry remains (default 2). */
+  readonly maxRecoveries?: number
+  readonly recoveryDelayMs?: number
 }
 
 export function defaultEngineService(config: EngineConfig = DEFAULT_ENGINE_CONFIG): EngineService {
@@ -146,9 +147,14 @@ function bestArrow(result: AnalysisResult | null): { from: Square; to: Square } 
 export function createEngineStore(deps: EngineStoreDeps): StoreApi<EngineStore> {
   const debounceMs = deps.debounceMs ?? 150
   const cacheSize = deps.cacheSize ?? 64
+  const maxRecoveries = deps.maxRecoveries ?? 2
+  const recoveryDelayMs = deps.recoveryDelayMs ?? 1500
 
   return createStore<EngineStore>()((set, get) => {
     let service: EngineService | null = null
+    let scheduler: EngineScheduler | null = null
+    let live: EngineClient | null = null
+    let recoveryTimer: ReturnType<typeof setTimeout> | null = null
     let chess: StoreApi<ChessStore> | null = null
     let unsubscribeChess: (() => void) | null = null
     let debounceTimer: ReturnType<typeof setTimeout> | null = null
@@ -175,8 +181,8 @@ export function createEngineStore(deps: EngineStoreDeps): StoreApi<EngineStore> 
 
     const syncArrow = (): void => {
       if (chess === null) return
-      const { enabled, config, analysis } = get()
-      const arrow = enabled && config.showBestMoveArrow ? bestArrow(analysis) : null
+      const { showBestMoves, analysis } = get()
+      const arrow = showBestMoves ? bestArrow(analysis) : null
       const current = chess.getState().annotations.filter((a) => a.owner === 'engine')
       const same =
         arrow === null
@@ -192,15 +198,34 @@ export function createEngineStore(deps: EngineStoreDeps): StoreApi<EngineStore> 
       )
     }
 
+    const scheduleRecovery = (): void => {
+      if (recoveryTimer !== null || service === null) return
+      if (get().recoveryAttempts >= maxRecoveries) return
+      set((state) => ({ recoveryAttempts: state.recoveryAttempts + 1 }))
+      recoveryTimer = setTimeout(() => {
+        recoveryTimer = null
+        void service
+          ?.retry()
+          .then(() => requestAnalysis())
+          .catch(() => undefined)
+      }, recoveryDelayMs * get().recoveryAttempts)
+    }
+
     const ensureService = (): EngineService => {
       if (service !== null) return service
       const created = deps.createService()
-      created.subscribe((event) => {
-        if (event.type === 'state') {
-          const { status, build, identity, applied, error, fallbackReason } = event.state
-          set({ status, build, engineName: identity?.name ?? null, applied, error, fallbackReason })
-          return
-        }
+      service = created
+      scheduler = new EngineScheduler(created)
+      live = scheduler.client('live', ENGINE_PRIORITY.live)
+      scheduler.engine.subscribe((event) => {
+        if (event.type !== 'state') return
+        const { status, build, identity, applied, error, fallbackReason } = event.state
+        set({ status, build, engineName: identity?.name ?? null, applied, error, fallbackReason })
+        if (status === 'ready') set({ recoveryAttempts: 0 })
+        if (status === 'error') scheduleRecovery()
+      })
+      live.subscribe((event) => {
+        if (event.type !== 'analysis') return
         const { result } = event
         // Stale protection: only the latest search for the position on screen may be shown.
         if (result.searchId !== latestSearchId || result.positionKey !== get().positionKey) return
@@ -208,18 +233,15 @@ export function createEngineStore(deps: EngineStoreDeps): StoreApi<EngineStore> 
         set({ analysis: result })
         syncArrow()
       })
-      service = created
-      const state = created.getState()
-      set({ status: state.status })
+      set({ status: created.getState().status })
       return created
     }
 
-    let leaseToken = 0
-
     const requestAnalysis = (options: { force?: boolean } = {}): void => {
       const snapshot = lastSnapshot
-      if (!get().enabled || snapshot === null || get().leasedBy !== null) return
-      const engine = ensureService()
+      if (snapshot === null) return
+      ensureService()
+      const engine = live as EngineClient
       const terminal = terminalOf(snapshot)
       if (terminal !== null) {
         engine.cancel()
@@ -259,8 +281,7 @@ export function createEngineStore(deps: EngineStoreDeps): StoreApi<EngineStore> 
         latestSearchId = -1
         syncArrow()
       }
-      if (!get().enabled || get().leasedBy !== null) return
-      service?.cancel()
+      live?.cancel()
       if (debounceTimer !== null) clearTimeout(debounceTimer)
       debounceTimer = setTimeout(() => {
         debounceTimer = null
@@ -269,7 +290,6 @@ export function createEngineStore(deps: EngineStoreDeps): StoreApi<EngineStore> 
     }
 
     return {
-      enabled: false,
       status: 'idle',
       build: null,
       engineName: null,
@@ -280,28 +300,16 @@ export function createEngineStore(deps: EngineStoreDeps): StoreApi<EngineStore> 
       positionKey: null,
       analysis: null,
       terminal: null,
-      leasedBy: null,
+      showBestMoves: true,
+      recoveryAttempts: 0,
 
-      enable: () => {
-        if (get().enabled) return
-        set({ enabled: true })
+      ensure: () => {
         ensureService()
-        requestAnalysis()
-      },
-      disable: () => {
-        if (!get().enabled) return
-        if (debounceTimer !== null) clearTimeout(debounceTimer)
-        debounceTimer = null
-        latestSearchId = -1
-        service?.cancel()
-        set({ enabled: false, analysis: null })
-        syncArrow()
       },
       stop: () => {
-        service?.stop()
+        live?.stop()
       },
       restart: () => {
-        if (!get().enabled) return
         set({ analysis: null })
         syncArrow()
         requestAnalysis({ force: true })
@@ -311,12 +319,14 @@ export function createEngineStore(deps: EngineStoreDeps): StoreApi<EngineStore> 
         set((state) => ({ config: { ...state.config, mode } }))
         requestAnalysis()
       },
-      setShowBestMoveArrow: (show) => {
-        set((state) => ({ config: { ...state.config, showBestMoveArrow: show } }))
+      setShowBestMoves: (show) => {
+        // Presentation only: the engine keeps running and classifying.
+        set({ showBestMoves: show })
         syncArrow()
       },
       retry: () => {
         const engine = ensureService()
+        set({ recoveryAttempts: 0 })
         void engine
           .retry()
           .then(() => requestAnalysis())
@@ -325,6 +335,7 @@ export function createEngineStore(deps: EngineStoreDeps): StoreApi<EngineStore> 
       connect: (target) => {
         unsubscribeChess?.()
         chess = target
+        ensureService()
         let previous = target.getState().snapshot
         onPositionChange(previous)
         unsubscribeChess = target.subscribe((state) => {
@@ -338,32 +349,15 @@ export function createEngineStore(deps: EngineStoreDeps): StoreApi<EngineStore> 
           if (debounceTimer !== null) clearTimeout(debounceTimer)
           debounceTimer = null
           latestSearchId = -1
-          service?.cancel()
+          live?.cancel()
           // Leave no engine arrow behind on a board we no longer follow.
           target.getState().clearAnnotations('engine')
           if (chess === target) chess = null
         }
       },
-      lease: (owner) => {
-        const engine = ensureService()
-        if (debounceTimer !== null) clearTimeout(debounceTimer)
-        debounceTimer = null
-        latestSearchId = -1
-        engine.cancel()
-        const token = ++leaseToken
-        set({ leasedBy: owner })
-        let released = false
-        return {
-          service: engine,
-          release: () => {
-            if (released) return
-            released = true
-            if (token !== leaseToken) return // replaced by a newer lease
-            engine.cancel()
-            set({ leasedBy: null })
-            requestAnalysis()
-          },
-        }
+      client: (name, priority) => {
+        ensureService()
+        return (scheduler as EngineScheduler).client(name, priority)
       },
     }
   })
@@ -374,7 +368,7 @@ function legalMoveCountOf(snapshot: GameSnapshot): number {
   return snapshot.status.isGameOver ? 0 : countLegalMoves(snapshot.fen)
 }
 
-/** App-wide engine store (one worker per session, created on first enable). */
+/** App-wide engine store (one worker per session, created when the first workspace connects). */
 export const engineStore = createEngineStore({ createService: () => defaultEngineService() })
 
 export function useEngineStore<T>(selector: (state: EngineStore) => T): T {

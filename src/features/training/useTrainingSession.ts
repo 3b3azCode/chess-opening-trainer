@@ -22,7 +22,8 @@ import { saveSessionResult } from '@/storage/session-results'
 import { createChessStore } from '@/stores/chess.store'
 import type { ChessStore } from '@/stores/chess.store'
 import { engineStore } from '@/stores/engine.store'
-import type { EngineLease } from '@/stores/engine.store'
+import { ENGINE_PRIORITY, positionKey } from '@/engine'
+import type { EngineClient } from '@/engine'
 import type { Annotation } from '@/types/annotation.types'
 import { EngineMoveClassifier } from '@/training/engine-classifier'
 import { hintAnnotations } from '@/training/hint.service'
@@ -92,11 +93,11 @@ export function useTrainingController(config: TrainingConfig | null, runKey: num
     const repertoire = getRepertoire(config.openingId)
     if (repertoire === null) return
 
-    let lease: EngineLease | null = null
+    let client: EngineClient | null = null
     let classifier: EngineMoveClassifier | null = null
     if (config.engineFeedback) {
-      lease = engineStore.getState().lease('training')
-      classifier = new EngineMoveClassifier(lease.service)
+      client = engineStore.getState().client('training-classifier', ENGINE_PRIORITY.classify)
+      classifier = new EngineMoveClassifier(client)
     }
     let book: Classifier | null = sharedBook
     let active = true
@@ -133,20 +134,44 @@ export function useTrainingController(config: TrainingConfig | null, runKey: num
       savedSignature = signature
       saved = saveSessionResult(buildSessionResult(state, session.chess.exportPgn())) || saved
     })
+    // Stockfish is always on: follow the session board. "Show Best Moves" is a presentation
+    // setting; it defaults to hidden in Practice modes (guided, drill, review) and never affects the engine itself.
+    const engine = engineStore.getState()
+    engine.setShowBestMoves(config.mode === 'learn')
+    const disconnectEngine = engine.connect(store)
+    // Visible recommendations on a position the trainee still has to answer make it assisted.
+    const checkAssist = (): void => {
+      const e = engineStore.getState()
+      const s = session.getState()
+      if (!e.showBestMoves || e.analysis === null || s.config.mode === 'learn') return
+      if (s.decision === null || e.positionKey !== positionKeyOfSession(session)) return
+      if ((e.analysis.lines[0]?.pvUci[0] ?? e.analysis.bestMove) == null) return
+      session.markAssistedByEngine()
+    }
+    const unsubscribeAssist = engineStore.subscribe(checkAssist)
+    const unsubscribeAssistSession = session.subscribe(checkAssist)
     session.start()
     setController({ session, store, wasSaved: () => saved })
 
     return () => {
       active = false
       unsubscribe()
+      unsubscribeAssist()
+      unsubscribeAssistSession()
+      disconnectEngine()
       session.dispose()
       classifier?.dispose()
-      lease?.release()
+      client?.dispose()
     }
     // runKey restarts the session with the same configuration.
   }, [config, runKey])
 
   return controller
+}
+
+function positionKeyOfSession(session: TrainingSession): string {
+  const snapshot = session.chess.getSnapshot()
+  return positionKey({ startFen: snapshot.startFen, moves: snapshot.moves.slice(0, snapshot.cursor).map((move) => move.uci) })
 }
 
 /** Subscribes a component to the session state. */

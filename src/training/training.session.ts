@@ -270,6 +270,18 @@ export class TrainingSession {
     })
   }
 
+  /**
+   * Called when engine best-move recommendations became visible while the trainee still has to
+   * answer this position. The position then counts as assisted (like a revealed answer), so
+   * recall accuracy stays honest. Idempotent; never changes the board or the phase.
+   */
+  markAssistedByEngine(): void {
+    if (!this.canAct()) return
+    const visit = this.currentVisit()
+    if (visit === null || visit.revealed) return
+    this.patch({ positions: this.updateVisit(visit.visitId, (record) => ({ ...record, revealed: true })) })
+  }
+
   /** Learn: plays the recommended move automatically (demonstration). */
   demonstrate(): void {
     if (!this.canAct() || this.state.config.mode !== 'learn') return

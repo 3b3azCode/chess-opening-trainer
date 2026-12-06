@@ -118,12 +118,8 @@ function EngineEvalBar({
 }) {
   const state = useStore(
     engine,
-    useShallow((s) => ({ enabled: s.enabled, status: s.status, analysis: s.analysis, terminal: s.terminal })),
+    useShallow((s) => ({ status: s.status, analysis: s.analysis, terminal: s.terminal })),
   )
   const barState = evalBarStateOf(state)
-  return barState === null ? (
-    <EvalBarPlaceholder height={height} />
-  ) : (
-    <EvalBar height={height} orientation={orientation} state={barState} />
-  )
+  return <EvalBar height={height} orientation={orientation} state={barState} />
 }

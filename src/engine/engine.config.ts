@@ -21,7 +21,6 @@ export interface EngineConfig {
   /** Analyze automatically after every position change while analysis is enabled. */
   readonly autoAnalyze: boolean
   readonly showEvaluation: boolean
-  readonly showBestMoveArrow: boolean
 }
 
 export const ENGINE_LIMITS = {
@@ -46,7 +45,6 @@ export const DEFAULT_ENGINE_CONFIG: EngineConfig = {
   mode: 'standard',
   autoAnalyze: true,
   showEvaluation: true,
-  showBestMoveArrow: true,
 }
 
 /** Timeouts (ms). Loading includes downloading and compiling a ~95 MB WASM file. */

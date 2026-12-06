@@ -2,6 +2,7 @@ import { ChevronFirst, ChevronLast, ChevronLeft, ChevronRight, Flag, Pause, Play
 import { useStore } from 'zustand'
 import { useShallow } from 'zustand/react/shallow'
 import type { StoreApi } from 'zustand/vanilla'
+import { ShowBestMovesToggle } from '@/components/analysis/ShowBestMovesToggle'
 import { MoveHistory } from '@/components/workspace/MoveHistory'
 import { ControlButton } from '@/components/workspace/WorkspaceControls'
 import { focusedClassification, hidesBestMove, historyBadges } from '@/features/training/trainingView'
@@ -48,6 +49,9 @@ export function TrainingPanel({ session, state, store, repertoire, summaryAction
 
   return (
     <div className="flex min-h-0 flex-1 flex-col lg:overflow-y-auto" role="region" aria-label={m.training.panel.region}>
+      <div className="flex justify-end border-b border-line px-4 py-1.5">
+        <ShowBestMovesToggle />
+      </div>
       <header className="flex items-start gap-2 border-b border-line px-4 py-3">
         <div className="min-w-0 flex-1">
           <h1 className="text-base font-bold">{m.training.modes[config.mode]}</h1>

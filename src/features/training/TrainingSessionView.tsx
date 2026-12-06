@@ -6,6 +6,7 @@ import { TrainingPanel } from '@/components/training/TrainingPanel'
 import { ChessWorkspace } from '@/components/workspace/ChessWorkspace'
 import { useBoardShortcuts } from '@/hooks/useBoardShortcuts'
 import { useI18n } from '@/i18n'
+import { engineStore } from '@/stores/engine.store'
 import { getRepertoire } from '@/openings/repertoire.registry'
 import { sessionReviewItems } from '@/training/session-summary.service'
 import { acceptsPlayerMove } from '@/training/training.state-machine'
@@ -35,8 +36,8 @@ interface TrainingSessionViewProps extends SessionCallbacks {
 
 /**
  * One running training session: board (moves go through the session), classification badge
- * overlay, and the training panel. The evaluation bar stays inactive during training so no
- * engine evaluation leaks the answer.
+ * overlay, and the training panel. Stockfish is always on (evaluation bar, classification);
+ * best-move recommendations are a separate presentation setting, hidden by default in Practice.
  */
 export function TrainingSessionView({ config, runKey, ...callbacks }: TrainingSessionViewProps) {
   const controller = useTrainingController(config, runKey)
@@ -76,6 +77,7 @@ export function TrainingScreen({ controller, callbacks }: { controller: Training
   return (
     <ChessWorkspace
       store={store}
+      engine={engineStore}
       boardInteractive={interactive}
       boardOverlay={
         badge === null ? null : (

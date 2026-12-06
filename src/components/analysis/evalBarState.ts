@@ -1,11 +1,10 @@
 import type { EngineStoreState } from '@/stores/engine.store'
 import type { EvalBarState } from './EvalBar'
 
-/** Maps engine store state to the bar state, or null when analysis is off (inactive bar). */
+/** Maps engine store state to the bar state (the engine is always on). */
 export function evalBarStateOf(
-  state: Pick<EngineStoreState, 'enabled' | 'status' | 'analysis' | 'terminal'>,
-): EvalBarState | null {
-  if (!state.enabled) return null
+  state: Pick<EngineStoreState, 'status' | 'analysis' | 'terminal'>,
+): EvalBarState {
   if (state.terminal !== null) return { kind: 'terminal', terminal: state.terminal }
   if (state.status === 'error' || state.status === 'disposed') return { kind: 'error' }
   const best = state.analysis?.lines[0]

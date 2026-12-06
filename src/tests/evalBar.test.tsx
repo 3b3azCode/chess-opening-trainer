@@ -50,11 +50,7 @@ function fill(): HTMLElement | undefined {
 }
 
 describe('evalBarStateOf', () => {
-  const base = { enabled: true, status: 'ready', analysis: null, terminal: null } as const
-
-  it('is null (inactive placeholder) when analysis is off', () => {
-    expect(evalBarStateOf({ ...base, enabled: false, analysis: result() })).toBeNull()
-  })
+  const base = { status: 'ready', analysis: null, terminal: null } as const
 
   it('distinguishes loading, pending, error and score', () => {
     expect(evalBarStateOf({ ...base, status: 'loading' })).toEqual({ kind: 'loading' })
@@ -126,20 +122,26 @@ describe('EnginePanel', () => {
     return store
   }
 
-  it('starts off with an Enable analysis button', () => {
+  it('has no control that turns the engine off and offers Show Best Moves instead', () => {
     const store = engineWith({})
-    const enable = vi.fn()
-    store.setState({ enable })
+    const setShowBestMoves = vi.fn()
+    store.setState({ setShowBestMoves })
     render(<EnginePanel engine={store} />)
-    expect(screen.getByRole('status', { name: 'Engine status: Off' })).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'Enable analysis' }))
-    expect(enable).toHaveBeenCalledOnce()
+    expect(screen.queryByRole('button', { name: /enable analysis|disable analysis/i })).toBeNull()
     expect(screen.getByRole('button', { name: 'Stop' })).toBeDisabled()
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Show Best Moves' }))
+    expect(setShowBestMoves).toHaveBeenCalledWith(false)
+  })
+
+  it('hides candidate lines but keeps the evaluation status when Show Best Moves is off', () => {
+    const store = engineWith({ status: 'ready', analysis: result(), config: DEFAULT_ENGINE_CONFIG, showBestMoves: false })
+    render(<EnginePanel engine={store} />)
+    expect(screen.queryAllByTestId('candidate-line')).toHaveLength(0)
+    expect(screen.getByText(/Best moves are hidden/)).toBeInTheDocument()
   })
 
   it('shows the build, threads, hash and real candidate lines', () => {
     const store = engineWith({
-      enabled: true,
       status: 'ready',
       build: MT_BUILD,
       engineName: 'Stockfish 19 WASM Multithreaded',
@@ -157,7 +159,6 @@ describe('EnginePanel', () => {
 
   it('shows the single-threaded notice', () => {
     const store = engineWith({
-      enabled: true,
       status: 'ready',
       fallbackReason: 'This page is not cross-origin isolated.',
     })
@@ -167,7 +168,6 @@ describe('EnginePanel', () => {
 
   it('shows engine errors with a working Retry button', () => {
     const store = engineWith({
-      enabled: true,
       status: 'error',
       error: { code: 'LOAD_FAILED', message: 'Engine WASM is missing.' },
       fallbackReason: 'MT failed.',
