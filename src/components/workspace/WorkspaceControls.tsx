@@ -24,7 +24,7 @@ interface ControlButtonProps {
   disabled?: boolean
 }
 
-function ControlButton({ label, shortcut, icon: Icon, onClick, disabled = false }: ControlButtonProps) {
+export function ControlButton({ label, shortcut, icon: Icon, onClick, disabled = false }: ControlButtonProps) {
   return (
     <button
       type="button"

@@ -3,6 +3,7 @@ import { useStore } from 'zustand'
 import { useShallow } from 'zustand/react/shallow'
 import type { StoreApi } from 'zustand/vanilla'
 import { EnginePanel } from '@/components/analysis/EnginePanel'
+import { OpeningInfo } from '@/components/openings/OpeningInfo'
 import type { ChessStore } from '@/stores/chess.store'
 import type { EngineStore } from '@/stores/engine.store'
 import { GameStatus } from './GameStatus'
@@ -31,12 +32,13 @@ export function FreeMovementPanel({ store, engine }: FreeMovementPanelProps) {
         <p className="mt-2 flex gap-1.5 text-xs text-fg-subtle">
           <Info className="mt-px size-3.5 shrink-0" aria-hidden="true" />
           <span>
-            Free movement board preview: moves are not checked against any opening and nothing is recorded.
-            Training modes arrive in Phase 5.
+            Free movement board: moves are not graded and nothing is recorded. The opening is identified for
+            reference only. Training modes arrive in Phase 5.
           </span>
         </p>
       </header>
       <GameStatus snapshot={snapshot} error={lastError} onDismissError={() => store.getState().clearError()} />
+      <OpeningInfo store={store} />
       {engine !== undefined && <EnginePanel engine={engine} />}
       <MoveHistory
         moves={snapshot.moves}

@@ -1,0 +1,114 @@
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { MemoryRouter, Route, Routes } from 'react-router-dom'
+import { describe, expect, it } from 'vitest'
+import { OpeningDetailPage } from '@/app/pages/OpeningDetailPage'
+import { OpeningExplorerPage } from '@/app/pages/OpeningExplorerPage'
+import { OpeningLibraryPage } from '@/app/pages/OpeningLibraryPage'
+import { OpeningInfo } from '@/components/openings/OpeningInfo'
+import { ChessService } from '@/chess'
+import { getRepertoire } from '@/openings/repertoire.registry'
+import { createChessStore } from '@/stores/chess.store'
+
+function renderRoutes(path: string) {
+  return render(
+    <MemoryRouter initialEntries={[path]}>
+      <Routes>
+        <Route path="/openings" element={<OpeningLibraryPage />} />
+        <Route path="/openings/:openingId" element={<OpeningDetailPage />} />
+        <Route path="/openings/:openingId/explore" element={<OpeningExplorerPage />} />
+      </Routes>
+    </MemoryRouter>,
+  )
+}
+
+const repertoire = getRepertoire('italian-game')!
+const metrics = repertoire.coverage()
+
+describe('Opening Library', () => {
+  it('lists the Italian Game with metrics taken from the graph', () => {
+    renderRoutes('/openings')
+    const link = screen.getByRole('link', { name: /Italian Game/ })
+    expect(link).toHaveAttribute('href', '/openings/italian-game')
+    expect(within(link).getByText(String(metrics.lines))).toBeInTheDocument()
+    expect(within(link).getByText(String(metrics.positions))).toBeInTheDocument()
+  })
+})
+
+describe('Opening detail page', () => {
+  it('shows categories, variations, traps and sources', () => {
+    renderRoutes('/openings/italian-game')
+    expect(screen.getByRole('heading', { name: 'Italian Game', level: 1 })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Gambits' })).toBeInTheDocument()
+    expect(screen.getAllByRole('link', { name: /^Evans Gambit/ })[0]).toHaveAttribute(
+      'href',
+      '/openings/italian-game/explore?variation=italian.giuoco-piano.evans',
+    )
+    expect(screen.getByRole('heading', { name: 'Traps and instructive mistakes' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /lichess-org\/chess-openings/ })).toBeInTheDocument()
+  })
+
+  it('redirects unknown openings to the library', () => {
+    renderRoutes('/openings/does-not-exist')
+    expect(screen.getByRole('heading', { name: 'Opening Library' })).toBeInTheDocument()
+  })
+})
+
+describe('Variation explorer', () => {
+  it('loads a line read-only, starting at the variation and showing notes', () => {
+    renderRoutes('/openings/italian-game/explore?variation=italian.two-knights.fried-liver')
+    expect(screen.getByRole('heading', { name: 'Fried Liver Attack', level: 1 })).toBeInTheDocument()
+    expect(screen.getByTestId('chess-board')).toHaveAttribute('data-interactive', 'false')
+    // The Fried Liver starts after 6.Nxf7 (ply 11).
+    const current = screen.getByRole('region', { name: 'Current move' })
+    expect(within(current).getByText('6.Nxf7')).toBeInTheDocument()
+    expect(within(current).getByText(/forking the queen and rook/)).toBeInTheDocument()
+  })
+
+  it('shows the endpoint and the recorded engine check at the end of the line', () => {
+    renderRoutes('/openings/italian-game/explore?variation=italian.two-knights.fried-liver')
+    fireEvent.click(screen.getByRole('button', { name: 'Last move' }))
+    expect(screen.getByTestId('line-endpoint')).toHaveTextContent('Piece for attack')
+    const check = screen.getByTestId('engine-check')
+    expect(check).toHaveTextContent('depth 20')
+    expect(check).toHaveTextContent('Stockfish')
+  })
+
+  it('switches line through a covered continuation', () => {
+    renderRoutes('/openings/italian-game/explore?variation=italian.two-knights.fried-liver')
+    for (let i = 0; i < 5; i += 1) fireEvent.click(screen.getByRole('button', { name: 'Next move' }))
+    const continuations = screen.getByRole('region', { name: 'Continuations covered here' })
+    fireEvent.click(within(continuations).getByRole('button', { name: /^a3/ }))
+    const current = screen.getByRole('region', { name: 'Current move' })
+    expect(within(current).getByText('9.a3')).toBeInTheDocument()
+    expect(within(current).getByText('Mistake')).toBeInTheDocument()
+  })
+})
+
+describe('OpeningInfo (practice board)', () => {
+  it('follows moves, navigation and imports', async () => {
+    const store = createChessStore(new ChessService())
+    render(
+      <MemoryRouter>
+        <OpeningInfo store={store} />
+      </MemoryRouter>,
+    )
+    const info = screen.getByTestId('opening-info')
+    await waitFor(() => expect(info).not.toHaveTextContent('Loading opening names'))
+    expect(info).toHaveTextContent('Can lead to the Italian Game repertoire')
+
+    act(() => {
+      store.getState().loadPgn('1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. Ng5 *')
+    })
+    expect(info).toHaveTextContent('Italian Game: Two Knights Defense, Knight Attack')
+    expect(info).toHaveTextContent('In the Italian Game repertoire: Knight Attack: 4.Ng5')
+
+    act(() => store.getState().goTo(5))
+    expect(info).toHaveTextContent('Italian Game · C50')
+    expect(info).toHaveTextContent('Italian Game Fundamentals')
+
+    act(() => {
+      store.getState().loadPgn('1. d4 d5 *')
+    })
+    expect(info).toHaveTextContent('Not covered by the opening repertoires')
+  })
+})

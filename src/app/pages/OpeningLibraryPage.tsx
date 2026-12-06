@@ -1,0 +1,70 @@
+import { ChevronRight } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { BoardPreview } from '@/components/openings/BoardPreview'
+import { DIFFICULTY_LABELS } from '@/components/openings/labels'
+import { keyToFen } from '@/openings/position-key'
+import { getAllRepertoires } from '@/openings/repertoire.registry'
+
+/** /openings: every curated opening with its real coverage numbers. */
+export function OpeningLibraryPage() {
+  const repertoires = getAllRepertoires()
+  return (
+    <div className="mx-auto max-w-6xl p-4 sm:p-6 lg:p-8">
+      <header>
+        <h1 className="text-2xl font-bold">Opening Library</h1>
+        <p className="mt-1 text-sm text-fg-muted">
+          Curated opening repertoires. Every line is validated move by move; names and ECO codes come from the
+          lichess chess-openings dataset.
+        </p>
+      </header>
+      <ul className="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        {repertoires.map((repertoire) => {
+          const { opening } = repertoire
+          const metrics = repertoire.coverage()
+          return (
+            <li key={opening.id}>
+              <Link
+                to={`/openings/${opening.id}`}
+                className="group flex h-full flex-col rounded-md border border-line bg-panel p-4 transition-colors hover:border-accent/60"
+              >
+                <div className="mx-auto w-full max-w-64">
+                  <BoardPreview
+                    id={`preview-${opening.id}`}
+                    fen={keyToFen(repertoire.graph.rootKey)}
+                    label={`${opening.name} position after ${opening.rootMoves}`}
+                  />
+                </div>
+                <div className="mt-4 flex items-start justify-between gap-2">
+                  <div>
+                    <h2 className="text-lg font-bold group-hover:text-accent">{opening.name}</h2>
+                    <p className="text-xs text-fg-subtle">
+                      {opening.rootMoves} · ECO {opening.eco[0]}–{opening.eco[opening.eco.length - 1]} ·{' '}
+                      {opening.trainingSide === 'w' ? 'White' : 'Black'} repertoire
+                    </p>
+                  </div>
+                  <ChevronRight className="mt-1 size-5 shrink-0 text-fg-subtle group-hover:text-accent" aria-hidden="true" />
+                </div>
+                <p className="mt-2 line-clamp-3 text-sm text-fg-muted">{opening.description}</p>
+                <dl className="mt-4 grid grid-cols-3 gap-2 text-center text-xs">
+                  <Stat label="Variations" value={metrics.variations} />
+                  <Stat label="Lines" value={metrics.lines} />
+                  <Stat label="Positions" value={metrics.positions} />
+                </dl>
+                <p className="mt-3 text-xs text-fg-subtle">Level: {DIFFICULTY_LABELS[opening.difficulty]} and up</p>
+              </Link>
+            </li>
+          )
+        })}
+      </ul>
+    </div>
+  )
+}
+
+function Stat({ label, value }: { label: string; value: number }) {
+  return (
+    <div className="rounded-sm bg-elevated px-2 py-1.5">
+      <dt className="text-fg-subtle">{label}</dt>
+      <dd className="text-base font-bold tabular-nums">{value}</dd>
+    </div>
+  )
+}

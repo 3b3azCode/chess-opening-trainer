@@ -24,6 +24,8 @@ interface ChessWorkspaceProps {
   store?: StoreApi<ChessStore>
   /** Optional engine store: drives the evaluation bar. Without it the bar stays inactive. */
   engine?: StoreApi<EngineStore>
+  /** false: read-only board (navigation and arrows only). Default true. */
+  boardInteractive?: boolean
 }
 
 /**
@@ -34,7 +36,7 @@ interface ChessWorkspaceProps {
  * viewport height without page scrolling. Narrow screens: stacked, board
  * sized to the available width.
  */
-export function ChessWorkspace({ panel, store = chessStore, engine }: ChessWorkspaceProps) {
+export function ChessWorkspace({ panel, store = chessStore, engine, boardInteractive = true }: ChessWorkspaceProps) {
   const pieceTheme = useActivePieceTheme()
   const stageRef = useRef<HTMLDivElement>(null)
   const boardSize = useBoardSize(stageRef, {
@@ -80,7 +82,7 @@ export function ChessWorkspace({ panel, store = chessStore, engine }: ChessWorks
               <EngineEvalBar engine={engine} height={boardSize} orientation={orientation} />
             )}
             <div style={{ width: boardSize, height: boardSize }}>
-              <ChessBoard store={store} />
+              <ChessBoard store={store} interactive={boardInteractive} />
             </div>
           </div>
           <div style={{ paddingLeft: EVAL_BAR_WIDTH + GAP }}>{playerBar(orientation)}</div>

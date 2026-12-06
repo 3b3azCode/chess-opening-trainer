@@ -19,15 +19,20 @@ describe('App shell', () => {
   })
 
   it('renders a section page for a known route', () => {
+    renderAt('/learn')
+    expect(screen.getByRole('heading', { name: 'Learn' })).toBeInTheDocument()
+  })
+
+  it('renders the opening library on the openings route', () => {
     renderAt('/openings')
-    expect(screen.getByRole('heading', { name: 'Openings' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Opening Library' })).toBeInTheDocument()
   })
 
   it('renders the free movement board preview on the practice route', () => {
     renderAt('/practice')
     expect(screen.getByRole('heading', { name: 'Chess Workspace' })).toBeInTheDocument()
     expect(screen.getByText('Free Movement')).toBeInTheDocument()
-    expect(screen.getByText(/Free movement board preview/)).toBeInTheDocument()
+    expect(screen.getByText(/Free movement board: moves are not graded/)).toBeInTheDocument()
     expect(screen.getByTestId('chess-board')).toBeInTheDocument()
   })
 

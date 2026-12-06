@@ -24,6 +24,11 @@ interface ChessBoardProps {
   /** Defaults to the app-wide chess store. Tests pass their own. */
   store?: StoreApi<ChessStore>
   id?: string
+  /**
+   * false: pieces cannot be moved or selected (read-only views such as the opening
+   * explorer). Right-drag arrows still work. Default true.
+   */
+  interactive?: boolean
 }
 
 interface DrawingState {
@@ -40,7 +45,7 @@ interface DrawingState {
  * disabled and right-drag is handled here, so user, hint and engine arrows
  * share one source of truth.
  */
-export function ChessBoard({ store = chessStore, id = 'chess-board' }: ChessBoardProps) {
+export function ChessBoard({ store = chessStore, id = 'chess-board', interactive = true }: ChessBoardProps) {
   const pieceTheme = useActivePieceTheme()
   const boardTheme = useActiveBoardTheme()
   const { snapshot, selectedSquare, legalTargets, pendingPromotion, orientation, annotations, checkSquare } =
@@ -118,6 +123,7 @@ export function ChessBoard({ store = chessStore, id = 'chess-board' }: ChessBoar
     showAnimations: true,
     animationDurationInMs: 180,
     allowDragOffBoard: false,
+    allowDragging: interactive,
     lightSquareStyle: { backgroundColor: boardTheme.light },
     darkSquareStyle: { backgroundColor: boardTheme.dark },
     lightSquareNotationStyle: { color: boardTheme.dark, fontWeight: 600 },
@@ -128,6 +134,7 @@ export function ChessBoard({ store = chessStore, id = 'chess-board' }: ChessBoar
     canDragPiece: ({ piece }) => {
       const state = store.getState()
       return (
+        interactive &&
         state.snapshot.isLive &&
         !state.snapshot.status.isGameOver &&
         state.pendingPromotion === null &&
@@ -146,7 +153,7 @@ export function ChessBoard({ store = chessStore, id = 'chess-board' }: ChessBoar
       return store.getState().tryMove(sourceSquare, targetSquare) === 'moved'
     },
     onSquareClick: ({ square }) => {
-      if (isSquare(square)) store.getState().selectSquare(square)
+      if (interactive && isSquare(square)) store.getState().selectSquare(square)
     },
     onSquareMouseDown: ({ square }, event) => {
       if (!isSquare(square)) return
@@ -179,6 +186,7 @@ export function ChessBoard({ store = chessStore, id = 'chess-board' }: ChessBoar
     <div
       className="relative aspect-square w-full select-none"
       data-testid="chess-board"
+      data-interactive={interactive}
       onContextMenu={(event: MouseEvent) => event.preventDefault()}
     >
       <Chessboard options={options} />
