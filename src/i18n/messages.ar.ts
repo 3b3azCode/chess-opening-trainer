@@ -536,7 +536,7 @@ export const ar: Messages = {
       attempts: 'المحاولات',
       wrongAttempts: 'محاولات خاطئة',
       alternatives: 'بدائل مقبولة',
-      outside: 'خارج الذخيرة',
+      outside: 'خارج الاختيار',
       knownMistakes: 'أخطاء معروفة',
       hints: 'التلميحات المستخدمة',
       revealed: 'إجابات مكشوفة',

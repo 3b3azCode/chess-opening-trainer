@@ -19,7 +19,7 @@ npm run dev
 Open http://localhost:5173. The dev server sends COOP/COEP headers so
 `window.crossOriginIsolated` is `true` (needed for multithreaded Stockfish).
 
-## What works today (Phase 4)
+## What works today (Phase 5)
 
 - **Languages**: English and Arabic, switched from the sidebar. Arabic uses a right-to-left
   layout. All UI text and all opening content are translated; chess notation stays in Latin
@@ -33,9 +33,29 @@ Open http://localhost:5173. The dev server sends COOP/COEP headers so
   - Detail page: objectives, plans, coverage counted from the data, traps, sources.
   - Explorer: variation tree, read-only board, move notes with arrows, covered continuations,
     line endpoints and recorded Stockfish checks (score, depth, engine version).
-- **Practice** (`/practice`): a free movement board. It is not a training mode yet: moves are not
-  graded and nothing is recorded. The "Opening" section names the position (lichess dataset)
-  and shows where it stands in the repertoire (covered, transposed, left, not covered).
+- **Learn** (`/learn`): step through a repertoire line. You get the recommended move with an
+  arrow, its explanation, the opponent's idea and the other playable moves. "Show the move"
+  demonstrates the move and "Repeat this step" goes back one decision. Alternatives are explained
+  but the lesson never silently switches to them.
+- **Practice** (`/practice`): find the repertoire moves yourself.
+  - Modes: guided practice (four hint levels, retry, reveal) and repertoire drill (no hints, first
+    attempts recorded).
+  - Scope: one variation, a group, or everything mixed.
+  - Opponent replies come from the repertoire: main line, random, weighted, or "my weak spots".
+  - The end of a session shows a summary: recall accuracy, completion and engine move quality
+    are kept separate. From there you can review your mistakes, train again, or open the final
+    position in Analysis.
+  - Finished sessions are saved in the browser.
+  - A legal move outside the repertoire is never called a chess mistake.
+- **Move badges**: book move, best, excellent, good, inaccuracy, mistake, blunder and opening
+  mistake. Each badge appears on the move's square and in the move list. When enabled, Stockfish
+  classifies your moves in the background (original project thresholds, not Chess.com's). Whether
+  a move is correct always comes from the repertoire.
+- **Library buttons**: the Opening Library and the detail page start Learn, Practice, Drill, group
+  practice and mixed practice directly.
+- **Analysis** (`/analysis`): a free movement board (moved here from `/practice`). Moves are not
+  graded. The "Opening" section names the position (lichess dataset) and shows where it stands
+  in the repertoire. Game review and engine lines on the board arrive in Phase 6.
   - Move by clicking (legal moves are shown) or by drag and drop. Illegal drops snap back.
   - Promotion picker (mouse or keyboard: arrows, Enter, Q / R / B / N, Escape cancels).
   - Right-drag to draw arrows (plain green, Shift red, Ctrl orange, Alt blue); right-click a square

@@ -1,6 +1,6 @@
 # Implementation Status
 
-_Last updated: 2026-12-06, end of Phase 3 (Stockfish integration), approved by the user._
+_Last updated: 2026-12-06, end of Phase 5 (Learn, Practice, move classification), awaiting the user's approval._
 
 ## Working agreement
 
@@ -19,7 +19,7 @@ _Last updated: 2026-12-06, end of Phase 3 (Stockfish integration), approved by t
 | 2     | Layout + functional chessboard         | Done (2.1 to 2.6)                          |
 | 3     | Stockfish integration                  | Done, approved                             |
 | 4     | Italian Game repertoire + library      | Done, approved 2026-12-06                  |
-| 5     | Learn + Practice                       | Not started                                |
+| 5     | Learn + Practice + move classification | Done 2026-12-06, awaiting approval         |
 | 6     | Analysis                               | Not started                                |
 | 7     | Progress + spaced repetition           | Not started                                |
 | 8     | Settings + persistence                 | Not started                                |
@@ -472,17 +472,178 @@ clearer variations, emojis on headings, easier navigation. Theme picker stays in
     console errors, and all requests went to localhost.
 - Not verified: the sounds' audio quality by ear (an automated browser cannot listen).
 
-## Phase 5 prerequisites (Learn + Practice)
+## Phase 5: Learn, Practice and move classification (2026-12-06)
 
-- New UI text goes into both `messages.en.ts` and `messages.ar.ts` (the i18n test fails
-  otherwise); new opening text needs its Arabic entry in `data/<opening>/i18n`.
+Implemented autonomously on the user's instruction (no per-batch approval). Commits:
+`86dbd6b` training domain layer, `359acd9` Learn / Practice UI, badges, /analysis move, plus docs.
 
-- Use `RepertoireService` for expected moves (`getPrimaryMoves`, `getMoveRole`,
-  `getContinuations`) and line endpoints for session ends; never Stockfish for opponent moves.
-- A legal move outside the repertoire is not a mistake by itself: use `getMoveRole`
-  (`mistake` exists only where a line marks it).
-- The explorer's isolated store pattern (`createChessStore(new ChessService())`) is the model for
-  training boards; `OpeningInfo` shows how to derive recognition input from a snapshot.
+### Architecture
+
+- `src/training` (framework-free, no React):
+  - `training.types.ts`: config, phases, attempts, positions, rounds, feedback, hints, state.
+  - `training.state-machine.ts`: explicit transition table (idle → awaiting-move ⇄ feedback →
+    opponent-thinking → round-complete → … → completed; paused; error).
+  - `repertoire.validator.ts` (`TrainingGraph`, `validateAttempt`): the contextual verdicts.
+  - `opponent.strategy.ts`, `hint.service.ts`, `feedback.service.ts`, `session-summary.service.ts`,
+    `training.config.ts` (defaults, scope resolution, validation, URL parameters).
+  - `training.session.ts` (`TrainingSession`): owns its own `ChessService`. It handles progression,
+    validation, opponent replies on a cancellable timer, hints, attempts and completion.
+    Session and attempt ids are stable; a generation counter drops stale timers.
+  - `move-classification.*` and `engine-classifier.ts`: the two classification dimensions.
+- `src/features/training`: React bridge (`useTrainingController`, `connectSession`), the training
+  page (URL-driven configuration) and pure view helpers (`trainingView.ts`, tested).
+- `src/components/training`: setup form, panel, Learn card, hints, feedback, classification
+  details, statistics, summary, badge and board overlay. `src/themes/classification.ts` is the one
+  registry for badge colors and icons.
+- Routes:
+  - `/learn` hosts Learn.
+  - `/practice` hosts guided practice, drill and mistake review.
+  - The free movement board moved to `/analysis`, unchanged; full analysis is still Phase 6.
+- Rejected attempts never enter the timeline. A move is committed only when the repertoire
+  accepts it (in Learn, an accepted alternative is committed only after "Follow this move").
+- The opponent never needs Stockfish. Replies come from the repertoire through one of four
+  strategies:
+  - `fixed`: main line.
+  - `random`: uncovered branches first.
+  - `weighted`: project weights principal 3 / branch 2 / alternative 2 / trap 1. These are NOT
+    popularity.
+  - `weakness`: branches with this session's mistakes.
+  Mixed and random sessions take a seed, so tests are reproducible.
+
+### Repertoire verdicts (decide correctness)
+
+| Verdict                    | Meaning                                                      | Correct? |
+| -------------------------- | ------------------------------------------------------------ | -------- |
+| `repertoire-primary`       | Primary move of the selected context                         | yes      |
+| `repertoire-alternative`   | Accepted alternative of the context                          | yes      |
+| `transposition`            | Reaches a supported position of the selection                | yes      |
+| `book-outside-selection`   | Repertoire move of another variation, or a named lichess position | no (retry) |
+| `known-mistake`            | Marked as a mistake for this side by the repertoire          | no       |
+| `outside-repertoire`       | Legal, not prepared. Shown as "not a chess verdict"          | no (retry) |
+
+### Engine classification (dimension B, never decides correctness)
+
+Original project heuristics, not Chess.com's (stated in code, UI and here).
+
+How the classifier works:
+- `EngineMoveClassifier` runs on a lease of the single engine worker. No second worker is created,
+  and free analysis pauses meanwhile.
+- Baseline search: depth 14, MultiPV 3. Rejected attempts get a deeper search (depth 18).
+- The played move is scored either from its own MultiPV line or from `go depth D searchmoves <uci>`
+  at the same depth.
+- Jobs are serialized. A baseline cache holds 64 entries. Background prefetch is low priority and
+  is never shown.
+
+Quality by centipawn loss (scores clamped to ±1000):
+
+| Quality    | Loss (cp)                    |
+| ---------- | ---------------------------- |
+| best       | the engine's own root move   |
+| excellent  | ≤ 10                         |
+| good       | 11 to 50                     |
+| inaccuracy | 51 to 100                    |
+| mistake    | 101 to 200                   |
+| blunder    | > 200                        |
+
+Other rules:
+- Saturation: when both scores are ≥ +400 or both are ≤ −400, the quality is capped at inaccuracy.
+- Mates are never converted to centipawns. They follow separate rules: mate kept, missed,
+  reversed, found, allowed, and still mated.
+- The result is "unclassified" in these cases:
+  - Depth below 10, or an incomplete search.
+  - The played move scores more than 50 cp above the best move.
+  - Engine error, timeout, or cancellation.
+- The engine feedback switch "off" means no analysis at all ("unavailable").
+- `great`, `brilliant` and `missed-win` exist as badge kinds but are never assigned in Phase 5.
+
+**Badge policy** (`primaryBadge`), checked in this order; the first match wins:
+1. Engine inaccuracy, mistake or blunder.
+2. Known opening mistake.
+3. Book move (any book verdict, including opponent book replies).
+4. Other engine quality.
+5. Pending.
+6. Unclassified.
+
+The board shows the badge of a rejected attempt that is still open (dashed outline). Otherwise it
+shows the badge of the move that produced the displayed position (history cursor). Badges sit at the
+top-right corner of the square in board percentages: they follow flips and resizes and take no
+pointer events. The move history adds accessible labels such as "White move 18: Nf3 — Best move".
+
+**No answer leakage**:
+- Practice never renders the recommended move before a hint or reveal.
+- The evaluation bar stays inactive in training.
+- The engine best move of an unsolved position is hidden in the details ("stays hidden until you
+  solve this position").
+
+### Hints, statistics, storage
+
+- Hint levels:
+  1. Idea: authored threat, plan or note, else the variation themes (now translated).
+  2. Piece, with castle / capture / check facts and motifs.
+  3. From and to squares, marked on the board.
+  4. Reveal.
+- Drill: no hints (reveal stays and is recorded).
+- Recall accuracy counts first-try correct positions without hints, divided by all positions. It
+  is shown separately from completion (rounds that reached an endpoint) and from the engine
+  quality counts. None of these is merged into a single score.
+- Mistake review rebuilds positions from the recorded start FEN and UCI history (never from a
+  mutated board).
+- Finished practice and review sessions are stored in `localStorage` key `cot.training.results`
+  as `{ version: 1, results }`: newest first, at most 20 results with up to 200 positions each.
+  Corrupt or unknown data is ignored. Late classifications re-save the result. Phase 7 builds
+  progress on this.
+
+### Test results (real runs, 2026-12-06)
+
+- `npm run check`: typecheck, lint (0 warnings), 27 test files with 446 tests, and build all PASSED.
+  - New test files: `training.session.test.ts` (33), `move-classification.test.ts` (35),
+    `training.summary.test.ts` (8), `training-ui.test.tsx` (20).
+  - Updated: App and library tests.
+- `npm run validate:openings`: 3 files, 50 tests PASSED. Opening data itself was not changed. Only
+  the variation themes became translatable content: 39 Arabic entries in `i18n/themes.ar.ts`,
+  enforced by the completeness test. `openings:verify-engine` was therefore not re-run.
+- Build: the existing chunk-size warning (lichess dataset and main bundle above 500 kB) remains.
+
+### Real browser results (in-app Chromium, existing dev server on :5173)
+
+- Practice on the Giuoco Pianissimo with real Stockfish 19 (WASM, multithreaded):
+  - 1.e4 was accepted and classified Best; the opponent replied 1...e5 from the repertoire.
+  - 2.a3 was rejected as "book move outside the selection" and did not enter the timeline.
+    Stockfish classified it "Good" (+0.18 → −0.08, loss 0.26, depth 18) while the best move
+    stayed hidden.
+  - The dashed badge sat at the top-right of a3, with a red attempt arrow. Measured badge
+    positions were correct in both orientations.
+- Hints 1 and 2 used authored text. End session showed real statistics with "Saved to this browser."
+  and one stored result. Mistake review started; "Open in Analysis" loaded the PGN on `/analysis`,
+  where free analysis ran again after the lease was released.
+- Learn (Fried Liver scope) in Arabic, RTL: the recommended move, the explanation and the plan
+  appeared, with a green teaching arrow.
+- Library and detail pages: Learn / Practice / Drill buttons, group practice and mixed practice
+  rendered.
+- All network requests went to localhost; no console errors.
+- Not verified in the browser: drag-and-drop specifically (moves were made by clicking), small
+  phone widths for the training panel, and very long all-lines sessions end to end (covered by
+  unit tests).
+
+### Phase 5 limitations
+
+- Only White can be trained (the Italian Game is authored for White). The side selector shows
+  this instead of offering a non-functional choice.
+- Engine classification is opening-oriented (depth 14/18). It is not a full-game review;
+  `great` / `brilliant` / `missed-win` wait for Phase 6.
+- Session history is stored but has no screen yet (Phase 7). The URL carries the configuration;
+  a mistake review lives only in page state (it carries positions).
+
+## Phase 6 / 7 prerequisites
+
+- Analysis (Phase 6):
+  - Reuse `classifyEngineMove` / `EngineMoveClassifier` for game review. Any new badge kind needs
+    a `CLASSIFICATION_BADGES` entry plus en/ar labels.
+  - `/analysis` already hosts the free board (`AnalysisPage`).
+  - Take an engine lease (`engineStore.lease`) for any non-interactive engine work.
+- Progress (Phase 7):
+  - Read `loadSessionResults()` (versioned).
+  - `PositionRecord.outcome` and `reviewItemsFromResult` give the spaced-repetition input.
 
 ## Installed versions (`npm ls --depth=0`, 2026-12-06)
 
@@ -500,5 +661,5 @@ typescript@6.0.3             vite@8.4.1                   vitest@5.1.2
 zustand@5.1.0
 ```
 
-No dependency was added or changed during Phase 2. Phase 3 added one runtime dependency:
+No dependency was added or changed during Phases 2, 4 and 5. Phase 3 added one runtime dependency:
 `stockfish@19.0.1` (engine binaries, copied to `public/engine/stockfish/` by `scripts/prepare-engine.mjs`).

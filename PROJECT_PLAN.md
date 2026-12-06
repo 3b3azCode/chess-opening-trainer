@@ -36,6 +36,10 @@ Lucide React · Vitest · Playwright · React Router.
 | 20  | Move roles are contextual (per variation); main track has one primary per position | No global "good/bad" labels; coherent repertoire for training                    |
 | 21  | Engine claims verified offline by a Node script, results recorded with metadata   | No fake or live-computed evaluations in content; reproducible                    |
 | 22  | Domain files use relative `.ts` imports (type-only `@/` imports)                  | Node scripts (validation, engine checks) import the same data directly           |
+| 23  | Training sessions own their own `ChessService`; the board store routes moves through `TrainingSession.attemptMove` | Rejected attempts never enter the timeline; the session is the progression authority |
+| 24  | Two classification dimensions: repertoire verdict (correctness) and engine quality (feedback) | A legal move outside the repertoire is not a chess mistake; Stockfish never decides correctness |
+| 25  | Engine work outside free analysis takes an explicit lease of the single engine worker | One worker, clear ownership, no answer leakage from background analysis           |
+| 26  | Training configuration lives in the URL (`run=1` starts it)                       | Library buttons and reloads reproduce a session                                  |
 
 ## Folder architecture
 
@@ -60,7 +64,7 @@ e2e/              Playwright tests
 2. Layout and functional chessboard (done)
 3. Full-strength Stockfish integration (done)
 4. Italian Game repertoire and opening library (done)
-5. Learn and Practice modes
+5. Learn and Practice modes, move classification (done, awaiting approval)
 6. Analysis mode
 7. Progress tracking and spaced repetition
 8. Settings and persistence

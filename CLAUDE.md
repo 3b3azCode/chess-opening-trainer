@@ -53,7 +53,10 @@ Key product rules to keep in mind:
    changes need `npm run validate:openings`, `npm run openings:verify-engine` and an Arabic
    catalog entry (src/tests/i18n.test.ts). New UI text goes into src/i18n/messages.en.ts and
    messages.ar.ts.
-5. Learn + Practice modes
+5. Learn + Practice modes + move classification: DONE 2026-12-06 (commits 86dbd6b domain, 359acd9 UI
+   + docs), awaiting my approval. Free movement board moved to /analysis. Read IMPLEMENTATION_STATUS.md
+   "Phase 5" before touching src/training, src/features/training or classification badges (thresholds,
+   badge policy, no-answer-leakage rules, storage key cot.training.results v1, engine lease).
 6. Analysis mode
 7. Progress tracking + spaced repetition
 8. Settings + persistence (also the theme picker UI)
@@ -257,5 +260,6 @@ public/pieces/cburnett. Chessnut stays registered as "modern". Still: nothing fr
 
 1. STILL OPEN: create docs/SPEC.md and docs/PHASE2_SPEC.md from the two original prompts (I will
    paste them or point you to them) so the full requirements live in the repo.
-2. Next phase: Phase 5 (Learn + Practice). Start from IMPLEMENTATION_STATUS.md
-   ("Phase 5 prerequisites") once I send the Phase 5 prompt.
+2. Next phase: Phase 6 (Analysis). Start from IMPLEMENTATION_STATUS.md ("Phase 6 / 7 prerequisites")
+   once I approve Phase 5 and send the Phase 6 prompt.
+3. Git commits need `git -c user.name=... -c user.email=...` (no identity configured; never change global config).

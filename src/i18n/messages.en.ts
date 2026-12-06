@@ -495,7 +495,7 @@ export const en = {
       attempts: 'Attempts',
       wrongAttempts: 'Wrong attempts',
       alternatives: 'Accepted alternatives',
-      outside: 'Outside the repertoire',
+      outside: 'Outside the selection',
       knownMistakes: 'Known mistakes',
       hints: 'Hints used',
       revealed: 'Revealed',
