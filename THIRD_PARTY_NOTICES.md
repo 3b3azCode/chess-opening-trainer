@@ -59,6 +59,12 @@ This project bundles the following third-party assets. Each is served locally
   `48a8c0e733facfdc9a3723fe882e51ec28014074`.
 - License: CC0-1.0 (public domain dedication). No attribution required; credited here anyway.
 
+## Piece sounds
+
+There are no third-party sounds. The move, capture, castle, check and game-end sounds are
+synthesized at runtime with the Web Audio API (`src/audio/synth.ts`). The project ships no audio
+files.
+
 ## Reference sources for opening content (no material copied)
 
 - Wikipedia articles (CC BY-SA 4.0): Italian Game, Giuoco Piano, Two Knights Defense, Fried

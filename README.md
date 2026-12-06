@@ -21,6 +21,12 @@ Open http://localhost:5173. The dev server sends COOP/COEP headers so
 
 ## What works today (Phase 4)
 
+- **Languages**: English and Arabic, switched from the sidebar. Arabic uses a right-to-left
+  layout. All UI text and all opening content are translated; chess notation stays in Latin
+  letters.
+- **Piece sounds**: original sounds generated in the browser (move, capture, castle, check, game
+  end). Toggle them in the sidebar.
+
 - **Openings** (`/openings`): the opening library. The Italian Game repertoire for White has 14
   variations and 59 validated lines (Giuoco Piano and Pianissimo, Evans Gambit, Two Knights with
   4.d3 and 4.Ng5, Fried Liver, Hungarian, Blackburne Shilling, Paris, Rousseau, 3...h6).

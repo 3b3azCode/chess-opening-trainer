@@ -71,6 +71,14 @@ LineDefinition      id, name, kind, moves, roles?, notes?, endpoint, engineCheck
 - **Annotations**: add `notes` entries keyed by the move label; arrows and squares appear on the
   explorer board (owner "hint", so user drawings stay).
 
+- **Translations**: every text you add or change (names, descriptions, line names, endpoints,
+  note fields, motifs, engine claims) needs its entry in the opening's Arabic catalog
+  (`data/<opening>/i18n/*.ar.ts`). Keys come from `collectContentStrings`
+  (`src/openings/content-keys.ts`): for example `line.<lineId>.name` and
+  `note.<lineId>.<label>.text`. `src/tests/i18n.test.ts` fails on a missing or extra key, on an
+  entry that is not Arabic, and on a SAN move of the English text missing from the translation.
+  Keep SAN in Latin letters.
+
 ## 5. Sources and claims
 
 - Every name, ECO code, historical fact and evaluation needs a source. Names/ECO: the lichess

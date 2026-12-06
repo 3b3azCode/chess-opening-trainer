@@ -418,7 +418,64 @@ intentional alternatives whose notes say a better move exists.
 - Black repertoires are supported by the model (`trainingSide`) but untested; only White content
   exists.
 
+## Phase 4 feedback round: UI, sounds, Arabic (2026-12-06)
+
+User notes after Phase 4: too much text, more color, light animations, piece sounds, Arabic,
+clearer variations, emojis on headings, easier navigation. Theme picker stays in Phase 8.
+
+- **Declutter and color** (5c7a2a0): categories carry an emoji and a tone (`CategoryTone`,
+  `components/openings/tones.ts`). Detail page: breadcrumbs, compact header with quick stats and
+  an "Explore" button, variation cards (board thumbnail, defining moves, track chip, difficulty
+  dots, colored edge), statistics and sources folded into `<details>`. Explorer: short header,
+  collapsible description and variation tree, colored current-move card with callouts. Heading
+  emojis are `aria-hidden`, so accessible names stay plain text.
+- **Sounds and motion** (46d0638): `src/audio` holds the pure sound selection
+  (`soundForMove`, `soundForTransition`: one ply forward plays that move's sound, one ply back
+  or undo plays the move sound, jumps and imports are silent) and a Web Audio synthesizer.
+  The sounds are original and generated in the browser, with no audio files. Chess.com sounds
+  cannot be used (project rule and copyright). Lichess's standard set is listed as non-free in
+  lila's COPYING.md. `useMoveSounds` runs in `ChessWorkspace`. The sidebar has an on/off toggle,
+  persisted under its own key `cot.sound`. Animations are short fade/pop keyframes in
+  `index.css`, with `prefers-reduced-motion` respected.
+- **Arabic and RTL** (d2b6b8b, 4e19991):
+  - **Locale and catalogs**: `src/i18n` has the locale store (`cot.locale`, default
+    English) and typed catalogs. `messages.en.ts` defines the shape; `messages.ar.ts` implements
+    it, with Arabic count forms and an Arabic message for every chess and engine error code.
+    `useDocumentLocale` sets `<html lang dir>`.
+  - **Content**: `collectContentStrings` (`src/openings/content-keys.ts`) lists every
+    translatable opening text as flat keys (584 for the Italian Game). `useContent` /
+    `contentText` look them up with an English fallback. `MoveNote.label` identifies notes.
+    Arabic content lives in `data/italian-game/i18n/*.ar.ts`.
+  - **Bidi**: `isolateLatin` wraps SAN and other Latin runs in Unicode isolates so move
+    sequences keep their order inside Arabic text.
+  - **Layout**: logical CSS (`border-e`, `ms-*`, `text-start`). The board stage, move list,
+    move navigation and FEN/PGN fields stay left-to-right.
+  - **Not translated**: the lichess classification names (a CC0 dataset of 3,865 English names)
+    and technical engine details shown under the Arabic error text.
+
+### Test results (real runs, 2026-12-06)
+
+- `npm run check`: typecheck and lint passed, 23 files / 347 tests passed, build passed. The main
+  chunk is 700.81 kB (214.38 kB gzip); Vite's 500 kB warning remains a Phase 9 item.
+- `npm run validate:openings`: 3 files / 50 tests passed.
+- New tests:
+  - `move-sounds.test.ts` (3).
+  - `i18n.test.ts` (7). It checks that the Arabic catalog matches the English shape, that error
+    codes are mapped, the Arabic count forms, that content keys are covered exactly, that every
+    entry is Arabic text, that every SAN move of the source survives in the translation, and the
+    bidi isolation.
+- Browser (dev server, in-app Chromium):
+  - Sounds: playing e4, d5, exd5 created exactly the expected oscillators (move, move, capture).
+  - Mute stops sounds, and `cot.ui` is unchanged.
+  - Arabic: RTL layout at 1440×900 and 375×812, no horizontal overflow on library, detail and
+    explorer. Measured glyph order of SAN inside Arabic line names was correct, there were no
+    console errors, and all requests went to localhost.
+- Not verified: the sounds' audio quality by ear (an automated browser cannot listen).
+
 ## Phase 5 prerequisites (Learn + Practice)
+
+- New UI text goes into both `messages.en.ts` and `messages.ar.ts` (the i18n test fails
+  otherwise); new opening text needs its Arabic entry in `data/<opening>/i18n`.
 
 - Use `RepertoireService` for expected moves (`getPrimaryMoves`, `getMoveRole`,
   `getContinuations`) and line endpoints for session ends; never Stockfish for opponent moves.
