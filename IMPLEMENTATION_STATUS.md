@@ -1,6 +1,6 @@
 # Implementation Status
 
-_Last updated: 2026-12-06, end of Phase 3 (Stockfish integration), awaiting user confirmation._
+_Last updated: 2026-12-06, end of Phase 3 (Stockfish integration), approved by the user._
 
 ## Working agreement
 
@@ -17,7 +17,7 @@ _Last updated: 2026-12-06, end of Phase 3 (Stockfish integration), awaiting user
 | ----- | -------------------------------------- | ------------------------------------------ |
 | 1     | Foundation, design system, shell, docs | Done, verified                             |
 | 2     | Layout + functional chessboard         | Done (2.1 to 2.6)                          |
-| 3     | Stockfish integration                  | Done, awaiting user sign-off               |
+| 3     | Stockfish integration                  | Done, approved                             |
 | 4     | Italian Game repertoire + library      | Not started                                |
 | 5     | Learn + Practice                       | Not started                                |
 | 6     | Analysis                               | Not started                                |

@@ -53,7 +53,7 @@ e2e/              Playwright tests
 
 1. Foundation, design system, shell (done)
 2. Layout and functional chessboard (done)
-3. Full-strength Stockfish integration (done, awaiting sign-off)
+3. Full-strength Stockfish integration (done)
 4. Italian Game repertoire and opening library
 5. Learn and Practice modes
 6. Analysis mode
