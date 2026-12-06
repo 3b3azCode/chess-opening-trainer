@@ -1,9 +1,11 @@
 import { Outlet, useLocation } from 'react-router-dom'
 import { Sidebar } from '@/components/layout/Sidebar'
+import { useDocumentLocale } from '@/i18n'
 
 export function AppLayout() {
   // Keyed by path (not query), so a section change fades in but explorer URL updates do not.
   const { pathname } = useLocation()
+  useDocumentLocale()
   return (
     <div className="flex h-full">
       <Sidebar />

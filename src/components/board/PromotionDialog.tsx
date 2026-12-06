@@ -5,7 +5,7 @@ import type { Color, PromotionPiece, Square } from '@/chess'
 import { pieceCode } from '@/themes'
 import type { PieceTheme } from '@/themes'
 import { promotionPlacement } from './board.mapping'
-import { pieceLabel } from './pieceLabel'
+import { useI18n } from '@/i18n'
 import { PieceImage } from './PieceImage'
 
 /** Order from the promotion square outwards. */
@@ -28,6 +28,7 @@ interface PromotionDialogProps {
  * Q / R / B / N select directly, Escape cancels. Clicking outside cancels.
  */
 export function PromotionDialog({ to, color, orientation, theme, onSelect, onCancel }: PromotionDialogProps) {
+  const { m } = useI18n()
   const buttonsRef = useRef<(HTMLButtonElement | null)[]>([])
   const { column, fromTop } = promotionPlacement(to, color, orientation)
 
@@ -68,7 +69,7 @@ export function PromotionDialog({ to, color, orientation, theme, onSelect, onCan
       <div
         role="dialog"
         aria-modal="true"
-        aria-label="Choose promotion piece"
+        aria-label={m.promotion.choose}
         className={`absolute flex w-[12.5%] overflow-hidden rounded-sm bg-elevated shadow-2xl ${
           fromTop ? 'top-0 flex-col' : 'bottom-0 flex-col-reverse'
         }`}
@@ -83,7 +84,7 @@ export function PromotionDialog({ to, color, orientation, theme, onSelect, onCan
                 buttonsRef.current[index] = element
               }}
               type="button"
-              aria-label={`Promote to ${pieceLabel(code).split(' ')[1] ?? piece}`}
+              aria-label={m.promotion.promoteTo(piece)}
               onClick={() => onSelect(piece)}
               className="aspect-square w-full bg-fg/90 p-[6%] outline-none hover:bg-accent-hover focus-visible:bg-accent-hover focus-visible:ring-2 focus-visible:ring-accent"
             >
@@ -96,7 +97,7 @@ export function PromotionDialog({ to, color, orientation, theme, onSelect, onCan
             buttonsRef.current[CHOICES.length] = element
           }}
           type="button"
-          aria-label="Cancel promotion"
+          aria-label={m.promotion.cancel}
           onClick={onCancel}
           className="flex h-8 w-full items-center justify-center bg-panel text-fg-muted outline-none hover:text-fg focus-visible:ring-2 focus-visible:ring-accent"
         >

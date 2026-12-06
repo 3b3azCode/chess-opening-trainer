@@ -186,6 +186,8 @@ export interface MoveNote extends Omit<MoveNoteDefinition, 'arrows' | 'squares'>
   readonly arrows: readonly { from: string; to: string; color: AnnotationColor }[]
   readonly squares: readonly { square: string; color: AnnotationColor }[]
   readonly lineId: string
+  /** Move label of the note in its defining line ("4.c3"); with lineId it identifies the note. */
+  readonly label: string
 }
 
 export interface EdgeMembership {

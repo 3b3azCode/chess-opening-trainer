@@ -4,6 +4,7 @@ import { useShallow } from 'zustand/react/shallow'
 import type { StoreApi } from 'zustand/vanilla'
 import { EnginePanel } from '@/components/analysis/EnginePanel'
 import { OpeningInfo } from '@/components/openings/OpeningInfo'
+import { useI18n } from '@/i18n'
 import type { ChessStore } from '@/stores/chess.store'
 import type { EngineStore } from '@/stores/engine.store'
 import { GameStatus } from './GameStatus'
@@ -19,6 +20,7 @@ interface FreeMovementPanelProps {
 
 /** Right panel of the free movement board: status, moves, controls, FEN / PGN. */
 export function FreeMovementPanel({ store, engine }: FreeMovementPanelProps) {
+  const { m } = useI18n()
   const { snapshot, lastError } = useStore(
     store,
     useShallow((state) => ({ snapshot: state.snapshot, lastError: state.lastError })),
@@ -27,14 +29,14 @@ export function FreeMovementPanel({ store, engine }: FreeMovementPanelProps) {
   return (
     <div className="flex min-h-0 flex-1 flex-col lg:overflow-y-auto">
       <header className="border-b border-line px-4 py-3">
-        <h1 className="text-base font-bold">Chess Workspace</h1>
-        <p className="text-sm text-fg-muted">Free Movement</p>
+        <h1 className="text-base font-bold">{m.workspace.title}</h1>
+        <p className="text-sm text-fg-muted">{m.workspace.subtitle}</p>
         <p
           className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-elevated px-2.5 py-1 text-xs text-fg-subtle"
-          title="Moves are not graded and nothing is recorded. Training modes arrive in Phase 5."
+          title={m.workspace.freePlayTitle}
         >
           <Info className="size-3.5 shrink-0" aria-hidden="true" />
-          Free play · not graded
+          {m.workspace.freePlay}
         </p>
       </header>
       <GameStatus snapshot={snapshot} error={lastError} onDismissError={() => store.getState().clearError()} />

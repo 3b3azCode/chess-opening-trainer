@@ -4,25 +4,30 @@ import { useShallow } from 'zustand/react/shallow'
 import type { StoreApi } from 'zustand/vanilla'
 import { formatScore } from '@/engine'
 import type { CandidateLine } from '@/engine'
+import { useI18n } from '@/i18n'
+import type { Messages } from '@/i18n'
 import type { EngineStore } from '@/stores/engine.store'
 
 interface EnginePanelProps {
   engine: StoreApi<EngineStore>
 }
 
-const STATUS_TEXT: Record<string, string> = {
-  idle: 'Idle',
-  loading: 'Loading',
-  ready: 'Ready',
-  analyzing: 'Analyzing',
-  error: 'Error',
-  disposed: 'Stopped',
+function statusText(m: Messages): Record<string, string> {
+  return {
+    idle: m.engine.statusIdle,
+    loading: m.engine.statusLoading,
+    ready: m.engine.statusReady,
+    analyzing: m.engine.statusAnalyzing,
+    error: m.engine.statusError,
+    disposed: m.engine.statusStopped,
+  }
 }
 
 const PV_PREVIEW = 10
 
 /** Compact engine section: status, controls and up to three candidate lines (real Stockfish output). */
 export function EnginePanel({ engine }: EnginePanelProps) {
+  const { m } = useI18n()
   const state = useStore(
     engine,
     useShallow((s) => ({
@@ -41,11 +46,11 @@ export function EnginePanel({ engine }: EnginePanelProps) {
   const actions = engine.getState()
   const { enabled, status, analysis, config } = state
   const busy = status === 'analyzing'
-  const statusLabel = enabled ? STATUS_TEXT[status] ?? status : 'Off'
+  const statusLabel = enabled ? statusText(m)[status] ?? status : m.engine.statusOff
   const threads = state.applied?.threads
 
   return (
-    <section aria-label="Engine analysis" className="border-b border-line px-4 py-3">
+    <section aria-label={m.engine.section} className="border-b border-line px-4 py-3">
       <div className="flex items-center justify-between gap-2">
         <h2 className="flex items-center gap-1.5 text-sm font-semibold">
           <Cpu className="size-4 text-fg-muted" aria-hidden="true" />
@@ -53,7 +58,7 @@ export function EnginePanel({ engine }: EnginePanelProps) {
         </h2>
         <span
           role="status"
-          aria-label={`Engine status: ${statusLabel}`}
+          aria-label={m.engine.statusAria(statusLabel)}
           className={`rounded-sm px-1.5 py-0.5 text-[11px] font-semibold ${
             !enabled
               ? 'bg-elevated text-fg-subtle'
@@ -65,33 +70,38 @@ export function EnginePanel({ engine }: EnginePanelProps) {
           }`}
         >
           {statusLabel}
-          {enabled && busy && analysis !== null && analysis.depth > 0 ? ` · depth ${analysis.depth}` : ''}
+          {enabled && busy && analysis !== null && analysis.depth > 0 ? m.engine.depthSuffix(analysis.depth) : ''}
         </span>
       </div>
 
       {enabled && state.build !== null && (
         <p className="mt-1 text-xs text-fg-subtle" data-testid="engine-build">
           {state.build.label}
-          {threads !== undefined && state.build.threaded ? ` · ${threads} threads` : ''}
-          {state.applied !== null && state.applied.hashMb > 0 ? ` · ${state.applied.hashMb} MB hash` : ''}
+          {threads !== undefined && state.build.threaded ? m.engine.threads(threads) : ''}
+          {state.applied !== null && state.applied.hashMb > 0 ? m.engine.hash(state.applied.hashMb) : ''}
         </p>
       )}
       {enabled && state.fallbackReason !== null && status !== 'error' && (
         <p className="mt-1 text-xs text-warning" role="note">
-          Single-threaded mode: {state.fallbackReason}
+          {m.engine.singleThreaded} <span dir="ltr">{state.fallbackReason}</span>
         </p>
       )}
       {enabled && state.error !== null && status === 'error' && (
         <div className="mt-2 rounded-sm border border-danger/40 bg-danger/10 px-2 py-1.5 text-xs text-danger" role="alert">
-          <p>{state.error.message}</p>
-          <p className="mt-0.5 text-fg-muted">The board and all other features keep working without the engine.</p>
+          <p>{m.engine.errors?.[state.error.code] ?? state.error.message}</p>
+          {m.engine.errors !== null && (
+            <p className="mt-0.5 text-[11px] text-fg-subtle" dir="ltr">
+              {state.error.message}
+            </p>
+          )}
+          <p className="mt-0.5 text-fg-muted">{m.engine.keepsWorking}</p>
           <button
             type="button"
             onClick={() => actions.retry()}
             className="mt-1.5 inline-flex items-center gap-1 rounded-sm bg-elevated px-2 py-1 font-semibold text-fg hover:bg-line"
           >
             <RefreshCw className="size-3.5" aria-hidden="true" />
-            Retry
+            {m.engine.retry}
           </button>
         </div>
       )}
@@ -106,7 +116,7 @@ export function EnginePanel({ engine }: EnginePanelProps) {
           }`}
         >
           <Power className="size-3.5" aria-hidden="true" />
-          {enabled ? 'Disable analysis' : 'Enable analysis'}
+          {enabled ? m.engine.disable : m.engine.enable}
         </button>
         <button
           type="button"
@@ -115,7 +125,7 @@ export function EnginePanel({ engine }: EnginePanelProps) {
           className="inline-flex items-center gap-1 rounded-sm bg-elevated px-2 py-1 text-xs font-semibold text-fg hover:bg-line disabled:cursor-not-allowed disabled:opacity-40"
         >
           <StopIcon className="size-3.5" aria-hidden="true" />
-          Stop
+          {m.engine.stop}
         </button>
         <button
           type="button"
@@ -124,12 +134,12 @@ export function EnginePanel({ engine }: EnginePanelProps) {
           className="inline-flex items-center gap-1 rounded-sm bg-elevated px-2 py-1 text-xs font-semibold text-fg hover:bg-line disabled:cursor-not-allowed disabled:opacity-40"
         >
           <RotateCcw className="size-3.5" aria-hidden="true" />
-          Restart
+          {m.engine.restart}
         </button>
       </div>
 
       <div className="mt-2 flex items-center gap-3">
-        <div role="radiogroup" aria-label="Analysis depth" className="inline-flex overflow-hidden rounded-sm border border-line">
+        <div role="radiogroup" aria-label={m.engine.depthGroup} className="inline-flex overflow-hidden rounded-sm border border-line">
           {(['standard', 'deep'] as const).map((mode) => (
             <button
               key={mode}
@@ -141,7 +151,7 @@ export function EnginePanel({ engine }: EnginePanelProps) {
                 config.mode === mode ? 'bg-accent text-white' : 'bg-elevated text-fg-muted hover:text-fg'
               }`}
             >
-              {mode === 'standard' ? `Standard (${config.standardDepth})` : `Deep (${config.deepDepth})`}
+              {mode === 'standard' ? m.engine.standard(config.standardDepth) : m.engine.deep(config.deepDepth)}
             </button>
           ))}
         </div>
@@ -152,7 +162,7 @@ export function EnginePanel({ engine }: EnginePanelProps) {
             onChange={(event) => actions.setShowBestMoveArrow(event.target.checked)}
             className="accent-[#81b64c]"
           />
-          Best-move arrow
+          {m.engine.bestMoveArrow}
         </label>
       </div>
 
@@ -166,12 +176,13 @@ function Candidates({
 }: {
   state: Pick<EngineStore, 'status' | 'analysis' | 'terminal'>
 }) {
+  const { m } = useI18n()
   if (state.terminal !== null) {
     return (
       <p className="mt-2 text-xs text-fg-muted">
         {state.terminal.kind === 'checkmate'
-          ? `Checkmate: ${state.terminal.winner === 'w' ? 'White' : 'Black'} has won. Nothing to analyze.`
-          : `Draw (${state.terminal.reason}). Nothing to analyze.`}
+          ? m.engine.mateNothing(state.terminal.winner)
+          : m.engine.drawNothing(state.terminal.reason)}
       </p>
     )
   }
@@ -179,24 +190,24 @@ function Candidates({
   if (lines.length === 0) {
     const text =
       state.status === 'loading'
-        ? 'Loading Stockfish (about 95 MB, first time only)…'
+        ? m.engine.loading
         : state.status === 'analyzing'
-          ? 'Analyzing…'
+          ? m.engine.analyzing
           : state.status === 'error'
-            ? 'No analysis available.'
-            : 'No analysis yet.'
+            ? m.engine.noneAvailable
+            : m.engine.noneYet
     return <p className="mt-2 text-xs text-fg-subtle">{text}</p>
   }
   return (
-    <ol aria-label="Candidate moves" className="mt-2 flex flex-col gap-1">
+    <ol aria-label={m.engine.candidates} className="mt-2 flex flex-col gap-1">
       {lines.map((line) => (
         <CandidateRow key={line.multipv} line={line} />
       ))}
       {state.analysis !== null && (
         <li className="text-[11px] text-fg-subtle">
-          Depth {state.analysis.depth}
+          {m.engine.depthLine(state.analysis.depth)}
           {state.analysis.nps !== undefined ? ` · ${Math.round(state.analysis.nps / 1000)} kN/s` : ''}
-          {state.analysis.complete ? ' · done' : ''}
+          {state.analysis.complete ? m.engine.done : ''}
         </li>
       )}
     </ol>
@@ -208,7 +219,7 @@ function CandidateRow({ line }: { line: CandidateLine }) {
   const positive = line.score.kind === 'mate' ? line.score.winner === 'w' : line.score.cp >= 0
   const moves = line.pvSan.slice(0, PV_PREVIEW).join(' ')
   return (
-    <li className="flex items-start gap-2 text-xs" data-testid="candidate-line">
+    <li className="flex items-start gap-2 text-xs" data-testid="candidate-line" dir="ltr">
       <span
         className={`w-12 shrink-0 rounded-sm px-1 py-0.5 text-center font-bold tabular-nums ${
           positive ? 'bg-[#f0f0f0] text-[#312e2b]' : 'bg-[#403d39] text-[#f0f0f0]'

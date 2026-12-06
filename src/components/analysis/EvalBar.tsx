@@ -1,6 +1,8 @@
 import type { Color } from '@/chess'
-import { describeScore, formatScoreShort, whiteShare } from '@/engine'
+import { formatScoreShort, whiteShare } from '@/engine'
 import type { WhiteScore } from '@/engine'
+import { useI18n } from '@/i18n'
+import type { Messages } from '@/i18n'
 import type { TerminalEvaluation } from '@/stores/engine.store'
 
 export type EvalBarState =
@@ -26,14 +28,15 @@ export const EVAL_BAR_WIDTH = 22
  * Without a current result there is no fill at all (never a fake 50/50).
  */
 export function EvalBar({ height, orientation, state }: EvalBarProps) {
-  const { share, label, labelSide, description } = view(state)
+  const { m } = useI18n()
+  const { share, label, labelSide, description } = view(state, m)
   const whiteAtBottom = orientation === 'w'
   const hasFill = share !== null
 
   return (
     <div
       role="img"
-      aria-label={`Evaluation bar: ${description}`}
+      aria-label={m.evalBar.aria(description)}
       title={description}
       data-testid="eval-bar"
       className="relative shrink-0 overflow-hidden rounded-sm border border-line bg-elevated/60"
@@ -69,14 +72,21 @@ export function EvalBar({ height, orientation, state }: EvalBarProps) {
           style={{ writingMode: 'vertical-rl', transform: 'rotate(180deg)' }}
           aria-hidden="true"
         >
-          {state.kind === 'loading' ? 'Loading' : state.kind === 'error' ? 'Engine error' : 'Analyzing'}
+          {state.kind === 'loading' ? m.evalBar.loading : state.kind === 'error' ? m.evalBar.error : m.evalBar.analyzing}
         </span>
       )}
     </div>
   )
 }
 
-function view(state: EvalBarState): {
+/** Spoken description of a score (same wording rules as engine/score describeScore). */
+function describe(score: WhiteScore, m: Messages): string {
+  if (score.kind === 'mate') return score.moves === 0 ? m.evalBar.mated(score.winner) : m.evalBar.matesIn(score.winner, score.moves)
+  if (Math.abs(score.cp) < 5) return m.evalBar.equal
+  return m.evalBar.better(score.cp > 0 ? 'w' : 'b', (Math.abs(score.cp) / 100).toFixed(2))
+}
+
+function view(state: EvalBarState, m: Messages): {
   share: number | null
   label: string | null
   labelSide: Color
@@ -84,11 +94,11 @@ function view(state: EvalBarState): {
 } {
   switch (state.kind) {
     case 'loading':
-      return { share: null, label: null, labelSide: 'w', description: 'engine loading, no evaluation yet' }
+      return { share: null, label: null, labelSide: 'w', description: m.evalBar.descLoading }
     case 'error':
-      return { share: null, label: null, labelSide: 'w', description: 'engine error, no evaluation' }
+      return { share: null, label: null, labelSide: 'w', description: m.evalBar.descError }
     case 'pending':
-      return { share: null, label: null, labelSide: 'w', description: 'analyzing, no evaluation yet' }
+      return { share: null, label: null, labelSide: 'w', description: m.evalBar.descPending }
     case 'terminal': {
       const { terminal } = state
       if (terminal.kind === 'checkmate') {
@@ -96,10 +106,10 @@ function view(state: EvalBarState): {
           share: terminal.winner === 'w' ? 1 : 0,
           label: terminal.winner === 'w' ? '1-0' : '0-1',
           labelSide: terminal.winner,
-          description: `checkmate, ${terminal.winner === 'w' ? 'White' : 'Black'} has won`,
+          description: m.evalBar.descMate(terminal.winner),
         }
       }
-      return { share: 0.5, label: '½', labelSide: 'w', description: `draw (${terminal.reason})` }
+      return { share: 0.5, label: '½', labelSide: 'w', description: m.evalBar.descDraw(terminal.reason) }
     }
     case 'score': {
       const { score } = state
@@ -109,7 +119,7 @@ function view(state: EvalBarState): {
         share: whiteShare(score),
         label: formatScoreShort(score),
         labelSide: side,
-        description: `${describeScore(score)} (depth ${state.depth})`,
+        description: m.evalBar.descScore(describe(score, m), state.depth),
       }
     }
   }

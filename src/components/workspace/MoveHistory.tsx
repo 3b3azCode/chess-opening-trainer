@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
-import type { MoveRecord } from '@/chess'
+import type { Color, MoveRecord } from '@/chess'
+import { useI18n } from '@/i18n'
 import { buildMoveRows } from './moveRows'
 import type { MoveCell } from './moveRows'
 
@@ -13,6 +14,7 @@ interface MoveHistoryProps {
 
 /** SAN move list. Click a move to view that position; the current move stays in view. */
 export function MoveHistory({ moves, cursor, onSelect, className }: MoveHistoryProps) {
+  const { m } = useI18n()
   const listRef = useRef<HTMLOListElement>(null)
   const rows = buildMoveRows(moves)
 
@@ -36,12 +38,12 @@ export function MoveHistory({ moves, cursor, onSelect, className }: MoveHistoryP
   if (moves.length === 0) {
     return (
       <div className={`px-4 py-3 text-sm text-fg-subtle ${className ?? ''}`}>
-        No moves yet. Move a piece on the board to start.
+        {m.moves.empty}
       </div>
     )
   }
 
-  const cell = (data: MoveCell | null, color: 'White' | 'Black', number: number) => {
+  const cell = (data: MoveCell | null, color: Color, number: number) => {
     if (data === null) return <span className="px-2 py-1 text-fg-subtle">...</span>
     const isCurrent = data.ply === cursor
     return (
@@ -49,8 +51,8 @@ export function MoveHistory({ moves, cursor, onSelect, className }: MoveHistoryP
         type="button"
         onClick={() => onSelect(data.ply)}
         aria-current={isCurrent ? 'step' : undefined}
-        aria-label={`${color} move ${number}: ${data.san}`}
-        className={`truncate rounded-sm px-2 py-1 text-left font-semibold transition-colors ${
+        aria-label={m.moves.moveAria(color, number, data.san)}
+        className={`truncate rounded-sm px-2 py-1 text-start font-semibold transition-colors ${
           isCurrent ? 'bg-elevated text-fg' : 'text-fg-muted hover:bg-elevated/60 hover:text-fg'
         }`}
       >
@@ -62,7 +64,8 @@ export function MoveHistory({ moves, cursor, onSelect, className }: MoveHistoryP
   return (
     <ol
       ref={listRef}
-      aria-label="Move history"
+      aria-label={m.moves.history}
+      dir="ltr"
       className={`relative overflow-y-auto px-2 py-1 text-sm ${className ?? ''}`}
     >
       {rows.map((row, index) => (
@@ -71,8 +74,8 @@ export function MoveHistory({ moves, cursor, onSelect, className }: MoveHistoryP
           className={`grid grid-cols-[3rem_1fr_1fr] items-center rounded-sm ${index % 2 === 1 ? 'bg-sidebar/40' : ''}`}
         >
           <span className="px-2 text-fg-subtle tabular-nums">{row.number}.</span>
-          {cell(row.white, 'White', row.number)}
-          {cell(row.black, 'Black', row.number)}
+          {cell(row.white, 'w', row.number)}
+          {cell(row.black, 'b', row.number)}
         </li>
       ))}
     </ol>

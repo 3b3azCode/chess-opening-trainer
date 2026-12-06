@@ -1,3 +1,5 @@
+import { useI18n } from '@/i18n'
+
 interface EvalBarPlaceholderProps {
   height: number
 }
@@ -7,11 +9,12 @@ interface EvalBarPlaceholderProps {
  * fill and no numbers: a 50/50 bar without an engine result would be a fake evaluation.
  */
 export function EvalBarPlaceholder({ height }: EvalBarPlaceholderProps) {
+  const { m } = useI18n()
   return (
     <div
       role="img"
-      aria-label="Evaluation bar inactive: engine analysis is off"
-      title="Evaluation unavailable: engine analysis is off"
+      aria-label={m.evalBar.inactiveAria}
+      title={m.evalBar.inactiveTitle}
       className="flex w-[22px] shrink-0 items-center justify-center overflow-hidden rounded-sm border border-line bg-elevated/60"
       style={{ height }}
     >
@@ -20,7 +23,7 @@ export function EvalBarPlaceholder({ height }: EvalBarPlaceholderProps) {
         style={{ writingMode: 'vertical-rl', transform: 'rotate(180deg)' }}
         aria-hidden="true"
       >
-        Engine off
+        {m.evalBar.engineOff}
       </span>
     </div>
   )

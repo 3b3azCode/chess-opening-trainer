@@ -25,6 +25,7 @@ export function App() {
                 <PracticePage />
               ) : (
                 <PlaceholderPage
+                  path={item.path}
                   title={item.label}
                   description={item.description}
                   phase={item.phase}

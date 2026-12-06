@@ -1,5 +1,6 @@
 import { ChevronRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import { useI18n } from '@/i18n'
 
 export interface Crumb {
   readonly label: string
@@ -8,8 +9,9 @@ export interface Crumb {
 }
 
 export function Breadcrumbs({ items }: { items: readonly Crumb[] }) {
+  const { m } = useI18n()
   return (
-    <nav aria-label="Breadcrumb">
+    <nav aria-label={m.detail.breadcrumb}>
       <ol className="flex flex-wrap items-center gap-1 text-sm">
         {items.map((item, index) => (
           <li key={`${item.label}-${index}`} className="flex items-center gap-1">

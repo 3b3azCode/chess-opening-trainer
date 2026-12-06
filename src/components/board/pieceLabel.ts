@@ -1,18 +1,11 @@
+import type { Color, PieceSymbol } from '@/chess'
+import { en } from '@/i18n/messages.en'
+import type { Messages } from '@/i18n/messages.en'
 import type { PieceCode } from '@/themes'
 
-const COLOR_NAMES = { w: 'White', b: 'Black' } as const
-const TYPE_NAMES = {
-  K: 'king',
-  Q: 'queen',
-  R: 'rook',
-  B: 'bishop',
-  N: 'knight',
-  P: 'pawn',
-} as const
-
-/** Accessible name of a piece, e.g. "White knight". */
-export function pieceLabel(code: PieceCode): string {
-  const color = code.charAt(0) as keyof typeof COLOR_NAMES
-  const type = code.charAt(1) as keyof typeof TYPE_NAMES
-  return `${COLOR_NAMES[color]} ${TYPE_NAMES[type]}`
+/** Accessible name of a piece, e.g. "White knight" (or the given locale's wording). */
+export function pieceLabel(code: PieceCode, m: Messages = en): string {
+  const color = code.charAt(0) as Color
+  const type = code.charAt(1).toLowerCase() as PieceSymbol
+  return m.pieces.name(color, type)
 }

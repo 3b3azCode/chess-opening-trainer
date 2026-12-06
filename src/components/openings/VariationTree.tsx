@@ -1,3 +1,5 @@
+import { useI18n } from '@/i18n'
+import { useContent } from '@/i18n/content'
 import type { VariationRecord } from '@/openings/opening.types'
 import type { RepertoireService } from '@/openings/repertoire.service'
 
@@ -9,8 +11,9 @@ interface VariationTreeProps {
 
 /** Nested list of the variation hierarchy (parent → children). */
 export function VariationTree({ repertoire, selectedId, onSelect }: VariationTreeProps) {
+  const { m } = useI18n()
   return (
-    <ul role="tree" aria-label="Variation tree" className="space-y-0.5 py-1">
+    <ul role="tree" aria-label={m.explorer.variationTree} className="space-y-0.5 py-1">
       {repertoire.getRootVariations().map((variation) => (
         <TreeItem key={variation.id} repertoire={repertoire} variation={variation} selectedId={selectedId} onSelect={onSelect} />
       ))}
@@ -29,6 +32,7 @@ function TreeItem({
   selectedId: string
   onSelect: (variationId: string) => void
 }) {
+  const content = useContent(repertoire.opening.id)
   const children = repertoire.getChildren(variation.id)
   const selected = variation.id === selectedId
   return (
@@ -40,7 +44,7 @@ function TreeItem({
           selected ? 'bg-elevated font-semibold text-fg' : 'text-fg-muted hover:bg-elevated/60 hover:text-fg'
         }`}
       >
-        <span>{variation.name}</span>
+        <span>{content.variationName(variation)}</span>
         {variation.eco !== undefined && <span className="shrink-0 text-xs text-fg-subtle">{variation.eco}</span>}
       </button>
       {children.length > 0 && (

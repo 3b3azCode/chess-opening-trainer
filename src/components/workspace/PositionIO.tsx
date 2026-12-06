@@ -3,6 +3,7 @@ import { Check, ChevronDown, Copy, Upload } from 'lucide-react'
 import { useStore } from 'zustand'
 import { useShallow } from 'zustand/react/shallow'
 import type { StoreApi } from 'zustand/vanilla'
+import { useI18n } from '@/i18n'
 import type { ChessStore } from '@/stores/chess.store'
 import { copyText } from '@/utils/clipboard'
 
@@ -16,6 +17,7 @@ interface CopyFieldProps {
 
 /** Read-only value with a copy button and a manual-copy fallback when the clipboard fails. */
 function CopyField({ label, value, multiline = false }: CopyFieldProps) {
+  const { m } = useI18n()
   const id = useId()
   const fieldRef = useRef<HTMLInputElement & HTMLTextAreaElement>(null)
   const [state, setState] = useState<CopyState>('idle')
@@ -44,7 +46,7 @@ function CopyField({ label, value, multiline = false }: CopyFieldProps) {
         <button
           type="button"
           onClick={() => void copy()}
-          aria-label={`Copy ${label}`}
+          aria-label={m.io.copyAria(label)}
           className="flex items-center gap-1 rounded-sm px-1.5 py-0.5 text-xs text-fg-subtle hover:bg-elevated hover:text-fg"
         >
           {state === 'copied' ? (
@@ -52,17 +54,17 @@ function CopyField({ label, value, multiline = false }: CopyFieldProps) {
           ) : (
             <Copy className="size-3.5" aria-hidden="true" />
           )}
-          {state === 'copied' ? 'Copied' : 'Copy'}
+          {state === 'copied' ? m.io.copied : m.io.copy}
         </button>
       </div>
       {multiline ? (
-        <textarea id={id} ref={fieldRef} readOnly value={value} rows={4} className={`${fieldClass} resize-none`} />
+        <textarea id={id} ref={fieldRef} readOnly dir="ltr" value={value} rows={4} className={`${fieldClass} resize-none`} />
       ) : (
-        <input id={id} ref={fieldRef} readOnly value={value} className={fieldClass} />
+        <input id={id} ref={fieldRef} readOnly dir="ltr" value={value} className={fieldClass} />
       )}
       {state === 'failed' && (
         <p role="alert" className="text-xs text-warning">
-          Copy failed: the clipboard is not available. The text is selected, press Ctrl+C to copy it.
+          {m.io.copyFailed}
         </p>
       )}
     </div>
@@ -78,6 +80,7 @@ interface ImportFieldProps {
 }
 
 function ImportField({ label, placeholder, multiline = false, onImport }: ImportFieldProps) {
+  const { m } = useI18n()
   const id = useId()
   const errorId = useId()
   const [text, setText] = useState('')
@@ -96,6 +99,7 @@ function ImportField({ label, placeholder, multiline = false, onImport }: Import
     value: text,
     placeholder,
     spellCheck: false,
+    dir: 'ltr',
     'aria-invalid': error !== null,
     'aria-describedby': error !== null ? errorId : undefined,
     className: `${fieldClass} ${error !== null ? 'border-danger' : 'border-line'}`,
@@ -129,7 +133,7 @@ function ImportField({ label, placeholder, multiline = false, onImport }: Import
           className="flex shrink-0 items-center justify-center gap-1 rounded-sm bg-accent px-3 py-1.5 text-xs font-semibold text-fg hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-accent"
         >
           <Upload className="size-3.5" aria-hidden="true" />
-          Load
+          {m.io.load}
         </button>
       </div>
       {error !== null && (
@@ -150,6 +154,7 @@ interface PositionIOProps {
  * exported PGN is the whole live game. Invalid input never changes the game.
  */
 export function PositionIO({ store }: PositionIOProps) {
+  const { m } = useI18n()
   const [open, setOpen] = useState(false)
   const contentId = useId()
   const { fen, moves, headers } = useStore(
@@ -170,7 +175,8 @@ export function PositionIO({ store }: PositionIOProps) {
 
   const importWith = (load: (text: string) => boolean) => (text: string): string | null => {
     if (load(text)) return null
-    const message = store.getState().lastError?.message ?? 'The input could not be loaded.'
+    const error = store.getState().lastError
+    const message = error === null ? m.io.loadFailed : (m.errors?.[error.code] ?? error.message)
     store.getState().clearError()
     return message
   }
@@ -184,20 +190,20 @@ export function PositionIO({ store }: PositionIOProps) {
         aria-controls={contentId}
         className="flex w-full items-center justify-between px-4 py-2.5 text-sm font-semibold text-fg-muted hover:text-fg"
       >
-        Import / Export
+        {m.io.toggle}
         <ChevronDown className={`size-4 transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
       </button>
       {open && (
         <div id={contentId} className="space-y-3 px-4 pb-4">
-          <CopyField label="FEN (shown position)" value={fen} />
-          <CopyField label="PGN (whole game)" value={pgn} multiline />
+          <CopyField label={m.io.fenShown} value={fen} />
+          <CopyField label={m.io.pgnWhole} value={pgn} multiline />
           <ImportField
-            label="Load FEN"
+            label={m.io.loadFen}
             placeholder="rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1"
             onImport={importWith((text) => store.getState().loadFen(text))}
           />
           <ImportField
-            label="Load PGN"
+            label={m.io.loadPgn}
             placeholder={'1. e4 e5 2. Nf3 Nc6 3. Bc4 *'}
             multiline
             onImport={importWith((text) => store.getState().loadPgn(text))}

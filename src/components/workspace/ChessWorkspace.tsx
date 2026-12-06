@@ -10,6 +10,7 @@ import { ChessBoard } from '@/components/board/ChessBoard'
 import { useActivePieceTheme } from '@/hooks/useActiveThemes'
 import { useBoardSize } from '@/hooks/useBoardSize'
 import { useMoveSounds } from '@/hooks/useMoveSounds'
+import { useI18n } from '@/i18n'
 import { chessStore } from '@/stores/chess.store'
 import type { ChessStore } from '@/stores/chess.store'
 import type { EngineStore } from '@/stores/engine.store'
@@ -40,6 +41,7 @@ interface ChessWorkspaceProps {
 export function ChessWorkspace({ panel, store = chessStore, engine, boardInteractive = true }: ChessWorkspaceProps) {
   const pieceTheme = useActivePieceTheme()
   useMoveSounds(store)
+  const { m } = useI18n()
   const stageRef = useRef<HTMLDivElement>(null)
   const boardSize = useBoardSize(stageRef, {
     reservedWidth: EVAL_BAR_WIDTH + GAP,
@@ -72,10 +74,11 @@ export function ChessWorkspace({ panel, store = chessStore, engine, boardInterac
     <div className="flex min-h-full flex-col gap-4 p-3 sm:p-4 lg:h-full lg:min-h-0 lg:flex-row lg:gap-5 lg:p-5">
       <section
         ref={stageRef}
-        aria-label="Board"
+        aria-label={m.board.region}
         className="flex min-w-0 justify-center lg:min-h-0 lg:flex-1 lg:items-center"
       >
-        <div className="flex flex-col" style={{ gap: GAP, width: boardSize + EVAL_BAR_WIDTH + GAP }}>
+        {/* The board stage stays left-to-right in every language (files a→h, eval bar on the left). */}
+        <div className="flex flex-col" dir="ltr" style={{ gap: GAP, width: boardSize + EVAL_BAR_WIDTH + GAP }}>
           <div style={{ paddingLeft: EVAL_BAR_WIDTH + GAP }}>{playerBar(topColor)}</div>
           <div className="flex" style={{ gap: GAP }}>
             {engine === undefined ? (
@@ -92,7 +95,7 @@ export function ChessWorkspace({ panel, store = chessStore, engine, boardInterac
       </section>
 
       <aside
-        aria-label="Workspace panel"
+        aria-label={m.board.panel}
         className="flex min-w-0 flex-col overflow-hidden rounded-md border border-line bg-panel lg:w-80 lg:shrink-0 xl:w-96"
       >
         {panel}

@@ -321,7 +321,7 @@ export function buildRepertoireGraph(opening: OpeningDefinition): BuildResult {
 
       const noteDef = line.notes?.[ply.label]
       if (noteDef !== undefined) {
-        const note = toNote(`${where} ${ply.label}`, noteDef, line.id)
+        const note = toNote(`${where} ${ply.label}`, noteDef, line.id, ply.label)
         if (note !== null) {
           if (edge.notes.has(variation.id)) {
             issue(`${where} ${ply.label}`, `This move already has a note in ${variation.id}; keep one note per move and variation.`)
@@ -381,7 +381,7 @@ export function buildRepertoireGraph(opening: OpeningDefinition): BuildResult {
     return role
   }
 
-  function toNote(where: string, def: MoveNoteDefinition, lineId: string): MoveNote | null {
+  function toNote(where: string, def: MoveNoteDefinition, lineId: string, label: string): MoveNote | null {
     if (def.text.trim().length === 0) {
       issue(where, 'Note text is empty.')
       return null
@@ -411,7 +411,7 @@ export function buildRepertoireGraph(opening: OpeningDefinition): BuildResult {
     const { arrows: _a, squares: _s, ...rest } = def
     void _a
     void _s
-    return { ...rest, arrows, squares, lineId }
+    return { ...rest, arrows, squares, lineId, label }
   }
 
   if (issues.length > 0 && lines.size === 0) return { graph: null, issues }

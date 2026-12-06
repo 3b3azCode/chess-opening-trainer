@@ -14,6 +14,7 @@ import type { LucideIcon } from 'lucide-react'
 import { useStore } from 'zustand'
 import { useShallow } from 'zustand/react/shallow'
 import type { StoreApi } from 'zustand/vanilla'
+import { useI18n } from '@/i18n'
 import type { ChessStore } from '@/stores/chess.store'
 
 interface ControlButtonProps {
@@ -46,6 +47,7 @@ interface WorkspaceControlsProps {
 
 /** Navigation and game commands. Every button maps to a real store action. */
 export function WorkspaceControls({ store }: WorkspaceControlsProps) {
+  const { m } = useI18n()
   const s = useStore(
     store,
     useShallow((state) => ({
@@ -63,25 +65,26 @@ export function WorkspaceControls({ store }: WorkspaceControlsProps) {
 
   return (
     <div className="space-y-1.5 border-t border-line px-3 py-2.5">
-      <div role="group" aria-label="Move navigation" className="flex gap-1.5">
-        <ControlButton label="First move" shortcut="Home" icon={ChevronFirst} onClick={actions.goToStart} disabled={s.cursor === 0} />
-        <ControlButton label="Previous move" shortcut="ArrowLeft" icon={ChevronLeft} onClick={actions.goToPrevious} disabled={s.cursor === 0} />
-        <ControlButton label="Next move" shortcut="ArrowRight" icon={ChevronRight} onClick={actions.goToNext} disabled={s.isLive} />
-        <ControlButton label="Last move" shortcut="End" icon={ChevronLast} onClick={actions.goToLive} disabled={s.isLive} />
+      {/* Move navigation keeps chess order (left = back) in every language. */}
+      <div role="group" aria-label={m.controls.moveNavigation} dir="ltr" className="flex gap-1.5">
+        <ControlButton label={m.controls.first} shortcut="Home" icon={ChevronFirst} onClick={actions.goToStart} disabled={s.cursor === 0} />
+        <ControlButton label={m.controls.previous} shortcut="ArrowLeft" icon={ChevronLeft} onClick={actions.goToPrevious} disabled={s.cursor === 0} />
+        <ControlButton label={m.controls.next} shortcut="ArrowRight" icon={ChevronRight} onClick={actions.goToNext} disabled={s.isLive} />
+        <ControlButton label={m.controls.last} shortcut="End" icon={ChevronLast} onClick={actions.goToLive} disabled={s.isLive} />
       </div>
-      <div role="group" aria-label="Game commands" className="flex gap-1.5">
-        <ControlButton label="Undo move" icon={Undo2} onClick={actions.undo} disabled={!s.canUndo} />
-        <ControlButton label="Redo move" icon={Redo2} onClick={actions.redo} disabled={!s.canRedo} />
-        <ControlButton label="Restart from initial position" icon={RotateCcw} onClick={actions.restart} disabled={!hasHistory} />
+      <div role="group" aria-label={m.controls.gameCommands} className="flex gap-1.5">
+        <ControlButton label={m.controls.undo} icon={Undo2} onClick={actions.undo} disabled={!s.canUndo} />
+        <ControlButton label={m.controls.redo} icon={Redo2} onClick={actions.redo} disabled={!s.canRedo} />
+        <ControlButton label={m.controls.restart} icon={RotateCcw} onClick={actions.restart} disabled={!hasHistory} />
         <ControlButton
-          label="New game"
+          label={m.controls.newGame}
           icon={FilePlus2}
           onClick={actions.newGame}
           disabled={s.isStandardStart && !hasHistory}
         />
-        <ControlButton label="Flip board" shortcut="F" icon={RefreshCcw} onClick={actions.flipBoard} />
+        <ControlButton label={m.controls.flip} shortcut="F" icon={RefreshCcw} onClick={actions.flipBoard} />
         <ControlButton
-          label="Clear arrows and marks"
+          label={m.controls.clearAnnotations}
           icon={Eraser}
           onClick={() => actions.clearAnnotations('user')}
           disabled={!s.hasUserAnnotations}

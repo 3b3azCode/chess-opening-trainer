@@ -1,26 +1,29 @@
 import type { GameSnapshot } from '@/chess'
-
-const SIDE = { w: 'White', b: 'Black' } as const
-
-const DRAW_TEXT = {
-  'insufficient-material': 'Draw by insufficient material',
-  'threefold-repetition': 'Draw by threefold repetition',
-  'fifty-move-rule': 'Draw by the fifty-move rule',
-} as const
+import { en } from '@/i18n/messages.en'
+import type { Messages } from '@/i18n/messages.en'
 
 /** Status line of the displayed position. Derived from the snapshot only. */
-export function statusText(snapshot: GameSnapshot): string {
+export function statusText(snapshot: GameSnapshot, m: Messages = en): string {
   const { status, turn } = snapshot
   switch (status.status) {
     case 'checkmate':
-      return `Checkmate. ${SIDE[status.winner ?? (turn === 'w' ? 'b' : 'w')]} wins`
+      return m.status.checkmate(status.winner ?? (turn === 'w' ? 'b' : 'w'))
     case 'stalemate':
-      return 'Stalemate. Draw'
+      return m.status.stalemate
     case 'draw':
-      return status.drawReason !== undefined ? DRAW_TEXT[status.drawReason] : 'Draw'
+      switch (status.drawReason) {
+        case 'insufficient-material':
+          return m.status.drawInsufficient
+        case 'threefold-repetition':
+          return m.status.drawThreefold
+        case 'fifty-move-rule':
+          return m.status.drawFifty
+        default:
+          return m.status.draw
+      }
     case 'check':
-      return `${SIDE[turn]} to move, in check`
+      return m.status.inCheck(turn)
     case 'ongoing':
-      return `${SIDE[turn]} to move`
+      return m.status.toMove(turn)
   }
 }

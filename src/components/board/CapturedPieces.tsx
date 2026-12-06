@@ -1,7 +1,7 @@
 import type { Color, PieceSymbol } from '@/chess'
+import { useI18n } from '@/i18n'
 import { pieceCode } from '@/themes'
 import type { PieceTheme } from '@/themes'
-import { pieceLabel } from './pieceLabel'
 import { PieceImage } from './PieceImage'
 
 /** Display order, lowest value first (pawns, minors, rooks, queens). */
@@ -19,15 +19,14 @@ interface CapturedPiecesProps {
 
 /** Captured pieces grouped by type, with the material difference. Uses the active piece theme. */
 export function CapturedPieces({ pieces, capturedColor, advantage, theme }: CapturedPiecesProps) {
+  const { m, locale } = useI18n()
   const groups = ORDER.map((type) => ({ type, count: pieces.filter((piece) => piece === type).length })).filter(
     (group) => group.count > 0,
   )
-  const summary = groups
-    .map(({ type, count }) => `${count} ${pieceLabel(pieceCode(capturedColor, type)).split(' ')[1] ?? type}${count > 1 ? 's' : ''}`)
-    .join(', ')
+  const summary = groups.map(({ type, count }) => m.pieces.count(count, type)).join(locale === 'ar' ? '، ' : ', ')
 
   return (
-    <div className="flex min-w-0 items-center gap-1.5" aria-label={summary.length > 0 ? `Captured: ${summary}` : 'No captures'}>
+    <div className="flex min-w-0 items-center gap-1.5" aria-label={summary.length > 0 ? m.pieces.captured(summary) : m.pieces.noCaptures}>
       <div className="flex min-w-0 items-center gap-1" aria-hidden="true">
         {groups.map(({ type, count }) => (
           <span key={type} className="flex items-center">
@@ -37,7 +36,7 @@ export function CapturedPieces({ pieces, capturedColor, advantage, theme }: Capt
                 code={pieceCode(capturedColor, type)}
                 theme={theme}
                 alt=""
-                className={index > 0 ? '-ml-2.5' : undefined}
+                className={index > 0 ? '-ms-2.5' : undefined}
                 style={{
                   width: 20,
                   height: 20,
@@ -50,7 +49,7 @@ export function CapturedPieces({ pieces, capturedColor, advantage, theme }: Capt
         ))}
       </div>
       {advantage > 0 && (
-        <span className="text-xs font-semibold text-fg-muted" aria-label={`Material advantage ${advantage}`}>
+        <span className="text-xs font-semibold text-fg-muted" aria-label={m.pieces.advantage(advantage)}>
           +{advantage}
         </span>
       )}

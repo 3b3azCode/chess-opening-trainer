@@ -1,23 +1,27 @@
 import { ChevronRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { BoardPreview } from '@/components/openings/BoardPreview'
-import { DIFFICULTY_LABELS } from '@/components/openings/labels'
+import { useI18n } from '@/i18n'
+import { contentText } from '@/i18n/content'
 import { keyToFen } from '@/openings/position-key'
 import { getAllRepertoires } from '@/openings/repertoire.registry'
 
 /** /openings: every curated opening with its real coverage numbers. */
 export function OpeningLibraryPage() {
+  const { m, locale } = useI18n()
   const repertoires = getAllRepertoires()
   return (
     <div className="mx-auto max-w-6xl animate-fade-up p-4 sm:p-6 lg:p-8">
       <header>
-        <h1 className="text-2xl font-bold sm:text-3xl"><span aria-hidden="true">📚</span> Opening Library</h1>
-        <p className="mt-1 text-sm text-fg-muted">Pick an opening to explore its variations, plans and traps.</p>
+        <h1 className="text-2xl font-bold sm:text-3xl"><span aria-hidden="true">📚</span> {m.library.title}</h1>
+        <p className="mt-1 text-sm text-fg-muted">{m.library.subtitle}</p>
       </header>
       <ul className="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         {repertoires.map((repertoire) => {
           const { opening } = repertoire
           const metrics = repertoire.coverage()
+          const content = contentText(locale, opening.id)
+          const name = content.openingName(opening.name)
           return (
             <li key={opening.id}>
               <Link
@@ -28,26 +32,26 @@ export function OpeningLibraryPage() {
                   <BoardPreview
                     id={`preview-${opening.id}`}
                     fen={keyToFen(repertoire.graph.rootKey)}
-                    label={`${opening.name} position after ${opening.rootMoves}`}
+                    label={m.library.previewLabel(name, opening.rootMoves)}
                   />
                 </div>
                 <div className="mt-4 flex items-start justify-between gap-2">
                   <div>
-                    <h2 className="text-lg font-bold group-hover:text-accent">{opening.name}</h2>
+                    <h2 className="text-lg font-bold group-hover:text-accent">{name}</h2>
                     <p className="text-xs text-fg-subtle">
-                      {opening.rootMoves} · ECO {opening.eco[0]}–{opening.eco[opening.eco.length - 1]} ·{' '}
-                      {opening.trainingSide === 'w' ? 'White' : 'Black'} repertoire
+                      <span dir="ltr">{opening.rootMoves}</span> · ECO {opening.eco[0]}–{opening.eco[opening.eco.length - 1]} ·{' '}
+                      {m.library.repertoireOf(opening.trainingSide)}
                     </p>
                   </div>
-                  <ChevronRight className="mt-1 size-5 shrink-0 text-fg-subtle transition-transform group-hover:translate-x-0.5 group-hover:text-accent rtl:rotate-180" aria-hidden="true" />
+                  <ChevronRight className="mt-1 size-5 shrink-0 text-fg-subtle transition-transform group-hover:translate-x-0.5 group-hover:text-accent rtl:rotate-180 rtl:group-hover:-translate-x-0.5" aria-hidden="true" />
                 </div>
-                <p className="mt-2 line-clamp-2 text-sm text-fg-muted">{opening.description}</p>
+                <p className="mt-2 line-clamp-2 text-sm text-fg-muted">{content.openingDescription(opening.description)}</p>
                 <dl className="mt-4 grid grid-cols-3 gap-2 text-center text-xs">
-                  <Stat label="Variations" value={metrics.variations} />
-                  <Stat label="Lines" value={metrics.lines} />
-                  <Stat label="Traps" value={metrics.trapLines} />
+                  <Stat label={m.library.variations} value={metrics.variations} />
+                  <Stat label={m.library.lines} value={metrics.lines} />
+                  <Stat label={m.library.traps} value={metrics.trapLines} />
                 </dl>
-                <p className="mt-3 text-xs text-fg-subtle">🎓 {DIFFICULTY_LABELS[opening.difficulty]} and up</p>
+                <p className="mt-3 text-xs text-fg-subtle">🎓 {m.library.andUp(m.labels.difficulty[opening.difficulty])}</p>
               </Link>
             </li>
           )

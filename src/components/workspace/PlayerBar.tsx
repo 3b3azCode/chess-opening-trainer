@@ -1,6 +1,7 @@
 import type { CapturedPieces as CapturedPiecesData, Color } from '@/chess'
 import { CapturedPieces } from '@/components/board/CapturedPieces'
 import { PieceImage } from '@/components/board/PieceImage'
+import { useI18n } from '@/i18n'
 import { pieceCode } from '@/themes'
 import type { PieceTheme } from '@/themes'
 
@@ -18,7 +19,8 @@ interface PlayerBarProps {
 
 /** Neutral player strip: side name, turn marker, captured pieces and material difference. */
 export function PlayerBar({ color, turn, isGameOver = false, captured, materialBalance, theme }: PlayerBarProps) {
-  const name = color === 'w' ? 'White' : 'Black'
+  const { m } = useI18n()
+  const name = m.side[color]
   const isTurn = color === turn && !isGameOver
   const advantage = color === 'w' ? materialBalance : -materialBalance
 
@@ -36,7 +38,7 @@ export function PlayerBar({ color, turn, isGameOver = false, captured, materialB
           {isTurn && (
             <span className="flex items-center gap-1 text-[11px] font-semibold text-accent">
               <span className="size-1.5 rounded-full bg-accent" aria-hidden="true" />
-              to move
+              {m.board.toMove}
             </span>
           )}
         </div>
