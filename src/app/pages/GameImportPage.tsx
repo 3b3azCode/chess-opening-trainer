@@ -82,7 +82,7 @@ function Landing() {
 
   return (
     <div className="mx-auto flex min-h-full w-full max-w-6xl flex-col gap-6 p-4 lg:flex-row lg:p-8" data-testid="game-import">
-      <section className="flex flex-1 flex-col gap-4">
+      <section className="flex min-w-0 flex-1 flex-col gap-4">
         <header>
           <h1 className="text-2xl font-extrabold">{t.title}</h1>
           <p className="mt-1 text-sm text-fg-muted">{t.subtitle}</p>
@@ -206,7 +206,7 @@ function Landing() {
         )}
       </section>
 
-      <aside className="mx-auto w-full max-w-sm shrink-0 lg:w-80" aria-hidden="true">
+      <aside className="mx-auto hidden w-full max-w-sm shrink-0 lg:block lg:w-72 xl:w-80" aria-hidden="true">
         <div className="pointer-events-none overflow-hidden rounded-md border border-line" style={{ aspectRatio: '1 / 1' }}>
           <ChessBoard store={preview} interactive={false} id="landing-preview" />
         </div>

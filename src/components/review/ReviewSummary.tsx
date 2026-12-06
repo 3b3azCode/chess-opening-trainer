@@ -16,8 +16,12 @@ function coachNotes(result: ReviewResult, name: (color: Color) => string, perspe
   const notes: string[] = [t.coachIntro(result.moves.length, result.settings.depth, result.engine.name)]
   let swing: { ply: number; delta: number } | null = null
   for (const move of result.moves) {
-    const before = evalToCp(result.evals[move.ply - 1] ?? null)
-    const after = evalToCp(result.evals[move.ply] ?? null)
+    const previous = result.evals[move.ply - 1] ?? null
+    const next = result.evals[move.ply] ?? null
+    // Swings into or out of a forced mate have no meaningful pawn size: skip them.
+    if (previous?.kind !== 'cp' || next?.kind !== 'cp') continue
+    const before = evalToCp(previous)
+    const after = evalToCp(next)
     if (before === null || after === null) continue
     const delta = Math.abs(after - before)
     if (swing === null || delta > swing.delta) swing = { ply: move.ply, delta }
@@ -30,7 +34,6 @@ function coachNotes(result: ReviewResult, name: (color: Color) => string, perspe
     const counts = result.summary[color].counts
     if (counts.blunder + counts.mistake + counts.miss > 0) notes.push(t.coachErrors(name(color), counts.blunder, counts.mistake, counts.miss))
     else if (counts.best > 0) notes.push(t.coachBest(name(color), counts.best))
-    if (counts.book > 0) notes.push(t.coachBook(name(color), counts.book))
   }
   return notes
 }

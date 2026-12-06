@@ -1,4 +1,5 @@
 import { AlertTriangle, ArrowLeft, Loader2, RotateCcw, X } from 'lucide-react'
+import { useShallow } from 'zustand/react/shallow'
 import { useI18n } from '@/i18n'
 import { reviewStore, useReviewStore } from '@/review/review.store'
 import { useEngineStore } from '@/stores/engine.store'
@@ -7,14 +8,9 @@ import { Avatar } from './Avatar'
 /** Genuine loading screen: every number here is real analysis progress, never a timer. */
 export function ReviewLoading() {
   const { m } = useI18n()
-  const { phase, progress, error, game, partial, fromCache } = useReviewStore((s) => ({
-    phase: s.phase,
-    progress: s.progress,
-    error: s.error,
-    game: s.game,
-    partial: s.partial,
-    fromCache: s.fromCache,
-  }))
+  const { phase, progress, error, game, partial, fromCache } = useReviewStore(
+    useShallow((s) => ({ phase: s.phase, progress: s.progress, error: s.error, game: s.game, partial: s.partial, fromCache: s.fromCache })),
+  )
   const engineName = useEngineStore((s) => s.engineName)
   const threads = useEngineStore((s) => s.applied?.threads ?? null)
   const actions = reviewStore.getState()

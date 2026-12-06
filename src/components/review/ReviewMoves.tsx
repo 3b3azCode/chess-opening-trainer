@@ -83,7 +83,7 @@ export function ReviewMoves({ chess, badgeFor }: ReviewMovesProps) {
                 {move.cpLoss !== null && (
                   <div>
                     <dt className="text-fg-subtle">{m.review.moves.delta}</dt>
-                    <dd className="font-bold tabular-nums">−{(move.cpLoss / 100).toFixed(2)}</dd>
+                    <dd className="font-bold tabular-nums">{move.cpLoss > 0 ? '−' : ''}{(move.cpLoss / 100).toFixed(2)}</dd>
                   </div>
                 )}
               </dl>
