@@ -1,0 +1,40 @@
+import type { ContentCatalog } from '@/openings/content-keys'
+
+const SOURCE_CHECK = 'للتحقق من الأسماء وترتيب النقلات والحقائق التاريخية. لم يُنسخ أي نص.'
+
+export const openingAr: ContentCatalog = {
+  'opening.name': 'الافتتاح الإيطالي',
+  'opening.description':
+    'افتتاح كلاسيكي بعد 1.e4. يطوّر الأبيض الفيل إلى c4 مصوّبًا نحو f7، ثم يحضّر c3 وd4 أو بناءً بطيئًا بـd3. يعلّمك السيطرة على المركز والتطوير السريع وتأمين الملك، ويضم أنظمة استراتيجية هادئة وجامبيتات حادة.',
+  'opening.objectives.0': 'طوّر قطعك بسرعة وبيّت مبكرًا',
+  'opening.objectives.1': 'سيطر على المركز بـe4، ثم حضّر d4 بالنقلة c3',
+  'opening.objectives.2': 'استغل فيل c4 ضد f7 وعلى القطر a2-g8',
+  'opening.objectives.3': 'تعرّف على ردود الأسود الرئيسية والفخاخ في كل منها',
+  'opening.strategicIdeas.0': 'خطة c3-d4 تبني مركز بيادق مثاليًا',
+  'opening.strategicIdeas.1': 'نظام d3 البطيء (جوكو بيانيسيمو) يحافظ على التوتر ويحضّر بناءً على جناح الملك بـRe1 وNbd2-f1-g3',
+  'opening.strategicIdeas.2': 'الجامبيتات (إيفانز) تقايض المادة بالوقت وفتح الخطوط',
+  'opening.strategicIdeas.3': 'أمام الردود السلبية (3...Be7 و3...d6) استولِ على المركز فورًا بـd4',
+  'category.fundamentals.name': 'الأساسيات',
+  'category.fundamentals.description': 'كيف ينشأ الافتتاح الإيطالي والانحرافات المبكرة في النقلتين الثانية والثالثة.',
+  'category.positional.name': 'الأنظمة الموضعية',
+  'category.positional.description': 'تشكيلات هادئة بـd3 تحافظ على التوتر وتبني الهجوم ببطء.',
+  'category.classical.name': 'المركز الكلاسيكي',
+  'category.classical.description': 'خطوط جوكو بيانو التي يبني فيها الأبيض مركز c3-d4.',
+  'category.aggressive.name': 'الخطوط الهجومية',
+  'category.aggressive.description': 'هجمات مباشرة على f7، بدءًا من 4.Ng5 ضد دفاع الحصانين.',
+  'category.gambits.name': 'الجامبيتات',
+  'category.gambits.description': 'خطوط يضحّي فيها الأبيض بالمادة مقابل التطوير والهجوم.',
+  'category.alternative-defenses.name': 'ردود أخرى للأسود',
+  'category.alternative-defenses.description': 'نقلات ثالثة أقل شيوعًا للأسود وكيف تواجهها.',
+  'source.lichess-chess-openings.usage': 'أسماء الافتتاحات ورموز ECO (الإصدار 48a8c0e733facfdc9a3723fe882e51ec28014074).',
+  'source.wikipedia-italian-game.usage': SOURCE_CHECK,
+  'source.wikipedia-giuoco-piano.usage': SOURCE_CHECK,
+  'source.wikipedia-two-knights.usage': SOURCE_CHECK,
+  'source.wikipedia-fried-liver.usage': SOURCE_CHECK,
+  'source.wikipedia-evans-gambit.usage': SOURCE_CHECK,
+  'source.wikipedia-hungarian-defense.usage': SOURCE_CHECK,
+  'source.wikipedia-blackburne-shilling.usage': SOURCE_CHECK,
+  'source.wikipedia-rousseau-gambit.usage': SOURCE_CHECK,
+  'source.wikipedia-paris-defense.usage': SOURCE_CHECK,
+  'source.stockfish-19.usage': 'فحص الادعاءات التكتيكية بالمحرك، والنتائج مسجلة في engine-checks.json.',
+}

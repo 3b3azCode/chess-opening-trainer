@@ -11,8 +11,8 @@ export function ltr(text: string): string {
   return `${LRI}${text}${PDI}`
 }
 
-/** A Latin run: letters, digits and move punctuation, with single inner spaces. */
-const LATIN_RUN = /[A-Za-z0-9](?:[A-Za-z0-9.+#=\-…/']|\s(?=[A-Za-z0-9]))*/g
+/** A Latin run: letters, digits and move punctuation (incl. ?! annotations), with single inner spaces. */
+const LATIN_RUN = /[A-Za-z0-9](?:[A-Za-z0-9.+#=\-…/'?!]|\s(?=[A-Za-z0-9]))*/g
 
 /** Isolates every Latin run (SAN, move numbers, ECO codes, engine names) in Arabic text. */
 export function isolateLatin(text: string): string {
