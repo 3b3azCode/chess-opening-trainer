@@ -23,6 +23,14 @@ describe('App shell', () => {
     expect(screen.getByRole('heading', { name: 'Openings' })).toBeInTheDocument()
   })
 
+  it('renders the free movement board preview on the practice route', () => {
+    renderAt('/practice')
+    expect(screen.getByRole('heading', { name: 'Chess Workspace' })).toBeInTheDocument()
+    expect(screen.getByText('Free Movement')).toBeInTheDocument()
+    expect(screen.getByText(/Free movement board preview/)).toBeInTheDocument()
+    expect(screen.getByTestId('chess-board')).toBeInTheDocument()
+  })
+
   it('redirects unknown routes to home', () => {
     renderAt('/does-not-exist')
     expect(screen.getByRole('heading', { name: 'Chess Opening Trainer' })).toBeInTheDocument()

@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { NAV_ITEMS } from '@/app/navigation'
 import { HomePage } from '@/app/pages/HomePage'
+import { PracticePage } from '@/app/pages/PracticePage'
 import { AppLayout } from '@/components/layout/AppLayout'
 import { PlaceholderPage } from '@/components/ui/PlaceholderPage'
 
@@ -14,11 +15,15 @@ export function App() {
             key={item.path}
             path={item.path}
             element={
-              <PlaceholderPage
-                title={item.label}
-                description={item.description}
-                phase={item.phase}
-              />
+              item.path === '/practice' ? (
+                <PracticePage />
+              ) : (
+                <PlaceholderPage
+                  title={item.label}
+                  description={item.description}
+                  phase={item.phase}
+                />
+              )
             }
           />
         ))}

@@ -11,12 +11,14 @@ export function Sidebar() {
     <aside
       aria-label="Primary"
       className={`flex shrink-0 flex-col border-r border-line bg-sidebar transition-[width] duration-150 ${
-        collapsed ? 'w-14' : 'w-52'
+        collapsed ? 'w-14' : 'w-14 lg:w-52'
       }`}
     >
       <div className="flex h-14 items-center gap-2 px-4">
         <Crown className="size-5 shrink-0 text-accent" aria-hidden="true" />
-        {!collapsed && <span className="truncate text-sm font-bold">Opening Trainer</span>}
+        {!collapsed && (
+          <span className="hidden truncate text-sm font-bold lg:inline">Opening Trainer</span>
+        )}
       </div>
 
       <nav className="flex-1 space-y-0.5 px-2 py-2">
@@ -26,7 +28,7 @@ export function Sidebar() {
             to={path}
             end={path === '/'}
             aria-label={label}
-            title={collapsed ? label : undefined}
+            title={label}
             className={({ isActive }) =>
               `flex items-center gap-3 rounded-sm px-2.5 py-2 text-sm font-semibold transition-colors ${
                 isActive
@@ -36,7 +38,7 @@ export function Sidebar() {
             }
           >
             <Icon className="size-5 shrink-0" aria-hidden="true" />
-            {!collapsed && <span>{label}</span>}
+            {!collapsed && <span className="hidden lg:inline">{label}</span>}
           </NavLink>
         ))}
       </nav>
@@ -46,7 +48,7 @@ export function Sidebar() {
         onClick={toggleSidebar}
         aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
         aria-expanded={!collapsed}
-        className="m-2 flex items-center gap-3 rounded-sm px-2.5 py-2 text-sm text-fg-subtle transition-colors hover:bg-panel hover:text-fg"
+        className="m-2 hidden items-center gap-3 lg:flex rounded-sm px-2.5 py-2 text-sm text-fg-subtle transition-colors hover:bg-panel hover:text-fg"
       >
         {collapsed ? (
           <PanelLeftOpen className="size-5 shrink-0" aria-hidden="true" />

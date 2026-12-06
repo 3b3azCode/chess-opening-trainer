@@ -1,0 +1,88 @@
+import { useRef } from 'react'
+import type { ReactNode } from 'react'
+import { useStore } from 'zustand'
+import { useShallow } from 'zustand/react/shallow'
+import type { StoreApi } from 'zustand/vanilla'
+import { EvalBarPlaceholder } from '@/components/analysis/EvalBarPlaceholder'
+import { ChessBoard } from '@/components/board/ChessBoard'
+import { useActivePieceTheme } from '@/hooks/useActiveThemes'
+import { useBoardSize } from '@/hooks/useBoardSize'
+import { chessStore } from '@/stores/chess.store'
+import type { ChessStore } from '@/stores/chess.store'
+import { PlayerBar } from './PlayerBar'
+
+const PLAYER_BAR_HEIGHT = 36
+const GAP = 8
+const EVAL_BAR_WIDTH = 16
+
+interface ChessWorkspaceProps {
+  /** Right panel content (header, status, moves, controls). */
+  panel: ReactNode
+  /** Defaults to the app-wide chess store. */
+  store?: StoreApi<ChessStore>
+}
+
+/**
+ * Reusable board workspace: board stage (player bars, evaluation bar, board)
+ * plus a right panel. Lives inside AppLayout, so the app sidebar is the third zone.
+ *
+ * Wide screens (lg+): board and panel side by side, board sized to fit the
+ * viewport height without page scrolling. Narrow screens: stacked, board
+ * sized to the available width.
+ */
+export function ChessWorkspace({ panel, store = chessStore }: ChessWorkspaceProps) {
+  const pieceTheme = useActivePieceTheme()
+  const stageRef = useRef<HTMLDivElement>(null)
+  const boardSize = useBoardSize(stageRef, {
+    reservedWidth: EVAL_BAR_WIDTH + GAP,
+    reservedHeight: 2 * (PLAYER_BAR_HEIGHT + GAP),
+  })
+  const { orientation, turn, captured, materialBalance } = useStore(
+    store,
+    useShallow((state) => ({
+      orientation: state.orientation,
+      turn: state.snapshot.turn,
+      captured: state.snapshot.captured,
+      materialBalance: state.snapshot.materialBalance,
+    })),
+  )
+  const topColor = orientation === 'w' ? 'b' : 'w'
+
+  const playerBar = (color: 'w' | 'b') => (
+    <PlayerBar
+      color={color}
+      turn={turn}
+      captured={captured}
+      materialBalance={materialBalance}
+      theme={pieceTheme}
+    />
+  )
+
+  return (
+    <div className="flex min-h-full flex-col gap-4 p-3 sm:p-4 lg:h-full lg:min-h-0 lg:flex-row lg:gap-5 lg:p-5">
+      <section
+        ref={stageRef}
+        aria-label="Board"
+        className="flex min-w-0 justify-center lg:min-h-0 lg:flex-1 lg:items-center"
+      >
+        <div className="flex flex-col" style={{ gap: GAP, width: boardSize + EVAL_BAR_WIDTH + GAP }}>
+          <div style={{ paddingLeft: EVAL_BAR_WIDTH + GAP }}>{playerBar(topColor)}</div>
+          <div className="flex" style={{ gap: GAP }}>
+            <EvalBarPlaceholder height={boardSize} />
+            <div style={{ width: boardSize, height: boardSize }}>
+              <ChessBoard store={store} />
+            </div>
+          </div>
+          <div style={{ paddingLeft: EVAL_BAR_WIDTH + GAP }}>{playerBar(orientation)}</div>
+        </div>
+      </section>
+
+      <aside
+        aria-label="Workspace panel"
+        className="flex min-w-0 flex-col overflow-hidden rounded-md border border-line bg-panel lg:w-80 lg:shrink-0 xl:w-96"
+      >
+        {panel}
+      </aside>
+    </div>
+  )
+}
