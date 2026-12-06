@@ -19,7 +19,19 @@ npm run dev
 Open http://localhost:5173. The dev server sends COOP/COEP headers so
 `window.crossOriginIsolated` is `true` (needed for multithreaded Stockfish).
 
-## What works today (Phase 5)
+## What works today (Phase 6)
+
+- **Analysis / Game Review** (`/analysis`): import your last 40 games from Chess.com or Lichess (public
+  APIs, no account or key), paste a PGN, import a PGN file or try the bundled sample. Stockfish 19
+  analyzes every half-move in your browser (depth 16, MultiPV 3) and shows a summary (accuracy,
+  move-classification table with Brilliant, Great, Book, Best, Excellent, Good, Inaccuracy, Mistake,
+  Miss, Blunder), an evaluation graph and a move-by-move review. Reviews are cached in IndexedDB.
+- **Alternative variations** everywhere (Free Analysis `/analysis/free`, Review, Explorer, and an
+  exploration mode that pauses Learn/Practice without scoring).
+- **Stockfish is always on.** Only "Show Best Moves" (what is displayed) can be turned off.
+- Accuracy and classification rules are original and documented in IMPLEMENTATION_STATUS.md (Phase 6).
+
+(Phase 5 and earlier features follow.)
 
 - **Languages**: English and Arabic, switched from the sidebar. Arabic uses a right-to-left
   layout. All UI text and all opening content are translated; chess notation stays in Latin

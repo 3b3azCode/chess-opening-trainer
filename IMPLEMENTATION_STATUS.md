@@ -634,6 +634,123 @@ pointer events. The move history adds accessible labels such as "White move 18: 
 - Session history is stored but has no screen yet (Phase 7). The URL carries the configuration;
   a mistake review lives only in page state (it carries positions).
 
+## Phase 6: Game Review, always-on Stockfish and variations (2026-12-06)
+
+### Engine lifecycle (always on)
+- One shared `EngineService` (one Stockfish worker) behind `EngineScheduler` (`src/engine/engine.scheduler.ts`).
+  Clients: `classify` (priority 3, short searches of a just-played move), `live` (2, the position on screen),
+  `review` (1, full-game analysis). One search at a time; a higher priority preempts and the lower request restarts
+  from scratch; results reach only the owning client with its own search id (stale results are dropped).
+  Preemption is covered by unit tests with a fake engine; in the browser the review (priority 1) ran while live
+  analysis was idle, and variation moves were classified (priority 3) with live analysis (priority 2) after the review.
+- `engineStore` has no enable/disable switch. It creates the engine on first use, auto-recovers with a bounded number
+  of restarts (default 2, 1.5 s apart) and offers Retry. **Show Best Moves** (`showBestMoves`) is a presentation
+  setting only: it hides arrows, candidate lines and best-move text; the engine, evaluation bar, classification and
+  badges keep running. Learn defaults to showing, Practice (guided, drill, review) to hidden. If a best move is shown on
+  a position the trainee still has to answer, the attempt is recorded as assisted recall (`markAssistedByEngine`).
+- Settings page is Phase 8. The config shape has no engine-off preference.
+
+### Routes
+- `/analysis`: Game Review landing (import) and, once a game is open, the review itself (same route; an open review
+  survives a refresh through `sessionStorage` + the IndexedDB cache). `/analysis/free`: the free analysis board
+  (variations + badges on the moves you play). Practice/Learn "Open in Analysis" goes to `/analysis/free`.
+
+### Game import (`src/games`)
+- Chess.com: `https://api.chess.com/pub/player/{u}/games/archives` then monthly archives, newest first until 40 games.
+  Lichess: `https://lichess.org/api/games/user/{u}` (NDJSON, `pgnInJson=true`, `max=40`).
+  Both verified from the cross-origin-isolated page (CORS ok, no proxy, no auth, COOP/COEP unchanged). The Chess.com
+  `accuracies` field is not used. Variants and unfinished games are skipped and counted. Errors (not found, rate
+  limit with retry-after, network, invalid response) are typed. Paste PGN, PGN file (1 MB cap) and a bundled sample
+  (Morphy's Opera Game, replayed and validated) feed the same pipeline. Last platform + username are remembered
+  (`cot.review.source`). Avatars are generated locally (initials); no provider images are used.
+
+### Review pipeline (`src/review`)
+- Every half-move is evaluated by the shared engine at depth 16, MultiPV 3 (`REVIEW_DEFAULTS`). Progress
+  (`completed/total`, current ply and SAN, depth) is real engine progress; cancel keeps finished plies and Resume
+  continues from them; engine failure surfaces a Retry. Results are cached in IndexedDB.
+- Cache key: provider | gameId | contentHash | engineName | buildId | depth | multiPv | algorithmVersion
+  (`CLASSIFICATION_ALGORITHM_VERSION`, bump on any rule change). Database `cot-reviews` v1 with `reviews` and
+  `variations` stores; at most 50 reviews (oldest dropped); unreadable/corrupt records are discarded; if IndexedDB is
+  unavailable a memory fallback is used. Reanalyze deletes the cached review and runs again. Explored variations of a
+  game are saved separately (RAV PGN) and restored; the original game and its review are never modified by them.
+
+### Classification (`review.classification.ts`, `sacrifice.ts`)
+Phase 5 thresholds are reused (best/excellent/good/inaccuracy/mistake/blunder). Phase 6 layers, in priority order:
+unclassified, blunder, brilliant, great, book, miss, then the base category.
+- **Brilliant**: the mover invests >= 200 cp of material (static exchange plus quiescence), the move is the engine's
+  top line, the best evaluation is <= +300 (not already won), the gap to the second line is >= 100 cp and the played move
+  keeps >= -50. Deliberately conservative: sacrifices that lead to a forced mate score are not called brilliant
+  (e.g. Qb8+ in the sample game is Great, not Brilliant).
+- **Great**: an only move (gap to the second line >= 150 cp) in a position where the best score is >= -100.
+- **Book**: the resulting position is a named opening position (lichess dataset) and the engine does not call it an
+  inaccuracy or mistake.
+- **Miss**: an inaccuracy/mistake right after an opponent error of >= 100 cp when the mover had an advantage >= 100,
+  or a missed forced mate (never a blunder).
+- Unclassified moves (no usable evidence) are counted and explained, never silently graded. A category the build
+  cannot assign (Book when the opening dataset cannot load) is shown as "not evaluated", not 0.
+- These rules are original, documented heuristics and are not Chess.com's. Brilliant/Great frequency on tactical
+  games (the sample game has 7 Great moves for White) may differ from other sites.
+
+### Accuracy (`review.metrics.ts`)
+v = tanh(cp / 400) (forced mate = +/-1); loss L = max(0, v_best - v_played); move accuracy = 100 * exp(-L).
+Player accuracy = mean over that player's moves, excluding forced (single legal move) and unclassified moves;
+null ("n/a") with fewer than 3 usable moves or fewer than half of the moves evaluated. Not Chess.com's accuracy and not a win probability.
+
+### Summary UI
+Board with a vertical evaluation bar (stored review evaluations on original positions, live engine in variations),
+opponent above and reviewed player below, coach notes assembled only from real data (swing, error counts; swings
+into or out of a mate are skipped), compact graph, and the 4-column grid
+`[name | reviewed count | one shared icon | opponent count]` (`TABLE_GRID`) shared by the headers, accuracy row and
+the ten rows in the order Brilliant, Great, Book, Best, Excellent, Good, Inaccuracy, Mistake, Miss, Blunder.
+Measured in the browser: header, accuracy and count cells share x positions; all 10 icons sit at the same x.
+Counts are buttons (zero = disabled text). Click goes to the first match in game order, repeated clicks cycle with
+wraparound, another player/category restarts at 1; the counter, Previous/Next and Clear stay in the panel.
+Start Review is anchored at the bottom; the panel scrolls internally.
+
+### Move review, graph, badges
+Move card (category, reason, eval before/after, loss, best move and line when Show Best Moves is on), first/previous/
+next/last, previous/next critical mistake (blunder/mistake/miss of the reviewed player), jump to a SAN, flip, Try Again
+(returns to the position before the move, then any move you play becomes a variation), Return to Summary. The graph is
+an SVG slider of the real evaluations on the bounded `whiteShare` scale with markers and click/arrow navigation;
+variation evaluations are never drawn on it. Badges are stored against stable move-tree node ids (original moves:
+from the review result; variation moves: `classification-tracker.ts`) and appear in the move list and on the board.
+
+### Move tree and variations
+`ChessService` keeps a tree (`n1...`, root `'root'`); `path`/records are derived from it. `setAllowBranching`
+is on for Free Analysis, Review and exploration, off for training sessions (their NOT_LIVE rules are unchanged).
+Playing the existing next move reuses the branch; a different move creates a variation (nested to any depth);
+deletion asks for confirmation and never deletes the main line; Return to Main Line / Branch point in the list.
+`VariationMoveList` shows nested collapsible variations with correct numbering (Black-first and custom FEN too).
+PGN: own RAV parser (`pgn.rav.ts`) for import with variations and comments; export modes `selected-line`,
+`main-line`, `with-variations`; falls back to chess.js for plain PGN.
+
+### Learn / Practice exploration
+The compass button pauses the session (`session.pause()` cancels the opponent timer and invalidates callbacks) and
+opens a separate branching board seeded from the session line and current position (`createExplorationStore`).
+Moves there are never passed to the session, so nothing is scored; Resume training reconnects the engine to the
+session board and calls `session.resume()` (re-schedules a pending opponent reply). Verified in the browser: after
+1.e4 e5 in Guided practice, exploring 2.d4 and resuming restored the same position, move list, feedback and round
+counter. Showing best moves on the session's own position while exploring still counts as assisted.
+
+### Real results (2026-12-06)
+- `npm run check`: typecheck, eslint (0 warnings), 34 test files / 531 tests, production build all passed.
+  `npm run validate:openings`: 50 tests passed.
+- Real Chess.com (public archive of a real account, 40 games listed) and Lichess (40 games) fetches in the app, with win
+  green / loss red rows, filters and the Latest marker.
+- Real Stockfish 19 WASM multithreaded (2 threads, depth 16) reviewed the 33-half-move sample game in the in-app browser
+  in roughly 2.5 minutes (pane partly hidden; this is a rough observation, not a benchmark). The result reloads
+  instantly from IndexedDB after a page refresh.
+- Variation `3...a6` in a review was classified by Stockfish and badged; Practice exploration restored the session.
+- 375 px wide: no horizontal overflow on the landing page or the review.
+- Unit tests use a fake analysis engine for plumbing only; they are not evidence of Stockfish behavior.
+
+### Limitations
+- Classification quality (Brilliant/Great/Miss) is heuristic and conservative; no comparison against another site was done.
+- Only the moves of explored variations are saved. Their evaluations and badges are not persisted, so a restored variation shows badges only after its moves are played again in the current session.
+- Playwright e2e is still deferred to Phase 9. Visual comparison with the reference screenshots was done by eye at 1024 and 1440 widths only.
+- The review is limited to standard chess; Chess.com daily games use their own time control label.
+- The Settings page, the engine thread/hash UI and theme picker remain Phase 8.
+
 ## Phase 6 / 7 prerequisites
 
 - Analysis (Phase 6):

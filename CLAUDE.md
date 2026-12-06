@@ -57,7 +57,10 @@ Key product rules to keep in mind:
    + docs), awaiting my approval. Free movement board moved to /analysis. Read IMPLEMENTATION_STATUS.md
    "Phase 5" before touching src/training, src/features/training or classification badges (thresholds,
    badge policy, no-answer-leakage rules, storage key cot.training.results v1, engine lease).
-6. Analysis mode
+6. Game Review + always-on Stockfish + alternative variations: DONE 2026-12-06 (commits 8e86a9a and earlier
+   engine/tree/domain work, UI and exploration commits after it), awaiting my approval. /analysis = import +
+   review, /analysis/free = free board. Read IMPLEMENTATION_STATUS.md "Phase 6" before touching src/review,
+   src/games, src/engine/engine.scheduler.ts, the move tree in src/chess or src/components/review.
 7. Progress tracking + spaced repetition
 8. Settings + persistence (also the theme picker UI)
 9. Testing, performance, visual polish (Playwright e2e run, README completion)
@@ -260,6 +263,6 @@ public/pieces/cburnett. Chessnut stays registered as "modern". Still: nothing fr
 
 1. STILL OPEN: create docs/SPEC.md and docs/PHASE2_SPEC.md from the two original prompts (I will
    paste them or point you to them) so the full requirements live in the repo.
-2. Next phase: Phase 6 (Analysis). Start from IMPLEMENTATION_STATUS.md ("Phase 6 / 7 prerequisites")
-   once I approve Phase 5 and send the Phase 6 prompt.
+2. Next phase: Phase 7 (Progress + spaced repetition). Start from IMPLEMENTATION_STATUS.md
+   ("Phase 6 / 7 prerequisites") once I approve Phase 6 and send the Phase 7 prompt.
 3. Git commits need `git -c user.name=... -c user.email=...` (no identity configured; never change global config).

@@ -64,8 +64,8 @@ e2e/              Playwright tests
 2. Layout and functional chessboard (done)
 3. Full-strength Stockfish integration (done)
 4. Italian Game repertoire and opening library (done)
-5. Learn and Practice modes, move classification (done, awaiting approval)
-6. Analysis mode
+5. Learn and Practice modes, move classification (done)
+6. Game Review, always-on Stockfish, alternative variations (done 2026-12-06, awaiting approval; see IMPLEMENTATION_STATUS.md "Phase 6")
 7. Progress tracking and spaced repetition
 8. Settings and persistence
 9. Testing, performance, visual refinement

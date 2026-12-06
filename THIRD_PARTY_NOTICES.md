@@ -59,6 +59,15 @@ This project bundles the following third-party assets. Each is served locally
   `48a8c0e733facfdc9a3723fe882e51ec28014074`.
 - License: CC0-1.0 (public domain dedication). No attribution required; credited here anyway.
 
+## Game import services (no code or assets copied)
+
+Game Review reads the public, unauthenticated Chess.com Published-Data API
+(`api.chess.com/pub/...`) and the Lichess games export API (`lichess.org/api/games/user/...`) from the
+browser at the user's request. Only game data is requested; nothing is scraped, no keys are used and
+no proxy is involved. Avatars are generated locally; no Chess.com or Lichess artwork is bundled.
+Usage is subject to those services' own terms and rate limits (the app reports rate limiting).
+The bundled sample game is Morphy's Opera Game (1858), a public-domain game record.
+
 ## Piece sounds
 
 There are no third-party sounds. The move, capture, castle, check and game-end sounds are
