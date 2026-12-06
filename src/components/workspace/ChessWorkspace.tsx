@@ -4,6 +4,7 @@ import { useStore } from 'zustand'
 import { useShallow } from 'zustand/react/shallow'
 import type { StoreApi } from 'zustand/vanilla'
 import { EvalBar, EVAL_BAR_WIDTH } from '@/components/analysis/EvalBar'
+import type { EvalBarState } from '@/components/analysis/EvalBar'
 import { EvalBarPlaceholder } from '@/components/analysis/EvalBarPlaceholder'
 import { evalBarStateOf } from '@/components/analysis/evalBarState'
 import { ChessBoard } from '@/components/board/ChessBoard'
@@ -30,6 +31,12 @@ interface ChessWorkspaceProps {
   boardInteractive?: boolean
   /** Optional layer drawn over the board (e.g. move classification badges). Must not take pointer events. */
   boardOverlay?: ReactNode
+  /** Custom player strip (names, ratings). Default: the neutral White / Black strip. */
+  renderPlayerBar?: (color: 'w' | 'b') => ReactNode
+  /** Forces the evaluation bar state (stored review evaluations). null/undefined = live engine. */
+  evalBarState?: EvalBarState | null
+  /** Replaces the default right-panel width classes. */
+  panelClassName?: string
 }
 
 /**
@@ -40,7 +47,16 @@ interface ChessWorkspaceProps {
  * viewport height without page scrolling. Narrow screens: stacked, board
  * sized to the available width.
  */
-export function ChessWorkspace({ panel, store = chessStore, engine, boardInteractive = true, boardOverlay }: ChessWorkspaceProps) {
+export function ChessWorkspace({
+  panel,
+  store = chessStore,
+  engine,
+  boardInteractive = true,
+  boardOverlay,
+  renderPlayerBar,
+  evalBarState,
+  panelClassName = 'lg:w-80 xl:w-96',
+}: ChessWorkspaceProps) {
   const pieceTheme = useActivePieceTheme()
   useMoveSounds(store)
   const { m } = useI18n()
@@ -61,7 +77,10 @@ export function ChessWorkspace({ panel, store = chessStore, engine, boardInterac
   )
   const topColor = orientation === 'w' ? 'b' : 'w'
 
-  const playerBar = (color: 'w' | 'b') => (
+  const playerBar = (color: 'w' | 'b') =>
+    renderPlayerBar !== undefined ? (
+      renderPlayerBar(color)
+    ) : (
     <PlayerBar
       color={color}
       turn={turn}
@@ -70,7 +89,7 @@ export function ChessWorkspace({ panel, store = chessStore, engine, boardInterac
       materialBalance={materialBalance}
       theme={pieceTheme}
     />
-  )
+    )
 
   return (
     <div className="flex min-h-full flex-col gap-4 p-3 sm:p-4 lg:h-full lg:min-h-0 lg:flex-row lg:gap-5 lg:p-5">
@@ -83,7 +102,9 @@ export function ChessWorkspace({ panel, store = chessStore, engine, boardInterac
         <div className="flex flex-col" dir="ltr" style={{ gap: GAP, width: boardSize + EVAL_BAR_WIDTH + GAP }}>
           <div style={{ paddingLeft: EVAL_BAR_WIDTH + GAP }}>{playerBar(topColor)}</div>
           <div className="flex" style={{ gap: GAP }}>
-            {engine === undefined ? (
+            {evalBarState !== undefined && evalBarState !== null ? (
+              <EvalBar height={boardSize} orientation={orientation} state={evalBarState} />
+            ) : engine === undefined ? (
               <EvalBarPlaceholder height={boardSize} />
             ) : (
               <EngineEvalBar engine={engine} height={boardSize} orientation={orientation} />
@@ -99,7 +120,7 @@ export function ChessWorkspace({ panel, store = chessStore, engine, boardInterac
 
       <aside
         aria-label={m.board.panel}
-        className="flex min-w-0 flex-col overflow-hidden rounded-md border border-line bg-panel lg:w-80 lg:shrink-0 xl:w-96"
+        className={`flex min-w-0 flex-col overflow-hidden rounded-md border border-line bg-panel lg:shrink-0 ${panelClassName}`}
       >
         {panel}
       </aside>

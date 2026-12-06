@@ -1,0 +1,231 @@
+import { ChevronRight, FileUp, Loader2, Search, ClipboardPaste, FlaskConical, Layers } from 'lucide-react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { useShallow } from 'zustand/react/shallow'
+import { ChessBoard } from '@/components/board/ChessBoard'
+import { Avatar } from '@/components/review/Avatar'
+import { ReviewWorkspace } from '@/components/review/ReviewWorkspace'
+import { filterGames, gameFromPgn, latestGame, outcomeFor } from '@/games/game-import.service'
+import type { RemoteProvider } from '@/games/game-import.service'
+import type { GameCategory, ImportedGame, PlayerOutcome } from '@/games/game.types'
+import { SAMPLE_GAME_PGN } from '@/games/sample-game'
+import { useI18n } from '@/i18n'
+import { restoreCurrentGame, reviewStore, useReviewStore } from '@/review/review.store'
+import { createBranchingService, createChessStore } from '@/stores/chess.store'
+
+const MAX_FILE_BYTES = 1_000_000
+const OUTCOME_STYLE: Record<PlayerOutcome, string> = {
+  win: 'border-s-4 border-s-accent bg-accent/10',
+  loss: 'border-s-4 border-s-danger bg-danger/10',
+  draw: 'border-s-4 border-s-line bg-elevated',
+}
+
+/** /analysis: game import landing page. An open review replaces it (same route, same board). */
+export function GameImportPage() {
+  const game = useReviewStore((s) => s.game)
+  const chess = useReviewStore((s) => s.chess)
+  // Reopen the review that was open before a page refresh (cached results make it instant).
+  useEffect(() => {
+    if (reviewStore.getState().game !== null) return
+    const saved = restoreCurrentGame()
+    if (saved !== null) void reviewStore.getState().openGame(saved.game)
+  }, [])
+  if (game !== null && chess !== null) return <ReviewWorkspace chess={chess} />
+  return <Landing />
+}
+
+function Landing() {
+  const { m } = useI18n()
+  const t = m.review.landing
+  const { provider, username, games, gamesStatus, gamesError, skipped, searched, filter } = useReviewStore(
+    useShallow((s) => ({ provider: s.provider, username: s.username, games: s.games, gamesStatus: s.gamesStatus, gamesError: s.gamesError, skipped: s.skipped, searched: s.searched, filter: s.filter })),
+  )
+  const actions = reviewStore.getState()
+  const [pgnOpen, setPgnOpen] = useState(false)
+  const [pgn, setPgn] = useState('')
+  const [pgnError, setPgnError] = useState<string | null>(null)
+  const [fileError, setFileError] = useState<string | null>(null)
+  const fileRef = useRef<HTMLInputElement>(null)
+
+  const preview = useMemo(() => {
+    const store = createChessStore(createBranchingService())
+    store.getState().loadPgn(SAMPLE_GAME_PGN)
+    store.getState().goToLive()
+    return store
+  }, [])
+
+  const name = searched?.username ?? ''
+  const visible = useMemo(() => (searched === null ? [] : filterGames(games, name, filter)), [games, name, filter, searched])
+  const latest = useMemo(() => latestGame(games), [games])
+
+  const review = (item: ImportedGame): void => void actions.openGame(item, name)
+  const submitPgn = (): void => {
+    try {
+      void actions.openGame(gameFromPgn(pgn))
+    } catch (error) {
+      setPgnError(t.pgnInvalid(error instanceof Error ? error.message : String(error)))
+    }
+  }
+  const onFile = async (file: File | undefined): Promise<void> => {
+    if (file === undefined) return
+    setFileError(null)
+    if (file.size > MAX_FILE_BYTES) return setFileError(t.fileTooLarge)
+    try {
+      const text = await file.text()
+      void actions.openGame(gameFromPgn(text))
+    } catch (error) {
+      setFileError(error instanceof Error && !(error instanceof DOMException) ? t.pgnInvalid(error.message) : t.fileInvalid)
+    }
+  }
+  const platformLabel = provider === 'chesscom' ? t.chesscom : t.lichess
+  const categories = [...new Set(games.map((g) => g.category))] as GameCategory[]
+
+  return (
+    <div className="mx-auto flex min-h-full w-full max-w-6xl flex-col gap-6 p-4 lg:flex-row lg:p-8" data-testid="game-import">
+      <section className="flex flex-1 flex-col gap-4">
+        <header>
+          <h1 className="text-2xl font-extrabold">{t.title}</h1>
+          <p className="mt-1 text-sm text-fg-muted">{t.subtitle}</p>
+        </header>
+
+        <form
+          className="flex flex-wrap items-end gap-2 rounded-md border border-line bg-panel p-3"
+          onSubmit={(event) => {
+            event.preventDefault()
+            void actions.loadGames()
+          }}
+        >
+          <label className="flex flex-col gap-1 text-xs font-semibold text-fg-muted">
+            {t.platform}
+            <select value={provider} onChange={(event) => actions.setProvider(event.target.value as RemoteProvider)} className="h-9 rounded-md border border-line bg-elevated px-2 text-sm text-fg">
+              <option value="chesscom">{t.chesscom}</option>
+              <option value="lichess">{t.lichess}</option>
+            </select>
+          </label>
+          <label className="flex min-w-40 flex-1 flex-col gap-1 text-xs font-semibold text-fg-muted">
+            {t.username(platformLabel)}
+            <input value={username} onChange={(event) => actions.setUsername(event.target.value)} placeholder={t.usernamePlaceholder} autoComplete="off" spellCheck={false} dir="ltr" className="h-9 rounded-md border border-line bg-elevated px-2 text-sm text-fg" />
+          </label>
+          {gamesStatus === 'loading' ? (
+            <button type="button" onClick={() => actions.cancelLoadGames()} className="flex h-9 items-center gap-2 rounded-md bg-elevated px-3 text-sm font-semibold hover:bg-line">
+              <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+              {t.cancelLoading}
+            </button>
+          ) : (
+            <button type="submit" disabled={username.trim() === ''} className="flex h-9 items-center gap-2 rounded-md bg-accent px-4 text-sm font-bold text-white hover:bg-accent-hover disabled:opacity-50">
+              <Search className="size-4" aria-hidden="true" />
+              {t.getGames}
+            </button>
+          )}
+        </form>
+
+        <div className="flex flex-wrap gap-2">
+          <button type="button" onClick={() => setPgnOpen(true)} className="flex items-center gap-1.5 rounded-md bg-elevated px-3 py-1.5 text-sm font-semibold hover:bg-line">
+            <ClipboardPaste className="size-4" aria-hidden="true" />
+            {t.pastePgn}
+          </button>
+          <button type="button" onClick={() => fileRef.current?.click()} className="flex items-center gap-1.5 rounded-md bg-elevated px-3 py-1.5 text-sm font-semibold hover:bg-line">
+            <FileUp className="size-4" aria-hidden="true" />
+            {t.importFile}
+          </button>
+          <input ref={fileRef} type="file" accept=".pgn,text/plain" className="sr-only" tabIndex={-1} aria-label={t.importFile} onChange={(event) => { void onFile(event.target.files?.[0]); event.target.value = '' }} />
+          <button type="button" onClick={() => review(gameFromPgn(SAMPLE_GAME_PGN, 'sample', 'opera-game'))} className="flex items-center gap-1.5 rounded-md bg-elevated px-3 py-1.5 text-sm font-semibold hover:bg-line">
+            <FlaskConical className="size-4" aria-hidden="true" />
+            {t.trySample}
+          </button>
+          <Link to="/analysis/free" className="flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-semibold text-accent hover:bg-elevated">
+            <Layers className="size-4" aria-hidden="true" />
+            {t.freeAnalysis}
+          </Link>
+        </div>
+        {fileError !== null && <p role="alert" className="text-sm text-danger">{fileError}</p>}
+
+        {gamesStatus === 'error' && gamesError !== null && (
+          <div role="alert" className="rounded-md border border-danger/40 bg-danger/10 p-3 text-sm" data-testid="games-error">
+            <p>{gamesError.code === 'rate-limited' ? t.rateLimited(gamesError.retryAfterSeconds) : gamesError.message}</p>
+            <p className="mt-1 text-xs text-fg-muted">{t.errorHint}</p>
+            <button type="button" onClick={() => void actions.loadGames()} className="mt-2 rounded-md bg-elevated px-3 py-1 text-xs font-semibold hover:bg-line">
+              {t.errorRetry}
+            </button>
+          </div>
+        )}
+
+        {gamesStatus === 'ready' && searched !== null && (
+          <section aria-label={t.gamesList} className="flex flex-col gap-2">
+            <h2 className="text-sm font-bold">{t.recent(games.length, searched.username)}</h2>
+            {skipped > 0 && <p className="text-xs text-fg-subtle">{t.skipped(skipped)}</p>}
+            {games.length > 0 && (
+              <div className="flex flex-wrap items-center gap-2">
+                <div role="group" aria-label={t.filterGroup} className="flex gap-1">
+                  {(['all', 'win', 'loss', 'draw'] as const).map((value) => (
+                    <button key={value} type="button" aria-pressed={filter.outcome === value} onClick={() => actions.setFilter({ outcome: value })} className={`rounded-full px-3 py-1 text-xs font-semibold ${filter.outcome === value ? 'bg-accent text-white' : 'bg-elevated text-fg-muted hover:bg-line'}`}>
+                      {t.filters[value]}
+                    </button>
+                  ))}
+                </div>
+                <label className="sr-only" htmlFor="category-filter">{t.categoryFilter}</label>
+                <select id="category-filter" value={filter.category} onChange={(event) => actions.setFilter({ category: event.target.value as GameCategory | 'all' })} className="h-7 rounded-md border border-line bg-elevated px-2 text-xs">
+                  <option value="all">{t.allCategories}</option>
+                  {categories.map((category) => (
+                    <option key={category} value={category}>{t.categories[category]}</option>
+                  ))}
+                </select>
+              </div>
+            )}
+            {games.length === 0 ? <p className="text-sm text-fg-muted">{t.none}</p> : visible.length === 0 ? <p className="text-sm text-fg-muted">{t.noMatch}</p> : (
+              <ul className="flex flex-col gap-1.5" data-testid="game-list">
+                {visible.map((item) => {
+                  const outcome = outcomeFor(item, name)
+                  return (
+                    <li key={`${item.provider}:${item.id}`}>
+                      <button type="button" aria-label={t.reviewGame(item.white.username, item.black.username)} onClick={() => review(item)} data-outcome={outcome ?? 'none'} className={`flex w-full items-center gap-3 rounded-md border border-line px-3 py-2 text-start hover:bg-line ${outcome === null ? 'bg-panel' : OUTCOME_STYLE[outcome]}`}>
+                        <Avatar name={item.white.username.toLowerCase() === name.toLowerCase() ? item.black.username : item.white.username} size={28} />
+                        <span className="min-w-0 flex-1" dir="ltr">
+                          <span className="block truncate text-sm font-semibold">
+                            <span className={item.white.username.toLowerCase() === name.toLowerCase() ? 'font-extrabold' : ''}>{item.white.username}</span>
+                            {item.white.rating !== null && <span className="text-fg-subtle"> ({item.white.rating})</span>} <span className="text-fg-subtle">vs</span>{' '}
+                            <span className={item.black.username.toLowerCase() === name.toLowerCase() ? 'font-extrabold' : ''}>{item.black.username}</span>
+                            {item.black.rating !== null && <span className="text-fg-subtle"> ({item.black.rating})</span>}
+                          </span>
+                          <span className="block truncate text-xs text-fg-muted">
+                            {[outcome === null ? item.result : t.playerResult(t.outcome[outcome], item.termination), item.timeControl, t.categories[item.category], item.playedAt === null ? null : new Date(item.playedAt).toLocaleDateString()].filter(Boolean).join(' · ')}
+                          </span>
+                        </span>
+                        {latest !== null && latest.id === item.id && <span className="rounded-full bg-accent/20 px-2 py-0.5 text-[11px] font-bold text-accent">{t.latest}</span>}
+                        <span className="flex items-center text-xs font-bold text-accent">
+                          {t.review}
+                          <ChevronRight className="size-4 rtl:rotate-180" aria-hidden="true" />
+                        </span>
+                      </button>
+                    </li>
+                  )
+                })}
+              </ul>
+            )}
+          </section>
+        )}
+      </section>
+
+      <aside className="mx-auto w-full max-w-sm shrink-0 lg:w-80" aria-hidden="true">
+        <div className="pointer-events-none overflow-hidden rounded-md border border-line" style={{ aspectRatio: '1 / 1' }}>
+          <ChessBoard store={preview} interactive={false} id="landing-preview" />
+        </div>
+        <p className="mt-2 text-center text-xs text-fg-subtle">{t.previewCaption}</p>
+      </aside>
+
+      {pgnOpen && (
+        <div role="dialog" aria-modal="true" aria-label={t.pgnTitle} className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
+          <div className="w-full max-w-lg rounded-md border border-line bg-panel p-4">
+            <h2 className="mb-2 text-base font-bold">{t.pgnTitle}</h2>
+            <textarea value={pgn} onChange={(event) => { setPgn(event.target.value); setPgnError(null) }} placeholder={t.pgnPlaceholder} rows={10} dir="ltr" className="w-full rounded-md border border-line bg-elevated p-2 font-mono text-xs" />
+            {pgnError !== null && <p role="alert" className="mt-1 text-sm text-danger">{pgnError}</p>}
+            <div className="mt-3 flex justify-end gap-2">
+              <button type="button" onClick={() => { setPgnOpen(false); setPgnError(null) }} className="rounded-md bg-elevated px-3 py-1.5 text-sm font-semibold hover:bg-line">{t.pgnCancel}</button>
+              <button type="button" disabled={pgn.trim() === ''} onClick={submitPgn} className="rounded-md bg-accent px-3 py-1.5 text-sm font-bold text-white hover:bg-accent-hover disabled:opacity-50">{t.pgnReview}</button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}

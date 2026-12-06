@@ -1,0 +1,41 @@
+import { ArrowLeft } from 'lucide-react'
+import { useEffect } from 'react'
+import { Link } from 'react-router-dom'
+import { MoveClassificationOverlay } from '@/components/training/MoveClassificationOverlay'
+import { ChessWorkspace } from '@/components/workspace/ChessWorkspace'
+import { FreeMovementPanel } from '@/components/workspace/FreeMovementPanel'
+import { useClassificationBadges } from '@/features/review/useClassificationBadges'
+import { useBoardShortcuts } from '@/hooks/useBoardShortcuts'
+import { useI18n } from '@/i18n'
+import { chessStore, useChessStore } from '@/stores/chess.store'
+import { engineStore } from '@/stores/engine.store'
+import type { Square } from '@/chess'
+
+/** Free analysis board: free movement, variations, Stockfish evaluation and badges on played moves. */
+export function FreeAnalysisPage() {
+  const { m } = useI18n()
+  useBoardShortcuts(chessStore)
+  useEffect(() => engineStore.getState().connect(chessStore), [])
+  const badges = useClassificationBadges(chessStore)
+  const orientation = useChessStore((s) => s.orientation)
+  return (
+    <ChessWorkspace
+      store={chessStore}
+      engine={engineStore}
+      boardOverlay={
+        badges.current === null ? null : (
+          <MoveClassificationOverlay square={badges.current.square as Square} orientation={orientation} kind={badges.current.badge.kind} label={badges.current.badge.label} />
+        )
+      }
+      panel={
+        <div className="flex min-h-0 flex-1 flex-col">
+          <Link to="/analysis" className="flex items-center gap-1.5 border-b border-line px-4 py-2 text-xs font-semibold text-accent hover:bg-elevated">
+            <ArrowLeft className="size-3.5 rtl:rotate-180" aria-hidden="true" />
+            {m.review.free.back}
+          </Link>
+          <FreeMovementPanel store={chessStore} engine={engineStore} badgeFor={badges.badgeFor} />
+        </div>
+      }
+    />
+  )
+}

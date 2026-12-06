@@ -40,8 +40,8 @@ describe('App shell', () => {
     expect(screen.getByRole('heading', { name: 'Opening Library' })).toBeInTheDocument()
   })
 
-  it('renders the free movement board on the analysis route', () => {
-    renderAt('/analysis')
+  it('renders the free movement board on the free analysis route', () => {
+    renderAt('/analysis/free')
     expect(screen.getByRole('heading', { name: 'Analysis Board' })).toBeInTheDocument()
     expect(screen.getByText(/Free play · not graded/)).toBeInTheDocument()
     expect(screen.getByTestId('chess-board')).toBeInTheDocument()

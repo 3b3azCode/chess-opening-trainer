@@ -108,7 +108,7 @@ export function TrainingPage({ page }: TrainingPageProps) {
       onAnalysis={(pgn) => {
         // The analysis board is the app-wide free movement board.
         chessStore.getState().loadPgn(pgn)
-        navigate('/analysis')
+        navigate('/analysis/free')
       }}
       onSetup={showSetup}
     />

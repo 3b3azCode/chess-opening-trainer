@@ -1,0 +1,191 @@
+import { ChevronsLeft, ChevronsRight, ChevronLeft, ChevronRight, FlipVertical2, RotateCcw, Undo2 } from 'lucide-react'
+import { useState } from 'react'
+import type { FormEvent } from 'react'
+import { useShallow } from 'zustand/react/shallow'
+import type { StoreApi } from 'zustand/vanilla'
+import { EnginePanel } from '@/components/analysis/EnginePanel'
+import { ShowBestMovesToggle } from '@/components/analysis/ShowBestMovesToggle'
+import { MoveClassificationBadge } from '@/components/training/MoveClassificationBadge'
+import type { MoveBadge } from '@/components/workspace/MoveHistory'
+import { VariationMoveList } from '@/components/workspace/VariationMoveList'
+import { useI18n } from '@/i18n'
+import { badgeKindOf } from '@/review/badges'
+import { reviewStore, useReviewStore } from '@/review/review.store'
+import type { ChessStore } from '@/stores/chess.store'
+import { engineStore, useEngineStore } from '@/stores/engine.store'
+import { categoryColor, evalAtPly, moveAtPly, scoreLabel, useTimelinePosition } from '@/features/review/reviewView'
+import { useStore } from 'zustand'
+import { EvalGraph } from './EvalGraph'
+
+interface ReviewMovesProps {
+  chess: StoreApi<ChessStore>
+  badgeFor: (nodeId: string) => MoveBadge | null
+}
+
+function IconButton({ label, onClick, disabled = false, children }: { label: string; onClick: () => void; disabled?: boolean; children: React.ReactNode }) {
+  return (
+    <button type="button" aria-label={label} title={label} disabled={disabled} onClick={onClick} className="rounded-md bg-elevated p-1.5 hover:bg-line disabled:cursor-not-allowed disabled:opacity-40">
+      {children}
+    </button>
+  )
+}
+
+export function ReviewMoves({ chess, badgeFor }: ReviewMovesProps) {
+  const { m } = useI18n()
+  const { result, partial, perspective } = useReviewStore(useShallow((s) => ({ result: s.result, partial: s.partial, perspective: s.perspective })))
+  const position = useTimelinePosition(chess)
+  const showBestMoves = useEngineStore((s) => s.showBestMoves)
+  const snapshot = useStore(chess, (s) => s.snapshot)
+  const [jump, setJump] = useState('')
+  const [notice, setNotice] = useState<string | null>(null)
+  const actions = reviewStore.getState()
+  const chessActions = chess.getState()
+  const move = moveAtPly(result, partial, position.ply)
+  const before = evalAtPly(result, partial, Math.max(0, position.ply - 1))
+  const after = evalAtPly(result, partial, position.ply)
+  const atStart = snapshot.cursor === 0
+  const atEnd = snapshot.cursor >= snapshot.moves.length
+
+  const submitJump = (event: FormEvent): void => {
+    event.preventDefault()
+    setNotice(actions.jumpToSan(jump) ? null : m.review.moves.jumpNotFound)
+  }
+  const critical = (delta: 1 | -1): void => setNotice(actions.stepCritical(delta) ? null : m.review.moves.noMoreCritical)
+  const category = move?.category ?? 'unclassified'
+  const label = m.review.summary.categories[category]
+  const kind = badgeKindOf(category)
+
+  return (
+    <div className="flex min-h-0 flex-1 flex-col overflow-y-auto" data-testid="review-moves">
+      <div className="space-y-2 border-b border-line p-3">
+        {position.onMain ? (
+          move === null ? (
+            <p className="text-sm text-fg-muted">{m.review.moves.startPosition}</p>
+          ) : (
+            <div data-testid="move-card" className="space-y-1">
+              <div className="flex items-center gap-2">
+                <MoveClassificationBadge kind={kind} label={label} size={22} />
+                <p className="text-sm font-bold" style={{ color: categoryColor(category) }} dir="ltr">
+                  {m.review.moves.playedLabel(move.san, label)}
+                </p>
+              </div>
+              <p className="text-xs text-fg-muted">{move.reason}</p>
+              {move.forced && <p className="text-xs text-fg-subtle">{m.review.moves.forcedMove}</p>}
+              <dl className="flex gap-4 text-xs text-fg-muted" dir="ltr">
+                <div>
+                  <dt className="text-fg-subtle">{m.review.moves.evalBefore}</dt>
+                  <dd className="font-bold tabular-nums">{scoreLabel(before)}</dd>
+                </div>
+                <div>
+                  <dt className="text-fg-subtle">{m.review.moves.evalAfter}</dt>
+                  <dd className="font-bold tabular-nums">{scoreLabel(after)}</dd>
+                </div>
+                {move.cpLoss !== null && (
+                  <div>
+                    <dt className="text-fg-subtle">{m.review.moves.delta}</dt>
+                    <dd className="font-bold tabular-nums">−{(move.cpLoss / 100).toFixed(2)}</dd>
+                  </div>
+                )}
+              </dl>
+              {showBestMoves ? (
+                move.bestSan !== null && move.bestSan !== move.san && (
+                  <p className="text-xs font-semibold" dir="ltr">
+                    {m.review.moves.bestWas(move.bestSan)}
+                    {move.bestLineSan.length > 1 && <span className="ms-2 font-normal text-fg-subtle">{move.bestLineSan.slice(0, 6).join(' ')}</span>}
+                  </p>
+                )
+              ) : (
+                <p className="text-xs text-fg-subtle">{m.review.moves.linesHidden}</p>
+              )}
+              {['inaccuracy', 'mistake', 'miss', 'blunder'].includes(move.category) && move.color === perspective && (
+                <button
+                  type="button"
+                  title={m.review.moves.tryAgainTitle}
+                  onClick={() => actions.goToOriginalPly(move.ply - 1)}
+                  className="mt-1 flex items-center gap-1.5 rounded-md bg-accent px-3 py-1.5 text-xs font-bold text-white hover:bg-accent-hover"
+                >
+                  <RotateCcw className="size-3.5" aria-hidden="true" />
+                  {m.review.moves.tryAgain}
+                </button>
+              )}
+            </div>
+          )
+        ) : (
+          <div className="space-y-2" data-testid="variation-card">
+            <p className="text-sm text-fg-muted">{m.review.moves.exploring}</p>
+            <button type="button" onClick={() => actions.goToOriginalPly(position.branchPly)} className="flex items-center gap-1.5 rounded-md bg-elevated px-3 py-1.5 text-xs font-semibold hover:bg-line">
+              <Undo2 className="size-3.5" aria-hidden="true" />
+              {m.review.moves.backToGame}
+            </button>
+            <p className="text-xs font-semibold text-fg-subtle">{m.review.moves.variationEval}</p>
+          </div>
+        )}
+      </div>
+
+      {result !== null && (
+        <div className="border-b border-line p-3">
+          <EvalGraph evals={result.evals} moves={result.moves} currentPly={position.ply} inVariation={!position.onMain} onSelect={(ply) => actions.goToOriginalPly(ply)} height={48} />
+        </div>
+      )}
+
+      {!position.onMain && <EnginePanel engine={engineStore} />}
+
+      <div className="flex flex-wrap items-center gap-1.5 border-b border-line p-3">
+        <IconButton label={m.review.moves.first} onClick={() => chessActions.goToStart()} disabled={atStart}>
+          <ChevronsLeft className="size-4 rtl:rotate-180" aria-hidden="true" />
+        </IconButton>
+        <IconButton label={m.review.moves.previous} onClick={() => chessActions.goToPrevious()} disabled={atStart}>
+          <ChevronLeft className="size-4 rtl:rotate-180" aria-hidden="true" />
+        </IconButton>
+        <IconButton label={m.review.moves.next} onClick={() => chessActions.goToNext()} disabled={atEnd}>
+          <ChevronRight className="size-4 rtl:rotate-180" aria-hidden="true" />
+        </IconButton>
+        <IconButton label={m.review.moves.last} onClick={() => chessActions.goToLive()} disabled={atEnd}>
+          <ChevronsRight className="size-4 rtl:rotate-180" aria-hidden="true" />
+        </IconButton>
+        <IconButton label={m.review.moves.previousCritical} onClick={() => critical(-1)}>
+          <span aria-hidden="true" className="text-xs font-extrabold">!‹</span>
+        </IconButton>
+        <IconButton label={m.review.moves.nextCritical} onClick={() => critical(1)}>
+          <span aria-hidden="true" className="text-xs font-extrabold">›!</span>
+        </IconButton>
+        <IconButton label={m.review.moves.flip} onClick={() => chessActions.flipBoard()}>
+          <FlipVertical2 className="size-4" aria-hidden="true" />
+        </IconButton>
+        <div className="ms-auto">
+          <ShowBestMovesToggle />
+        </div>
+      </div>
+
+      <form onSubmit={submitJump} className="flex items-center gap-2 border-b border-line px-3 py-2">
+        <label className="sr-only" htmlFor="review-jump">
+          {m.review.moves.jump}
+        </label>
+        <input
+          id="review-jump"
+          value={jump}
+          onChange={(event) => setJump(event.target.value)}
+          placeholder={m.review.moves.jumpPlaceholder}
+          dir="ltr"
+          className="min-w-0 flex-1 rounded-md border border-line bg-elevated px-2 py-1 text-sm"
+        />
+        <button type="submit" className="rounded-md bg-elevated px-2 py-1 text-xs font-semibold hover:bg-line">
+          {m.review.moves.jump}
+        </button>
+      </form>
+      {notice !== null && (
+        <p role="status" className="px-3 pt-2 text-xs text-warning">
+          {notice}
+        </p>
+      )}
+      <p className="px-3 pt-2 text-[11px] text-fg-subtle">{m.review.moves.criticalNote}</p>
+
+      <VariationMoveList store={chess} badgeFor={badgeFor} className="max-h-72 min-h-32 lg:max-h-none lg:flex-1" />
+      <div className="border-t border-line p-3">
+        <button type="button" onClick={() => actions.setView('summary')} className="w-full rounded-md bg-elevated py-2 text-sm font-bold hover:bg-line">
+          {m.review.moves.returnToSummary}
+        </button>
+      </div>
+    </div>
+  )
+}

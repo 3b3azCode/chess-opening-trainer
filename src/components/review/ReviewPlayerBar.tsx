@@ -1,0 +1,38 @@
+import type { Color } from '@/chess'
+import type { ImportedPlayer } from '@/games/game.types'
+import { useI18n } from '@/i18n'
+import { Avatar } from './Avatar'
+
+interface ReviewPlayerBarProps {
+  color: Color
+  player: ImportedPlayer
+  /** Side to move in the displayed position. */
+  turn: Color
+  /** The reviewed player (the searched username). */
+  reviewed: boolean
+  isGameOver: boolean
+}
+
+/** Player strip above/below the board: avatar, name, rating and a colour chip (never a made-up value). */
+export function ReviewPlayerBar({ color, player, turn, reviewed, isGameOver }: ReviewPlayerBarProps) {
+  const { m } = useI18n()
+  return (
+    <div className="flex h-9 min-w-0 items-center gap-2" data-testid={`player-bar-${color}`}>
+      <Avatar name={player.username} size={30} />
+      <span
+        aria-hidden="true"
+        className={`size-3 shrink-0 rounded-[2px] border ${color === 'w' ? 'border-fg-muted bg-white' : 'border-line bg-[#1f1e1b]'}`}
+      />
+      <span className={`truncate text-sm ${reviewed ? 'font-bold' : 'font-semibold text-fg-muted'}`} dir="ltr">
+        {player.username}
+      </span>
+      {player.rating !== null && <span className="text-sm text-fg-subtle tabular-nums">({player.rating})</span>}
+      {color === turn && !isGameOver && (
+        <span className="ms-1 flex items-center gap-1 text-[11px] font-semibold text-accent">
+          <span className="size-1.5 rounded-full bg-accent" aria-hidden="true" />
+          {m.review.game.toMove}
+        </span>
+      )}
+    </div>
+  )
+}

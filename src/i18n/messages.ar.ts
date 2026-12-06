@@ -1,5 +1,6 @@
 import type { Color, PieceSymbol } from '@/chess'
 import { ltr } from './bidi'
+import { reviewAr } from './review.ar'
 import type { Messages } from './messages.en'
 
 const SIDE: Record<Color, string> = { w: 'الأبيض', b: 'الأسود' }
@@ -42,7 +43,7 @@ export const ar: Messages = {
     '/openings': { label: 'الافتتاحات', description: 'مكتبة الافتتاحات وشجرة التفريعات.' },
     '/learn': { label: 'تعلّم', description: 'دروس موجّهة مع الشرح.' },
     '/practice': { label: 'تدريب', description: 'تدريب بالتلميحات وتمارين وتحديات متنوعة.' },
-    '/analysis': { label: 'التحليل', description: 'رقعة حرة مع تحليل المواقف بمحرك Stockfish.' },
+    '/analysis': { label: 'التحليل', description: 'استورد مبارياتك وراجعها نقلة بنقلة بمحرك Stockfish.' },
     '/progress': { label: 'تقدّمي', description: 'الدقة والإتقان والمراجعة المتباعدة.' },
     '/settings': { label: 'الإعدادات', description: 'تفضيلات الرقعة والمحرك والتدريب.' },
   },
@@ -338,7 +339,7 @@ export const ar: Messages = {
   analysis: {
     title: 'رقعة التحليل',
     subtitle: 'لعب حر · تحليل Stockfish',
-    future: 'استيراد المباريات ومراجعة المباراة كاملة وخطوط المحرك على الرقعة تأتي في المرحلة السادسة.',
+    future: 'العب أي خط، وتفرّع إلى متغيّرات، وشاهد Stockfish يقيّم كل نقلة تلعبها.',
   },
   training: {
     modes: { learn: 'تعلّم', guided: 'تدريب موجّه', drill: 'اختبار الذخيرة', review: 'مراجعة الأخطاء' },
@@ -593,5 +594,5 @@ export const ar: Messages = {
       learnVariation: (name) => `تعلّم ${name}`,
       practiceVariation: (name) => `تدرّب على ${name}`,
     },
-  },
+  },  review: reviewAr,
 }

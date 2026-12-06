@@ -324,7 +324,7 @@ describe('training routes', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Show the answer' }))
     fireEvent.click(screen.getByRole('button', { name: 'End session' }))
     fireEvent.click(screen.getByRole('button', { name: 'Open in Analysis' }))
-    expect(screen.getByTestId('location')).toHaveTextContent('/analysis')
+    expect(screen.getByTestId('location')).toHaveTextContent('/analysis/free')
     expect(screen.getByRole('heading', { name: 'Analysis Board' })).toBeInTheDocument()
     chessStore.getState().newGame()
   })

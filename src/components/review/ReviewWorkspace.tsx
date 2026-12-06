@@ -1,0 +1,94 @@
+import { useEffect, useMemo } from 'react'
+import { useShallow } from 'zustand/react/shallow'
+import type { EvalBarState } from '@/components/analysis/EvalBar'
+import { MoveClassificationOverlay } from '@/components/training/MoveClassificationOverlay'
+import { ChessWorkspace } from '@/components/workspace/ChessWorkspace'
+import type { MoveBadge } from '@/components/workspace/MoveHistory'
+import { useClassificationBadges } from '@/features/review/useClassificationBadges'
+import { evalAtPly, moveAtPly, useTimelinePosition } from '@/features/review/reviewView'
+import { useBoardShortcuts } from '@/hooks/useBoardShortcuts'
+import { useI18n } from '@/i18n'
+import { badgeKindOf } from '@/review/badges'
+import { reviewStore, useReviewStore } from '@/review/review.store'
+import { engineStore } from '@/stores/engine.store'
+import type { Color, Square } from '@/chess'
+import type { StoreApi } from 'zustand/vanilla'
+import type { ChessStore } from '@/stores/chess.store'
+import { ReviewLoading } from './ReviewLoading'
+import { ReviewMoves } from './ReviewMoves'
+import { ReviewPlayerBar } from './ReviewPlayerBar'
+import { ReviewSummary } from './ReviewSummary'
+import { useStore } from 'zustand'
+
+interface Props {
+  chess: StoreApi<ChessStore>
+}
+
+/** Board + right panel of one open review. The board's main line is the original game. */
+export function ReviewWorkspace({ chess }: Props) {
+  const { m } = useI18n()
+  const { game, phase, result, partial, view, perspective } = useReviewStore(
+    useShallow((s) => ({ game: s.game, phase: s.phase, result: s.result, partial: s.partial, view: s.view, perspective: s.perspective })),
+  )
+  const position = useTimelinePosition(chess)
+  const turn = useStore(chess, (s) => s.snapshot.turn)
+  const isGameOver = useStore(chess, (s) => s.snapshot.status.isGameOver)
+  const orientation = useStore(chess, (s) => s.orientation)
+  const badges = useClassificationBadges(chess)
+  useBoardShortcuts(chess, phase === 'ready' && view === 'moves')
+  useEffect(() => engineStore.getState().connect(chess), [chess])
+
+  const evalBar: EvalBarState | null = useMemo(() => {
+    if (!position.onMain) return null
+    const score = evalAtPly(result, partial, position.ply)
+    if (score === null) return { kind: 'pending' }
+    return { kind: 'score', score, depth: result?.settings.depth ?? 0 }
+  }, [position, result, partial])
+
+  const original = moveAtPly(result, partial, position.ply)
+  const badgeFor = (nodeId: string): MoveBadge | null => {
+    const tree = chess.getState().getTree()
+    const node = tree.nodes.get(nodeId)
+    if (node === undefined) return null
+    if (node.onMainLine && result !== null) {
+      const index = chess.getState().snapshot.nodeIds.indexOf(nodeId)
+      const move = index === -1 ? undefined : result.moves[index]
+      return move === undefined ? null : { kind: badgeKindOf(move.category), label: m.review.summary.categories[move.category] }
+    }
+    return badges.badgeFor(nodeId)
+  }
+
+  let overlay: React.ReactNode = null
+  if (position.onMain && original !== null) {
+    overlay = <MoveClassificationOverlay square={original.to as Square} orientation={orientation} kind={badgeKindOf(original.category)} label={m.review.summary.categories[original.category]} />
+  } else if (!position.onMain && badges.current !== null) {
+    overlay = <MoveClassificationOverlay square={badges.current.square as Square} orientation={orientation} kind={badges.current.badge.kind} label={badges.current.badge.label} />
+  }
+  if (game === null) return null
+  const ready = phase === 'ready' && result !== null
+  const reviewedColor: Color = perspective
+  return (
+    <ChessWorkspace
+      store={chess}
+      engine={engineStore}
+      boardInteractive={ready && view === 'moves'}
+      boardOverlay={overlay}
+      evalBarState={evalBar}
+      panelClassName="lg:w-[26rem] xl:w-[27rem]"
+      renderPlayerBar={(color) => (
+        <ReviewPlayerBar color={color} player={color === 'w' ? game.white : game.black} turn={turn} reviewed={color === reviewedColor} isGameOver={isGameOver} />
+      )}
+      panel={
+        <div className="flex min-h-0 flex-1 flex-col">
+          <header className="flex items-center justify-between border-b border-line px-4 py-2.5">
+            <h1 className="text-base font-bold">{m.review.game.review}</h1>
+            <button type="button" onClick={() => reviewStore.getState().closeReview()} className="rounded-md bg-elevated px-2 py-1 text-xs font-semibold hover:bg-line">
+              {m.review.loading.back}
+            </button>
+          </header>
+          {ready ? view === 'summary' ? <ReviewSummary /> : <ReviewMoves chess={chess} badgeFor={badgeFor} /> : <ReviewLoading />}
+        </div>
+      }
+    />
+  )
+}

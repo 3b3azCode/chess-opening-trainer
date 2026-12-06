@@ -1,3 +1,4 @@
+import { reviewEn } from './review.en'
 import type { ChessErrorCode, Color, PieceSymbol } from '@/chess'
 import type { EngineErrorCode } from '@/engine/engine.types'
 import type { Difficulty, EndpointKind, LineKind, MoveRole, RepertoireTrack } from '@/openings/opening.types'
@@ -17,7 +18,7 @@ export const en = {
     '/openings': { label: 'Openings', description: 'Opening library and variation tree.' },
     '/learn': { label: 'Learn', description: 'Guided lessons with explanations.' },
     '/practice': { label: 'Practice', description: 'Hint-based practice, drills and mixed challenges.' },
-    '/analysis': { label: 'Analysis', description: 'Free board with Stockfish position analysis.' },
+    '/analysis': { label: 'Analysis', description: 'Import games and review them move by move with Stockfish.' },
     '/progress': { label: 'My Progress', description: 'Accuracy, mastery and spaced repetition.' },
     '/settings': { label: 'Settings', description: 'Board, engine and training preferences.' },
   } as Record<string, { label: string; description: string }>,
@@ -297,7 +298,7 @@ export const en = {
   analysis: {
     title: 'Analysis Board',
     subtitle: 'Free movement · Stockfish analysis',
-    future: 'Game import, full-game review and engine lines on the board arrive in Phase 6.',
+    future: 'Play any line, branch into variations and watch Stockfish evaluate every move you make.',
   },
   training: {
     modes: { learn: 'Learn', guided: 'Guided practice', drill: 'Repertoire drill', review: 'Mistake review' } as Record<TrainingMode, string>,
@@ -553,6 +554,7 @@ export const en = {
       practiceVariation: (name: string) => `Practice ${name}`,
     },
   },
+  review: reviewEn,
 }
 
 export type Messages = typeof en

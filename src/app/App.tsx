@@ -4,7 +4,8 @@ import { HomePage } from '@/app/pages/HomePage'
 import { OpeningDetailPage } from '@/app/pages/OpeningDetailPage'
 import { OpeningExplorerPage } from '@/app/pages/OpeningExplorerPage'
 import { OpeningLibraryPage } from '@/app/pages/OpeningLibraryPage'
-import { AnalysisPage } from '@/app/pages/AnalysisPage'
+import { FreeAnalysisPage } from '@/app/pages/FreeAnalysisPage'
+import { GameImportPage } from '@/app/pages/GameImportPage'
 import { LearnPage } from '@/app/pages/LearnPage'
 import { PracticePage } from '@/app/pages/PracticePage'
 import { AppLayout } from '@/components/layout/AppLayout'
@@ -14,7 +15,7 @@ import { PlaceholderPage } from '@/components/ui/PlaceholderPage'
 const PAGES: Readonly<Record<string, () => React.JSX.Element>> = {
   '/learn': LearnPage,
   '/practice': PracticePage,
-  '/analysis': AnalysisPage,
+  '/analysis': GameImportPage,
 }
 
 export function App() {
@@ -25,6 +26,7 @@ export function App() {
         <Route path="/openings" element={<OpeningLibraryPage />} />
         <Route path="/openings/:openingId" element={<OpeningDetailPage />} />
         <Route path="/openings/:openingId/explore" element={<OpeningExplorerPage />} />
+        <Route path="/analysis/free" element={<FreeAnalysisPage />} />
         {NAV_ITEMS.filter((item) => item.path !== '/' && item.path !== '/openings').map((item) => (
           <Route
             key={item.path}

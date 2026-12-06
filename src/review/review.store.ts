@@ -16,11 +16,10 @@ import type { GameFilter } from '@/games/game-import.service'
 import { fetchRecentGames, hash } from '@/games/game-import.service'
 import type { RemoteProvider } from '@/games/game-import.service'
 import type { ImportedGame } from '@/games/game.types'
-import { loadClassifier } from '@/openings/classification/classifier'
-import { openingPositionKey } from '@/openings/position-key'
 import { createBranchingService, createChessStore } from '@/stores/chess.store'
 import type { ChessStore } from '@/stores/chess.store'
 import type { Color } from '@/chess'
+import { loadBookLookup } from './book'
 import { createStoreEngineAdapter } from './review.engine'
 import type { ReviewEngineAdapter } from './review.engine'
 import { matchingMoves } from './review.metrics'
@@ -476,13 +475,7 @@ function browserStorage<K extends 'localStorage' | 'sessionStorage'>(name: K): S
 export const reviewStore = createReviewStore({
   engine: createStoreEngineAdapter(),
   storage: createDefaultStorage(),
-  loadBook: async () => {
-    const classifier = await loadClassifier()
-    return (fen: string) => {
-      const key = openingPositionKey(fen)
-      return key !== null && classifier.lookup(key) !== null
-    }
-  },
+  loadBook: loadBookLookup,
   fetchGames: fetchRecentGames,
   sessionStorage: browserStorage('sessionStorage'),
   localStorage: browserStorage('localStorage'),
