@@ -1,4 +1,4 @@
-import { ChevronFirst, ChevronLast, ChevronLeft, ChevronRight, Flag, Pause, Play, RefreshCcw, Settings2, SkipForward } from 'lucide-react'
+import { Compass, ChevronFirst, ChevronLast, ChevronLeft, ChevronRight, Flag, Pause, Play, RefreshCcw, Settings2, SkipForward } from 'lucide-react'
 import { useStore } from 'zustand'
 import { useShallow } from 'zustand/react/shallow'
 import type { StoreApi } from 'zustand/vanilla'
@@ -32,10 +32,12 @@ interface TrainingPanelProps {
   summaryActions: SummaryActions
   saved: boolean
   onSetup: () => void
+  /** Pauses the session and opens the exploration board (not scored). */
+  onExplore?: () => void
 }
 
 /** Right panel of a training session: status, teaching / feedback, hints, moves, statistics, summary. */
-export function TrainingPanel({ session, state, store, repertoire, summaryActions, saved, onSetup }: TrainingPanelProps) {
+export function TrainingPanel({ session, state, store, repertoire, summaryActions, saved, onSetup, onExplore }: TrainingPanelProps) {
   const { m } = useI18n()
   const content = useContent(repertoire.opening.id)
   const { snapshot } = useStore(store, useShallow((s) => ({ snapshot: s.snapshot })))
@@ -75,6 +77,7 @@ export function TrainingPanel({ session, state, store, repertoire, summaryAction
             />
           )}
           {!finished && <IconButton label={m.training.controls.end} onClick={() => session.end()} icon={Flag} />}
+          {onExplore !== undefined && <IconButton label={m.review.explore.button} onClick={onExplore} icon={Compass} />}
           <IconButton label={m.training.controls.setup} onClick={onSetup} icon={Settings2} />
         </div>
       </header>

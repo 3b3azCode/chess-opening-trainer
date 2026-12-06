@@ -1,3 +1,5 @@
+import { useState } from 'react'
+import type { StoreApi } from 'zustand/vanilla'
 import { useStore } from 'zustand'
 import { useShallow } from 'zustand/react/shallow'
 import { MoveClassificationOverlay } from '@/components/training/MoveClassificationOverlay'
@@ -12,6 +14,9 @@ import { sessionReviewItems } from '@/training/session-summary.service'
 import { acceptsPlayerMove } from '@/training/training.state-machine'
 import type { TrainingSession } from '@/training/training.session'
 import type { TrainingConfig } from '@/training/training.types'
+import type { ChessStore } from '@/stores/chess.store'
+import { createExplorationStore } from './exploration'
+import { ExplorationView } from './ExplorationView'
 import { boardBadge } from './trainingView'
 import { useTrainingController, useTrainingState } from './useTrainingSession'
 import type { TrainingController } from './useTrainingSession'
@@ -50,13 +55,27 @@ export function TrainingScreen({ controller, callbacks }: { controller: Training
   const { m } = useI18n()
   const { session, store } = controller
   const state = useTrainingState(session)
-  useBoardShortcuts(store)
+  const [exploration, setExploration] = useState<StoreApi<ChessStore> | null>(null)
+  useBoardShortcuts(store, exploration === null)
   const { cursor, isLive, turn, orientation } = useStore(
     store,
     useShallow((s) => ({ cursor: s.snapshot.cursor, isLive: s.snapshot.isLive, turn: s.snapshot.turn, orientation: s.orientation })),
   )
   const repertoire = getRepertoire(state.config.openingId)
   if (repertoire === null) return null
+
+  // Exploration: the session stays paused (opponent timer cancelled, nothing scored) while a
+  // separate branching board is used; returning resumes the session exactly where it stopped.
+  const explore = (): void => {
+    session.pause()
+    setExploration(createExplorationStore(store))
+  }
+  const returnToSession = (): void => {
+    setExploration(null)
+    engineStore.getState().connect(store)
+    session.resume()
+  }
+  if (exploration !== null) return <ExplorationView store={exploration} onReturn={returnToSession} />
 
   const interactive = acceptsPlayerMove(state.phase) && isLive && turn === state.config.side
   const badge = boardBadge(state, cursor, m)
@@ -93,6 +112,7 @@ export function TrainingScreen({ controller, callbacks }: { controller: Training
           summaryActions={summaryActions}
           saved={state.phase === 'completed' && controller.wasSaved()}
           onSetup={callbacks.onSetup}
+          onExplore={explore}
         />
       }
     />

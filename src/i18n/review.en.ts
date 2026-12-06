@@ -166,4 +166,12 @@ export const reviewEn = {
     subtitle: 'Free movement, variations and Stockfish analysis',
     back: 'Back to game review',
   },
+  explore: {
+    button: 'Explore variations',
+    title: 'Exploring variations',
+    banner: 'The session is paused. Moves you play here are not scored and do not change your results.',
+    returnToSession: 'Return to main line',
+    resumeTraining: 'Resume training',
+    resumeHint: 'Restores the session exactly as you left it.',
+  },
 }

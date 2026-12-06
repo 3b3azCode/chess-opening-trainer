@@ -152,9 +152,11 @@ export function ReviewMoves({ chess, badgeFor }: ReviewMovesProps) {
         <IconButton label={m.review.moves.flip} onClick={() => chessActions.flipBoard()}>
           <FlipVertical2 className="size-4" aria-hidden="true" />
         </IconButton>
-        <div className="ms-auto">
-          <ShowBestMovesToggle />
-        </div>
+        {position.onMain && (
+          <div className="ms-auto">
+            <ShowBestMovesToggle />
+          </div>
+        )}
       </div>
 
       <form onSubmit={submitJump} className="flex items-center gap-2 border-b border-line px-3 py-2">

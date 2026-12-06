@@ -170,4 +170,12 @@ export const reviewAr: ReviewMessages = {
     subtitle: 'حركة حرة وتفريعات وتحليل Stockfish',
     back: 'العودة إلى مراجعة المباريات',
   },
+  explore: {
+    button: 'استكشاف تفرعات',
+    title: 'استكشاف التفرعات',
+    banner: 'الجلسة متوقفة مؤقتًا. النقلات التي تلعبها هنا لا تُحتسب ولا تغيّر نتائجك.',
+    returnToSession: 'العودة إلى الخط الرئيسي',
+    resumeTraining: 'استئناف التدريب',
+    resumeHint: 'تعيد الجلسة تمامًا كما تركتها.',
+  },
 }
