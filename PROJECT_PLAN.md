@@ -1,0 +1,54 @@
+# Chess Opening Trainer: Project Plan
+
+Local, frontend-only web app for learning, practicing and mastering chess openings.
+First opening: the Italian Game (White's perspective). Full spec lives in the original
+project specification (keep a copy in the repo as `SPEC.md` if desired).
+
+## Stack
+
+React · TypeScript (strict) · Vite · Tailwind CSS v4 · react-chessboard · chess.js ·
+full-strength Stockfish WASM (Web Worker, UCI) · Zustand · IndexedDB/LocalStorage ·
+Lucide React · Vitest · Playwright · React Router.
+
+## Architectural decisions
+
+| #   | Decision                                                                          | Reason                                                                           |
+| --- | --------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| 1   | Manual project scaffold (no `create-vite` prompts)                                | Deterministic, scriptable on Windows                                             |
+| 2   | Tailwind v4 via `@tailwindcss/vite`; tokens in `@theme` in `src/styles/index.css` | Single source of truth for the palette; tokens are also CSS variables            |
+| 3   | COOP `same-origin` + COEP `require-corp` on dev and preview servers               | Needed for SharedArrayBuffer / multithreaded Stockfish. All assets must be local |
+| 4   | System font stack, no web fonts                                                   | Avoids cross-origin requests that COEP would block                               |
+| 5   | React Router for sections; Zustand for shared UI state                            | Simple, predictable                                                              |
+| 6   | Path alias `@/` → `src/`                                                          | Cleaner imports                                                                  |
+| 7   | Two tsconfigs: app (`tsconfig.json`) and tooling (`tsconfig.node.json`)           | Different environments (DOM vs Node)                                             |
+| 8   | Opening data kept as TypeScript/JSON modules under `src/openings/data/`           | Content separate from logic                                                      |
+| 9   | Chess rules layer (`src/chess`) has no React imports                              | Keeps one authoritative game state, testable in isolation                        |
+| 10  | Engine behind `EngineService`; components never touch the Worker                  | Cancellation, stale-result protection, testability                               |
+
+## Folder architecture
+
+```
+src/
+  app/            App shell, routes, navigation, pages
+  components/     board, layout, training, analysis, openings, progress, settings, ui
+  features/       learn, practice, analysis, progress (feature-level hooks/logic)
+  engine/         engine.service.ts, engine.worker.ts, uci.parser.ts, engine.types.ts
+  chess/          chess.service.ts, position.utils.ts, notation.utils.ts
+  openings/       repertoire services/types, matcher, data/italian-game/
+  training/       training state machine, move validator, opponent strategy, mastery, repetition
+  stores/  hooks/  storage/  types/  utils/  styles/  tests/
+public/           engine/ pieces/ sounds/
+e2e/              Playwright tests
+```
+
+## Phases
+
+1. Foundation, design system, shell (current)
+2. Layout and functional chessboard
+3. Full-strength Stockfish integration
+4. Italian Game repertoire and opening library
+5. Learn and Practice modes
+6. Analysis mode
+7. Progress tracking and spaced repetition
+8. Settings and persistence
+9. Testing, performance, visual refinement

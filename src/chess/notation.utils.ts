@@ -1,0 +1,60 @@
+import { Chess } from 'chess.js'
+import { errorMessage, fail, ok } from './chess.types'
+import type { ChessResult, MoveInput, PromotionPiece, Square } from './chess.types'
+import { isPromotionPiece, isSquare, tryCreateChess } from './position.utils'
+
+const UCI_PATTERN = /^([a-h][1-8])([a-h][1-8])([qrbn])?$/
+
+/** Builds a UCI move string such as "e2e4" or "e7e8q". */
+export function toUci(from: Square, to: Square, promotion?: PromotionPiece): string {
+  return `${from}${to}${promotion ?? ''}`
+}
+
+/** Parses UCI text ("e2e4", "e7e8q") into a typed move. Does not check legality. */
+export function parseUci(uci: string): ChessResult<MoveInput> {
+  const match = UCI_PATTERN.exec(uci.trim().toLowerCase())
+  if (match === null) {
+    return fail('INVALID_NOTATION', `"${uci}" is not valid UCI notation.`)
+  }
+  const [, from, to, promotion] = match
+  if (from === undefined || to === undefined || !isSquare(from) || !isSquare(to)) {
+    return fail('INVALID_NOTATION', `"${uci}" is not valid UCI notation.`)
+  }
+  if (promotion === undefined) return ok({ from, to })
+  if (!isPromotionPiece(promotion)) {
+    return fail('INVALID_NOTATION', `"${uci}" has an invalid promotion piece.`)
+  }
+  return ok({ from, to, promotion })
+}
+
+/** Converts a SAN move to UCI in the context of the given position. */
+export function sanToUci(fen: string, san: string): ChessResult<string> {
+  const created = tryCreateChess(fen)
+  if (!created.ok) return created
+  try {
+    const move = created.value.move(san.trim())
+    const promotion = isPromotionPiece(move.promotion) ? move.promotion : undefined
+    return ok(toUci(move.from, move.to, promotion))
+  } catch (error) {
+    return fail(
+      'INVALID_NOTATION',
+      `"${san}" is not a legal move in this position (${errorMessage(error, 'unknown error')}).`,
+    )
+  }
+}
+
+/** Converts a UCI move to SAN in the context of the given position. */
+export function uciToSan(fen: string, uci: string): ChessResult<string> {
+  const parsed = parseUci(uci)
+  if (!parsed.ok) return parsed
+  const created = tryCreateChess(fen)
+  if (!created.ok) return created
+  const chess: Chess = created.value
+  try {
+    const { from, to, promotion } = parsed.value
+    const move = chess.move(promotion === undefined ? { from, to } : { from, to, promotion })
+    return ok(move.san)
+  } catch {
+    return fail('INVALID_NOTATION', `"${uci}" is not a legal move in this position.`)
+  }
+}
