@@ -8,6 +8,8 @@ interface PlayerBarProps {
   color: Color
   /** Side to move in the displayed position. */
   turn: Color
+  /** Hides the turn marker once the game is over. */
+  isGameOver?: boolean
   captured: CapturedPiecesData
   /** Material balance of the displayed position (positive = White ahead). Not an engine score. */
   materialBalance: number
@@ -15,9 +17,9 @@ interface PlayerBarProps {
 }
 
 /** Neutral player strip: side name, turn marker, captured pieces and material difference. */
-export function PlayerBar({ color, turn, captured, materialBalance, theme }: PlayerBarProps) {
+export function PlayerBar({ color, turn, isGameOver = false, captured, materialBalance, theme }: PlayerBarProps) {
   const name = color === 'w' ? 'White' : 'Black'
-  const isTurn = color === turn
+  const isTurn = color === turn && !isGameOver
   const advantage = color === 'w' ? materialBalance : -materialBalance
 
   return (

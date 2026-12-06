@@ -37,11 +37,12 @@ export function ChessWorkspace({ panel, store = chessStore }: ChessWorkspaceProp
     reservedWidth: EVAL_BAR_WIDTH + GAP,
     reservedHeight: 2 * (PLAYER_BAR_HEIGHT + GAP),
   })
-  const { orientation, turn, captured, materialBalance } = useStore(
+  const { orientation, turn, isGameOver, captured, materialBalance } = useStore(
     store,
     useShallow((state) => ({
       orientation: state.orientation,
       turn: state.snapshot.turn,
+      isGameOver: state.snapshot.status.isGameOver,
       captured: state.snapshot.captured,
       materialBalance: state.snapshot.materialBalance,
     })),
@@ -52,6 +53,7 @@ export function ChessWorkspace({ panel, store = chessStore }: ChessWorkspaceProp
     <PlayerBar
       color={color}
       turn={turn}
+      isGameOver={isGameOver}
       captured={captured}
       materialBalance={materialBalance}
       theme={pieceTheme}

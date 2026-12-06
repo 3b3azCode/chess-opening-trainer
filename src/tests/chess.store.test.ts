@@ -334,3 +334,71 @@ describe('store isolation', () => {
     expect(other.getState().snapshot.moves).toHaveLength(0)
   })
 })
+
+describe('rules through the store (click-to-move)', () => {
+  it('offers and plays castling on both sides', () => {
+    expect(state().loadFen('r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1')).toBe(true)
+    state().selectSquare('e1')
+    const targets = state().legalTargets.map((m) => m.to)
+    expect(targets).toEqual(expect.arrayContaining(['g1', 'c1']))
+    state().selectSquare('g1')
+    state().selectSquare('e8')
+    state().selectSquare('c8')
+    expect(state().snapshot.moves.map((m) => m.san)).toEqual(['O-O', 'O-O-O'])
+    expect(state().snapshot.moves.every((m) => m.isCastle)).toBe(true)
+  })
+
+  it('offers en passant as a capture and records the captured pawn', () => {
+    state().tryMove('e2', 'e4')
+    state().tryMove('a7', 'a6')
+    state().tryMove('e4', 'e5')
+    state().tryMove('d7', 'd5')
+    state().selectSquare('e5')
+    const ep = state().legalTargets.find((m) => m.to === 'd6')
+    expect(ep?.isEnPassant).toBe(true)
+    expect(ep?.captured).toBe('p')
+    state().selectSquare('d6')
+    const last = state().snapshot.lastMove
+    expect(last?.san).toBe('exd6')
+    expect(last?.isEnPassant).toBe(true)
+    expect(state().snapshot.captured.byWhite).toEqual(['p'])
+  })
+
+  it('supports under-promotion to rook and bishop', () => {
+    state().loadFen('1r6/P7/8/8/8/8/8/k6K w - - 0 1')
+    state().tryMove('a7', 'a8')
+    state().confirmPromotion('r')
+    expect(state().snapshot.lastMove?.san).toBe('a8=R+')
+    state().undo()
+    state().tryMove('a7', 'b8')
+    state().confirmPromotion('b')
+    expect(state().snapshot.lastMove?.san).toBe('axb8=B')
+  })
+
+  it('locks the board after checkmate', () => {
+    state().tryMove('f2', 'f3')
+    state().tryMove('e7', 'e5')
+    state().tryMove('g2', 'g4')
+    state().tryMove('d8', 'h4')
+    expect(state().snapshot.status.status).toBe('checkmate')
+    expect(state().checkSquare).toBe('e1')
+    state().selectSquare('e1')
+    expect(state().selectedSquare).toBeNull()
+    expect(state().tryMove('a2', 'a3')).toBe('rejected')
+    expect(state().lastError?.code).toBe('GAME_OVER')
+  })
+
+  it('round-trips FEN and PGN between stores', () => {
+    for (const [from, to] of [['e2', 'e4'], ['e7', 'e5'], ['g1', 'f3'], ['b8', 'c6'], ['f1', 'c4'], ['g8', 'f6'], ['e1', 'g1']] as const) {
+      expect(state().tryMove(from, to)).toBe('moved')
+    }
+    const other = createChessStore()
+    expect(other.getState().loadPgn(state().exportPgn())).toBe(true)
+    expect(other.getState().snapshot.fen).toBe(state().snapshot.fen)
+    expect(other.getState().snapshot.moves.map((m) => m.san)).toEqual(state().snapshot.moves.map((m) => m.san))
+
+    const third = createChessStore()
+    expect(third.getState().loadFen(state().snapshot.fen)).toBe(true)
+    expect(third.getState().snapshot.fen).toBe(state().snapshot.fen)
+  })
+})

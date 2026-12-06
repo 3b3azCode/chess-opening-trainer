@@ -24,18 +24,23 @@ Lucide React · Vitest · Playwright · React Router.
 | 8   | Opening data kept as TypeScript/JSON modules under `src/openings/data/`           | Content separate from logic                                                      |
 | 9   | Chess rules layer (`src/chess`) has no React imports                              | Keeps one authoritative game state, testable in isolation                        |
 | 10  | Engine behind `EngineService`; components never touch the Worker                  | Cancellation, stale-result protection, testability                               |
+| 11  | Chess store is an interaction bridge only; `ChessService` stays the rules authority | No duplicated rules, failed actions never change state                           |
+| 12  | Theme registry in `src/themes`; all piece images resolve through it              | One active piece theme everywhere; Phase 8 adds selection                        |
+| 13  | Board annotations are store-owned and tagged with an owner (user / hint / engine) | Future hint and engine arrows coexist with user drawings                         |
+| 14  | Board size computed in JS from the stage (ResizeObserver)                         | Square, large board without page scroll on wide screens                          |
 
 ## Folder architecture
 
 ```
 src/
   app/            App shell, routes, navigation, pages
-  components/     board, layout, training, analysis, openings, progress, settings, ui
+  components/     board, workspace, layout, training, analysis, openings, progress, settings, ui
   features/       learn, practice, analysis, progress (feature-level hooks/logic)
   engine/         engine.service.ts, engine.worker.ts, uci.parser.ts, engine.types.ts
   chess/          chess.service.ts, position.utils.ts, notation.utils.ts
   openings/       repertoire services/types, matcher, data/italian-game/
   training/       training state machine, move validator, opponent strategy, mastery, repetition
+  themes/         piece + board themes, highlight precedence
   stores/  hooks/  storage/  types/  utils/  styles/  tests/
 public/           engine/ pieces/ sounds/
 e2e/              Playwright tests
@@ -43,8 +48,8 @@ e2e/              Playwright tests
 
 ## Phases
 
-1. Foundation, design system, shell (current)
-2. Layout and functional chessboard
+1. Foundation, design system, shell (done)
+2. Layout and functional chessboard (done, awaiting sign-off)
 3. Full-strength Stockfish integration
 4. Italian Game repertoire and opening library
 5. Learn and Practice modes

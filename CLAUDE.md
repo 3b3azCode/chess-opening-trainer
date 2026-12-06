@@ -41,7 +41,8 @@ Key product rules to keep in mind:
 ## 2. Phase plan
 
 1. Foundation, design system, shell: DONE and VERIFIED
-2. Layout + functional chessboard: IN PROGRESS (Batch 2.1 written, see section 5)
+2. Layout + functional chessboard: DONE (Batches 2.1 to 2.6), awaiting my sign-off. Details,
+   API, real test results and limitations: IMPLEMENTATION_STATUS.md
 3. Full-strength Stockfish integration
 4. Italian Game repertoire + Opening Library
 5. Learn + Practice modes
@@ -163,9 +164,17 @@ deprecated: do not use it.
 typecheck, lint, test (5 files, 71 tests) all PASSED after fixing my test bug (Black castling
 queenside was illegal in that PGN; the test now uses `1. O-O-O O-O *`). Confirmed by me.
 Lesson learned: double-check castling paths and attacked squares in hand-written test positions.
-Next action: Batch 2.2. Do not re-verify 2.1 unless something breaks.
+Do not re-verify 2.1 unless something breaks.
 
-### Remaining Phase 2 batches
+### Phase 2 completion (2.2 to 2.6): DONE
+
+All batches below are implemented and committed batch by batch on `master` (2.6 pending my
+approval). Final run: typecheck and lint passed, 12 test files / 190 tests passed, build passed,
+manual browser checklist passed, all network requests local. Key deviations from the original
+batch notes: react-chessboard's internal arrow drawing is disabled and right-drag arrows are
+store-owned; the sidebar is icon-only below 1024px. See IMPLEMENTATION_STATUS.md before Phase 3.
+
+### Phase 2 batch scope (original notes, kept for reference)
 
 - 2.2: Zustand chess store (src/stores/chess.store.ts) as a presentation/interaction bridge (snapshot,
   selected square, legal destinations, pending promotion, orientation, annotations, history cursor,
@@ -232,10 +241,9 @@ Next action: Batch 2.2. Do not re-verify 2.1 unless something breaks.
   responses such as Hungarian and Blackburne Shilling). Use only reputable references/licensed datasets
   (e.g. lichess chess-openings); never invent theory.
 
-## 8. Suggested first steps in this repo
+## 8. Open items
 
-1. Create docs/SPEC.md and docs/PHASE2_SPEC.md from the two original prompts (I will paste them or
-   point you to them) so the full requirements live in the repo.
-2. Update IMPLEMENTATION_STATUS.md to reflect Phase 1 verified + Batch 2.1 verified, then wait for my confirmation and start Batch 2.2.
-3. Update IMPLEMENTATION_STATUS.md so it reflects Phase 1 verified + Batch 2.1 state + test results.
-4. Wait for my confirmation, then start Batch 2.2.
+1. STILL OPEN: create docs/SPEC.md and docs/PHASE2_SPEC.md from the two original prompts (I will
+   paste them or point you to them) so the full requirements live in the repo.
+2. Next phase after my sign-off: Phase 3 (Stockfish). Start with the verification list in
+   IMPLEMENTATION_STATUS.md ("Phase 3 prerequisites") and report before installing anything.

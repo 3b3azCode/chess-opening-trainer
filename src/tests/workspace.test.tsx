@@ -72,6 +72,14 @@ describe('PlayerBar', () => {
   })
 })
 
+describe('PlayerBar game over', () => {
+  it('hides the turn marker when the game is over', () => {
+    const captured = { byWhite: [], byBlack: [], isComplete: true }
+    render(<PlayerBar color="w" turn="w" isGameOver captured={captured} materialBalance={0} theme={theme} />)
+    expect(screen.queryByText('to move')).toBeNull()
+  })
+})
+
 describe('ChessWorkspace', () => {
   it('renders player bars, inactive evaluation bar, board and panel', () => {
     render(<ChessWorkspace store={createChessStore()} panel={<h2>Panel content</h2>} />)
