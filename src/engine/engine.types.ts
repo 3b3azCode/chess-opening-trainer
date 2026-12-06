@@ -109,6 +109,12 @@ export interface SearchRequest {
   readonly position: AnalysisPosition
   readonly limits: SearchLimits
   readonly multiPv: number
+  /**
+   * Optional root-move restriction (UCI `searchmoves`): only these legal UCI moves are searched
+   * at the root. Used by training move classification to evaluate one played move with the same
+   * search settings as the baseline search.
+   */
+  readonly searchMoves?: readonly string[]
 }
 
 /** One candidate line (one MultiPV entry) of a completed depth. */

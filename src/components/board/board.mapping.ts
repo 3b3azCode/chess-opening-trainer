@@ -39,7 +39,7 @@ export function annotationColorFor(modifiers: ArrowModifiers): AnnotationColor {
 }
 
 /** Drawing order: earlier owners win when two arrows share the same path. */
-const OWNER_PRIORITY: readonly AnnotationOwner[] = ['user', 'hint', 'engine']
+const OWNER_PRIORITY: readonly AnnotationOwner[] = ['user', 'training', 'hint', 'engine']
 
 export interface ArrowPreview {
   readonly from: Square

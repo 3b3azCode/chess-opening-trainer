@@ -7,7 +7,8 @@
  */
 import type { Square } from '@/chess'
 
-export type AnnotationOwner = 'user' | 'hint' | 'engine'
+/** "training": transient training feedback (for example a rejected attempt), owned by a session. */
+export type AnnotationOwner = 'user' | 'hint' | 'engine' | 'training'
 
 export type AnnotationColor = 'green' | 'red' | 'orange' | 'blue'
 

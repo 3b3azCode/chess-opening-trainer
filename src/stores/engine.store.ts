@@ -55,6 +55,18 @@ export interface EngineStoreState {
   /** Latest result for positionKey (never for another position). */
   readonly analysis: AnalysisResult | null
   readonly terminal: TerminalEvaluation | null
+  /**
+   * Owner that currently holds an exclusive lease on the shared engine service (for example
+   * "training"). While leased, the free-analysis follower sends no searches, so training
+   * move classification and free analysis can never supersede each other's searches.
+   */
+  readonly leasedBy: string | null
+}
+
+export interface EngineLease {
+  readonly service: EngineService
+  /** Ends the lease: cancels the owner's searches. Idempotent. */
+  readonly release: () => void
 }
 
 export interface EngineStoreActions {
@@ -69,6 +81,11 @@ export interface EngineStoreActions {
   retry: () => void
   /** Starts following a chess store. Returns the disconnect function. */
   connect: (chess: StoreApi<ChessStore>) => () => void
+  /**
+   * Exclusive use of the shared engine service (one worker for the whole app). Free analysis is
+   * paused (searches cancelled) until the lease is released. A new lease replaces an older one.
+   */
+  lease: (owner: string) => EngineLease
 }
 
 export type EngineStore = EngineStoreState & EngineStoreActions
@@ -197,9 +214,11 @@ export function createEngineStore(deps: EngineStoreDeps): StoreApi<EngineStore> 
       return created
     }
 
+    let leaseToken = 0
+
     const requestAnalysis = (options: { force?: boolean } = {}): void => {
       const snapshot = lastSnapshot
-      if (!get().enabled || snapshot === null) return
+      if (!get().enabled || snapshot === null || get().leasedBy !== null) return
       const engine = ensureService()
       const terminal = terminalOf(snapshot)
       if (terminal !== null) {
@@ -240,7 +259,7 @@ export function createEngineStore(deps: EngineStoreDeps): StoreApi<EngineStore> 
         latestSearchId = -1
         syncArrow()
       }
-      if (!get().enabled) return
+      if (!get().enabled || get().leasedBy !== null) return
       service?.cancel()
       if (debounceTimer !== null) clearTimeout(debounceTimer)
       debounceTimer = setTimeout(() => {
@@ -261,6 +280,7 @@ export function createEngineStore(deps: EngineStoreDeps): StoreApi<EngineStore> 
       positionKey: null,
       analysis: null,
       terminal: null,
+      leasedBy: null,
 
       enable: () => {
         if (get().enabled) return
@@ -322,6 +342,27 @@ export function createEngineStore(deps: EngineStoreDeps): StoreApi<EngineStore> 
           // Leave no engine arrow behind on a board we no longer follow.
           target.getState().clearAnnotations('engine')
           if (chess === target) chess = null
+        }
+      },
+      lease: (owner) => {
+        const engine = ensureService()
+        if (debounceTimer !== null) clearTimeout(debounceTimer)
+        debounceTimer = null
+        latestSearchId = -1
+        engine.cancel()
+        const token = ++leaseToken
+        set({ leasedBy: owner })
+        let released = false
+        return {
+          service: engine,
+          release: () => {
+            if (released) return
+            released = true
+            if (token !== leaseToken) return // replaced by a newer lease
+            engine.cancel()
+            set({ leasedBy: null })
+            requestAnalysis()
+          },
         }
       },
     }

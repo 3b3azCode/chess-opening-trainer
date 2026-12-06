@@ -399,7 +399,10 @@ export class EngineService {
       request,
       key: positionKey(request.position),
       turn: turnOf(request.position.fen),
-      expectedLines: Math.max(1, Math.min(multiPv, request.position.legalMoveCount)),
+      expectedLines: Math.max(
+        1,
+        Math.min(multiPv, request.searchMoves?.length ?? request.position.legalMoveCount, request.position.legalMoveCount),
+      ),
       goSent: false,
       stopping: false,
       superseded: false,
@@ -739,5 +742,8 @@ export function goCommand(request: SearchRequest): string {
   if (request.limits.depth !== undefined) parts.push('depth', String(request.limits.depth))
   if (request.limits.movetime !== undefined) parts.push('movetime', String(request.limits.movetime))
   if (parts.length === 1) parts.push('depth', '16')
+  // Only syntactically valid UCI moves are forwarded (they come from the chess domain layer).
+  const searchMoves = (request.searchMoves ?? []).filter((move) => /^[a-h][1-8][a-h][1-8][qrbn]?$/.test(move))
+  if (searchMoves.length > 0) parts.push('searchmoves', ...searchMoves)
   return parts.join(' ')
 }

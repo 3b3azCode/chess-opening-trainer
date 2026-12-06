@@ -18,6 +18,7 @@ import type {
   Color,
   GameSnapshot,
   LegalMove,
+  MoveInput,
   PromotionPiece,
   Square,
 } from '@/chess'
@@ -85,9 +86,24 @@ export interface ChessStoreActions {
   clearAnnotations: (owner?: AnnotationOwner) => void
 
   clearError: () => void
+  /**
+   * Re-reads the service snapshot after an owner changed the game directly (for example a
+   * training session committing an opponent move). No-op when the position is unchanged.
+   */
+  sync: () => void
 }
 
 export type ChessStore = ChessStoreState & ChessStoreActions
+
+export interface ChessStoreOptions {
+  /**
+   * Optional owner of move commits (training sessions). When set, a legal move request from the
+   * board is passed here INSTEAD of being played: the handler validates it, commits it to the
+   * same ChessService itself when accepted, and returns true; false snaps the piece back.
+   * Legality and promotion detection still come from ChessService.
+   */
+  readonly moveHandler?: (move: MoveInput) => boolean
+}
 
 const NO_MOVES: readonly LegalMove[] = Object.freeze([])
 const NO_ANNOTATIONS: readonly Annotation[] = Object.freeze([])
@@ -101,7 +117,11 @@ function withoutOwner(annotations: readonly Annotation[], owner: AnnotationOwner
   return kept.length === annotations.length ? annotations : Object.freeze(kept)
 }
 
-export function createChessStore(service: ChessService = new ChessService()): StoreApi<ChessStore> {
+export function createChessStore(
+  service: ChessService = new ChessService(),
+  options: ChessStoreOptions = {},
+): StoreApi<ChessStore> {
+  const { moveHandler } = options
   return createStore<ChessStore>()((set, get) => {
     /** State after the displayed position changed: drop transient interaction state. */
     const positionState = (
@@ -195,6 +215,30 @@ export function createChessStore(service: ChessService = new ChessService()): St
 
       tryMove: (from, to) => {
         if (get().pendingPromotion !== null) return 'rejected'
+        if (moveHandler !== undefined) {
+          const candidates = get().snapshot.isLive ? service.getLegalMoves(from).filter((move) => move.to === to) : []
+          if (candidates.length === 0) {
+            set({
+              lastError: { code: 'ILLEGAL_MOVE', message: `Illegal move: ${from}${to}` },
+              selectedSquare: null,
+              legalTargets: NO_MOVES,
+            })
+            return 'rejected'
+          }
+          if (candidates.some((move) => move.promotion !== undefined)) {
+            set({
+              pendingPromotion: { from, to, color: get().snapshot.turn },
+              selectedSquare: null,
+              legalTargets: NO_MOVES,
+              lastError: null,
+            })
+            return 'promotion-pending'
+          }
+          const accepted = moveHandler({ from, to })
+          get().sync()
+          if (get().selectedSquare !== null) set({ selectedSquare: null, legalTargets: NO_MOVES })
+          return accepted ? 'moved' : 'rejected'
+        }
         const result = service.move({ from, to })
         if (result.ok) {
           set(positionState(result.value))
@@ -216,6 +260,12 @@ export function createChessStore(service: ChessService = new ChessService()): St
       confirmPromotion: (piece) => {
         const pending = get().pendingPromotion
         if (pending === null) return false
+        if (moveHandler !== undefined) {
+          set({ pendingPromotion: null })
+          const accepted = moveHandler({ from: pending.from, to: pending.to, promotion: piece })
+          get().sync()
+          return accepted
+        }
         const result = service.move({ from: pending.from, to: pending.to, promotion: piece })
         if (!result.ok) {
           set({ pendingPromotion: null, lastError: result.error })
@@ -301,6 +351,20 @@ export function createChessStore(service: ChessService = new ChessService()): St
 
       clearError: () => {
         if (get().lastError !== null) set({ lastError: null })
+      },
+
+      sync: () => {
+        const next = service.getSnapshot()
+        const current = get().snapshot
+        if (next === current) return
+        const samePosition =
+          next.cursor === current.cursor &&
+          next.moves.length === current.moves.length &&
+          next.fen === current.fen &&
+          next.startFen === current.startFen
+        // Same displayed position: refresh the snapshot but keep selection and drawings.
+        if (samePosition) set({ snapshot: next })
+        else set(positionState(next))
       },
     }
   })

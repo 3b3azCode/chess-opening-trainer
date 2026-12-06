@@ -1,6 +1,6 @@
 import { Chess } from 'chess.js'
 import { errorMessage, fail, ok } from './chess.types'
-import type { ChessResult, MoveInput, PromotionPiece, Square } from './chess.types'
+import type { ChessResult, MoveInput, PieceSymbol, PromotionPiece, Square } from './chess.types'
 import { isPromotionPiece, isSquare, tryCreateChess } from './position.utils'
 
 const UCI_PATTERN = /^([a-h][1-8])([a-h][1-8])([qrbn])?$/
@@ -92,5 +92,39 @@ export function uciToSan(fen: string, uci: string): ChessResult<string> {
     return ok(move.san)
   } catch {
     return fail('INVALID_NOTATION', `"${uci}" is not a legal move in this position.`)
+  }
+}
+export interface MovePreview {
+  readonly san: string
+  readonly uci: string
+  readonly fenAfter: string
+  readonly piece: PieceSymbol
+  readonly isCapture: boolean
+  readonly isCastle: boolean
+  readonly givesCheck: boolean
+  readonly isCheckmate: boolean
+}
+
+/**
+ * Plays one move on a TEMPORARY board and describes it, without touching any timeline.
+ * Used to inspect a candidate (training attempts, hints) before deciding to commit it.
+ */
+export function previewMove(fen: string, move: MoveInput): ChessResult<MovePreview> {
+  const created = tryCreateChess(fen)
+  if (!created.ok) return created
+  try {
+    const played = created.value.move({ from: move.from, to: move.to, promotion: move.promotion })
+    return ok({
+      san: played.san,
+      uci: toUci(played.from, played.to, isPromotionPiece(played.promotion) ? played.promotion : undefined),
+      fenAfter: played.after,
+      piece: played.piece,
+      isCapture: played.captured !== undefined,
+      isCastle: played.isKingsideCastle() || played.isQueensideCastle(),
+      givesCheck: created.value.inCheck(),
+      isCheckmate: created.value.isCheckmate(),
+    })
+  } catch (error) {
+    return fail('ILLEGAL_MOVE', errorMessage(error, `Illegal move: ${move.from}${move.to}`))
   }
 }
