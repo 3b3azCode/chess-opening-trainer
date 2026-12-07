@@ -4,7 +4,7 @@
  */
 import type { Color } from '@/chess'
 import type { WhiteScore } from '@/engine/engine.types'
-import type { EngineQuality, UnclassifiedReason } from '@/training/move-classification.types'
+import type { UnclassifiedReason } from '@/training/move-classification.types'
 
 /** Display order of the summary table (top to bottom). */
 export const REVIEW_CATEGORIES = [
@@ -24,7 +24,7 @@ export type ReviewCategory = (typeof REVIEW_CATEGORIES)[number]
 export type MoveCategory = ReviewCategory | 'unclassified'
 
 /** Bump whenever classification or accuracy rules change: invalidates cached reviews. */
-export const CLASSIFICATION_ALGORITHM_VERSION = 1
+export const CLASSIFICATION_ALGORITHM_VERSION = 2
 
 export interface ReviewCandidate {
   readonly uci: string
@@ -45,8 +45,6 @@ export interface ReviewedMove {
   readonly fenBefore: string
   readonly fenAfter: string
   readonly category: MoveCategory
-  /** Phase 5 engine verdict before the Phase 6 refinements (Book, Miss, Great, Brilliant). */
-  readonly engineQuality: EngineQuality | null
   /** Why the move got this category (a plain, factual sentence built from the evidence). */
   readonly reason: string
   readonly unclassifiedReason: UnclassifiedReason | null
@@ -54,13 +52,18 @@ export interface ReviewedMove {
   readonly evalBefore: WhiteScore | null
   /** Evaluation after the played move, White perspective. */
   readonly evalAfter: WhiteScore | null
+  /** Expected points lost by the move (0–1, see win-probability.ts); null when unclassified. */
+  readonly epLoss: number | null
+  /** Centipawn loss for display (mover view, ±1000 clamp); null when a forced mate is involved. */
   readonly cpLoss: number | null
+  /** Lichess-method move accuracy (0–100) from the win percents before and after the move. */
+  readonly accuracy: number | null
   readonly bestUci: string | null
   readonly bestSan: string | null
   readonly bestLineSan: readonly string[]
   readonly playedLineSan: readonly string[]
   readonly candidates: readonly ReviewCandidate[]
-  /** Only one legal move: no accuracy is earned or lost. */
+  /** Only one legal move. */
   readonly forced: boolean
   readonly isBook: boolean
   readonly depth: number
@@ -71,8 +74,9 @@ export type CategoryCounts = Readonly<Record<ReviewCategory, number>>
 export interface PlayerSummary {
   readonly counts: CategoryCounts
   readonly unclassified: number
-  /** 0–100, or null when it cannot be computed reliably. */
+  /** 0–100 (Lichess method, see review.accuracy.ts), or null when it cannot be computed reliably. */
   readonly accuracy: number | null
+  /** Moves of this player with an accuracy value. */
   readonly accuracyMoves: number
 }
 
@@ -92,7 +96,13 @@ export interface ReviewEngineInfo {
 }
 
 export interface ReviewSettings {
+  /** Scan depth: every position. */
   readonly depth: number
+  /** Verification depth: critical moves (both positions of the move). */
+  readonly verifyDepth: number
+  /** Time cap of one verification search (ms); it ends at verifyDepth or this cap. */
+  readonly verifyMs: number
+  /** MultiPV of the scan (1; MultiPV 2 is used only for Great candidates). */
   readonly multiPv: number
 }
 
@@ -110,6 +120,9 @@ export interface ReviewResult {
 }
 
 export interface ReviewProgress {
+  /** scan: every position once; verify: deeper checks of critical moves. */
+  readonly stage: 'scan' | 'verify'
+  /** Units done / total within the current stage (plies for scan, checks for verify). */
   readonly completed: number
   readonly total: number
   /** Ply being analyzed right now (1-based) or null between plies. */

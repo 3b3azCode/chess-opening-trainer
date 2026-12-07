@@ -13,10 +13,9 @@ import { FakeAnalysisEngine } from './helpers/fakeAnalysisEngine'
 const info = { name: 'Fake Stockfish', buildLabel: 'Fake', buildId: 'fake-build', threads: 2, hashMb: 64 }
 
 function setup(overrides: Partial<ReviewDeps> = {}) {
-  const fake = new FakeAnalysisEngine({
-    // Black's moves outside the top lines are clear blunders; White's are small inaccuracies.
-    restricted: (fen) => (fen.split(' ')[1] === 'b' ? { kind: 'cp', value: -350 } : { kind: 'cp', value: -50 }),
-  })
+  // Every position scores +0.30 for the side to move, so every move that is not the fake
+  // engine's first legal move loses 0.055 EP: an inaccuracy for both players.
+  const fake = new FakeAnalysisEngine()
   const engine: ReviewEngineAdapter = {
     ensure: () => undefined,
     whenReady: async () => info,
@@ -64,13 +63,15 @@ describe('review store: analysis', () => {
   })
 
   it('ignores corrupted cache entries', async () => {
-    const { store, storage, fake } = setup()
+    const { store, storage } = setup()
     await state(store).openGame(sample())
     for (const key of storage.raw.keys()) storage.raw.set(key, { cacheKey: key, gameKey: 'x', savedAt: 0, result: { moves: [] } })
-    const before = fake.requests.length
     await state(store).openGame(sample())
+    // The corrupted review is not used: the game is reviewed again (its positions come from the
+    // in-memory position cache, so no search is repeated).
     expect(state(store).fromCache).toBe(false)
-    expect(fake.requests.length).toBeGreaterThan(before)
+    expect(state(store).phase).toBe('ready')
+    expect(state(store).result?.moves).toHaveLength(33)
   })
 
   it('reports engine failure, keeps completed plies, and Retry resumes', async () => {
@@ -126,23 +127,23 @@ describe('review store: interactive classification navigation', () => {
 
   it('first click goes to the first match, later clicks cycle and wrap', async () => {
     const { store, result } = await ready()
-    const matches = matchingMoves(result.moves, 'b', 'blunder')
+    const matches = matchingMoves(result.moves, 'b', 'inaccuracy')
     expect(matches.length).toBeGreaterThanOrEqual(3)
     const plies = matches.map((m) => m.ply)
     expect(plies).toEqual([...plies].sort((a, b) => a - b))
     const visited: number[] = []
     for (let i = 0; i < matches.length + 1; i += 1) {
-      state(store).selectCategory('b', 'blunder')
+      state(store).selectCategory('b', 'inaccuracy')
       visited.push(currentPly(store))
     }
     expect(visited).toEqual([...plies, plies[0]])
-    expect(state(store).selection).toMatchObject({ color: 'b', category: 'blunder', index: 0 })
+    expect(state(store).selection).toMatchObject({ color: 'b', category: 'inaccuracy', index: 0 })
   })
 
   it('a different player or category restarts at its first match', async () => {
     const { store, result } = await ready()
-    state(store).selectCategory('b', 'blunder')
-    state(store).selectCategory('b', 'blunder')
+    state(store).selectCategory('b', 'inaccuracy')
+    state(store).selectCategory('b', 'inaccuracy')
     const other = REVIEW_CATEGORIES.find((c) => matchingMoves(result.moves, 'w', c).length > 0)!
     state(store).selectCategory('w', other)
     expect(state(store).selection?.index).toBe(0)
@@ -160,8 +161,8 @@ describe('review store: interactive classification navigation', () => {
 
   it('previous/next step through the same matches with wraparound', async () => {
     const { store, result } = await ready()
-    const matches = matchingMoves(result.moves, 'b', 'blunder')
-    state(store).selectCategory('b', 'blunder')
+    const matches = matchingMoves(result.moves, 'b', 'inaccuracy')
+    state(store).selectCategory('b', 'inaccuracy')
     state(store).stepMatching(-1)
     expect(currentPly(store)).toBe(matches.at(-1)!.ply)
     state(store).stepMatching(1)
@@ -197,7 +198,7 @@ describe('review store: original game integrity during exploration', () => {
     expect(chess.getState().snapshot.lineKind).toBe('variation')
     expect(chess.getState().snapshot.moves.at(-1)?.san).toBe('Nc3')
 
-    state(store).selectCategory('b', 'blunder')
+    state(store).selectCategory('b', 'inaccuracy')
     const snap = chess.getState().snapshot
     expect(snap.lineKind).toBe('main')
     expect(chess.getState().snapshot.hasVariations).toBe(true) // the variation is preserved

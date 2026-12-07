@@ -12,7 +12,7 @@ import type { WhiteScore } from '@/engine/engine.types'
 import { countLegalMoves } from '@/chess'
 import { EngineMoveClassifier } from '@/training/engine-classifier'
 import type { ChessStore } from '@/stores/chess.store'
-import { classifyReviewMove } from './review.classification'
+import { classifyReviewMove, isRecaptureOf } from './review.classification'
 import { moverToWhite } from './review.pipeline'
 import type { MoveCategory } from './review.types'
 
@@ -66,6 +66,7 @@ export function createClassificationTracker(options: TrackerOptions): Classifica
     if (record === undefined) return
     const nodeId = commit.nodeId
     const parentId = chess.getState().getTree().nodes.get(nodeId)?.parentId ?? null
+    const parentRecord = index > 0 ? snapshot.moves[index - 1] : undefined
     set(nodeId, { status: 'pending', category: 'unclassified', reason: 'Analyzing…', evalBefore: null, evalAfter: null, cpLoss: null, bestSan: null, bestLineSan: [] })
     classifier.classify(
       {
@@ -78,16 +79,26 @@ export function createClassificationTracker(options: TrackerOptions): Classifica
         // A node deleted while it was being analyzed must not reappear.
         if (!chess.getState().getTree().nodes.has(nodeId)) return
         if (engine.status === 'unclassified' && engine.reason === 'cancelled') return
+        const evidence = engine.evidence
+        const parent = parentId === null ? undefined : store.getState().byNode[parentId]
+        const usable = engine.status === 'classified' && evidence !== null
+        const second = evidence?.candidates?.[1]
         const verdict = classifyReviewMove({
-          engine,
-          fenBefore: record.fenBefore,
+          mover: record.color,
           uci: record.uci,
+          fenBefore: record.fenBefore,
           legalMoveCount: countLegalMoves(record.fenBefore),
           bookAfter: options.isBook?.(record.fenAfter) ?? false,
+          best: usable ? moverToWhite(evidence.baseline, record.color) : null,
+          bestUci: evidence?.bestMoveUci ?? null,
+          played: usable ? moverToWhite(evidence.played, record.color) : null,
+          // MultiPV 3 lines of the live classifier: the second line is real evidence for Great.
+          second: usable && second !== undefined ? moverToWhite(second.score, record.color) : null,
           previousOpponentLoss: parentId === null ? null : (losses.get(parentId) ?? null),
+          beforeOpponentMove: parent?.evalBefore ?? null,
+          isRecapture: parentRecord !== undefined && isRecaptureOf(parentRecord, record),
         })
-        const evidence = engine.evidence
-        losses.set(nodeId, evidence?.cpLoss ?? null)
+        losses.set(nodeId, verdict.epLoss)
         set(nodeId, {
           status: 'done',
           category: verdict.category,

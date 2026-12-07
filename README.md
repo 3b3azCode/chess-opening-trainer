@@ -23,13 +23,15 @@ Open http://localhost:5173. The dev server sends COOP/COEP headers so
 
 - **Analysis / Game Review** (`/analysis`): import your last 40 games from Chess.com or Lichess (public
   APIs, no account or key), paste a PGN, import a PGN file or try the bundled sample. Stockfish 19
-  analyzes every half-move in your browser (depth 16, MultiPV 3) and shows a summary (accuracy,
+  analyzes every position in your browser (scan at depth 16, MultiPV 1, then deeper checks of critical moves) and shows a summary (accuracy,
   move-classification table with Brilliant, Great, Book, Best, Excellent, Good, Inaccuracy, Mistake,
   Miss, Blunder), an evaluation graph and a move-by-move review. Reviews are cached in IndexedDB.
 - **Alternative variations** everywhere (Free Analysis `/analysis/free`, Review, Explorer, and an
   exploration mode that pauses Learn/Practice without scoring).
 - **Stockfish is always on.** Only "Show Best Moves" (what is displayed) can be turned off.
-- Accuracy and classification rules are original and documented in IMPLEMENTATION_STATUS.md (Phase 6).
+- Accuracy uses Lichess's published method (validated against Lichess's own numbers); classifications use
+  Chess.com's published Expected Points bands on the Lichess win-probability curve. Details, sources and the
+  benchmark: IMPLEMENTATION_STATUS.md ("Game Review overhaul").
 
 (Phase 5 and earlier features follow.)
 

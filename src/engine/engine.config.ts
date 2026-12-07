@@ -32,13 +32,19 @@ export const ENGINE_LIMITS = {
   /** Kept modest: WASM memory is shared with the page; 16 GB host, 32-bit WASM heap. */
   maxHashMb: 256,
   minThreads: 1,
-  /** Never take every core: leave room for the UI and the rest of the system. */
-  maxThreads: 4,
+  /**
+   * Never take every core: resolveThreads also caps at half the logical cores, leaving room for
+   * the UI, the 3D backdrop and the rest of the system (Stockfish docs: use fewer threads than
+   * the machine has when other work runs). 12 logical cores → 6 threads.
+   */
+  maxThreads: 8,
 } as const
 
 export const DEFAULT_ENGINE_CONFIG: EngineConfig = {
-  threads: 4,
-  hashMb: 64,
+  /** Upper request; the applied count is hardware-aware (resolveThreads). */
+  threads: 8,
+  /** Stockfish docs: 64–128 MB suits analysis of this depth; review verification goes to 20–24. */
+  hashMb: 128,
   multiPv: 3,
   standardDepth: 16,
   deepDepth: 22,

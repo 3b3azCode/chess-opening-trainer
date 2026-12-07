@@ -1,189 +1,223 @@
 import { describe, expect, it } from 'vitest'
 import { STARTING_FEN } from '@/chess'
-import { boundedValue, matchingMoves, moveAccuracy, playerAccuracy, summarize } from '@/review/review.metrics'
-import { classifyReviewMove } from '@/review/review.classification'
+import type { WhiteScore } from '@/engine/engine.types'
+import { matchingMoves, summarize } from '@/review/review.metrics'
+import { bandOf, classifyReviewMove } from '@/review/review.classification'
+import type { ReviewMoveFacts } from '@/review/review.classification'
+import { PositionEvalCache } from '@/review/review.analyzer'
 import { loadReviewGame, moverToWhite, ReviewError, runReview, whiteToMover } from '@/review/review.pipeline'
 import { materialInvested } from '@/review/sacrifice'
 import type { ReviewedMove } from '@/review/review.types'
 import { SAMPLE_GAME_PGN } from '@/games/sample-game'
-import type { EngineClassification, EngineEvidence, MoverScore } from '@/training/move-classification.types'
+import type { MoverScore } from '@/training/move-classification.types'
 import { FakeAnalysisEngine } from './helpers/fakeAnalysisEngine'
 
-const cpScore = (cp: number): MoverScore => ({ kind: 'cp', cp })
+const cp = (value: number): WhiteScore => ({ kind: 'cp', cp: value })
+const mate = (moves: number, winner: 'w' | 'b'): WhiteScore => ({ kind: 'mate', moves, winner })
 
-function evidence(over: Partial<EngineEvidence> & { baseline?: MoverScore; played?: MoverScore }): EngineEvidence {
+/** White to move from the start position; the engine's best move is e2e4 unless overridden. */
+function facts(over: Partial<ReviewMoveFacts>): ReviewMoveFacts {
   return {
-    engineName: 'Stockfish',
-    buildId: null,
-    settings: { depth: 16, multiPv: 3 },
-    baselineDepth: 16,
-    playedDepth: 16,
-    baseline: cpScore(0),
-    played: cpScore(0),
-    bestMoveUci: 'e2e4',
-    bestMoveSan: 'e4',
-    bestLineSan: [],
-    playedLineSan: [],
-    cpLoss: 0,
-    mateTransition: 'none',
-    method: 'baseline-line',
-    candidates: [
-      { uci: 'e2e4', san: 'e4', score: cpScore(0) },
-      { uci: 'd2d4', san: 'd4', score: cpScore(-10) },
-    ],
+    mover: 'w',
+    uci: 'a2a3',
+    fenBefore: STARTING_FEN,
+    legalMoveCount: 20,
+    bookAfter: false,
+    best: cp(0),
+    bestUci: 'e2e4',
+    played: cp(0),
+    second: null,
+    previousOpponentLoss: null,
+    beforeOpponentMove: null,
+    isRecapture: false,
     ...over,
   }
 }
+const category = (over: Partial<ReviewMoveFacts>) => classifyReviewMove(facts(over)).category
 
-function engine(quality: EngineClassification['quality'], ev: EngineEvidence): EngineClassification {
-  return { status: 'classified', quality, evidence: ev, reason: null }
-}
-
-const base = { fenBefore: STARTING_FEN, uci: 'e2e4', legalMoveCount: 20, bookAfter: false, previousOpponentLoss: null as number | null }
-
-describe('classifyReviewMove priority and criteria', () => {
-  it('unclassified when evidence is missing', () => {
-    const result = classifyReviewMove({ ...base, engine: { status: 'unclassified', quality: null, evidence: null, reason: 'engine-error' } })
-    expect(result.category).toBe('unclassified')
+describe('Expected Points bands (Chess.com thresholds on the Lichess win-percent curve)', () => {
+  it('band edges: 0.02 / 0.05 / 0.10 / 0.20', () => {
+    expect(bandOf(0.0199)).toBe('excellent')
+    expect(bandOf(0.02)).toBe('good')
+    expect(bandOf(0.0499)).toBe('good')
+    expect(bandOf(0.05)).toBe('inaccuracy')
+    expect(bandOf(0.1)).toBe('mistake')
+    expect(bandOf(0.1999)).toBe('mistake')
+    expect(bandOf(0.2)).toBe('blunder')
   })
 
-  it('maps engine qualities to categories', () => {
-    expect(classifyReviewMove({ ...base, engine: engine('best', evidence({})) }).category).toBe('best')
-    expect(classifyReviewMove({ ...base, uci: 'a2a3', engine: engine('excellent', evidence({ cpLoss: 8, played: cpScore(-8) })) }).category).toBe('excellent')
-    expect(classifyReviewMove({ ...base, uci: 'a2a3', engine: engine('good', evidence({ cpLoss: 30, played: cpScore(-30) })) }).category).toBe('good')
-    expect(classifyReviewMove({ ...base, uci: 'a2a3', engine: engine('inaccuracy', evidence({ cpLoss: 80, played: cpScore(-80) })) }).category).toBe('inaccuracy')
-    expect(classifyReviewMove({ ...base, uci: 'a2a3', engine: engine('mistake', evidence({ cpLoss: 150, played: cpScore(-150) })) }).category).toBe('mistake')
-    expect(classifyReviewMove({ ...base, uci: 'a2a3', engine: engine('blunder', evidence({ cpLoss: 400, played: cpScore(-400) })) }).category).toBe('blunder')
+  it('maps real losses at an equal position', () => {
+    expect(category({ uci: 'e2e4', played: cp(0) })).toBe('best')
+    expect(category({ played: cp(-5) })).toBe('excellent') // 0.005 EP
+    expect(category({ played: cp(-40) })).toBe('good') // 0.037
+    expect(category({ played: cp(-100) })).toBe('inaccuracy') // 0.091
+    expect(category({ played: cp(-200) })).toBe('mistake') // 0.176
+    expect(category({ played: cp(-300) })).toBe('blunder') // 0.251
+    expect(classifyReviewMove(facts({ played: cp(-100) })).epLoss).toBeCloseTo(0.091, 3)
   })
 
-  it('Book only when the dataset says so and the engine did not flag the move; blunders are never hidden', () => {
-    expect(classifyReviewMove({ ...base, bookAfter: true, engine: engine('good', evidence({ cpLoss: 30 })) }).category).toBe('book')
-    expect(classifyReviewMove({ ...base, bookAfter: true, uci: 'a2a3', engine: engine('mistake', evidence({ cpLoss: 150 })) }).category).toBe('mistake')
-    expect(classifyReviewMove({ ...base, bookAfter: true, uci: 'a2a3', engine: engine('blunder', evidence({ cpLoss: 400 })) }).category).toBe('blunder')
-    expect(classifyReviewMove({ ...base, bookAfter: false, engine: engine('good', evidence({ cpLoss: 30 })) }).category).not.toBe('book')
+  it('works for Black (scores are White view)', () => {
+    expect(category({ mover: 'b', best: cp(0), played: cp(300) })).toBe('blunder')
+    expect(category({ mover: 'b', best: cp(0), played: cp(-20) })).toBe('best')
   })
 
-  it('Great requires an only-move gap, a non-losing evaluation and a non-forced move', () => {
-    const gap = evidence({ baseline: cpScore(50), candidates: [{ uci: 'e2e4', san: 'e4', score: cpScore(50) }, { uci: 'd2d4', san: 'd4', score: cpScore(-200) }] })
-    expect(classifyReviewMove({ ...base, engine: engine('best', gap) }).category).toBe('great')
-    expect(classifyReviewMove({ ...base, legalMoveCount: 1, engine: engine('best', gap) }).category).toBe('best')
-    const small = evidence({ baseline: cpScore(50), candidates: [{ uci: 'e2e4', san: 'e4', score: cpScore(50) }, { uci: 'd2d4', san: 'd4', score: cpScore(0) }] })
-    expect(classifyReviewMove({ ...base, engine: engine('best', small) }).category).toBe('best')
-    const lost = evidence({ baseline: cpScore(-500), candidates: [{ uci: 'e2e4', san: 'e4', score: cpScore(-500) }, { uci: 'd2d4', san: 'd4', score: cpScore(-900) }] })
-    expect(classifyReviewMove({ ...base, engine: engine('best', lost) }).category).toBe('best')
+  it('losing centipawns in a decided position costs little EP; no separate cap', () => {
+    expect(category({ best: cp(800), played: cp(600) })).toBe('good') // 0.049
+    expect(category({ best: cp(300), played: cp(100) })).toBe('mistake') // 0.160 at a playable position
   })
 
-  it('Brilliant requires a real sacrifice that is the engine’s clear first choice and not already winning', () => {
-    const sac = evidence({ baseline: cpScore(50), played: cpScore(40), bestMoveUci: 'h5f6', candidates: [{ uci: 'h5f6', san: 'Nxf6+', score: cpScore(50) }, { uci: 'e1g1', san: 'O-O', score: cpScore(-120) }] })
-    // Bxf7+ gives a bishop for a pawn (Kxf7), a real material investment.
-    const fen2 = 'r1bqkb1r/pppp1ppp/2n2n2/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4'
-    expect(materialInvested(fen2, 'c4f7')).toBeGreaterThanOrEqual(200)
-    const bril = classifyReviewMove({
-      fenBefore: fen2,
-      uci: 'c4f7',
-      legalMoveCount: 30,
-      bookAfter: false,
-      previousOpponentLoss: null,
-      engine: engine('best', { ...sac, bestMoveUci: 'c4f7', candidates: [{ uci: 'c4f7', san: 'Bxf7+', score: cpScore(50) }, { uci: 'e1g1', san: 'O-O', score: cpScore(-120) }] }),
-    })
-    expect(bril.category).toBe('brilliant')
-    const winning = classifyReviewMove({
-      fenBefore: fen2,
-      uci: 'c4f7',
-      legalMoveCount: 30,
-      bookAfter: false,
-      previousOpponentLoss: null,
-      engine: engine('best', { ...sac, baseline: cpScore(800), candidates: [{ uci: 'c4f7', san: 'Bxf7+', score: cpScore(800) }, { uci: 'e1g1', san: 'O-O', score: cpScore(300) }] }),
-    })
-    expect(winning.category).not.toBe('brilliant')
-    // A quiet best move without any sacrifice is never brilliant.
-    const quiet = classifyReviewMove({ ...base, engine: engine('best', evidence({ baseline: cpScore(50), candidates: [{ uci: 'e2e4', san: 'e4', score: cpScore(50) }, { uci: 'd2d4', san: 'd4', score: cpScore(-200) }] })) })
-    expect(quiet.category).toBe('great')
+  it('a move at least as good as the best one is Best; mate-saturated alternatives are Excellent', () => {
+    expect(category({ played: cp(20) })).toBe('best')
+    expect(category({ best: mate(2, 'w'), played: mate(5, 'w') })).toBe('excellent')
+    expect(category({ best: mate(2, 'w'), played: mate(1, 'w'), uci: 'e2e4' })).toBe('best')
   })
 
-  it('Miss: an inaccuracy that fails to use the opponent’s mistake, or a missed forced mate; blunders stay blunders', () => {
-    const missed = evidence({ baseline: cpScore(300), played: cpScore(200), cpLoss: 100 })
-    expect(classifyReviewMove({ ...base, uci: 'a2a3', previousOpponentLoss: 250, engine: engine('inaccuracy', missed) }).category).toBe('miss')
-    expect(classifyReviewMove({ ...base, uci: 'a2a3', previousOpponentLoss: 20, engine: engine('inaccuracy', missed) }).category).toBe('inaccuracy')
-    const mate = evidence({ baseline: { kind: 'mate', moves: 3 }, played: cpScore(600), mateTransition: 'mate-missed', cpLoss: null })
-    expect(classifyReviewMove({ ...base, uci: 'a2a3', engine: engine('inaccuracy', mate) }).category).toBe('miss')
-    const blunder = evidence({ baseline: { kind: 'mate', moves: 3 }, played: cpScore(-300), mateTransition: 'mate-missed', cpLoss: null })
-    expect(classifyReviewMove({ ...base, uci: 'a2a3', engine: engine('blunder', blunder) }).category).toBe('blunder')
+  it('walking into a forced mate is a blunder', () => {
+    expect(category({ best: cp(0), played: mate(3, 'b') })).toBe('blunder')
+  })
+
+  it('unclassified without both evaluations', () => {
+    expect(category({ best: null })).toBe('unclassified')
+    expect(category({ played: null })).toBe('unclassified')
   })
 })
 
-describe('accuracy methodology', () => {
-  it('bounded values and move accuracy', () => {
-    expect(boundedValue({ kind: 'mate', moves: 3 })).toBe(1)
-    expect(boundedValue({ kind: 'mate', moves: -3 })).toBe(-1)
-    expect(boundedValue(cpScore(0))).toBe(0)
-    expect(moveAccuracy(cpScore(0), cpScore(0))).toBe(100)
-    expect(moveAccuracy(cpScore(0), cpScore(-50))).toBeCloseTo(88.3, 0)
-    expect(moveAccuracy(cpScore(0), cpScore(-100))).toBeCloseTo(78.3, 0)
-    expect(moveAccuracy(cpScore(0), { kind: 'mate', moves: -2 })).toBeLessThan(40)
-    // Playing better than the engine's best is never penalised.
-    expect(moveAccuracy(cpScore(0), cpScore(30))).toBe(100)
+describe('Book, Brilliant, Great and Miss need positive evidence', () => {
+  it('Book only for dataset positions with a small loss; a theory mistake stays a mistake', () => {
+    expect(category({ bookAfter: true, played: cp(-40) })).toBe('book')
+    expect(category({ bookAfter: true, played: cp(-200) })).toBe('mistake')
   })
 
-  it('is unavailable with too little evidence', () => {
-    const sample = { best: cpScore(0), played: cpScore(0) }
-    expect(playerAccuracy([sample, sample], 2)).toBeNull()
-    expect(playerAccuracy([sample, sample, sample], 10)).toBeNull()
-    expect(playerAccuracy([sample, sample, sample], 5)).toBe(100)
+  it('Brilliant: a sound piece sacrifice, best or nearly best, not already winning, not left worse', () => {
+    // Bxf7+ gives a bishop for a pawn (Kxf7): a real material investment.
+    const fen = 'r1bqkb1r/pppp1ppp/2n2n2/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4'
+    expect(materialInvested(fen, 'c4f7')).toBeGreaterThanOrEqual(200)
+    const sac = { fenBefore: fen, uci: 'c4f7', bestUci: 'c4f7', legalMoveCount: 30 }
+    expect(category({ ...sac, best: cp(50), played: cp(40) })).toBe('brilliant')
+    expect(category({ ...sac, bestUci: 'e1g1', best: cp(50), played: cp(45) })).toBe('brilliant') // nearly best
+    expect(category({ ...sac, best: cp(800), played: cp(800) })).toBe('best') // already completely winning
+    expect(category({ ...sac, best: cp(-50), played: cp(-60) })).not.toBe('brilliant') // leaves a worse position
+    expect(category({ ...sac, bestUci: 'e1g1', best: cp(50), played: cp(-100) })).toBe('mistake') // unsound: 0.137 EP
+    expect(category({ ...sac, bookAfter: true, best: cp(50), played: cp(50) })).toBe('book')
+    // A quiet move never is.
+    expect(category({ uci: 'e2e4', best: cp(50), played: cp(50) })).toBe('best')
   })
 
-  it('score conversions round-trip between mover and White views', () => {
+  it('a king move is never Brilliant, even when it leaves material en prise', () => {
+    // Ke2 unblocks the b4 bishop: Bxc3 wins the knight.
+    const fen = '4k3/8/8/8/1b6/2N5/3K4/8 w - - 0 1'
+    expect(materialInvested(fen, 'd2e2')).toBeGreaterThanOrEqual(200)
+    expect(category({ fenBefore: fen, uci: 'd2e2', bestUci: 'd2e2', legalMoveCount: 10, best: cp(0), played: cp(0) })).toBe('best')
+  })
+
+  it('escaping a check is never Great', () => {
+    // 1.e4 f5 2.Qh5+: Black must answer the check.
+    const fen = 'rnbqkbnr/ppppp1pp/8/5p1Q/4P3/8/PPPP1PPP/RNB1KBNR b KQkq - 1 2'
+    expect(category({ mover: 'b', fenBefore: fen, uci: 'g7g6', bestUci: 'g7g6', legalMoveCount: 2, best: cp(0), played: cp(0), second: mate(1, 'w') })).toBe('best')
+  })
+
+  it('Great: the only good move when the outcome is at stake (MultiPV 2 evidence)', () => {
+    const top = { uci: 'e2e4', best: cp(50), played: cp(50) }
+    expect(category({ ...top, second: cp(-200) })).toBe('great') // gap 0.22
+    expect(category({ ...top, second: cp(0) })).toBe('best') // small gap
+    expect(category({ ...top, second: null })).toBe('best') // not measured: no claim
+    expect(category({ ...top, second: cp(-200), isRecapture: true })).toBe('best')
+    expect(category({ ...top, second: cp(-200), legalMoveCount: 1 })).toBe('best')
+    expect(category({ uci: 'a2a3', best: cp(50), played: cp(50), second: cp(-200) })).toBe('best') // not the engine's move
+    // Already won either way: the alternative still wins, so the move is not critical.
+    expect(category({ uci: 'e2e4', best: mate(3, 'w'), played: mate(2, 'w'), second: cp(500) })).toBe('best')
+    // Still lost after the best move.
+    expect(category({ uci: 'e2e4', best: cp(-500), played: cp(-500), second: cp(-1000) })).toBe('best')
+  })
+
+  it('Miss: gives back the opponent’s mistake without making things worse; or a missed forced mate', () => {
+    const gift = { previousOpponentLoss: 0.2, beforeOpponentMove: cp(0), best: cp(300) }
+    expect(category({ ...gift, played: cp(20) })).toBe('miss')
+    expect(category({ ...gift, played: cp(-150) })).toBe('blunder') // worse than before the gift
+    expect(category({ ...gift, previousOpponentLoss: 0.05, played: cp(20) })).toBe('blunder')
+    expect(category({ best: mate(3, 'w'), played: cp(300) })).toBe('miss')
+    expect(category({ best: mate(3, 'w'), played: cp(-100) })).toBe('blunder')
+  })
+})
+
+describe('score conversions', () => {
+  it('round-trip between mover and White views', () => {
     for (const mover of ['w', 'b'] as const) {
-      for (const score of [cpScore(40), { kind: 'mate', moves: 2 }, { kind: 'mate', moves: -2 }, { kind: 'mate', moves: 0 }] as MoverScore[]) {
+      for (const score of [{ kind: 'cp', cp: 40 }, { kind: 'mate', moves: 2 }, { kind: 'mate', moves: -2 }, { kind: 'mate', moves: 0 }] as MoverScore[]) {
         expect(whiteToMover(moverToWhite(score, mover), mover)).toEqual(score)
       }
     }
-    expect(moverToWhite(cpScore(40), 'b')).toEqual({ kind: 'cp', cp: -40 })
+    expect(moverToWhite({ kind: 'cp', cp: 40 }, 'b')).toEqual({ kind: 'cp', cp: -40 })
   })
 })
 
 describe('counts and matching moves share one dataset', () => {
-  const move = (ply: number, color: 'w' | 'b', category: ReviewedMove['category']): ReviewedMove =>
-    ({ ply, color, category, san: 'x', forced: false }) as unknown as ReviewedMove
+  const move = (ply: number, color: 'w' | 'b', cat: ReviewedMove['category']): ReviewedMove =>
+    ({ ply, color, category: cat, san: 'x', forced: false, accuracy: 90 }) as unknown as ReviewedMove
   const moves = [move(1, 'w', 'best'), move(2, 'b', 'blunder'), move(3, 'w', 'blunder'), move(4, 'b', 'unclassified'), move(5, 'w', 'blunder')]
 
   it('counts equal the matching list lengths and unclassified moves are not counted as categories', () => {
-    const summary = summarize(moves, { bookSupported: false, samples: new Map() })
+    const summary = summarize(moves, { bookSupported: false, accuracy: { w: 81.26, b: 50 } })
     expect(summary.w.counts.blunder).toBe(matchingMoves(moves, 'w', 'blunder').length)
     expect(summary.b.counts.blunder).toBe(1)
     expect(summary.b.unclassified).toBe(1)
     expect(summary.supported.book).toBe(false)
     expect(matchingMoves(moves, 'w', 'blunder').map((m) => m.ply)).toEqual([3, 5])
+    expect(summary.w.accuracy).toBe(81.3)
+    // Black has only 2 moves: too little evidence for an accuracy.
+    expect(summary.b.accuracy).toBeNull()
   })
 })
 
 describe('review pipeline (fake engine plumbing, not Stockfish results)', () => {
   const info = { name: 'Fake', buildLabel: 'Fake', buildId: 'fake', threads: 2, hashMb: 64 }
+  const base = { gameKey: 'k', contentHash: 'h', isBook: null, engineInfo: () => info }
 
-  it('loads the game, analyzes both players, and reports genuine progress', async () => {
+  it('scores every position once, with consistent evaluations, real progress and full strength', async () => {
     const game = loadReviewGame(SAMPLE_GAME_PGN)
     expect(game.records).toHaveLength(33)
     const fake = new FakeAnalysisEngine()
-    const progress: number[] = []
-    const result = await runReview(game, {
-      client: fake as never,
-      gameKey: 'k',
-      contentHash: 'h',
-      isBook: (fen) => fen.length > 0 && false,
-      engineInfo: () => info,
-      onProgress: (p) => progress.push(p.completed),
-    })
+    const progress: { stage: string; completed: number; total: number }[] = []
+    const result = await runReview(game, { ...base, client: fake, onProgress: (p) => progress.push(p) })
     expect(result.moves).toHaveLength(33)
-    expect(result.moves.filter((m) => m.color === 'w')).toHaveLength(17)
-    expect(result.moves.filter((m) => m.color === 'b')).toHaveLength(16)
     expect(result.evals).toHaveLength(34)
-    // 100% (33/33) only after the last ply; never earlier.
-    expect(progress.at(-1)).toBe(33)
-    expect(progress.filter((value) => value === 33)).toHaveLength(1)
-    expect(progress).toEqual([...progress].sort((a, b) => a - b))
-    expect(result.summary.w.counts.best + result.summary.b.counts.best + result.summary.w.unclassified).toBeGreaterThanOrEqual(0)
-    // The last move is mate: classified from the rules, evaluated as mate for White.
+    expect(result.algorithmVersion).toBe(2)
+    expect(result.settings).toEqual({ depth: 16, verifyDepth: 20, verifyMs: 3000, multiPv: 1 })
+    // One scan search per non-terminal position (the last position is mate: scored from the rules).
+    const scan = fake.requests.filter((r) => r.limits.depth === 16 && r.multiPv === 1)
+    expect(new Set(scan.map((r) => r.position.moves.join(' '))).size).toBe(scan.length)
+    expect(scan).toHaveLength(33)
+    // Never strength-limited, never MultiPV above 2.
+    expect(fake.requests.every((r) => r.limitElo === undefined && r.multiPv <= 2)).toBe(true)
+    // The played move's score is the next move's "before" score: one consistent sequence.
+    for (let i = 0; i + 1 < result.moves.length; i += 1) {
+      const move = result.moves[i] as ReviewedMove
+      const next = result.moves[i + 1] as ReviewedMove
+      if (move.depth === next.depth) expect(move.evalAfter).toEqual(next.evalBefore)
+    }
     expect(result.moves.at(-1)?.evalAfter).toEqual({ kind: 'mate', moves: 0, winner: 'w' })
+    // Scan progress is monotonic and reaches 33/33 once; verification follows.
+    const scanDone = progress.filter((p) => p.stage === 'scan').map((p) => p.completed)
+    expect(scanDone).toEqual([...scanDone].sort((a, b) => a - b))
+    expect(scanDone.filter((c) => c === 33)).toHaveLength(1)
+    const last = progress.at(-1)
+    expect(last?.stage).toBe('verify')
+    expect(last?.completed).toBe(last?.total)
+    // Accuracy values exist for both players.
+    expect(result.summary.w.accuracy).not.toBeNull()
+    expect(result.summary.b.accuracy).not.toBeNull()
+  })
+
+  it('verifies critical moves at the verification depth, from two same-depth evaluations', async () => {
+    const game = loadReviewGame(SAMPLE_GAME_PGN)
+    // Every position: +30 for the side to move, so each move loses 0.055 EP (an inaccuracy).
+    const fake = new FakeAnalysisEngine()
+    const result = await runReview(game, { ...base, client: fake })
+    const verified = fake.requests.filter((r) => r.limits.depth === 20 && r.multiPv === 1)
+    expect(verified.length).toBeGreaterThan(0)
+    const inaccurate = result.moves.filter((m) => m.category === 'inaccuracy')
+    expect(inaccurate.length).toBeGreaterThan(0)
+    expect(inaccurate.every((m) => m.depth === 20)).toBe(true)
   })
 
   it('cancels without leaving a running search', async () => {
@@ -191,38 +225,30 @@ describe('review pipeline (fake engine plumbing, not Stockfish results)', () => 
     const fake = new FakeAnalysisEngine()
     const controller = new AbortController()
     const promise = runReview(game, {
-      client: fake as never,
-      gameKey: 'k',
-      contentHash: 'h',
-      isBook: null,
-      engineInfo: () => info,
+      ...base,
+      client: fake,
       signal: controller.signal,
       onProgress: (p) => {
         if (p.completed === 5) controller.abort()
       },
     })
     await expect(promise).rejects.toMatchObject({ code: 'cancelled' })
-    expect(fake.requests.length).toBeLessThan(40)
+    expect(fake.requests.length).toBeLessThan(10)
   })
 
-  it('fails with an engine error, keeps completed plies, and resumes from them', async () => {
+  it('fails with an engine error; a retry with the same cache only searches what is missing', async () => {
     const game = loadReviewGame(SAMPLE_GAME_PGN)
-    const fake = new FakeAnalysisEngine()
-    fake.failAfter = 8
-    const kept: ReviewedMove[] = []
-    await expect(
-      runReview(game, { client: fake as never, gameKey: 'k', contentHash: 'h', isBook: null, engineInfo: () => info, onMove: (m) => kept.push(m) }),
-    ).rejects.toMatchObject({ code: 'engine' })
-    expect(kept.length).toBeGreaterThan(0)
-    expect(kept.length).toBeLessThan(33)
+    const cache = new PositionEvalCache()
+    const failing = new FakeAnalysisEngine()
+    failing.failAfter = 8
+    await expect(runReview(game, { ...base, client: failing, cache })).rejects.toMatchObject({ code: 'engine' })
+    expect(cache.size).toBe(8)
 
     const healthy = new FakeAnalysisEngine()
-    const existing = game.records.map((_, index) => kept[index] ?? null)
-    const result = await runReview(game, { client: healthy as never, gameKey: 'k', contentHash: 'h', isBook: null, engineInfo: () => info, existing })
-    expect(result.moves).toHaveLength(33)
-    // Only the missing plies were searched again.
-    expect(healthy.requests.length).toBeLessThan(33 * 2 - kept.length)
-    expect(result.moves.slice(0, kept.length)).toEqual(kept)
+    await runReview(game, { ...base, client: healthy, cache })
+    const fresh = new FakeAnalysisEngine()
+    await runReview(game, { ...base, client: fresh })
+    expect(healthy.requests.length).toBe(fresh.requests.length - 8)
   })
 
   it('rejects corrupt or empty games', () => {

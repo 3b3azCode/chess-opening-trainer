@@ -76,6 +76,7 @@ export const reviewAr: ReviewMessages = {
     analyzing: (engine, threads, percent) =>
       `جارٍ التحليل بواسطة ${engine}${threads === null ? '' : ` · ${threads} ${noun(threads, 'خيط', 'خيوط')}`} — ${percent}%`,
     halfMoves: (done, total) => `تم تحليل ${done} من ${total} نصف نقلة`,
+    verifying: (done, total) => `التحقق من النقلات الحاسمة بعمق أكبر: ${done} من ${total}`,
     current: (ply, san, depth) => `النقلة ${ply}: ${ltr(san)} · العمق ${depth}`,
     progress: 'تقدّم التحليل',
     cancel: 'إلغاء',
@@ -90,7 +91,7 @@ export const reviewAr: ReviewMessages = {
   summary: {
     accuracy: 'الدقة',
     accuracyUnavailable: 'غير متاحة',
-    accuracyNote: 'دقة المراجعة محسوبة من تقييمات Stockfish لكل نقلة. وهي ليست دقة Chess.com وليست احتمال فوز.',
+    accuracyNote: 'الدقة محسوبة بطريقة Lichess المنشورة من تقييم Stockfish لكل وضعية. وهي ليست درجة CAPS الخاصة بـ Chess.com لأن طريقتها غير منشورة.',
     classification: 'تصنيف النقلات',
     notEvaluated: '—',
     notEvaluatedTitle: 'هذا التصنيف غير مُقيَّم في هذه المراجعة.',

@@ -23,7 +23,8 @@ import { loadBookLookup } from './book'
 import { createStoreEngineAdapter } from './review.engine'
 import type { ReviewEngineAdapter } from './review.engine'
 import { matchingMoves } from './review.metrics'
-import { loadReviewGame, REVIEW_DEFAULTS, ReviewError, runReview } from './review.pipeline'
+import { PositionEvalCache } from './review.analyzer'
+import { loadReviewGame, resolveReviewSettings, ReviewError, runReview } from './review.pipeline'
 import { createDefaultStorage, reviewCacheKey } from './review.storage'
 import type { ReviewStorage } from './review.storage'
 import { CLASSIFICATION_ALGORITHM_VERSION } from './review.types'
@@ -146,6 +147,22 @@ function readSource(storage: ReviewDeps['localStorage']): { provider: RemoteProv
 }
 
 export function createReviewStore(deps: ReviewDeps): StoreApi<ReviewStore> {
+  // Position evaluations per engine build, kept for this store's lifetime: Retry, Resume and
+  // Reanalyze of the same game only search positions that are not cached yet.
+  const evalCaches = new Map<string, PositionEvalCache>()
+  const freshEvalCache = (engineId: string): PositionEvalCache => {
+    const cache = new PositionEvalCache()
+    evalCaches.set(engineId, cache)
+    return cache
+  }
+  const evalCacheFor = (engineId: string): PositionEvalCache => {
+    let cache = evalCaches.get(engineId)
+    if (cache === undefined) {
+      cache = new PositionEvalCache()
+      evalCaches.set(engineId, cache)
+    }
+    return cache
+  }
   const remembered = readSource(deps.localStorage)
   return createStore<ReviewStore>()((set, get) => {
     let gamesAbort: AbortController | null = null
@@ -208,7 +225,7 @@ export function createReviewStore(deps: ReviewDeps): StoreApi<ReviewStore> {
         deps.engine.ensure()
         const info = await deps.engine.whenReady(abort.signal)
         if (!current()) return
-        const settings = { depth: REVIEW_DEFAULTS.depth, multiPv: REVIEW_DEFAULTS.multiPv }
+        const settings = resolveReviewSettings(undefined)
         const cacheKey = reviewCacheKey({
           provider: game.provider,
           gameId: game.id,
@@ -229,7 +246,7 @@ export function createReviewStore(deps: ReviewDeps): StoreApi<ReviewStore> {
         const isBook = await loadBookOnce()
         if (!current()) return
         const parsed = loadReviewGame(game.pgn)
-        set({ phase: 'analyzing', progress: { completed: keep.length, total: parsed.records.length, currentPly: null, currentSan: null, depth: settings.depth } })
+        set({ phase: 'analyzing', progress: { stage: 'scan', completed: 0, total: parsed.records.length, currentPly: null, currentSan: null, depth: settings.depth } })
         client = deps.engine.client()
         const collected: ReviewedMove[] = [...keep]
         const result = await runReview(parsed, {
@@ -239,7 +256,8 @@ export function createReviewStore(deps: ReviewDeps): StoreApi<ReviewStore> {
           settings,
           isBook,
           engineInfo: () => info,
-          existing: parsed.records.map((_, index) => keep[index] ?? null),
+          // Reanalyze (reuse = false) starts from an empty position cache: a genuinely new analysis.
+          cache: reuse ? evalCacheFor(`${info.name}|${info.buildId}`) : freshEvalCache(`${info.name}|${info.buildId}`),
           signal: abort.signal,
           onProgress: (progress) => {
             if (current()) set({ progress })

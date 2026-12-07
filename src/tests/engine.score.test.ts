@@ -65,7 +65,7 @@ describe('evaluation bar mapping', () => {
 
 describe('engine configuration', () => {
   it('uses the documented defaults', () => {
-    expect(DEFAULT_ENGINE_CONFIG).toMatchObject({ threads: 4, hashMb: 64, multiPv: 3, standardDepth: 16, deepDepth: 22 })
+    expect(DEFAULT_ENGINE_CONFIG).toMatchObject({ threads: 8, hashMb: 128, multiPv: 3, standardDepth: 16, deepDepth: 22 })
     expect(depthFor(DEFAULT_ENGINE_CONFIG)).toBe(16)
     expect(depthFor({ ...DEFAULT_ENGINE_CONFIG, mode: 'deep' })).toBe(22)
     expect(depthFor({ ...DEFAULT_ENGINE_CONFIG, deepDepth: 99, mode: 'deep' })).toBe(30)
@@ -73,7 +73,8 @@ describe('engine configuration', () => {
 
   it('never requests more than half the cores, the app cap, or >1 for single-threaded builds', () => {
     expect(resolveThreads(2, 12, true)).toBe(2)
-    expect(resolveThreads(16, 12, true)).toBe(4)
+    expect(resolveThreads(16, 12, true)).toBe(6) // half of 12 logical cores
+    expect(resolveThreads(16, 32, true)).toBe(8) // app cap
     expect(resolveThreads(4, 2, true)).toBe(1)
     expect(resolveThreads(2, undefined, true)).toBe(1)
     expect(resolveThreads(2, 12, false)).toBe(1)

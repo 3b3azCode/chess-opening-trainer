@@ -72,6 +72,7 @@ export const reviewEn = {
     analyzing: (engine: string, threads: number | null, percent: number) =>
       `Analyzing with ${engine}${threads === null ? '' : ` · ${threads} ${threads === 1 ? 'thread' : 'threads'}`} — ${percent}%`,
     halfMoves: (done: number, total: number) => `${done} of ${total} half-moves analyzed`,
+    verifying: (done: number, total: number) => `Verifying critical moves at a higher depth: ${done} of ${total}`,
     current: (ply: number, san: string, depth: number) => `Move ${ply}: ${san} · depth ${depth}`,
     progress: 'Analysis progress',
     cancel: 'Cancel',
@@ -86,7 +87,7 @@ export const reviewEn = {
   summary: {
     accuracy: 'Accuracy',
     accuracyUnavailable: 'n/a',
-    accuracyNote: 'Review accuracy comes from Stockfish evaluations of each move. It is not Chess.com’s accuracy and not a winning probability.',
+    accuracyNote: 'Accuracy uses Lichess’s published method on Stockfish’s evaluation of every position. It is not Chess.com’s CAPS score, which is not published.',
     classification: 'Move classification',
     notEvaluated: '—',
     notEvaluatedTitle: 'This category is not evaluated for this review.',

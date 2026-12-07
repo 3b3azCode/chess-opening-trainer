@@ -335,14 +335,8 @@ Production preview (`npm run build` + `npm run preview`, :4173):
 
 ## Open bugs
 
-- **BUG (reported 2026-12-07, not fixed yet): Game Review accuracy is inflated.** Both players almost
-  always land in the 90s, and the numbers do not track Chess.com or Lichess reviews of the same game.
-  Likely causes to investigate in `src/review/review.metrics.ts`: player accuracy is a plain
-  arithmetic mean of per-move `100 * exp(-L)`, so many easy/near-best moves drown out the few real
-  mistakes; the curve is in centipawns rather than win probability; and the review depth (14) may
-  under-rate losses. Lichess' published method (win%-based move accuracy, then a mix of
-  volatility-weighted and harmonic means) is a reference to compare against. Fix needs a test
-  set of real games with known Lichess accuracies. The user asked to defer this; UI/UX work comes first.
+- None open. The inflated Game Review accuracy reported on 2026-12-07 was fixed by the Game Review overhaul
+  (algorithm v2, see "Game Review overhaul" below).
 
 ## Phase 4: Opening repertoire system and Italian Game library (2026-12-06)
 
@@ -676,6 +670,9 @@ pointer events. The move history adds accessible labels such as "White move 18: 
   (`cot.review.source`). Avatars are generated locally (initials); no provider images are used.
 
 ### Review pipeline (`src/review`)
+> Superseded on 2026-12-07 by algorithm v2 ("Game Review overhaul" section): pipeline, classification and
+> accuracy below describe v1 and are kept for history.
+
 - Every half-move is evaluated by the shared engine at depth 16, MultiPV 3 (`REVIEW_DEFAULTS`). Progress
   (`completed/total`, current ply and SAN, depth) is real engine progress; cancel keeps finished plies and Resume
   continues from them; engine failure surfaces a Retry. Results are cached in IndexedDB.
@@ -761,6 +758,154 @@ counter. Showing best moves on the session's own position while exploring still 
 - Playwright e2e is still deferred to Phase 9. Visual comparison with the reference screenshots was done by eye at 1024 and 1440 widths only.
 - The review is limited to standard chess; Chess.com daily games use their own time control label.
 - The Settings page, the engine thread/hash UI and theme picker remain Phase 8.
+
+## Game Review overhaul: algorithm v2 (2026-12-07)
+
+Goal: analytical correctness first. `CLASSIFICATION_ALGORITHM_VERSION = 2`; every v1 cached review is invalid and
+re-analyzed. Sources were read on 2026-12-07, not recalled from memory:
+- Chess.com classification bands: support.chess.com article 8572705. Chess.com accuracy (CAPS2): article 8708970.
+  No formula is published, so Chess.com accuracy cannot be reproduced.
+- Lichess: `lila modules/analyse/src/main/AccuracyPercent.scala`, `scalachess core/src/main/scala/eval.scala`
+  (WinPercent), `scalalib lila/src/main/scala/Maths.scala` and `lila modules/tree/src/main/Analysis.scala` (public
+  GitHub). lichess.org/page/accuracy returned 403 to the fetcher, so the source code was used instead.
+- Stockfish docs: MultiPV > 1 weakens the best move; Threads and Hash guidance; UCI_Elo calibration.
+
+### Audit findings (v1) and fixes
+| v1 problem | v2 fix |
+| --- | --- |
+| Inflated accuracy: an arithmetic mean of `100·exp(−Δtanh(cp/400))` | Lichess method, validated against Lichess numbers (below) |
+| Played move scored by a separate `searchmoves` search, so the same position got two scores and two depths. The eval graph, losses and next "before" disagreed | One evaluation per POSITION. A move's score is the evaluation of the position after it, so graph, losses and accuracy are one sequence (test: `evalAfter(k) == evalBefore(k+1)`) |
+| Centipawn bands plus a "decisive position" cap; mates handled by separate transition rules | Expected Points bands on a win-probability curve; mates are EP 1/0 for classification |
+| MultiPV 3 for every search, at depth 14 | MultiPV 1 scan at depth 16; MultiPV 2 only to measure Great gaps |
+| Resumed plies lost mate information (`previousLoss = cpLoss`); 4-entry cache | Position cache per engine build (LRU, 4000 entries) kept for the store's lifetime. Retry and Resume only search missing positions; Reanalyze starts from an empty cache |
+| Last (checkmate) position fell out of the classification cache | Terminal positions are scored from the rules and answered by `peek` (found by a test) |
+| `engineStore.ensure()` created the engine without loading it. A review waited until live analysis happened to send a search, and hung up to 180 s otherwise | `ensure()` now calls `init()` (found in the browser benchmark) |
+| Stale results | Each search waits for its own search id. `cancel()` bumps a generation. The cache key includes engine name and build; the review cache key adds `vd` (verify depth) and `vt` (verify time) |
+
+### Pipeline (`review.pipeline.ts`, `review.analyzer.ts`)
+1. **Scan**: every position once, MultiPV 1, depth 16 (deep mode 20). No time cap.
+2. **Verify**: critical moves get both of their positions searched again at depth 20 (deep mode 24), each search
+   capped at 3 s (deep mode 10 s), whichever comes first. The depth actually reached is stored in
+   `ReviewedMove.depth`. Critical means a loss of at least 0.05 EP (inaccuracy or worse), a possible sacrifice
+   (Brilliant candidate) or a possible Miss. A move is classified from two evaluations requested with the same
+   settings.
+3. **Great candidates**: the played move is the engine's best, outcome at stake. They get a MultiPV 2 screen at
+   depth 12. Only if the gap there is at least 0.08 EP is it measured with MultiPV 2 at the verification depth; the
+   verdict always uses that deep search.
+
+Other pipeline details:
+- Progress has `stage: 'scan' | 'verify'`. The ring gives the scan 80 % and verification 20 % (stage weights, not
+  a timer), and the text says "Verifying critical moves at a higher depth: x of y".
+- Full strength always: no review request carries `limitElo` (asserted in tests).
+- Hardware-aware engine resources (engine-wide): threads = min(8, half the logical cores), so 6 on the 12-core dev
+  machine; hash 128 MB.
+
+### Classification (`review.classification.ts`, `win-probability.ts`)
+Expected points come from the Lichess win curve: EP = 1 / (1 + e^(−0.00368208·cp)), with cp clamped to ±1000. This
+is a documented, rating-independent approximation of Chess.com's unpublished, rating-dependent EP model. Loss bands
+follow Chess.com:
+- Best: the engine's move, or a move at least as good.
+- Excellent: below 0.02.
+- Good: below 0.05.
+- Inaccuracy: below 0.10.
+- Mistake: below 0.20.
+- Blunder: 0.20 or more.
+
+Mates are EP 1 or 0. Two mates for the same side, with the played one longer, count as Excellent.
+
+Special categories need positive evidence. Priority: unclassified > book > brilliant > great > miss > band.
+- **Book**: the position is in the dataset and the loss is below 0.10. A theory move the engine calls a mistake
+  stays a mistake.
+- **Brilliant**: all of the following hold:
+  - at least 200 cp of material invested after the captures settle;
+  - loss of at most 0.02;
+  - mover EP after the move at least 0.45 and before it at most 0.90;
+  - not book and not forced.
+- **Great**: all of the following hold:
+  - the played move is the engine's move;
+  - the MultiPV 2 second move loses at least 0.15 EP;
+  - the second move leaves the mover at most 0.80 EP, and the best move keeps at least 0.30;
+  - not book, not forced, not an obvious recapture.
+- **Miss**: either
+  - the opponent's previous move lost at least 0.10 EP, this move loses at least 0.10, and the mover ends no worse
+    than before the opponent's mistake (−0.05 tolerance); or
+  - a forced mate was missed, the move loses at least 0.05, and the mover stays at least 0.50 EP.
+- The analysis-board tracker (`classification-tracker.ts`) uses the same rules on its MultiPV 3 evidence.
+
+### Accuracy (`review.accuracy.ts`)
+A faithful port of Lichess's method:
+- Per move: 103.1668100711649·e^(−0.04354415386753951·Δwin%) − 3.166924740191411, plus a +1 bonus, clamped to 0–100.
+- Per player: the mean of a volatility-weighted mean and a harmonic mean. The weights are the population standard
+  deviations of win% windows of size clamp(⌊(n−1)/10⌋, 2, 8), with the first window padded, each weight clamped to
+  0.5–12. In the harmonic mean, values are floored at 1.
+- The evaluation sequence starts with the position before the first move.
+- Shown as n/a with fewer than 3 evaluated moves, or fewer than half of a player's moves.
+- Per-move accuracy is stored on `ReviewedMove.accuracy`.
+
+### Validation and benchmark (real data, 2026-12-07)
+Formula fidelity:
+- Input: Lichess's own per-ply evaluations for 150 public analysed games, downloaded through the public API
+  (`/api/games/user/{DrNykterstein, penguingm1, Zhigalko_Sergei}?analysed=true&evals=true&accuracy=true`).
+- Result: 288 of 290 player accuracies match Lichess exactly after rounding, and all 290 are within 1 point.
+- The two ±1 cases: one game ends in mate, where Lichess's handling of the "mate 0" final score is not visible in
+  the API; the other is a rounding edge.
+- Regression fixture: 12 of these games, in `src/tests/fixtures/lichess-accuracy.json` (`review.accuracy.test.ts`).
+
+Full pipeline in the browser:
+- Setup: real Stockfish 19 WASM multithreaded (6 threads, 128 MB) on 8 of those public games, run through the real
+  review store.
+- Lichess's numbers come from its own server analysis, so engine, depth and node budget differ.
+
+| Game | Plies | Ours W / B | Lichess W / B | Our inacc/mist/blund/miss (W · B) | Lichess inacc/mist/blund (W · B) | Time (scan) |
+| --- | --- | --- | --- | --- | --- | --- |
+| L07dBpjM | 80 | 89.2 / 97.2 | 90 / 98 | 0/0/1/0 · 0/0/0/0 | 2/0/1 · 0/0/0 | 46 s (29 s) |
+| 6p6wZYne | 31 | 97.2 / 62.6 | 97 / 61 | 0/0/0/0 · 0/0/1/0 | 0/0/0 · 0/1/1 | 40 s (25 s) |
+| ISM7VlxD | 48 | 75.2 / 92.4 | 75 / 92 | 0/1/1/0 · 0/0/0/1 | 1/0/2 · 0/0/1 | 140 s (97 s) |
+| jVopdEdo | 41 | 94.4 / 79.3 | 96 / 79 | 2/0/0/0 · 1/1/1/0 | 1/0/0 · 2/1/1 | 75 s (41 s) |
+| HqjDTU4A | 91 | 82.3 / 79.4 | 84 / 79 | 2/1/2/1 · 2/0/2/1 | 2/1/3 · 9/0/3 | 317 s* (197 s) |
+| iVshKPMF | 34 | 68.9 / 95.4 | 68 / 95 | 2/0/1/0 · 1/0/0/0 | 1/1/1 · 1/0/0 | 87 s (60 s) |
+| J3C5rR4Z | 36 | 60.2 / 99.1 | 62 / 98 | 0/0/1/0 · 0/0/0/0 | 0/0/1 · 0/0/0 | 66 s (47 s) |
+| xKWdG1d1 | 89 | 86.3 / 81.1 | 90 / 84 | 1/2/1/1 · 4/1/2/2 | 4/1/1 · 7/2/2 | 264 s* (182 s) |
+
+- Accuracy against Lichess over the 16 player scores:
+  - mean absolute difference 1.2 points, maximum 3.7 (xKWdG1d1, a long endgame);
+  - mean signed difference −0.5;
+  - 14 of 16 within 2 points.
+
+  The v1 formula put almost every player in the 90s; v2 spans 60–99 like Lichess. Run-to-run variation from
+  multithreaded search was about ±1–2 points in earlier runs of the same games.
+- Error counts: ours total 40 and Lichess 54; blunders are 13 for us and 17 for Lichess. The bands differ by
+  design: ours are Chess.com's EP bands, and Miss replaces some mistakes and blunders. The trend matches: the same
+  player is the one making the errors in every game.
+- Time:
+  - 40–320 s per game; the scan takes 0.4–2.2 s per position at depth 16, slowest in sharp middlegames and
+    endgames with promotion races.
+  - `*` the Browser pane was hidden for part of the run, so timers were throttled.
+  - Before the 3 s verification cap and the thread change, the first game took 96 s, versus 46 s after. One
+    uncapped depth-22 verification of a tactical position took about 30 s on 4 threads.
+- Classification sanity check, from this run: a king move was called Brilliant, and three king escapes from check
+  were called Great. Both rules were tightened afterwards (no king-move Brilliant, no Great while in check), with
+  regression tests. The accuracy column does not depend on them; the run was not repeated after the change.
+
+
+Not benchmarked: Chess.com. Its Game Review numbers need a Chess.com account and are not available through a public
+API, and CAPS2 is not published. Calibration against Chess.com is possible only if the user provides Chess.com
+reviews (accuracy and counts) for specific games.
+
+### Tests
+- `review.accuracy.test.ts`: win%, per-move formula, scalalib statistics, and 12 Lichess games reproduced exactly.
+- `review.test.ts`:
+  - EP band edges;
+  - decided positions;
+  - mates (missed, allowed, saturated);
+  - Book, Brilliant, Great and Miss criteria and counter-examples;
+  - one search per position;
+  - eval-sequence consistency;
+  - no `limitElo`;
+  - verification depth;
+  - cancellation;
+  - a retry from the cache searching exactly the missing positions.
+- `review.store.test.ts`: store flows, with Reanalyze bypassing both caches.
 
 ## Phase 6 / 7 prerequisites
 

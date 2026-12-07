@@ -36,6 +36,8 @@ export function reviewCacheKey(identity: ReviewIdentity): string {
     identity.engineName,
     identity.buildId,
     `d${identity.settings.depth}`,
+    `vd${identity.settings.verifyDepth}`,
+    `vt${identity.settings.verifyMs}`,
     `pv${identity.settings.multiPv}`,
     `v${identity.algorithmVersion}`,
   ].join('|')

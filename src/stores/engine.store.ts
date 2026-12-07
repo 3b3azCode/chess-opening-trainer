@@ -304,7 +304,10 @@ export function createEngineStore(deps: EngineStoreDeps): StoreApi<EngineStore> 
       recoveryAttempts: 0,
 
       ensure: () => {
-        ensureService()
+        // Start loading now: background consumers (game review) wait for "ready" before their
+        // first search, so creating the service without loading it could wait forever.
+        const created = ensureService()
+        if (created.getState().status === 'idle') void created.init?.().catch(() => undefined)
       },
       stop: () => {
         live?.stop()

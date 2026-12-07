@@ -20,10 +20,14 @@ export function ReviewLoading() {
   const actions = reviewStore.getState()
   const total = progress?.total ?? 0
   const done = progress?.completed ?? partial.length
-  const percent = total === 0 ? 0 : Math.min(100, Math.round((done / total) * 100))
+  // Two real stages: the scan of every position, then deeper checks of the critical moves.
+  // The ring gives the scan 80 % and the verification 20 % (stage weights, not a timer).
+  const stageShare = total === 0 ? 0 : Math.min(1, done / total)
+  const percent = progress === null ? 0 : progress.stage === 'scan' ? Math.round(stageShare * 80) : 80 + Math.round(stageShare * 20)
+  const plies = progress?.stage === 'scan' ? total : partial.length
   const failed = phase === 'error'
   // Live graph from the moves analyzed so far (real evaluations; unanalyzed plies stay empty).
-  const evals: (WhiteScore | null)[] = Array.from({ length: Math.max(total, partial.length) + 1 }, () => null)
+  const evals: (WhiteScore | null)[] = Array.from({ length: Math.max(plies, partial.length) + 1 }, () => null)
   if (partial[0] !== undefined) evals[0] = partial[0].evalBefore
   partial.forEach((move, index) => {
     evals[index + 1] = move.evalAfter
@@ -60,7 +64,9 @@ export function ReviewLoading() {
             <p className="text-sm font-semibold">
               {progress === null ? m.review.loading.startingEngine : m.review.loading.analyzing(engineName ?? 'Stockfish', threads, percent)}
             </p>
-            {progress !== null && <p className="text-xs text-fg-muted">{m.review.loading.halfMoves(done, total)}</p>}
+            {progress !== null && (
+              <p className="text-xs text-fg-muted">{progress.stage === 'scan' ? m.review.loading.halfMoves(done, total) : m.review.loading.verifying(done, total)}</p>
+            )}
             {progress?.currentPly !== null && progress?.currentPly !== undefined && progress.currentSan !== null && (
               <p className="text-xs text-fg-subtle" dir="ltr">
                 {m.review.loading.current(progress.currentPly, progress.currentSan, progress.depth)}
