@@ -8,6 +8,7 @@ import type { ReviewResult } from '@/review/review.types'
 import { evalToCp, useTimelinePosition } from '@/features/review/reviewView'
 import { ClassificationTable } from './ClassificationTable'
 import { EvalGraph } from './EvalGraph'
+import { KeyMoments } from './KeyMoments'
 import { gameResultLabel } from './reviewText'
 
 /** Coach notes: plain sentences assembled only from real review data. */
@@ -74,6 +75,14 @@ export function ReviewSummary() {
         </div>
 
         <EvalGraph evals={result.evals} moves={result.moves} currentPly={position.ply} inVariation={!position.onMain} onSelect={(ply) => actions.goToOriginalPly(ply)} />
+
+        <KeyMoments
+          result={result}
+          onOpen={(ply) => {
+            reviewStore.setState({ view: 'moves' })
+            actions.goToOriginalPly(ply)
+          }}
+        />
 
         <div className="rounded-lg border border-line bg-panel p-3">
         <ClassificationTable

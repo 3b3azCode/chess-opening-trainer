@@ -123,6 +123,8 @@ export const reviewAr: ReviewMessages = {
     perspective: 'اللاعب المُراجَع',
     swapSides: 'تبديل اللاعب المُراجَع',
     coachTitle: 'ملاحظات المراجعة',
+    keyMoments: 'اللحظات الحاسمة',
+    keyMomentOpen: (san: string) => `افتح ${san} في مراجعة النقلات`,
     coachLimited: (plies, depth, engine) => `تم تحليل ${plies} نصف نقلة بعمق ${depth} بواسطة ${engine}. الأدلة غير كافية لملاحظات أكثر تفصيلًا.`,
     coachIntro: (plies, depth, engine) => `تم تحليل ${plies} نصف نقلة بعمق ${depth} بواسطة ${engine}.`,
     coachBigSwing: (san, moveNumber, color: Color, swing) => `أكبر تحوّل: ${moveNumber}${color === 'w' ? '.' : '...'} ${ltr(san)} (${swing}).`,

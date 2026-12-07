@@ -1,9 +1,13 @@
-import { AlertTriangle, ArrowLeft, Loader2, RotateCcw, X } from 'lucide-react'
+import { AlertTriangle, ArrowLeft, RotateCcw, X } from 'lucide-react'
 import { useShallow } from 'zustand/react/shallow'
 import { useI18n } from '@/i18n'
 import { reviewStore, useReviewStore } from '@/review/review.store'
 import { useEngineStore } from '@/stores/engine.store'
+import type { WhiteScore } from '@/engine'
+import { MoveClassificationBadge } from '@/components/training/MoveClassificationBadge'
+import { badgeKindOf } from '@/review/badges'
 import { Avatar } from './Avatar'
+import { EvalGraph } from './EvalGraph'
 
 /** Genuine loading screen: every number here is real analysis progress, never a timer. */
 export function ReviewLoading() {
@@ -18,6 +22,13 @@ export function ReviewLoading() {
   const done = progress?.completed ?? partial.length
   const percent = total === 0 ? 0 : Math.min(100, Math.round((done / total) * 100))
   const failed = phase === 'error'
+  // Live graph from the moves analyzed so far (real evaluations; unanalyzed plies stay empty).
+  const evals: (WhiteScore | null)[] = Array.from({ length: Math.max(total, partial.length) + 1 }, () => null)
+  if (partial[0] !== undefined) evals[0] = partial[0].evalBefore
+  partial.forEach((move, index) => {
+    evals[index + 1] = move.evalAfter
+  })
+  const recent = partial.slice(-4).reverse()
   const cancelled = phase === 'cancelled'
 
   return (
@@ -44,7 +55,7 @@ export function ReviewLoading() {
         <p className="max-w-xs text-sm text-fg-muted">{m.review.loading.cancelled}</p>
       ) : (
         <>
-          <Loader2 className="size-8 animate-spin text-accent motion-reduce:animate-none" aria-hidden="true" />
+          <ProgressRing percent={progress === null ? null : percent} />
           <div aria-live="polite" className="space-y-1">
             <p className="text-sm font-semibold">
               {progress === null ? m.review.loading.startingEngine : m.review.loading.analyzing(engineName ?? 'Stockfish', threads, percent)}
@@ -67,10 +78,31 @@ export function ReviewLoading() {
           aria-valuemin={0}
           aria-valuemax={100}
           aria-valuenow={percent}
-          className="h-2 w-full max-w-xs overflow-hidden rounded-full bg-elevated"
+          className="w-full max-w-sm"
         >
-          <div className="h-full bg-accent transition-[width] duration-300" style={{ width: `${percent}%` }} />
+          {partial.length > 0 && (
+            <div className="pointer-events-none animate-fade-in">
+              <EvalGraph evals={evals} moves={partial} currentPly={partial.length} onSelect={() => undefined} height={56} />
+            </div>
+          )}
         </div>
+      )}
+
+      {recent.length > 0 && !failed && (
+        <ul className="w-full max-w-sm space-y-1" aria-label={m.review.loading.progress}>
+          {recent.map((move, index) => (
+            <li
+              key={move.ply}
+              className={`flex items-center gap-2 rounded-md px-3 py-1.5 text-sm ${index === 0 ? 'animate-fade-up bg-elevated' : 'text-fg-muted'}`}
+              style={{ opacity: 1 - index * 0.2 }}
+            >
+              <span className="w-10 text-start text-xs tabular-nums text-fg-subtle">{move.moveNumber}{move.color === 'w' ? '.' : '…'}</span>
+              <span className="flex-1 text-start font-semibold" dir="ltr">{move.san}</span>
+              <span className="text-xs">{m.review.summary.categories[move.category]}</span>
+              <MoveClassificationBadge kind={badgeKindOf(move.category)} label={m.review.summary.categories[move.category]} size={18} />
+            </li>
+          ))}
+        </ul>
       )}
 
       <div className="flex flex-wrap items-center justify-center gap-2">
@@ -92,5 +124,32 @@ export function ReviewLoading() {
         </button>
       </div>
     </div>
+  )
+}
+
+/** Real progress (completed half-moves / total). null = the engine is still starting. */
+function ProgressRing({ percent }: { percent: number | null }) {
+  const radius = 34
+  const circumference = 2 * Math.PI * radius
+  const value = percent ?? 0
+  return (
+    <span className="relative grid size-[84px] place-items-center">
+      <svg viewBox="0 0 84 84" className={`absolute inset-0 -rotate-90 ${percent === null ? 'animate-spin motion-reduce:animate-none' : ''}`} aria-hidden="true">
+        <circle cx="42" cy="42" r={radius} fill="none" stroke="var(--color-elevated)" strokeWidth="6" />
+        <circle
+          cx="42"
+          cy="42"
+          r={radius}
+          fill="none"
+          stroke="var(--color-accent)"
+          strokeWidth="6"
+          strokeLinecap="round"
+          strokeDasharray={circumference}
+          strokeDashoffset={percent === null ? circumference * 0.75 : circumference * (1 - value / 100)}
+          style={{ transition: 'stroke-dashoffset 400ms ease-out' }}
+        />
+      </svg>
+      {percent !== null && <span className="relative text-lg font-extrabold tabular-nums">{percent}%</span>}
+    </span>
   )
 }

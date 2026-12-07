@@ -333,6 +333,17 @@ Production preview (`npm run build` + `npm run preview`, :4173):
   is not fully keyboard-operable (pieces cannot be moved by keyboard). Revisit in Phase 9.
 - `docs/SPEC.md` and `docs/PHASE2_SPEC.md` do not exist yet (original prompts not in the repo).
 
+## Open bugs
+
+- **BUG (reported 2026-12-07, not fixed yet): Game Review accuracy is inflated.** Both players almost
+  always land in the 90s, and the numbers do not track Chess.com or Lichess reviews of the same game.
+  Likely causes to investigate in `src/review/review.metrics.ts`: player accuracy is a plain
+  arithmetic mean of per-move `100 * exp(-L)`, so many easy/near-best moves drown out the few real
+  mistakes; the curve is in centipawns rather than win probability; and the review depth (14) may
+  under-rate losses. Lichess' published method (win%-based move accuracy, then a mix of
+  volatility-weighted and harmonic means) is a reference to compare against. Fix needs a test
+  set of real games with known Lichess accuracies. The user asked to defer this; UI/UX work comes first.
+
 ## Phase 4: Opening repertoire system and Italian Game library (2026-12-06)
 
 ### Architecture (`src/openings`, framework-free, no engine or React imports)

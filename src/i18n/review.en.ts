@@ -119,6 +119,8 @@ export const reviewEn = {
     perspective: 'Reviewed player',
     swapSides: 'Switch the reviewed player',
     coachTitle: 'Review notes',
+    keyMoments: 'Key moments',
+    keyMomentOpen: (san: string) => `Open ${san} in the move review`,
     coachLimited: (plies: number, depth: number, engine: string) => `${plies} half-moves analyzed at depth ${depth} with ${engine}. There was not enough evidence for more detailed notes.`,
     coachIntro: (plies: number, depth: number, engine: string) => `Analyzed ${plies} half-moves at depth ${depth} with ${engine}.`,
     coachBigSwing: (san: string, moveNumber: number, color: Color, swing: string) => `Biggest swing: ${moveNumber}${color === 'w' ? '.' : '...'} ${san} (${swing}).`,
@@ -133,7 +135,12 @@ export const reviewEn = {
     tryAgainTitle: 'Go back to the position before this move and play your own move.',
     backToGame: 'Back to the original game',
     exploring: 'You are exploring a variation. The original game and its review are unchanged.',
-    playedLabel: (san: string, category: string) => `${san} is ${category.toLowerCase()}`,
+    playedLabel: (san: string, category: string) => {
+      const word = category.toLowerCase()
+      // Nouns take an article ("is a mistake"), adjectives do not ("is best").
+      const phrase = word === 'book' ? 'a book move' : ['mistake', 'blunder', 'miss'].includes(word) ? `a ${word}` : word === 'inaccuracy' ? 'an inaccuracy' : word
+      return `${san} is ${phrase}`
+    },
     evalBefore: 'Before',
     evalAfter: 'After',
     delta: 'Change',
