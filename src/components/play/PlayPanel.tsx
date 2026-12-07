@@ -1,6 +1,7 @@
 import { FlipVertical2, Loader2, RotateCcw, Undo2, Flag, Trophy, Handshake, Frown } from 'lucide-react'
 import { useState } from 'react'
 import { useStore } from 'zustand'
+import { Confetti } from '@/components/ui/Confetti'
 import { useShallow } from 'zustand/react/shallow'
 import { ShowBestMovesToggle } from '@/components/analysis/ShowBestMovesToggle'
 import type { MoveBadge } from '@/components/workspace/MoveHistory'
@@ -45,6 +46,7 @@ export function PlayPanel({ badgeFor, onReview }: PlayPanelProps) {
 
       {phase === 'over' && result !== null ? (
         <div className="flex flex-col gap-3 border-b border-line p-4" data-testid="play-result" data-outcome={result.outcome}>
+          {result.outcome === 'win' && <Confetti />}
           <div className="flex items-center gap-3">
             <span className={`grid size-11 place-items-center rounded-xl ${result.outcome === 'win' ? 'bg-accent/15 text-accent' : result.outcome === 'loss' ? 'bg-danger/15 text-danger' : 'bg-fg/5 text-fg-muted'}`}>
               {result.outcome === 'win' ? <Trophy className="size-6" aria-hidden="true" /> : result.outcome === 'loss' ? <Frown className="size-6" aria-hidden="true" /> : <Handshake className="size-6" aria-hidden="true" />}

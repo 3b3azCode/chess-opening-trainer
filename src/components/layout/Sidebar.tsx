@@ -3,6 +3,7 @@ import { Languages, Moon, PanelLeftClose, PanelLeftOpen, PanelRightClose, PanelR
 import { NavLink } from 'react-router-dom'
 import { NAV_ITEMS } from '@/app/navigation'
 import type { NavItem } from '@/app/navigation'
+import { PaletteHint } from '@/components/layout/CommandPalette'
 import { Logo } from '@/components/ui/Logo'
 import { useI18n, useLocaleStore } from '@/i18n'
 import { useSoundStore } from '@/stores/sound.store'
@@ -75,6 +76,12 @@ export function Sidebar() {
         <Logo size={34} className="shrink-0" />
         {wide && <span className="hidden truncate text-base font-bold tracking-tight lg:inline">{m.app.name}</span>}
       </div>
+
+      {wide && (
+        <div className="px-3 pb-2">
+          <PaletteHint label={locale === 'ar' ? 'بحث' : 'Search'} />
+        </div>
+      )}
 
       <nav className="flex flex-1 flex-col overflow-y-auto px-3 pb-2">
         {home !== undefined && <div className="pt-1">{link(home)}</div>}

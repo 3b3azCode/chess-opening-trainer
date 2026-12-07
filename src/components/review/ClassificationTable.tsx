@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react'
 import type { Color } from '@/chess'
 import type { ImportedPlayer } from '@/games/game.types'
 import { useI18n } from '@/i18n'
@@ -62,11 +63,10 @@ export function ClassificationTable({ summary, reviewed, opponent, selection, on
             <span
               key={column.color}
               role="cell"
-              data-testid={index === 0 ? 'accuracy-reviewed' : 'accuracy-opponent'}
               style={{ gridColumn: index === 0 ? 2 : 4 }}
-              className={`mx-1 rounded-md px-1 py-1.5 text-center text-sm font-bold tabular-nums shadow-sm ${column.color === 'w' ? 'bg-[#f0f0f0] text-[#312e2b]' : 'bg-[#403d39] text-[#f0f0f0]'}`}
+              className="flex justify-center py-1"
             >
-              {accuracy === null ? m.review.summary.accuracyUnavailable : `${accuracy.toFixed(1)}`}
+              <AccuracyRing value={accuracy} unavailable={m.review.summary.accuracyUnavailable} testId={index === 0 ? 'accuracy-reviewed' : 'accuracy-opponent'} />
             </span>
           )
         })}
@@ -147,6 +147,40 @@ function Count({ summary, selection, onSelect, category, column, index }: CountP
       >
         {count}
       </button>
+    </span>
+  )
+}
+
+/** Circular accuracy gauge that sweeps in on mount. The number stays real text for tests and screen readers. */
+function AccuracyRing({ value, unavailable, testId }: { value: number | null; unavailable: string; testId: string }) {
+  const [shown, setShown] = useState(0)
+  useEffect(() => {
+    const id = requestAnimationFrame(() => setShown(value ?? 0))
+    return () => cancelAnimationFrame(id)
+  }, [value])
+  const radius = 24
+  const circumference = 2 * Math.PI * radius
+  const color = value === null ? 'var(--color-line)' : value >= 90 ? 'var(--color-success)' : value >= 75 ? 'var(--color-accent)' : value >= 55 ? 'var(--color-warning)' : 'var(--color-danger)'
+  return (
+    <span className="relative grid size-[60px] place-items-center">
+      <svg viewBox="0 0 60 60" className="absolute inset-0 -rotate-90" aria-hidden="true">
+        <circle cx="30" cy="30" r={radius} fill="none" stroke="var(--color-elevated)" strokeWidth="5" />
+        <circle
+          cx="30"
+          cy="30"
+          r={radius}
+          fill="none"
+          stroke={color}
+          strokeWidth="5"
+          strokeLinecap="round"
+          strokeDasharray={circumference}
+          strokeDashoffset={circumference * (1 - shown / 100)}
+          style={{ transition: 'stroke-dashoffset 900ms cubic-bezier(0.2, 0.7, 0.3, 1)' }}
+        />
+      </svg>
+      <span data-testid={testId} className="relative text-[13px] font-bold tabular-nums">
+        {value === null ? unavailable : value.toFixed(1)}
+      </span>
     </span>
   )
 }
