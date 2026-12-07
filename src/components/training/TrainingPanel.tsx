@@ -90,7 +90,7 @@ export function TrainingPanel({ session, state, store, repertoire, summaryAction
           <button
             type="button"
             onClick={() => session.nextRound()}
-            className="flex h-9 items-center justify-center gap-1.5 rounded-md bg-accent px-3 font-semibold text-white hover:bg-accent-hover"
+            className="flex h-9 items-center justify-center gap-1.5 rounded-md bg-accent px-3 font-semibold text-on-accent hover:bg-accent-hover"
           >
             <SkipForward className="size-4 rtl:-scale-x-100" aria-hidden="true" />
             {m.training.controls.nextRound}

@@ -47,7 +47,7 @@ export function ExplorationView({ store, onReturn }: ExplorationViewProps) {
           <VariationMoveList store={store} badgeFor={badges.badgeFor} className="max-h-72 min-h-24 lg:max-h-none lg:flex-1" />
           <WorkspaceControls store={store} />
           <div className="border-t border-line p-3">
-            <button type="button" onClick={onReturn} title={m.review.explore.resumeHint} className="flex w-full items-center justify-center gap-2 rounded-md bg-accent py-2.5 text-sm font-extrabold text-white hover:bg-accent-hover" data-testid="exploration-return">
+            <button type="button" onClick={onReturn} title={m.review.explore.resumeHint} className="flex w-full items-center justify-center gap-2 rounded-md bg-accent py-2.5 text-sm font-extrabold text-on-accent hover:bg-accent-hover" data-testid="exploration-return">
               <Undo2 className="size-4" aria-hidden="true" />
               {m.review.explore.resumeTraining}
             </button>

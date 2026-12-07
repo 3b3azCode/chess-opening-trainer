@@ -64,7 +64,7 @@ export function ClassificationTable({ summary, reviewed, opponent, selection, on
               role="cell"
               data-testid={index === 0 ? 'accuracy-reviewed' : 'accuracy-opponent'}
               style={{ gridColumn: index === 0 ? 2 : 4 }}
-              className={`mx-1 rounded-sm px-1 py-1 text-center text-sm font-bold tabular-nums ${column.color === 'w' ? 'bg-[#f0f0f0] text-[#312e2b]' : 'bg-[#403d39] text-[#f0f0f0]'}`}
+              className={`mx-1 rounded-md px-1 py-1.5 text-center text-sm font-bold tabular-nums shadow-sm ${column.color === 'w' ? 'bg-[#f0f0f0] text-[#312e2b]' : 'bg-[#403d39] text-[#f0f0f0]'}`}
             >
               {accuracy === null ? m.review.summary.accuracyUnavailable : `${accuracy.toFixed(1)}`}
             </span>
@@ -72,15 +72,15 @@ export function ClassificationTable({ summary, reviewed, opponent, selection, on
         })}
       </div>
 
-      <div className="my-1 border-t border-line" />
+      <div className="my-2 border-t border-line/70" />
 
       {REVIEW_CATEGORIES.map((category) => {
         const kind = badgeKindOf(category)
         const label = m.review.summary.categories[category]
         const color = CLASSIFICATION_BADGES[kind].background
         return (
-          <div key={category} role="row" data-testid={`row-${category}`} className={`${TABLE_GRID} h-8`}>
-            <span role="rowheader" className="truncate font-semibold" style={{ color }}>
+          <div key={category} role="row" data-testid={`row-${category}`} className={`${TABLE_GRID} h-9 rounded-md transition-colors hover:bg-fg/[0.03]`}>
+            <span role="rowheader" className="truncate ps-2 text-[13px] font-semibold" style={{ color }}>
               {label}
             </span>
             <Count summary={summary} selection={selection} onSelect={onSelect} category={category} column={reviewed} index={0} />
@@ -141,8 +141,8 @@ function Count({ summary, selection, onSelect, category, column, index }: CountP
         aria-label={m.review.summary.countAria(count, label, column.player.username)}
         aria-pressed={active}
         data-testid={`count-${column.color}-${category}`}
-        className={`min-w-10 rounded-sm px-2 py-0.5 text-center font-bold tabular-nums transition-colors ${
-          active ? 'bg-accent text-white' : 'bg-elevated text-fg hover:bg-line'
+        className={`min-w-10 rounded-md px-2 py-0.5 text-center font-bold tabular-nums transition-colors ${
+          active ? 'bg-accent text-on-accent' : 'bg-fg/5 text-fg hover:bg-fg/10'
         }`}
       >
         {count}

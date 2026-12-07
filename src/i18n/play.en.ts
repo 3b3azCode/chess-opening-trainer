@@ -1,0 +1,53 @@
+import type { PlayLevelId } from '@/play/play.levels'
+
+/** Play vs Computer. The shape is the contract for other locales. */
+export const playEn = {
+  title: 'Play vs Computer',
+  subtitle: 'Play a full game against Stockfish, then review it move by move.',
+  setup: {
+    colorLabel: 'Play as',
+    white: 'White',
+    black: 'Black',
+    random: 'Random',
+    levelLabel: 'Opponent strength',
+    levels: {
+      beginner: { name: 'Beginner', description: 'Looks one move ahead and often plays a weak move.' },
+      casual: { name: 'Casual', description: 'Sees simple tactics but makes regular mistakes.' },
+      club: { name: 'Club player', description: 'Solid, with the occasional slip.' },
+      strong: { name: 'Strong', description: 'Rarely misses anything. Plays the best move it finds.' },
+      maximum: { name: 'Maximum', description: 'Full-strength Stockfish thinking for a few seconds.' },
+    } as Record<PlayLevelId, { name: string; description: string }>,
+    levelNote: 'Levels limit how deeply the engine searches. They are not Elo ratings.',
+    coachLabel: 'Coach',
+    coachDescription: 'Shows the evaluation bar, rates each of your moves and can show the best move.',
+    start: 'Start game',
+  },
+  game: {
+    you: 'You',
+    computer: (level: string) => `Computer · ${level}`,
+    yourMove: 'Your move',
+    thinking: 'Computer is thinking…',
+    moves: 'Moves',
+    takeBack: 'Take back',
+    takeBackTitle: 'Take back your last move',
+    resign: 'Resign',
+    resignAsk: 'Resign this game?',
+    resignYes: 'Yes, resign',
+    resignNo: 'Keep playing',
+    flip: 'Flip board',
+    notLive: 'You are looking at an earlier position.',
+    backToGame: 'Back to the game',
+    engineProblem: (message: string) => `The computer could not move: ${message}`,
+    retry: 'Try again',
+    coachTitle: 'Coach',
+  },
+  over: {
+    win: 'You won',
+    loss: 'You lost',
+    draw: 'Draw',
+    detail: { checkmate: 'by checkmate', resign: 'You resigned', draw: 'The game ended in a draw' },
+    review: 'Review this game',
+    newGame: 'New game',
+    rematch: 'Play again',
+  },
+}

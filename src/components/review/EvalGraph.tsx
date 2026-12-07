@@ -72,7 +72,7 @@ export function EvalGraph({ evals, moves, currentPly, inVariation = false, onSel
         data-testid="eval-graph"
         viewBox={`0 0 ${WIDTH} ${height}`}
         preserveAspectRatio="none"
-        className="block w-full cursor-pointer overflow-hidden rounded-sm bg-[#403d39] focus-visible:outline-2 focus-visible:outline-accent"
+        className="block w-full cursor-pointer overflow-hidden rounded-lg border border-line bg-[#2a2e37] focus-visible:outline-2 focus-visible:outline-accent"
         style={{ height }}
         onClick={(event) => select(event.clientX, event.currentTarget.getBoundingClientRect())}
         onKeyDown={(event) => {
@@ -89,7 +89,7 @@ export function EvalGraph({ evals, moves, currentPly, inVariation = false, onSel
         </defs>
         <g clipPath={`url(#${id}-clip)`}>
           {segments.map((points, index) => (
-            <path key={`a${index}`} d={areaPath(points)} fill="#f0f0f0" />
+            <path key={`a${index}`} d={areaPath(points)} fill="#e8ecf1" />
           ))}
           <line x1="0" x2={WIDTH} y1={height / 2} y2={height / 2} stroke="#81b64c" strokeOpacity="0.6" strokeWidth="1" vectorEffect="non-scaling-stroke" />
           {segments.map((points, index) => (

@@ -1,3 +1,5 @@
+import { Hammer } from 'lucide-react'
+import { NAV_ITEMS } from '@/app/navigation'
 import { useI18n } from '@/i18n'
 
 interface PlaceholderPageProps {
@@ -12,11 +14,17 @@ interface PlaceholderPageProps {
 export function PlaceholderPage({ path, title, description, phase }: PlaceholderPageProps) {
   const { m } = useI18n()
   const text = m.nav[path]
+  const Icon = NAV_ITEMS.find((item) => item.path === path)?.icon ?? Hammer
   return (
-    <div className="mx-auto max-w-3xl p-8">
-      <h1 className="text-2xl font-bold">{text?.label ?? title}</h1>
-      <p className="mt-2 text-sm text-fg-muted">{text?.description ?? description}</p>
-      <p className="mt-6 inline-block border border-line bg-panel px-3 py-1.5 text-xs text-fg-subtle">
+    <div className="mx-auto flex min-h-full max-w-xl flex-col items-center justify-center gap-5 p-8 text-center">
+      <span className="grid size-20 place-items-center rounded-2xl border border-line bg-panel text-accent">
+        <Icon className="size-9" aria-hidden="true" />
+      </span>
+      <div>
+        <h1 className="text-3xl font-extrabold">{text?.label ?? title}</h1>
+        <p className="mt-2 text-base text-fg-muted">{text?.description ?? description}</p>
+      </div>
+      <p className="rounded-full border border-line bg-panel px-4 py-1.5 text-xs font-semibold text-fg-subtle">
         {m.placeholder.notImplemented(phase)}
       </p>
     </div>

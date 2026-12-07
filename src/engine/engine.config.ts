@@ -37,7 +37,7 @@ export const ENGINE_LIMITS = {
 } as const
 
 export const DEFAULT_ENGINE_CONFIG: EngineConfig = {
-  threads: 2,
+  threads: 4,
   hashMb: 64,
   multiPv: 3,
   standardDepth: 16,

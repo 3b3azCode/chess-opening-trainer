@@ -1,4 +1,4 @@
-import { ChevronRight, GraduationCap, Shuffle, Target } from 'lucide-react'
+import { BookOpen, ChevronRight, GraduationCap, Shuffle, Target } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { BoardPreview } from '@/components/openings/BoardPreview'
 import { trainingPath } from '@/components/openings/labels'
@@ -13,9 +13,14 @@ export function OpeningLibraryPage() {
   const repertoires = getAllRepertoires()
   return (
     <div className="mx-auto max-w-6xl animate-fade-up p-4 sm:p-6 lg:p-8">
-      <header>
-        <h1 className="text-2xl font-bold sm:text-3xl"><span aria-hidden="true">📚</span> {m.library.title}</h1>
-        <p className="mt-1 text-sm text-fg-muted">{m.library.subtitle}</p>
+      <header className="flex items-center gap-4">
+        <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-accent text-on-accent shadow-sm" aria-hidden="true">
+          <BookOpen className="size-6" />
+        </span>
+        <div>
+          <h1 className="text-2xl font-extrabold sm:text-3xl">{m.library.title}</h1>
+          <p className="mt-1 text-sm text-fg-muted">{m.library.subtitle}</p>
+        </div>
       </header>
       <ul className="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         {repertoires.map((repertoire) => {
@@ -27,7 +32,7 @@ export function OpeningLibraryPage() {
             <li key={opening.id} className="flex flex-col">
               <Link
                 to={`/openings/${opening.id}`}
-                className="group flex flex-1 flex-col rounded-lg border border-line bg-panel p-4 transition-all hover:-translate-y-1 hover:border-accent/60 hover:shadow-xl"
+                className="group flex flex-1 flex-col rounded-xl border border-line bg-panel p-4 shadow-sm transition-all duration-200 hover:border-accent/50 hover:shadow-lg"
               >
                 <div className="mx-auto w-full max-w-64">
                   <BoardPreview
@@ -52,7 +57,7 @@ export function OpeningLibraryPage() {
                   <Stat label={m.library.lines} value={metrics.lines} />
                   <Stat label={m.library.traps} value={metrics.trapLines} />
                 </dl>
-                <p className="mt-3 text-xs text-fg-subtle">🎓 {m.library.andUp(m.labels.difficulty[opening.difficulty])}</p>
+                <p className="mt-3 flex items-center gap-1.5 text-xs text-fg-subtle"><GraduationCap className="size-3.5" aria-hidden="true" /> {m.library.andUp(m.labels.difficulty[opening.difficulty])}</p>
               </Link>
               <div className="mt-2 grid grid-cols-3 gap-2">
                 <Link to={trainingPath('learn', opening.id, 'all')} aria-label={m.training.library.learnVariation(name)} className={ACTION}>

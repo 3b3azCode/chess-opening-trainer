@@ -136,7 +136,7 @@ export function EnginePanel({ engine }: EnginePanelProps) {
               aria-checked={config.mode === mode}
               onClick={() => actions.setMode(mode)}
               className={`px-2 py-0.5 text-xs font-semibold ${
-                config.mode === mode ? 'bg-accent text-white' : 'bg-elevated text-fg-muted hover:text-fg'
+                config.mode === mode ? 'bg-accent text-on-accent' : 'bg-elevated text-fg-muted hover:text-fg'
               }`}
             >
               {mode === 'standard' ? m.engine.standard(config.standardDepth) : m.engine.deep(config.deepDepth)}

@@ -20,7 +20,7 @@ import type { AccuracySample } from './review.metrics'
 import { CLASSIFICATION_ALGORITHM_VERSION } from './review.types'
 import type { ReviewCandidate, ReviewEngineInfo, ReviewProgress, ReviewResult, ReviewSettings, ReviewedMove } from './review.types'
 
-export const REVIEW_DEFAULTS = { depth: 16, deepDepth: 22, multiPv: 3 } as const
+export const REVIEW_DEFAULTS = { depth: 14, deepDepth: 22, multiPv: 3 } as const
 
 export class ReviewError extends Error {
   readonly code: 'cancelled' | 'engine' | 'invalid-game'

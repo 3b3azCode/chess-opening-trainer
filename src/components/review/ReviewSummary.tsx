@@ -55,23 +55,27 @@ export function ReviewSummary() {
   return (
     <div className="flex min-h-0 flex-1 flex-col" data-testid="review-summary">
       <div className="min-h-0 flex-1 space-y-3 overflow-y-auto p-3">
-        <div className="flex items-start gap-3 rounded-md bg-elevated p-3" data-testid="coach">
-          <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-accent/20 text-accent" aria-hidden="true">
-            <GraduationCap className="size-6" />
-          </span>
-          <div className="min-w-0 space-y-1 text-sm">
-            <p className="text-xs font-bold uppercase tracking-wide text-fg-subtle">{m.review.summary.coachTitle}</p>
-            {notes.map((note) => (
-              <p key={note} className="text-fg-muted">
-                {note}
-              </p>
-            ))}
-            <p className="text-fg-subtle">{gameResultLabel(game, m)}</p>
+        <div className="rounded-lg border border-line bg-panel p-4" data-testid="coach">
+          <div className="flex items-center gap-2.5">
+            <span className="flex size-8 shrink-0 items-center justify-center rounded-md bg-accent/15 text-accent ring-1 ring-inset ring-accent/25" aria-hidden="true">
+              <GraduationCap className="size-4.5" />
+            </span>
+            <p className="text-xs font-bold uppercase tracking-wider text-fg-subtle">{m.review.summary.coachTitle}</p>
           </div>
+          <ul className="mt-3 space-y-1.5 text-[13px] leading-snug text-fg-muted">
+            {notes.map((note) => (
+              <li key={note} className="flex gap-2">
+                <span className="mt-1.5 size-1 shrink-0 rounded-full bg-accent/70" aria-hidden="true" />
+                <span>{note}</span>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-3 inline-block rounded-full bg-app/70 px-2.5 py-1 text-xs font-semibold text-fg">{gameResultLabel(game, m)}</p>
         </div>
 
         <EvalGraph evals={result.evals} moves={result.moves} currentPly={position.ply} inVariation={!position.onMain} onSelect={(ply) => actions.goToOriginalPly(ply)} />
 
+        <div className="rounded-lg border border-line bg-panel p-3">
         <ClassificationTable
           summary={result.summary}
           reviewed={{ color: perspective, player: player(perspective) }}
@@ -79,9 +83,10 @@ export function ReviewSummary() {
           selection={selection}
           onSelect={(color, category) => actions.selectCategory(color, category)}
         />
+        </div>
 
         {selection !== null && matches.length > 0 && (
-          <div className="flex items-center gap-2 rounded-md bg-elevated px-2 py-1.5" data-testid="selection-bar">
+          <div className="flex items-center gap-2 rounded-lg border border-line bg-elevated px-2 py-1.5" data-testid="selection-bar">
             <button type="button" aria-label={m.review.summary.previousMatch} onClick={() => actions.stepMatching(-1)} className="rounded-sm p-1 hover:bg-line">
               <ChevronLeft className="size-4 rtl:rotate-180" aria-hidden="true" />
             </button>
@@ -109,7 +114,7 @@ export function ReviewSummary() {
         </div>
       </div>
       <div className="border-t border-line bg-panel p-3">
-        <button type="button" onClick={() => actions.startMoveReview()} className="w-full rounded-md bg-accent py-2.5 text-base font-extrabold text-white shadow-[0_3px_0_0_rgba(0,0,0,0.3)] transition-colors hover:bg-accent-hover" data-testid="start-review">
+        <button type="button" onClick={() => actions.startMoveReview()} className="w-full rounded-lg bg-accent py-3 text-base font-extrabold text-on-accent shadow-sm transition hover:bg-accent-hover" data-testid="start-review">
           {m.review.summary.startReview}
         </button>
       </div>

@@ -1,4 +1,4 @@
-import { ChevronsLeft, ChevronsRight, ChevronLeft, ChevronRight, FlipVertical2, RotateCcw, Undo2 } from 'lucide-react'
+import { ChevronsLeft, ChevronsRight, ChevronLeft, ChevronRight, FlipVertical2, RotateCcw, TriangleAlert, Undo2 } from 'lucide-react'
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { useShallow } from 'zustand/react/shallow'
@@ -102,7 +102,7 @@ export function ReviewMoves({ chess, badgeFor }: ReviewMovesProps) {
                   type="button"
                   title={m.review.moves.tryAgainTitle}
                   onClick={() => actions.goToOriginalPly(move.ply - 1)}
-                  className="mt-1 flex items-center gap-1.5 rounded-md bg-accent px-3 py-1.5 text-xs font-bold text-white hover:bg-accent-hover"
+                  className="mt-1 flex items-center gap-1.5 rounded-md bg-accent px-3 py-1.5 text-xs font-bold text-on-accent hover:bg-accent-hover"
                 >
                   <RotateCcw className="size-3.5" aria-hidden="true" />
                   {m.review.moves.tryAgain}
@@ -144,10 +144,10 @@ export function ReviewMoves({ chess, badgeFor }: ReviewMovesProps) {
           <ChevronsRight className="size-4 rtl:rotate-180" aria-hidden="true" />
         </IconButton>
         <IconButton label={m.review.moves.previousCritical} onClick={() => critical(-1)}>
-          <span aria-hidden="true" className="text-xs font-extrabold">!‹</span>
+          <span aria-hidden="true" className="flex items-center"><ChevronLeft className="size-3 rtl:rotate-180" /><TriangleAlert className="size-3.5" /></span>
         </IconButton>
         <IconButton label={m.review.moves.nextCritical} onClick={() => critical(1)}>
-          <span aria-hidden="true" className="text-xs font-extrabold">›!</span>
+          <span aria-hidden="true" className="flex items-center"><TriangleAlert className="size-3.5" /><ChevronRight className="size-3 rtl:rotate-180" /></span>
         </IconButton>
         <IconButton label={m.review.moves.flip} onClick={() => chessActions.flipBoard()}>
           <FlipVertical2 className="size-4" aria-hidden="true" />

@@ -1,3 +1,4 @@
+import { playEn } from './play.en'
 import { reviewEn } from './review.en'
 import type { ChessErrorCode, Color, PieceSymbol } from '@/chess'
 import type { EngineErrorCode } from '@/engine/engine.types'
@@ -18,11 +19,16 @@ export const en = {
     '/openings': { label: 'Openings', description: 'Opening library and variation tree.' },
     '/learn': { label: 'Learn', description: 'Guided lessons with explanations.' },
     '/practice': { label: 'Practice', description: 'Hint-based practice, drills and mixed challenges.' },
+    '/play': { label: 'Play', description: 'Play a full game against the computer.' },
     '/analysis': { label: 'Analysis', description: 'Import games and review them move by move with Stockfish.' },
     '/progress': { label: 'My Progress', description: 'Accuracy, mastery and spaced repetition.' },
     '/settings': { label: 'Settings', description: 'Board, engine and training preferences.' },
   } as Record<string, { label: string; description: string }>,
   sidebar: {
+    groups: { train: 'Train', play: 'Play & review' },
+    theme: 'Theme',
+    themeToLight: 'Switch to light theme',
+    themeToDark: 'Switch to dark theme',
     primary: 'Primary',
     expand: 'Expand sidebar',
     collapse: 'Collapse sidebar',
@@ -39,7 +45,8 @@ export const en = {
   placeholder: { notImplemented: (phase: number) => `Not implemented yet. Scheduled for Phase ${phase}.` },
   home: {
     title: 'Chess Opening Trainer',
-    subtitle: 'Learn, practice and master chess openings. Phase 1 foundation is in place.',
+    subtitle: 'Learn, practice and master chess openings, then review your own games with Stockfish.',
+    startHeading: 'Where to start',
     capabilityHeading: 'Browser capability check',
     checkIsolated: 'Cross-origin isolated (COOP/COEP)',
     checkSab: 'SharedArrayBuffer available',
@@ -327,6 +334,7 @@ export const en = {
       length: 'Session length',
       rounds: (n: number) => plural(n, 'round', 'rounds'),
       allLines: 'Every line once',
+      advanced: 'More options',
       startFrom: 'Start position',
       startStandard: 'Initial position',
       startVariation: 'Start of the variation',
@@ -555,6 +563,7 @@ export const en = {
     },
   },
   review: reviewEn,
+  play: playEn,
 }
 
 export type Messages = typeof en

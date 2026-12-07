@@ -1,4 +1,5 @@
-import { Play } from 'lucide-react'
+import { Brain, ChevronDown, Lightbulb, Play } from 'lucide-react'
+import type { LucideIcon } from 'lucide-react'
 import { useId, useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
 import { useI18n } from '@/i18n'
@@ -47,46 +48,50 @@ export function TrainingSetup({ initial, modes, onStart }: TrainingSetupProps) {
       }}
     >
       <header>
-        <h1 className="text-2xl font-bold">{m.training.modes[config.mode]}</h1>
-        <p className="mt-1 text-sm text-fg-muted">{m.training.modeDescriptions[config.mode]}</p>
+        <h1 className="text-3xl font-extrabold">{m.training.modes[config.mode]}</h1>
+        <p className="mt-2 text-base text-fg-muted">{m.training.modeDescriptions[config.mode]}</p>
       </header>
 
-      <div className="flex flex-col gap-4 rounded-lg border border-line bg-panel p-4 sm:p-5">
-        <h2 className="text-sm font-bold uppercase tracking-wide text-fg-subtle">{m.training.setup.heading}</h2>
+      <div className="flex flex-col gap-5 rounded-xl border border-line bg-panel p-5 shadow-sm sm:p-6">
 
         {modes.length > 1 && (
           <fieldset className="flex flex-col gap-2">
-            <legend className="mb-1 text-sm font-semibold">{m.nav['/practice']?.label}</legend>
-            <div className="grid gap-2 sm:grid-cols-2">
-              {modes.map((mode) => (
-                <label
-                  key={mode}
-                  className={`flex cursor-pointer flex-col gap-1 rounded-md border p-3 text-sm transition-colors ${
-                    config.mode === mode ? 'border-accent bg-accent/10' : 'border-line hover:bg-elevated'
-                  }`}
-                >
-                  <span className="flex items-center gap-2 font-semibold">
+            <legend className="sr-only">{m.nav['/practice']?.label}</legend>
+            <div className="grid gap-3 sm:grid-cols-2">
+              {modes.map((mode) => {
+                const Icon = MODE_ICONS[mode]
+                const selected = config.mode === mode
+                return (
+                  <label
+                    key={mode}
+                    className={`relative flex cursor-pointer flex-col gap-2 rounded-lg border p-4 transition duration-200 focus-within:ring-2 focus-within:ring-accent/40 ${
+                      selected ? 'border-accent/60 bg-accent/10 shadow-sm' : 'border-line bg-app/40 hover:border-line hover:bg-elevated'
+                    }`}
+                  >
                     <input
                       type="radio"
                       name="training-mode"
                       value={mode}
-                      checked={config.mode === mode}
+                      checked={selected}
                       onChange={() => {
                         const base = defaultConfig(config.openingId, mode, config.side)
                         update({ mode, hintsEnabled: base.hintsEnabled })
                       }}
-                      className="accent-[#81b64c]"
+                      className="sr-only"
                     />
-                    {m.training.modes[mode]}
-                  </span>
-                  <span className="text-xs text-fg-muted">{m.training.modeDescriptions[mode]}</span>
-                </label>
-              ))}
+                    <span className={`grid size-10 place-items-center rounded-lg ${selected ? 'bg-accent text-on-accent' : 'bg-fg/5 text-fg-muted'}`}>
+                      <Icon className="size-5" aria-hidden="true" />
+                    </span>
+                    <span className="text-base font-bold">{m.training.modes[mode]}</span>
+                    <span className="text-xs leading-relaxed text-fg-muted">{m.training.modeDescriptions[mode]}</span>
+                  </label>
+                )
+              })}
             </div>
           </fieldset>
         )}
 
-        <Field label={m.training.setup.opening}>
+        <Field label={m.training.setup.opening} hint={repertoire === null ? undefined : m.training.setup.sideOnly(repertoire.opening.trainingSide)}>
           {(id) => (
             <select
               id={id}
@@ -118,18 +123,16 @@ export function TrainingSetup({ initial, modes, onStart }: TrainingSetupProps) {
               }
             />
 
-            <Field label={m.training.setup.side}>
-              {(id) => (
-                <p id={id} className="text-sm text-fg-muted">
-                  {m.training.setup.sideOnly(repertoire.opening.trainingSide)}
-                </p>
-              )}
-            </Field>
+            {config.mode === 'learn' && <LessonLineField repertoire={repertoire} config={config} onChange={(lineId) => update({ lineId })} />}
 
-            {config.mode === 'learn' ? (
-              <LessonLineField repertoire={repertoire} config={config} onChange={(lineId) => update({ lineId })} />
-            ) : (
-              <>
+            <details className="group rounded-lg border border-line bg-app/40">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-2 rounded-lg px-4 py-3 text-sm font-semibold text-fg-muted transition-colors hover:text-fg [&::-webkit-details-marker]:hidden">
+                {m.training.setup.advanced}
+                <ChevronDown className="size-4 transition-transform group-open:rotate-180" aria-hidden="true" />
+              </summary>
+              <div className="flex flex-col gap-4 border-t border-line px-4 py-4">
+                {config.mode !== 'learn' && (
+                  <>
                 <Field label={m.training.setup.strategy} hint={m.training.strategyDescriptions[config.strategy]}>
                   {(id) => (
                     <select
@@ -175,9 +178,8 @@ export function TrainingSetup({ initial, modes, onStart }: TrainingSetupProps) {
                   checked={config.includeTraps}
                   onChange={(includeTraps) => update({ includeTraps })}
                 />
-              </>
-            )}
-
+                  </>
+                )}
             <Field label={m.training.setup.startFrom}>
               {(id) => (
                 <select
@@ -222,6 +224,8 @@ export function TrainingSetup({ initial, modes, onStart }: TrainingSetupProps) {
                 onChange={(engineFeedback) => update({ engineFeedback })}
               />
             </div>
+              </div>
+            </details>
           </>
         )}
 
@@ -236,7 +240,7 @@ export function TrainingSetup({ initial, modes, onStart }: TrainingSetupProps) {
         <button
           type="submit"
           disabled={issues.length > 0}
-          className="flex h-11 items-center justify-center gap-2 rounded-md bg-accent px-5 font-bold text-white shadow-[0_3px_0_#5d8a32] transition-[background-color,transform] hover:bg-accent-hover active:translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-40"
+          className="flex h-12 items-center justify-center gap-2 rounded-lg bg-accent px-5 text-base font-bold text-on-accent shadow-sm transition hover:bg-accent-hover active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-40"
         >
           <Play className="size-4 fill-current" aria-hidden="true" />
           {m.training.setup.start}
@@ -253,8 +257,15 @@ function withoutLine(config: TrainingConfig): TrainingConfig {
   return copy
 }
 
+const MODE_ICONS: Readonly<Record<TrainingMode, LucideIcon>> = {
+  guided: Lightbulb,
+  drill: Brain,
+  learn: Lightbulb,
+  review: Brain,
+}
+
 const SELECT =
-  'h-9 w-full rounded-md border border-line bg-elevated px-2.5 text-sm text-fg focus:border-accent focus:outline-none disabled:cursor-not-allowed disabled:opacity-50'
+  'h-10 w-full rounded-md border border-line bg-elevated px-3 text-sm text-fg focus:border-accent focus:outline-none disabled:cursor-not-allowed disabled:opacity-50'
 
 function Field({ label, hint, children }: { label: string; hint?: string; children: (id: string) => ReactNode }) {
   const id = useId()

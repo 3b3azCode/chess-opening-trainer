@@ -2,12 +2,13 @@ import { describe, expect, it } from 'vitest'
 import { NAV_ITEMS } from '@/app/navigation'
 
 describe('navigation', () => {
-  it('defines the seven required sections in order', () => {
+  it('defines the required sections in order', () => {
     expect(NAV_ITEMS.map((i) => i.label)).toEqual([
       'Home',
       'Openings',
       'Learn',
       'Practice',
+      'Play',
       'Analysis',
       'My Progress',
       'Settings',

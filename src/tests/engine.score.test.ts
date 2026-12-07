@@ -65,7 +65,7 @@ describe('evaluation bar mapping', () => {
 
 describe('engine configuration', () => {
   it('uses the documented defaults', () => {
-    expect(DEFAULT_ENGINE_CONFIG).toMatchObject({ threads: 2, hashMb: 64, multiPv: 3, standardDepth: 16, deepDepth: 22 })
+    expect(DEFAULT_ENGINE_CONFIG).toMatchObject({ threads: 4, hashMb: 64, multiPv: 3, standardDepth: 16, deepDepth: 22 })
     expect(depthFor(DEFAULT_ENGINE_CONFIG)).toBe(16)
     expect(depthFor({ ...DEFAULT_ENGINE_CONFIG, mode: 'deep' })).toBe(22)
     expect(depthFor({ ...DEFAULT_ENGINE_CONFIG, deepDepth: 99, mode: 'deep' })).toBe(30)

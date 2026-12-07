@@ -81,7 +81,7 @@ export function ReviewLoading() {
           </button>
         )}
         {(failed || cancelled) && (
-          <button type="button" onClick={() => void actions.retryReview()} className="flex items-center gap-1.5 rounded-md bg-accent px-3 py-1.5 text-sm font-bold text-white hover:bg-accent-hover">
+          <button type="button" onClick={() => void actions.retryReview()} className="flex items-center gap-1.5 rounded-md bg-accent px-3 py-1.5 text-sm font-bold text-on-accent hover:bg-accent-hover">
             <RotateCcw className="size-4" aria-hidden="true" />
             {cancelled ? m.review.loading.resume : m.review.loading.retry}
           </button>

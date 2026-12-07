@@ -1,35 +1,47 @@
 @import "tailwindcss";
 
 @theme {
-  /* Surfaces */
-  --color-app: #262421;
-  --color-panel: #312e2b;
-  --color-sidebar: #21201d;
-  --color-elevated: #3c3935;
-  --color-line: #44403b;
+  /* Surfaces: cool, deep neutrals with a slight blue cast (layered, not flat brown) */
+  --color-app: #0f1115;
+  --color-panel: #171a20;
+  --color-sidebar: #0b0d10;
+  --color-elevated: #21252d;
+  --color-line: #2a2f39;
 
-  /* Accent */
-  --color-accent: #81b64c;
-  --color-accent-hover: #95c65d;
+  /* Accent: fresh emerald; dark text sits on filled accent for strong contrast */
+  --color-accent: #4cd08a;
+  --color-accent-hover: #6fe0a3;
+  --color-on-accent: #04210f;
 
-  /* Board */
+  /* Board (unchanged: themes and highlights depend on these) */
   --color-board-light: #eeeed2;
   --color-board-dark: #769656;
 
   /* Text */
-  --color-fg: #ffffff;
-  --color-fg-muted: #bababa;
-  --color-fg-subtle: #8b8987;
+  --color-fg: #f4f6f9;
+  --color-fg-muted: #aab2bf;
+  --color-fg-subtle: #7f8898;
 
   /* Status */
-  --color-success: #81b64c;
-  --color-warning: #e6a23c;
-  --color-danger: #e05d55;
+  --color-success: #4cd08a;
+  --color-warning: #f0b04a;
+  --color-danger: #f0706a;
+
+  /* Shape: softer, larger radii across every component */
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.25rem;
+
+  /* Depth */
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4), 0 1px 1px rgb(0 0 0 / 0.2);
+  --shadow-md: 0 8px 24px -8px rgb(0 0 0 / 0.55), 0 2px 6px rgb(0 0 0 / 0.25);
+  --shadow-lg: 0 24px 48px -16px rgb(0 0 0 / 0.65), 0 4px 12px rgb(0 0 0 / 0.3);
 
   /* Typography */
   --font-sans:
-    "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
-  --font-notation: "Segoe UI", system-ui, Arial, sans-serif;
+    "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --font-notation: "Segoe UI Variable Text", "Segoe UI", system-ui, Arial, sans-serif;
 
   /* Motion (short and subtle; disabled for prefers-reduced-motion) */
   --animate-fade-up: fade-up 280ms cubic-bezier(0.2, 0.7, 0.3, 1) both;
@@ -66,6 +78,32 @@
   }
 }
 
+/* Light appearance: same token names, so every utility follows. Board colours are untouched. */
+:root[data-theme="light"] {
+  --color-app: #f3f5f8;
+  --color-panel: #ffffff;
+  --color-sidebar: #ffffff;
+  --color-elevated: #eceff4;
+  --color-line: #dbe0e8;
+
+  --color-accent: #1a9a5f;
+  --color-accent-hover: #138551;
+  --color-on-accent: #ffffff;
+
+  --color-fg: #141922;
+  --color-fg-muted: #4a5464;
+  --color-fg-subtle: #6a7383;
+
+  --color-success: #1a9a5f;
+  --color-warning: #b97309;
+  --color-danger: #d1403a;
+
+  --shadow-sm: 0 1px 2px rgb(20 30 50 / 0.08);
+  --shadow-md: 0 4px 14px -4px rgb(20 30 50 / 0.14), 0 1px 3px rgb(20 30 50 / 0.08);
+  --shadow-lg: 0 14px 34px -12px rgb(20 30 50 / 0.22), 0 2px 6px rgb(20 30 50 / 0.1);
+  color-scheme: light;
+}
+
 @layer base {
   html,
   body,
@@ -83,11 +121,29 @@
     color: var(--color-fg);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
+    letter-spacing: -0.005em;
+  }
+
+  h1,
+  h2,
+  h3 {
+    letter-spacing: -0.02em;
+  }
+
+  ::selection {
+    background: color-mix(in srgb, var(--color-accent) 35%, transparent);
+  }
+
+  /* Slim, quiet scrollbars */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-elevated) transparent;
   }
 
   :focus-visible {
     outline: 2px solid var(--color-accent);
     outline-offset: 2px;
+    border-radius: 6px;
   }
 
   @media (prefers-reduced-motion: reduce) {

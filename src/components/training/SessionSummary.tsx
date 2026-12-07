@@ -103,7 +103,7 @@ function SummaryButton({
       onClick={onClick}
       disabled={disabled}
       className={`flex h-9 items-center justify-center gap-1.5 rounded-md px-3 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
-        primary ? 'bg-accent text-white hover:bg-accent-hover' : 'bg-elevated text-fg-muted hover:bg-line hover:text-fg'
+        primary ? 'bg-accent text-on-accent hover:bg-accent-hover' : 'bg-elevated text-fg-muted hover:bg-line hover:text-fg'
       }`}
     >
       {icon}

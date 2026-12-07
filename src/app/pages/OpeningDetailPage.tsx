@@ -58,7 +58,7 @@ function OpeningDetail({ repertoire }: { repertoire: RepertoireService }) {
         </div>
         <Link
           to={explorerPath(opening.id)}
-          className="inline-flex items-center justify-center gap-2 rounded-md bg-accent px-5 py-3 text-sm font-bold text-white shadow-[0_4px_0_0_#5d8a35] transition-all hover:bg-accent-hover active:translate-y-0.5 active:shadow-none"
+          className="inline-flex items-center justify-center gap-2 rounded-md bg-accent px-5 py-3 text-sm font-bold text-on-accent shadow-[0_4px_0_0_#5d8a35] transition-all hover:bg-accent-hover active:translate-y-0.5 active:shadow-none"
         >
           <Play className="size-4 fill-current rtl:-scale-x-100" aria-hidden="true" /> {m.detail.explore}
         </Link>
@@ -119,7 +119,7 @@ function OpeningDetail({ repertoire }: { repertoire: RepertoireService }) {
               <li key={line.id}>
                 <Link
                   to={explorerPath(opening.id, line.variationId, line.id)}
-                  className="group flex h-full items-center justify-between gap-2 rounded-md border border-line bg-panel px-3 py-2.5 text-sm transition-all hover:-translate-y-0.5 hover:border-danger/50"
+                  className="group flex h-full items-center justify-between gap-2 rounded-md border border-line bg-panel px-3 py-2.5 text-sm transition-all hover:border-danger/50"
                 >
                   <span className="min-w-0">
                     <span className="block truncate font-semibold">{content.lineName(line)}</span>
@@ -249,7 +249,7 @@ function VariationCard({
       <Link
         to={explorerPath(repertoire.opening.id, variation.id)}
         aria-label={name}
-        className={`group flex flex-1 gap-3 rounded-lg border border-line border-s-4 ${classes.edge} bg-panel p-3 transition-all hover:-translate-y-0.5 hover:bg-elevated/60 hover:shadow-lg`}
+        className={`group flex flex-1 gap-3 rounded-lg border border-line border-s-4 ${classes.edge} bg-panel p-3 transition-all hover:bg-elevated/60 hover:shadow-lg`}
       >
         <div className="w-20 shrink-0 sm:w-24">
           <BoardPreview id={`var-${variation.id}`} fen={keyToFen(variation.startKey)} label={m.detail.positionLabel(name)} />

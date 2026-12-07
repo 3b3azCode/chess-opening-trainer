@@ -7,6 +7,7 @@ import { OpeningLibraryPage } from '@/app/pages/OpeningLibraryPage'
 import { FreeAnalysisPage } from '@/app/pages/FreeAnalysisPage'
 import { GameImportPage } from '@/app/pages/GameImportPage'
 import { LearnPage } from '@/app/pages/LearnPage'
+import { PlayPage } from '@/features/play/PlayPage'
 import { PracticePage } from '@/app/pages/PracticePage'
 import { AppLayout } from '@/components/layout/AppLayout'
 import { PlaceholderPage } from '@/components/ui/PlaceholderPage'
@@ -15,6 +16,7 @@ import { PlaceholderPage } from '@/components/ui/PlaceholderPage'
 const PAGES: Readonly<Record<string, () => React.JSX.Element>> = {
   '/learn': LearnPage,
   '/practice': PracticePage,
+  '/play': PlayPage,
   '/analysis': GameImportPage,
 }
 

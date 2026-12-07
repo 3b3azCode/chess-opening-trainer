@@ -109,7 +109,7 @@ export function ChessWorkspace({
             ) : (
               <EngineEvalBar engine={engine} height={boardSize} orientation={orientation} />
             )}
-            <div className="relative" style={{ width: boardSize, height: boardSize }}>
+            <div className="relative rounded-[3px] shadow-lg ring-1 ring-black/50" style={{ width: boardSize, height: boardSize }}>
               <ChessBoard store={store} interactive={boardInteractive} />
               {boardOverlay}
             </div>
@@ -120,7 +120,7 @@ export function ChessWorkspace({
 
       <aside
         aria-label={m.board.panel}
-        className={`flex min-w-0 flex-col overflow-hidden rounded-md border border-line bg-panel lg:shrink-0 ${panelClassName}`}
+        className={`flex min-w-0 flex-col overflow-hidden rounded-xl border border-line bg-panel shadow-sm lg:shrink-0 ${panelClassName}`}
       >
         {panel}
       </aside>

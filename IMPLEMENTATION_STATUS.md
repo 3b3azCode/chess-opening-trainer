@@ -780,3 +780,17 @@ zustand@5.1.0
 
 No dependency was added or changed during Phases 2, 4 and 5. Phase 3 added one runtime dependency:
 `stockfish@19.0.1` (engine binaries, copied to `public/engine/stockfish/` by `scripts/prepare-engine.mjs`).
+
+## Play vs Computer (post-Phase 6 addition, route `/play`)
+
+- Files: `src/play/play.levels.ts` (levels + pure `pickMove`), `src/play/play.store.ts` (game flow, singleton `playStore`),
+  `src/components/play/{PlaySetup,PlayPanel}.tsx`, `src/features/play/PlayPage.tsx`, `src/i18n/play.{en,ar}.ts`, `src/tests/play.test.ts`.
+- The opponent is the real full-strength Stockfish (no UCI_LimitStrength / Skill Level). A level only sets the search depth (or a 2.5 s
+  movetime for "Maximum") and how willing the engine is to play a lower-ranked MultiPV candidate (softmax temperature). Levels are NOT
+  Elo ratings and the UI says so.
+- The opponent search uses a scheduler client with priority `classify + 1`, so it preempts live analysis and classification.
+- Linear game (no variations). The board is interactive only on the user's turn; stale engine results are dropped via a game id.
+- Take back (user move + reply), resign (with confirmation), play again, new game. Game over by checkmate, stalemate or draw rules.
+- Coach (optional, off by default): evaluation bar, badges on the user's moves, Show Best Moves. Off = plain game, no live analysis.
+- "Review this game" exports a PGN with real headers (White/Black = "You" / "Stockfish (level)", no invented ratings) and opens it in Game Review.
+- Not covered: Playwright e2e, clocks/time controls, saving finished games, resuming after a page reload.

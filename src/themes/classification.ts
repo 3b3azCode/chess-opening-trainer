@@ -7,7 +7,7 @@
  */
 import type { BadgeKind } from '@/training/move-classification.types'
 
-export type BadgeIcon = 'book' | 'star' | 'check-check' | 'check' | 'x' | 'loader' | 'minus' | null
+export type BadgeIcon = 'book' | 'star' | 'check-check' | 'thumbs-up' | 'check' | 'x' | 'loader' | 'minus' | null
 
 export interface BadgeStyle {
   readonly background: string
@@ -21,14 +21,14 @@ export interface BadgeStyle {
 export const CLASSIFICATION_BADGES: Readonly<Record<BadgeKind, BadgeStyle>> = {
   book: { background: '#a88865', foreground: '#ffffff', icon: 'book', symbol: null },
   best: { background: '#81b64c', foreground: '#ffffff', icon: 'star', symbol: null },
-  excellent: { background: '#5d9948', foreground: '#ffffff', icon: 'check-check', symbol: null },
-  good: { background: '#8aa37b', foreground: '#ffffff', icon: 'check', symbol: null },
-  inaccuracy: { background: '#e6b82e', foreground: '#1f1e1b', icon: null, symbol: '?!' },
-  mistake: { background: '#e58a2c', foreground: '#ffffff', icon: null, symbol: '?' },
-  blunder: { background: '#d4433a', foreground: '#ffffff', icon: null, symbol: '??' },
+  excellent: { background: '#96bc4b', foreground: '#ffffff', icon: 'thumbs-up', symbol: null },
+  good: { background: '#97af8b', foreground: '#ffffff', icon: 'check', symbol: null },
+  inaccuracy: { background: '#f2b82f', foreground: '#ffffff', icon: null, symbol: '?!' },
+  mistake: { background: '#e68f2d', foreground: '#ffffff', icon: null, symbol: '?' },
+  blunder: { background: '#ca3431', foreground: '#ffffff', icon: null, symbol: '??' },
   // Reserved for Phase 6 (never assigned by the Phase 5 heuristics).
-  great: { background: '#5c8bb0', foreground: '#ffffff', icon: null, symbol: '!' },
-  brilliant: { background: '#22a99a', foreground: '#ffffff', icon: null, symbol: '!!' },
+  great: { background: '#5b8baf', foreground: '#ffffff', icon: null, symbol: '!' },
+  brilliant: { background: '#1baca6', foreground: '#ffffff', icon: null, symbol: '!!' },
   'missed-win': { background: '#c06a8f', foreground: '#ffffff', icon: 'x', symbol: null },
   miss: { background: '#ee6a5b', foreground: '#ffffff', icon: 'x', symbol: null },
   'opening-mistake': { background: '#b5552b', foreground: '#ffffff', icon: 'x', symbol: null },

@@ -49,15 +49,15 @@ export function VariationMoveList({ store, badgeFor, className, variationKind = 
     return <div className={`px-4 py-3 text-sm text-fg-subtle ${className ?? ''}`}>{m.moves.empty}</div>
   }
 
-  const token = (node: TreeNodeView, forceNumber: boolean): ReactNode => {
+  const token = (node: TreeNodeView, forceNumber: boolean, cell = false): ReactNode => {
     const record = node.record
     if (record === null) return null
     const badge = badgeFor?.(node.id) ?? null
     const current = node.id === snapshot.nodeId
-    const numberText = record.color === 'w' ? `${record.moveNumber}.` : forceNumber ? `${record.moveNumber}...` : ''
+    const numberText = cell ? '' : record.color === 'w' ? `${record.moveNumber}.` : forceNumber ? `${record.moveNumber}...` : ''
     const label = m.moves.moveAria(record.color, record.moveNumber, record.san)
     return (
-      <span key={node.id} className="inline-flex items-center">
+      <span key={node.id} className={cell ? 'flex min-w-0' : 'inline-flex items-center'}>
         {numberText !== '' && <span className="ps-1 pe-0.5 text-fg-subtle tabular-nums">{numberText}</span>}
         <button
           type="button"
@@ -65,15 +65,58 @@ export function VariationMoveList({ store, badgeFor, className, variationKind = 
           aria-current={current ? 'step' : undefined}
           aria-label={badge === null ? label : `${label} — ${badge.label}`}
           title={badge?.label}
-          className={`inline-flex items-center gap-1 rounded-sm px-1.5 py-0.5 font-semibold transition-colors ${
-            current ? 'bg-elevated text-fg' : 'text-fg-muted hover:bg-elevated/60 hover:text-fg'
+          className={`${cell ? 'flex w-full' : 'inline-flex'} items-center gap-1.5 rounded-sm px-2 py-1 font-semibold transition-colors ${
+            current ? 'bg-accent/15 text-fg ring-1 ring-inset ring-accent/30' : 'text-fg-muted hover:bg-fg/5 hover:text-fg'
           }`}
         >
-          {badge !== null && <MoveClassificationBadge kind={badge.kind} label={badge.label} size={14} />}
+          {badge !== null && <MoveClassificationBadge kind={badge.kind} label={badge.label} size={18} />}
           {record.san}
         </button>
       </span>
     )
+  }
+
+  /** The main line as a table: move number | White | Black. Alternatives interrupt the table as full-width blocks. */
+  const renderTable = (parentId: string): ReactNode[] => {
+    const out: ReactNode[] = []
+    let row: { n: number; w: ReactNode; b: ReactNode; key: string } | null = null
+    const flush = (): void => {
+      if (row === null) return
+      const { n, w, b, key } = row
+      out.push(
+        <div key={`row-${key}`} role="listitem" className="grid grid-cols-[2.25rem_1fr_1fr] items-center gap-x-1 rounded-sm px-1 py-0.5 even:bg-fg/[0.025]">
+          <span className="text-end text-xs font-medium tabular-nums text-fg-subtle">{w === null ? `${n}...` : `${n}.`}</span>
+          {w ?? <span className="px-2 text-fg-subtle">…</span>}
+          {b ?? <span />}
+        </div>,
+      )
+      row = null
+    }
+    let current = at(parentId)
+    while (current !== undefined && current.children.length > 0) {
+      const main = at(current.children[0] as string) as TreeNodeView
+      const record = main.record
+      if (record !== null) {
+        const cell = token(main, false, true)
+        if (record.color === 'w') {
+          flush()
+          row = { n: record.moveNumber, w: cell, b: null, key: main.id }
+        } else if (row !== null && row.n === record.moveNumber && row.b === null) {
+          row.b = cell
+        } else {
+          flush()
+          row = { n: record.moveNumber, w: null, b: cell, key: main.id }
+        }
+      }
+      const alternatives = current.children.slice(1)
+      if (alternatives.length > 0) {
+        flush()
+        for (const alternativeId of alternatives) out.push(renderVariation(alternativeId, 1))
+      }
+      current = main
+    }
+    flush()
+    return out
   }
 
   const renderFrom = (parentId: string, forceNumber: boolean, depth: number): ReactNode[] => {
@@ -201,9 +244,9 @@ export function VariationMoveList({ store, badgeFor, className, variationKind = 
         role="list"
         aria-label={m.moves.history}
         dir="ltr"
-        className="flex min-h-0 flex-1 flex-wrap content-start items-start gap-y-0.5 overflow-y-auto px-2 py-1 text-sm"
+        className="flex min-h-0 flex-1 flex-col gap-px overflow-y-auto px-2 py-2 text-sm"
       >
-        {renderFrom(tree.rootId, true, 0)}
+        {renderTable(tree.rootId)}
       </div>
     </div>
   )

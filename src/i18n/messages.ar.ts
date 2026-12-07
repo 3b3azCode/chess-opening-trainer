@@ -1,5 +1,6 @@
 import type { Color, PieceSymbol } from '@/chess'
 import { ltr } from './bidi'
+import { playAr } from './play.ar'
 import { reviewAr } from './review.ar'
 import type { Messages } from './messages.en'
 
@@ -43,11 +44,16 @@ export const ar: Messages = {
     '/openings': { label: 'الافتتاحات', description: 'مكتبة الافتتاحات وشجرة التفريعات.' },
     '/learn': { label: 'تعلّم', description: 'دروس موجّهة مع الشرح.' },
     '/practice': { label: 'تدريب', description: 'تدريب بالتلميحات وتمارين وتحديات متنوعة.' },
+    '/play': { label: 'العب', description: 'العب مباراة كاملة ضد الحاسوب.' },
     '/analysis': { label: 'التحليل', description: 'استورد مبارياتك وراجعها نقلة بنقلة بمحرك Stockfish.' },
     '/progress': { label: 'تقدّمي', description: 'الدقة والإتقان والمراجعة المتباعدة.' },
     '/settings': { label: 'الإعدادات', description: 'تفضيلات الرقعة والمحرك والتدريب.' },
   },
   sidebar: {
+    groups: { train: 'تدريب', play: 'لعب ومراجعة' },
+    theme: 'المظهر',
+    themeToLight: 'التبديل إلى المظهر الفاتح',
+    themeToDark: 'التبديل إلى المظهر الداكن',
     primary: 'القائمة الرئيسية',
     expand: 'توسيع الشريط الجانبي',
     collapse: 'طي الشريط الجانبي',
@@ -63,7 +69,8 @@ export const ar: Messages = {
   placeholder: { notImplemented: (phase) => `غير متاح بعد. مقرر في المرحلة ${phase}.` },
   home: {
     title: 'مدرّب افتتاحات الشطرنج',
-    subtitle: 'تعلّم افتتاحات الشطرنج وتدرّب عليها وأتقنها. أساس المرحلة الأولى جاهز.',
+    subtitle: 'تعلّم افتتاحات الشطرنج وتدرّب عليها وأتقنها، ثم راجع مبارياتك بمحرك Stockfish.',
+    startHeading: 'من أين تبدأ',
     capabilityHeading: 'فحص إمكانات المتصفح',
     checkIsolated: 'عزل المصدر (COOP/COEP)',
     checkSab: 'SharedArrayBuffer متاح',
@@ -368,6 +375,7 @@ export const ar: Messages = {
       length: 'طول الجلسة',
       rounds: (n) => countF(n, 'جولة', 'جولتان', 'جولات'),
       allLines: 'كل خط مرة واحدة',
+      advanced: 'خيارات إضافية',
       startFrom: 'وضع البداية',
       startStandard: 'الوضع الابتدائي',
       startVariation: 'بداية التفريعة',
@@ -595,4 +603,5 @@ export const ar: Messages = {
       practiceVariation: (name) => `تدرّب على ${name}`,
     },
   },  review: reviewAr,
+  play: playAr,
 }
