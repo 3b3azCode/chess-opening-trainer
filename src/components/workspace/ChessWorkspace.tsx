@@ -1,5 +1,5 @@
 import { useRef } from 'react'
-import type { ReactNode } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 import { useStore } from 'zustand'
 import { useShallow } from 'zustand/react/shallow'
 import type { StoreApi } from 'zustand/vanilla'
@@ -19,6 +19,8 @@ import { PlayerBar } from './PlayerBar'
 
 const PLAYER_BAR_HEIGHT = 36
 const GAP = 8
+/** Largest useful stage width on wide screens: the board size the height allows, plus the eval bar. */
+const STAGE_MAX = `calc(100cqh - ${2 * 20 + 2 * (PLAYER_BAR_HEIGHT + GAP)}px + ${EVAL_BAR_WIDTH + GAP}px)`
 
 interface ChessWorkspaceProps {
   /** Right panel content (header, status, moves, controls). */
@@ -92,11 +94,17 @@ export function ChessWorkspace({
     )
 
   return (
-    <div className="flex min-h-full flex-col gap-4 p-3 sm:p-4 lg:h-full lg:min-h-0 lg:flex-row lg:gap-5 lg:p-5">
+    <div
+      className="flex min-h-full flex-col gap-4 p-3 sm:p-4 lg:h-full lg:min-h-0 lg:flex-row lg:justify-center lg:gap-5 lg:p-5 lg:[container-type:size]"
+      style={{ '--stage-max': STAGE_MAX } as CSSProperties}
+    >
+      {/* Wide screens: the stage is never wider than the height-limited board, so the panel sits
+          right next to the board and the pair is centred (the cap depends only on the height,
+          so there is no measure/resize feedback loop). */}
       <section
         ref={stageRef}
         aria-label={m.board.region}
-        className="flex min-w-0 justify-center lg:min-h-0 lg:flex-1 lg:items-center"
+        className="flex min-w-0 justify-center lg:min-h-0 lg:max-w-[var(--stage-max)] lg:flex-1 lg:items-center"
       >
         {/* The board stage stays left-to-right in every language (files a→h, eval bar on the left). */}
         <div className="flex flex-col" dir="ltr" style={{ gap: GAP, width: boardSize + EVAL_BAR_WIDTH + GAP }}>

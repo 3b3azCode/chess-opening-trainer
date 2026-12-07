@@ -83,7 +83,8 @@ function Landing() {
   const categories = [...new Set(games.map((g) => g.category))] as GameCategory[]
 
   return (
-    <div className="mx-auto flex min-h-full w-full max-w-6xl flex-col gap-8 p-4 lg:flex-row lg:items-start lg:p-10" data-testid="game-import">
+    <div className="mx-auto flex min-h-full w-full max-w-7xl flex-col gap-8 p-4 lg:p-10" data-testid="game-import">
+      <div className="stagger flex flex-col gap-8 lg:flex-row lg:items-start">
       <section className="flex min-w-0 flex-1 flex-col gap-6">
         <header>
           <img src="/icons/nav/analysis.svg" alt="" className="mb-4 size-14" />
@@ -163,72 +164,6 @@ function Landing() {
           </div>
         )}
 
-        {gamesStatus === 'ready' && searched !== null && (
-          <section aria-label={t.gamesList} className="flex flex-col gap-2">
-            <h2 className="text-base font-bold">{t.recent(games.length, searched.username)}</h2>
-            {skipped > 0 && <p className="text-xs text-fg-subtle">{t.skipped(skipped)}</p>}
-            {games.length > 0 && (
-              <div className="flex flex-wrap items-center gap-2">
-                <div role="group" aria-label={t.filterGroup} className="flex gap-1">
-                  {(['all', 'win', 'loss', 'draw'] as const).map((value) => (
-                    <button key={value} type="button" aria-pressed={filter.outcome === value} onClick={() => actions.setFilter({ outcome: value })} className={`rounded-full px-3 py-1 text-xs font-semibold ${filter.outcome === value ? 'bg-accent text-on-accent' : 'bg-elevated text-fg-muted hover:bg-line'}`}>
-                      {t.filters[value]}
-                    </button>
-                  ))}
-                </div>
-                <label className="sr-only" htmlFor="category-filter">{t.categoryFilter}</label>
-                <select id="category-filter" value={filter.category} onChange={(event) => actions.setFilter({ category: event.target.value as GameCategory | 'all' })} className="h-7 rounded-md border border-line bg-elevated px-2 text-xs">
-                  <option value="all">{t.allCategories}</option>
-                  {categories.map((category) => (
-                    <option key={category} value={category}>{t.categories[category]}</option>
-                  ))}
-                </select>
-              </div>
-            )}
-            {games.length === 0 ? <p className="text-sm text-fg-muted">{t.none}</p> : visible.length === 0 ? <p className="text-sm text-fg-muted">{t.noMatch}</p> : (
-              <ul className="divide-y divide-line overflow-hidden rounded-lg border border-line bg-panel" data-testid="game-list">
-                {visible.map((item) => {
-                  const outcome = outcomeFor(item, name)
-                  const mine = (player: ImportedGame['white']): boolean => player.username.toLowerCase() === name.toLowerCase()
-                  const opponent = mine(item.white) ? item.black : item.white
-                  const date = item.playedAt === null ? null : new Date(item.playedAt).toLocaleDateString()
-                  const meta = [item.timeControl, t.categories[item.category], date].filter(Boolean).join(' · ')
-                  return (
-                    <li key={`${item.provider}:${item.id}`}>
-                      <button
-                        type="button"
-                        aria-label={t.reviewGame(item.white.username, item.black.username)}
-                        onClick={() => review(item)}
-                        data-outcome={outcome ?? 'none'}
-                        className="group flex w-full items-center gap-4 px-4 py-3 text-start transition-colors hover:bg-elevated"
-                      >
-                        <span className={`w-14 shrink-0 text-xs font-bold uppercase tracking-wide ${outcome === null ? 'text-fg-subtle' : RESULT_TEXT[outcome]}`}>
-                          {outcome === null ? item.result : t.outcome[outcome]}
-                        </span>
-                        <Avatar name={opponent.username} size={30} />
-                        <span className="min-w-0 flex-1" dir="ltr">
-                          <span className="block truncate text-sm font-semibold">
-                            <span className={mine(item.white) ? 'font-bold text-fg' : 'text-fg-muted'}>{item.white.username} </span>
-                            {item.white.rating !== null && <span className="text-fg-subtle">({item.white.rating}) </span>}
-                            <span className="text-fg-subtle">vs </span>
-                            <span className={mine(item.black) ? 'font-bold text-fg' : 'text-fg-muted'}>{item.black.username}</span>
-                            {item.black.rating !== null && <span className="text-fg-subtle"> ({item.black.rating})</span>}
-                          </span>
-                          <span className="block truncate text-xs text-fg-muted">{[outcome === null ? null : item.termination, meta].filter(Boolean).join(' · ')}</span>
-                        </span>
-                        {latest !== null && latest.id === item.id && <span className="rounded-full bg-accent/15 px-2 py-0.5 text-[11px] font-bold text-accent">{t.latest}</span>}
-                        <span className="flex items-center text-xs font-semibold text-fg-subtle transition-colors group-hover:text-accent">
-                          {t.review}
-                          <ChevronRight className="size-4 rtl:rotate-180" aria-hidden="true" />
-                        </span>
-                      </button>
-                    </li>
-                  )
-                })}
-              </ul>
-            )}
-          </section>
-        )}
       </section>
 
       <aside className="mx-auto hidden w-full max-w-sm shrink-0 lg:sticky lg:top-10 lg:block lg:w-80 xl:w-96" aria-hidden="true">
@@ -237,6 +172,83 @@ function Landing() {
         </div>
         <p className="mt-2 text-center text-xs text-fg-subtle">{t.previewCaption}</p>
       </aside>
+      </div>
+
+      {/* Full content width: the list gets real columns on wide screens instead of sharing a row with the preview. */}
+        {gamesStatus === 'ready' && searched !== null && (
+        <section aria-label={t.gamesList} className="flex flex-col gap-2">
+          <h2 className="text-base font-bold">{t.recent(games.length, searched.username)}</h2>
+          {skipped > 0 && <p className="text-xs text-fg-subtle">{t.skipped(skipped)}</p>}
+          {games.length > 0 && (
+            <div className="flex flex-wrap items-center gap-2">
+              <div role="group" aria-label={t.filterGroup} className="flex gap-1">
+                {(['all', 'win', 'loss', 'draw'] as const).map((value) => (
+                  <button key={value} type="button" aria-pressed={filter.outcome === value} onClick={() => actions.setFilter({ outcome: value })} className={`rounded-full px-3 py-1 text-xs font-semibold ${filter.outcome === value ? 'bg-accent text-on-accent' : 'bg-elevated text-fg-muted hover:bg-line'}`}>
+                    {t.filters[value]}
+                  </button>
+                ))}
+              </div>
+              <label className="sr-only" htmlFor="category-filter">{t.categoryFilter}</label>
+              <select id="category-filter" value={filter.category} onChange={(event) => actions.setFilter({ category: event.target.value as GameCategory | 'all' })} className="h-7 rounded-md border border-line bg-elevated px-2 text-xs">
+                <option value="all">{t.allCategories}</option>
+                {categories.map((category) => (
+                  <option key={category} value={category}>{t.categories[category]}</option>
+                ))}
+              </select>
+            </div>
+          )}
+          {games.length === 0 ? <p className="text-sm text-fg-muted">{t.none}</p> : visible.length === 0 ? <p className="text-sm text-fg-muted">{t.noMatch}</p> : (
+            <ul className="stagger divide-y divide-line overflow-hidden rounded-xl border border-line bg-panel shadow-sm" data-testid="game-list">
+              {visible.map((item) => {
+                const outcome = outcomeFor(item, name)
+                const mine = (player: ImportedGame['white']): boolean => player.username.toLowerCase() === name.toLowerCase()
+                const opponent = mine(item.white) ? item.black : item.white
+                const date = item.playedAt === null ? null : new Date(item.playedAt).toLocaleDateString()
+                const meta = [item.timeControl, t.categories[item.category], date].filter(Boolean).join(' · ')
+                return (
+                  <li key={`${item.provider}:${item.id}`}>
+                    <button
+                      type="button"
+                      aria-label={t.reviewGame(item.white.username, item.black.username)}
+                      onClick={() => review(item)}
+                      data-outcome={outcome ?? 'none'}
+                      className="group flex w-full items-center gap-4 px-4 py-3 text-start transition-colors hover:bg-elevated"
+                    >
+                      <span className={`w-14 shrink-0 text-xs font-bold uppercase tracking-wide ${outcome === null ? 'text-fg-subtle' : RESULT_TEXT[outcome]}`}>
+                        {outcome === null ? item.result : t.outcome[outcome]}
+                      </span>
+                      <Avatar name={opponent.username} size={30} />
+                      <span className="min-w-0 flex-1" dir="ltr">
+                        <span className="block truncate text-sm font-semibold">
+                          <span className={mine(item.white) ? 'font-bold text-fg' : 'text-fg-muted'}>{item.white.username} </span>
+                          {item.white.rating !== null && <span className="text-fg-subtle">({item.white.rating}) </span>}
+                          <span className="text-fg-subtle">vs </span>
+                          <span className={mine(item.black) ? 'font-bold text-fg' : 'text-fg-muted'}>{item.black.username}</span>
+                          {item.black.rating !== null && <span className="text-fg-subtle"> ({item.black.rating})</span>}
+                        </span>
+                        <span className="block truncate text-xs text-fg-muted lg:hidden">{[outcome === null ? null : item.termination, meta].filter(Boolean).join(' · ')}</span>
+                      </span>
+                      {/* Wide screens: the details get their own columns. */}
+                      <span className="hidden w-56 shrink-0 truncate text-xs text-fg-muted lg:block">{outcome === null ? '' : item.termination}</span>
+                      <span className="hidden w-36 shrink-0 truncate text-xs text-fg-muted lg:block">
+                        <span className="font-semibold text-fg">{t.categories[item.category]}</span>
+                        {item.timeControl !== null && item.timeControl !== '' && <span dir="ltr"> · {item.timeControl}</span>}
+                      </span>
+                      <span className="hidden w-24 shrink-0 text-xs tabular-nums text-fg-subtle lg:block">{date ?? ''}</span>
+                      {latest !== null && latest.id === item.id && <span className="rounded-full bg-accent/15 px-2 py-0.5 text-[11px] font-bold text-accent">{t.latest}</span>}
+                      <span className="flex items-center text-xs font-semibold text-fg-subtle transition-colors group-hover:text-accent">
+                        {t.review}
+                        <ChevronRight className="size-4 rtl:rotate-180" aria-hidden="true" />
+                      </span>
+                    </button>
+                  </li>
+                )
+              })}
+            </ul>
+          )}
+        </section>
+      )}
+
 
       {pgnOpen && (
         <div role="dialog" aria-modal="true" aria-label={t.pgnTitle} className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm">

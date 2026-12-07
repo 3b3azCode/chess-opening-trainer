@@ -4,6 +4,8 @@ import { useId, useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
 import { useI18n } from '@/i18n'
 import { useContent } from '@/i18n/content'
+import { LinePlayback } from '@/components/openings/LinePlayback'
+import { keyToFen } from '@/openings/position-key'
 import { getRepertoire, listOpenings } from '@/openings/repertoire.registry'
 import type { RepertoireService } from '@/openings/repertoire.service'
 import {
@@ -40,8 +42,9 @@ export function TrainingSetup({ initial, modes, onStart }: TrainingSetupProps) {
   const update = (patch: Partial<TrainingConfig>): void => setConfig((current) => ({ ...current, ...patch }))
 
   return (
+    <div className="mx-auto grid max-w-5xl items-start gap-6 p-4 sm:p-6 lg:grid-cols-[minmax(0,1fr)_300px] lg:p-8">
     <form
-      className="mx-auto flex max-w-2xl animate-fade-up flex-col gap-5 p-4 sm:p-6 lg:p-8"
+      className="stagger flex min-w-0 flex-col gap-5"
       onSubmit={(event) => {
         event.preventDefault()
         if (issues.length === 0) onStart(config)
@@ -250,6 +253,36 @@ export function TrainingSetup({ initial, modes, onStart }: TrainingSetupProps) {
         </button>
       </div>
     </form>
+    {repertoire !== null && <SetupPreview repertoire={repertoire} config={config} />}
+    </div>
+  )
+}
+
+/** Live board on the side: plays the line the session will start with (lesson line or principal line of the scope). */
+function SetupPreview({ repertoire, config }: { repertoire: RepertoireService; config: TrainingConfig }) {
+  const { m } = useI18n()
+  const content = useContent(repertoire.opening.id)
+  const line =
+    (config.mode === 'learn' && config.lineId !== undefined ? repertoire.getLine(config.lineId) : null) ??
+    defaultTeachingLine(repertoire, config.scope, config.side)
+  if (line === null || line.plies.length === 0) return null
+  const first = line.plies[0]
+  const name = content.lineName(line)
+  return (
+    <aside className="animate-fade-up rounded-xl border border-line bg-panel p-4 shadow-sm [animation-delay:120ms] lg:sticky lg:top-6" data-testid="setup-preview">
+      <div className="mb-3 flex items-baseline justify-between gap-2">
+        <h2 className="text-xs font-bold uppercase tracking-wider text-fg-subtle">{m.training.setup.previewTitle}</h2>
+        <span className="text-xs text-fg-subtle">{m.training.setup.previewMoves(line.plies.length)}</span>
+      </div>
+      <p className="mb-3 line-clamp-2 text-sm font-bold">{name}</p>
+      <LinePlayback
+        id="setup-preview-board"
+        startFen={keyToFen(first?.fromKey ?? line.startKey)}
+        plies={line.plies}
+        orientation={config.side}
+        label={m.training.setup.previewLabel(name)}
+      />
+    </aside>
   )
 }
 

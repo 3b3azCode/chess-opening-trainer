@@ -15,7 +15,7 @@ export function AppLayout() {
       <div className="relative min-w-0 flex-1 bg-app">
         <ChessBackdrop />
         <main className="relative h-full overflow-auto">
-          <div key={pathname} className="h-full animate-fade-in">
+          <div key={pathname} className="page-enter h-full">
             <Outlet />
           </div>
         </main>

@@ -29,8 +29,10 @@ describe('Opening Library', () => {
     renderRoutes('/openings')
     const link = screen.getAllByRole('link', { name: /Italian Game/ }).find((item) => item.getAttribute('href') === '/openings/italian-game')!
     expect(link).toBeDefined()
-    expect(within(link).getByText(String(metrics.lines))).toBeInTheDocument()
-    expect(within(link).getByText(String(metrics.trapLines))).toBeInTheDocument()
+    // The numbers live in the opening's card (the link wraps only the board and the title).
+    const card = link.closest('li')!
+    expect(within(card).getByText(String(metrics.lines))).toBeInTheDocument()
+    expect(within(card).getByText(String(metrics.trapLines))).toBeInTheDocument()
   })
 
   it('offers Learn, Practice and mixed practice for the opening', () => {

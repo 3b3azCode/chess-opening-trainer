@@ -816,6 +816,29 @@ No dependency was added or changed during Phases 2, 4 and 5. Phase 3 added one r
 - Not covered: Playwright e2e, clocks/time controls, saving finished games, resuming after a page reload.
 - Roadmap only (not implemented): Play vs Human, see PROJECT_PLAN.md "Future roadmap".
 
+## UI/UX refinement round (post-Phase 6, 2026-12-07)
+
+- Home: the Phase 1 browser diagnostic is gone. A hero with an animated board (the Italian Game
+  principal line from the repertoire), then real data only: streak, sessions, positions, recall
+  accuracy, training time (from `cot.training.results`, newest 20 sessions, labelled as such) and the
+  count of stored reviews (IndexedDB). Recent sessions link to "train again" with the same opening,
+  scope and mode. Without data an empty state is shown, never zeros. The capability checks only appear
+  as a warning when one fails. Pure numbers: `src/features/home/homeStats.ts` (tests: homeStats.test.ts).
+- `src/components/openings/LinePlayback.tsx`: non-interactive board that plays a validated repertoire
+  line, highlights the last move, pauses at the end, loops; final position only under reduced motion;
+  pauses while the tab is hidden. Used by Home, the Learn/Practice setup (side preview of the line the
+  session starts with: lesson line or the scope's principal line) and the library cards (on hover/focus).
+- Opening Library: horizontal card (board, chips for moves/ECO/side, difficulty, icon stats, variation
+  families, Explore + Learn/Practice/Mixed actions).
+- ChessWorkspace: on wide screens the board stage is capped at the height-limited board width
+  (container query `100cqh`), so the panel sits next to the board and the pair is centred. The cap only
+  depends on the height, so there is no resize feedback loop.
+- Analysis landing: the games list has the full content width and, on wide screens, separate columns
+  (result, players, ending, time control, date).
+- Motion: `.page-enter` (route change), `.stagger` (children rise in turn), `.lift` (card hover); all
+  end on `transform: none` and are collapsed by the global prefers-reduced-motion rule.
+- Not done here (Phase 8): theme customisation.
+
 ## Animated chess background (post-Phase 6 UI addition, 2026-12-07)
 
 - `src/components/layout/ChessBackdrop.tsx` sits behind the page content (inside `AppLayout`, not
