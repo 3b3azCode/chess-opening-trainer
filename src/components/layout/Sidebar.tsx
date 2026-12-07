@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react'
 import { Languages, Moon, PanelLeftClose, PanelLeftOpen, PanelRightClose, PanelRightOpen, Sun, Volume2, VolumeX } from 'lucide-react'
 import { NavLink } from 'react-router-dom'
-import { NAV_ITEMS } from '@/app/navigation'
+import { NAV_GROUPS, NAV_ITEMS } from '@/app/navigation'
 import type { NavItem } from '@/app/navigation'
 import { PaletteHint } from '@/components/layout/CommandPalette'
 import { Logo } from '@/components/ui/Logo'
@@ -9,12 +9,6 @@ import { useI18n, useLocaleStore } from '@/i18n'
 import { useSoundStore } from '@/stores/sound.store'
 import { useThemeStore, themeStore } from '@/stores/theme.store'
 import { useUiStore } from '@/stores/ui.store'
-
-/** Nav layout: Home on its own, then two labelled groups. Settings sits at the bottom. */
-const GROUPS: readonly { key: 'train' | 'play'; paths: readonly string[] }[] = [
-  { key: 'train', paths: ['/openings', '/learn', '/practice'] },
-  { key: 'play', paths: ['/play', '/analysis', '/progress'] },
-]
 
 const TOOL =
   'grid size-9 shrink-0 place-items-center rounded-md border border-line text-fg-muted transition-colors hover:bg-elevated hover:text-fg'
@@ -70,7 +64,7 @@ export function Sidebar() {
   return (
     <aside
       aria-label={m.sidebar.primary}
-      className={`flex shrink-0 flex-col border-e border-line bg-sidebar transition-[width] duration-200 ${collapsed ? 'w-[4.25rem]' : 'w-[4.25rem] lg:w-64'}`}
+      className={`hidden shrink-0 flex-col border-e border-line bg-sidebar md:flex transition-[width] duration-200 ${collapsed ? 'w-[4.25rem]' : 'w-[4.25rem] lg:w-64'}`}
     >
       <div className="flex h-16 items-center gap-3 px-4">
         <Logo size={34} className="shrink-0" />
@@ -85,7 +79,7 @@ export function Sidebar() {
 
       <nav className="flex flex-1 flex-col overflow-y-auto px-3 pb-2">
         {home !== undefined && <div className="pt-1">{link(home)}</div>}
-        {GROUPS.map((group) => (
+        {NAV_GROUPS.map((group) => (
           <div key={group.key}>
             {heading(m.sidebar.groups[group.key])}
             <div className="flex flex-col gap-0.5">

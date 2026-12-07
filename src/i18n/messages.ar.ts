@@ -50,6 +50,9 @@ export const ar: Messages = {
     '/settings': { label: 'الإعدادات', description: 'تفضيلات الرقعة والمحرك والتدريب.' },
   },
   sidebar: {
+    openMenu: 'فتح القائمة',
+    closeMenu: 'إغلاق القائمة',
+    menu: 'القائمة',
     groups: { train: 'تدريب', play: 'لعب ومراجعة' },
     theme: 'المظهر',
     themeToLight: 'التبديل إلى المظهر الفاتح',

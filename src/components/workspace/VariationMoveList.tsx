@@ -6,6 +6,7 @@ import type { StoreApi } from 'zustand/vanilla'
 import type { MoveTreeView, TreeNodeView } from '@/chess'
 import { MoveClassificationBadge } from '@/components/training/MoveClassificationBadge'
 import { useI18n } from '@/i18n'
+import { scrollIntoContainer } from '@/utils/scroll'
 import type { ChessStore } from '@/stores/chess.store'
 import type { MoveBadge } from './MoveHistory'
 
@@ -33,8 +34,10 @@ export function VariationMoveList({ store, badgeFor, className, variationKind = 
   const actions = store.getState()
 
   useEffect(() => {
-    const active = containerRef.current?.querySelector<HTMLElement>('[aria-current="step"]')
-    active?.scrollIntoView?.({ block: 'nearest' })
+    // Scroll the list itself only: never the page (the board must stay in view on mobile).
+    const container = containerRef.current
+    const active = container?.querySelector<HTMLElement>('[aria-current="step"]')
+    if (container != null && active != null) scrollIntoContainer(container, active)
   }, [snapshot.nodeId, snapshot.treeVersion])
 
   const nodes = tree.nodes

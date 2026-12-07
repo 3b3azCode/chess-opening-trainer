@@ -33,3 +33,8 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { path: '/progress', label: 'My Progress', icon: TrendingUp, image: '/icons/nav/progress.svg', tint: '#14b8a6', description: 'Accuracy, mastery and spaced repetition.', phase: 7 },
   { path: '/settings', label: 'Settings', icon: Settings, image: '/icons/nav/settings.svg', tint: '#64748b', description: 'Board, engine and training preferences.', phase: 8 },
 ] as const
+/** Navigation layout shared by the desktop sidebar and the mobile drawer: Home alone, two labelled groups, Settings last. */
+export const NAV_GROUPS: readonly { key: 'train' | 'play'; paths: readonly string[] }[] = [
+  { key: 'train', paths: ['/openings', '/learn', '/practice'] },
+  { key: 'play', paths: ['/play', '/analysis', '/progress'] },
+]

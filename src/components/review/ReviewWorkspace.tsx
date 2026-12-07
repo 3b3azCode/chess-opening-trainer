@@ -16,6 +16,7 @@ import type { StoreApi } from 'zustand/vanilla'
 import type { ChessStore } from '@/stores/chess.store'
 import { ReviewLoading } from './ReviewLoading'
 import { ReviewMoves } from './ReviewMoves'
+import { ReviewNavBar } from './ReviewNavBar'
 import { ReviewPlayerBar } from './ReviewPlayerBar'
 import { ReviewSummary } from './ReviewSummary'
 import { useStore } from 'zustand'
@@ -75,6 +76,7 @@ export function ReviewWorkspace({ chess }: Props) {
       boardOverlay={overlay}
       evalBarState={evalBar}
       panelClassName="lg:w-[26rem] xl:w-[27rem]"
+      mobileControls={ready && view === 'moves' ? <ReviewNavBar chess={chess} /> : undefined}
       renderPlayerBar={(color) => (
         <ReviewPlayerBar color={color} player={color === 'w' ? game.white : game.black} turn={turn} reviewed={color === reviewedColor} isGameOver={isGameOver} />
       )}

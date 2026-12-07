@@ -51,7 +51,7 @@ export function FreeMovementPanel({ store, engine, badgeFor }: FreeMovementPanel
         badgeFor={badgeFor}
         className="max-h-72 min-h-24 lg:max-h-none lg:flex-1"
       />
-      <WorkspaceControls store={store} />
+      <WorkspaceControls store={store} navBelowLg={false} />
       <PositionIO store={store} />
     </div>
   )

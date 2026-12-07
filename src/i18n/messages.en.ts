@@ -25,6 +25,9 @@ export const en = {
     '/settings': { label: 'Settings', description: 'Board, engine and training preferences.' },
   } as Record<string, { label: string; description: string }>,
   sidebar: {
+    openMenu: 'Open menu',
+    closeMenu: 'Close menu',
+    menu: 'Menu',
     groups: { train: 'Train', play: 'Play & review' },
     theme: 'Theme',
     themeToLight: 'Switch to light theme',

@@ -43,10 +43,15 @@ export function ControlButton({ label, shortcut, icon: Icon, onClick, disabled =
 
 interface WorkspaceControlsProps {
   store: StoreApi<ChessStore>
+  /**
+   * false: the move navigation row is hidden below lg, because the page shows the same buttons
+   * directly below the board there (BoardNavBar). Default true.
+   */
+  navBelowLg?: boolean
 }
 
 /** Navigation and game commands. Every button maps to a real store action. */
-export function WorkspaceControls({ store }: WorkspaceControlsProps) {
+export function WorkspaceControls({ store, navBelowLg = true }: WorkspaceControlsProps) {
   const { m } = useI18n()
   const s = useStore(
     store,
@@ -66,7 +71,7 @@ export function WorkspaceControls({ store }: WorkspaceControlsProps) {
   return (
     <div className="space-y-1.5 border-t border-line px-3 py-2.5">
       {/* Move navigation keeps chess order (left = back) in every language. */}
-      <div role="group" aria-label={m.controls.moveNavigation} dir="ltr" className="flex gap-1.5">
+      <div role="group" aria-label={m.controls.moveNavigation} dir="ltr" className={`flex gap-1.5 ${navBelowLg ? '' : 'max-lg:hidden'}`}>
         <ControlButton label={m.controls.first} shortcut="Home" icon={ChevronFirst} onClick={actions.goToStart} disabled={s.cursor === 0} />
         <ControlButton label={m.controls.previous} shortcut="ArrowLeft" icon={ChevronLeft} onClick={actions.goToPrevious} disabled={s.cursor === 0} />
         <ControlButton label={m.controls.next} shortcut="ArrowRight" icon={ChevronRight} onClick={actions.goToNext} disabled={s.isLive} />

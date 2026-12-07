@@ -130,28 +130,31 @@ export function ReviewMoves({ chess, badgeFor }: ReviewMovesProps) {
 
       {!position.onMain && <EnginePanel engine={engineStore} />}
 
-      <div className="flex flex-wrap items-center gap-1.5 border-b border-line p-3">
-        <IconButton label={m.review.moves.first} onClick={() => chessActions.goToStart()} disabled={atStart}>
-          <ChevronsLeft className="size-4 rtl:rotate-180" aria-hidden="true" />
-        </IconButton>
-        <IconButton label={m.review.moves.previous} onClick={() => chessActions.goToPrevious()} disabled={atStart}>
-          <ChevronLeft className="size-4 rtl:rotate-180" aria-hidden="true" />
-        </IconButton>
-        <IconButton label={m.review.moves.next} onClick={() => chessActions.goToNext()} disabled={atEnd}>
-          <ChevronRight className="size-4 rtl:rotate-180" aria-hidden="true" />
-        </IconButton>
-        <IconButton label={m.review.moves.last} onClick={() => chessActions.goToLive()} disabled={atEnd}>
-          <ChevronsRight className="size-4 rtl:rotate-180" aria-hidden="true" />
-        </IconButton>
-        <IconButton label={m.review.moves.previousCritical} onClick={() => critical(-1)}>
-          <span aria-hidden="true" className="flex items-center"><ChevronLeft className="size-3 rtl:rotate-180" /><TriangleAlert className="size-3.5" /></span>
-        </IconButton>
-        <IconButton label={m.review.moves.nextCritical} onClick={() => critical(1)}>
-          <span aria-hidden="true" className="flex items-center"><TriangleAlert className="size-3.5" /><ChevronRight className="size-3 rtl:rotate-180" /></span>
-        </IconButton>
-        <IconButton label={m.review.moves.flip} onClick={() => chessActions.flipBoard()}>
-          <FlipVertical2 className="size-4" aria-hidden="true" />
-        </IconButton>
+      {/* Below lg these buttons live under the board (ReviewNavBar); only the toggle stays here. */}
+      <div className={`flex flex-wrap items-center gap-1.5 border-b border-line p-3 ${position.onMain ? '' : 'max-lg:hidden'}`}>
+        <div className="contents max-lg:hidden">
+          <IconButton label={m.review.moves.first} onClick={() => chessActions.goToStart()} disabled={atStart}>
+            <ChevronsLeft className="size-4 rtl:rotate-180" aria-hidden="true" />
+          </IconButton>
+          <IconButton label={m.review.moves.previous} onClick={() => chessActions.goToPrevious()} disabled={atStart}>
+            <ChevronLeft className="size-4 rtl:rotate-180" aria-hidden="true" />
+          </IconButton>
+          <IconButton label={m.review.moves.next} onClick={() => chessActions.goToNext()} disabled={atEnd}>
+            <ChevronRight className="size-4 rtl:rotate-180" aria-hidden="true" />
+          </IconButton>
+          <IconButton label={m.review.moves.last} onClick={() => chessActions.goToLive()} disabled={atEnd}>
+            <ChevronsRight className="size-4 rtl:rotate-180" aria-hidden="true" />
+          </IconButton>
+          <IconButton label={m.review.moves.previousCritical} onClick={() => critical(-1)}>
+            <span aria-hidden="true" className="flex items-center"><ChevronLeft className="size-3 rtl:rotate-180" /><TriangleAlert className="size-3.5" /></span>
+          </IconButton>
+          <IconButton label={m.review.moves.nextCritical} onClick={() => critical(1)}>
+            <span aria-hidden="true" className="flex items-center"><TriangleAlert className="size-3.5" /><ChevronRight className="size-3 rtl:rotate-180" /></span>
+          </IconButton>
+          <IconButton label={m.review.moves.flip} onClick={() => chessActions.flipBoard()}>
+            <FlipVertical2 className="size-4" aria-hidden="true" />
+          </IconButton>
+        </div>
         {position.onMain && (
           <div className="ms-auto">
             <ShowBestMovesToggle />

@@ -1,6 +1,7 @@
 import { Outlet, useLocation } from 'react-router-dom'
 import { ChessBackdrop } from '@/components/layout/ChessBackdrop'
 import { CommandPalette } from '@/components/layout/CommandPalette'
+import { MobileNav } from '@/components/layout/MobileNav'
 import { Sidebar } from '@/components/layout/Sidebar'
 import { useDocumentLocale } from '@/i18n'
 
@@ -9,12 +10,13 @@ export function AppLayout() {
   const { pathname } = useLocation()
   useDocumentLocale()
   return (
-    <div className="flex h-full">
+    <div className="flex h-full flex-col md:flex-row">
+      <MobileNav />
       <Sidebar />
       <CommandPalette />
-      <div className="relative min-w-0 flex-1 bg-app">
+      <div className="relative min-h-0 min-w-0 flex-1 bg-app">
         <ChessBackdrop />
-        <main className="relative h-full overflow-auto">
+        <main className="relative h-full overflow-x-hidden overflow-y-auto">
           <div key={pathname} className="page-enter h-full">
             <Outlet />
           </div>

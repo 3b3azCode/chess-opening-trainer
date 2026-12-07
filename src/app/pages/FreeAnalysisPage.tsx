@@ -2,6 +2,7 @@ import { ArrowLeft } from 'lucide-react'
 import { useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { MoveClassificationOverlay } from '@/components/training/MoveClassificationOverlay'
+import { BoardNavBar } from '@/components/workspace/BoardNavBar'
 import { ChessWorkspace } from '@/components/workspace/ChessWorkspace'
 import { FreeMovementPanel } from '@/components/workspace/FreeMovementPanel'
 import { useClassificationBadges } from '@/features/review/useClassificationBadges'
@@ -22,6 +23,7 @@ export function FreeAnalysisPage() {
     <ChessWorkspace
       store={chessStore}
       engine={engineStore}
+      mobileControls={<BoardNavBar store={chessStore} />}
       boardOverlay={
         badges.current === null ? null : (
           <MoveClassificationOverlay square={badges.current.square as Square} orientation={orientation} kind={badges.current.badge.kind} label={badges.current.badge.label} />

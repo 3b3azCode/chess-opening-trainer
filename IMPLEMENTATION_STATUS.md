@@ -1013,3 +1013,32 @@ No dependency was added or changed during Phases 2, 4 and 5. Phase 3 added one r
   `prefers-reduced-motion`: one static frame. Without WebGL only the CSS light pools remain.
 - Toggle: command palette (Ctrl+K) "Toggle animated background", stored under `cot.backdrop`.
 - Not measured: real GPU frame time (the in-app browser pane throttles hidden tabs).
+
+## Mobile responsive round (post-Phase 6, 2026-12-07)
+
+Desktop (md and up) is unchanged. Below 768px:
+
+- **Navigation**: the permanent sidebar is hidden (`hidden md:flex`). `src/components/layout/MobileNav.tsx`
+  shows a 48px top bar (hamburger, logo, current section title, search) and a navigation drawer.
+  The drawer slides in from the inline start (left in LTR, right in RTL), uses the same `NAV_GROUPS`
+  as the sidebar (`src/app/navigation.ts`) and holds the language, theme and sound tools. It closes on
+  navigation, Escape and a tap on the backdrop. Focus moves to the active link, Tab is trapped inside
+  the drawer, and focus returns to the menu button on close. When closed it is `inert` and `aria-hidden`.
+  The hamburger-to-X morph and the drawer slide are CSS (`.hamburger`, `.drawer` in index.css), and
+  reduced motion turns them off.
+- **Board first**: `ChessWorkspace` uses `px-1 py-2` on phones (`useMediaQuery(PHONE_QUERY)`, below
+  640px) and a 4px gap. When there is no engine, the inactive evaluation bar placeholder is dropped,
+  so a 375px screen gives the board about 341px (or about 345px without an engine). `main` is
+  `overflow-x-hidden`. Measured at 375px: no horizontal overflow on any route.
+- **Move history scroll**: `VariationMoveList` no longer calls `scrollIntoView`, which also scrolled
+  `main` and made the page jump to the history. `scrollIntoContainer` (`src/utils/scroll.ts`) scrolls
+  only the list. `MoveHistory` already did this. Verified at 375px in Game Review: 32 next-move steps
+  left `main.scrollTop` at 0, the list scrolled, and the current move stayed visible.
+- **Touch navigation**: `BoardNavBar` puts 44px buttons (first, previous, next, last, flip) directly
+  below the board through the new `ChessWorkspace` prop `mobileControls`, which is visible only below lg.
+  Game Review uses `ReviewNavBar` (adds the previous and next critical move buttons, with their notice)
+  in the moves view. Free analysis uses `BoardNavBar`. Below lg, the duplicate panel rows are hidden
+  (`WorkspaceControls navBelowLg={false}`, and the `max-lg:hidden` nav buttons in ReviewMoves). The
+  show-best-moves toggle, undo, redo and the other commands stay in the panel.
+- Tests: `src/tests/mobile-nav.test.tsx` (drawer open/close, focus, Escape, close on navigation;
+  BoardNavBar actions and disabled states; scrollIntoContainer).

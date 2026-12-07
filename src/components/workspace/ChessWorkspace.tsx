@@ -10,6 +10,7 @@ import { evalBarStateOf } from '@/components/analysis/evalBarState'
 import { ChessBoard } from '@/components/board/ChessBoard'
 import { useActivePieceTheme } from '@/hooks/useActiveThemes'
 import { useBoardSize } from '@/hooks/useBoardSize'
+import { PHONE_QUERY, useMediaQuery } from '@/hooks/useMediaQuery'
 import { useMoveSounds } from '@/hooks/useMoveSounds'
 import { useI18n } from '@/i18n'
 import { chessStore } from '@/stores/chess.store'
@@ -39,6 +40,11 @@ interface ChessWorkspaceProps {
   evalBarState?: EvalBarState | null
   /** Replaces the default right-panel width classes. */
   panelClassName?: string
+  /**
+   * Touch controls shown directly below the board on narrow screens (below lg) only, e.g. move
+   * navigation. The panel should hide its own copy of them below lg so nothing is duplicated.
+   */
+  mobileControls?: ReactNode
 }
 
 /**
@@ -58,13 +64,21 @@ export function ChessWorkspace({
   renderPlayerBar,
   evalBarState,
   panelClassName = 'lg:w-80 xl:w-96',
+  mobileControls,
 }: ChessWorkspaceProps) {
   const pieceTheme = useActivePieceTheme()
   useMoveSounds(store)
   const { m } = useI18n()
   const stageRef = useRef<HTMLDivElement>(null)
+  // Phones: the board gets nearly the full width. Tighter gaps, and the inactive evaluation bar
+  // placeholder (no engine, no stored evaluations) is dropped instead of taking 26px.
+  const phone = useMediaQuery(PHONE_QUERY)
+  const gap = phone ? 4 : GAP
+  const hasEval = engine !== undefined || (evalBarState !== undefined && evalBarState !== null)
+  const showEvalBar = hasEval || !phone
+  const evalSpace = showEvalBar ? EVAL_BAR_WIDTH + gap : 0
   const boardSize = useBoardSize(stageRef, {
-    reservedWidth: EVAL_BAR_WIDTH + GAP,
+    reservedWidth: evalSpace,
     reservedHeight: 2 * (PLAYER_BAR_HEIGHT + GAP),
   })
   const { orientation, turn, isGameOver, captured, materialBalance } = useStore(
@@ -95,7 +109,7 @@ export function ChessWorkspace({
 
   return (
     <div
-      className="flex min-h-full flex-col gap-4 p-3 sm:p-4 lg:h-full lg:min-h-0 lg:flex-row lg:justify-center lg:gap-5 lg:p-5 lg:[container-type:size]"
+      className="flex min-h-full flex-col gap-3 px-1 py-2 sm:gap-4 sm:p-4 lg:h-full lg:min-h-0 lg:flex-row lg:justify-center lg:gap-5 lg:p-5 lg:[container-type:size]"
       style={{ '--stage-max': STAGE_MAX } as CSSProperties}
     >
       {/* Wide screens: the stage is never wider than the height-limited board, so the panel sits
@@ -107,10 +121,10 @@ export function ChessWorkspace({
         className="flex min-w-0 justify-center lg:min-h-0 lg:max-w-[var(--stage-max)] lg:flex-1 lg:items-center"
       >
         {/* The board stage stays left-to-right in every language (files a→h, eval bar on the left). */}
-        <div className="flex flex-col" dir="ltr" style={{ gap: GAP, width: boardSize + EVAL_BAR_WIDTH + GAP }}>
-          <div style={{ paddingLeft: EVAL_BAR_WIDTH + GAP }}>{playerBar(topColor)}</div>
-          <div className="flex" style={{ gap: GAP }}>
-            {evalBarState !== undefined && evalBarState !== null ? (
+        <div className="flex flex-col" dir="ltr" style={{ gap, width: boardSize + evalSpace }}>
+          <div style={{ paddingLeft: evalSpace }}>{playerBar(topColor)}</div>
+          <div className="flex" style={{ gap }}>
+            {!showEvalBar ? null : evalBarState !== undefined && evalBarState !== null ? (
               <EvalBar height={boardSize} orientation={orientation} state={evalBarState} />
             ) : engine === undefined ? (
               <EvalBarPlaceholder height={boardSize} />
@@ -122,7 +136,12 @@ export function ChessWorkspace({
               {boardOverlay}
             </div>
           </div>
-          <div style={{ paddingLeft: EVAL_BAR_WIDTH + GAP }}>{playerBar(orientation)}</div>
+          <div style={{ paddingLeft: evalSpace }}>{playerBar(orientation)}</div>
+          {mobileControls !== undefined && (
+            <div className="lg:hidden" style={{ paddingLeft: evalSpace }}>
+              {mobileControls}
+            </div>
+          )}
         </div>
       </section>
 
