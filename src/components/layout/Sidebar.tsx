@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react'
 import { Languages, Moon, PanelLeftClose, PanelLeftOpen, PanelRightClose, PanelRightOpen, Sun, Volume2, VolumeX } from 'lucide-react'
 import { NavLink } from 'react-router-dom'
 import { NAV_ITEMS } from '@/app/navigation'
@@ -42,9 +43,10 @@ export function Sidebar() {
         end={item.path === '/'}
         aria-label={text}
         title={text}
+        style={{ '--tint': item.tint } as CSSProperties}
         className={({ isActive }) =>
           `relative flex h-10 items-center gap-3 rounded-md px-3 text-[15px] font-medium transition-colors ${
-            isActive ? 'bg-elevated text-fg before:absolute before:inset-y-2 before:start-0 before:w-[3px] before:rounded-full before:bg-accent' : 'text-fg-muted hover:bg-elevated/60 hover:text-fg'
+            isActive ? 'bg-[color-mix(in_srgb,var(--tint)_13%,transparent)] text-fg before:absolute before:inset-y-2 before:start-0 before:w-[3px] before:rounded-full before:bg-[var(--tint)]' : 'text-fg-muted hover:bg-elevated/60 hover:text-fg'
           }`
         }
       >

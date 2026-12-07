@@ -33,6 +33,14 @@ export function HomePage() {
         <Logo size={56} className="" />
         <h1 className="mt-5 text-3xl font-bold sm:text-4xl">{m.home.title}</h1>
         <p className="mt-3 max-w-xl text-base leading-relaxed text-fg-muted">{m.home.subtitle}</p>
+        <div className="mt-6 flex flex-wrap gap-3">
+          <Link to="/practice" className="inline-flex h-11 items-center gap-2 rounded-md bg-accent px-5 text-sm font-bold text-on-accent transition-colors hover:bg-accent-hover">
+            <img src="/icons/nav/practice.svg" alt="" className="size-5" /> {m.home.ctaPractice}
+          </Link>
+          <Link to="/play" className="inline-flex h-11 items-center gap-2 rounded-md border border-line bg-elevated px-5 text-sm font-bold transition-colors hover:border-accent/50">
+            <img src="/icons/nav/play.svg" alt="" className="size-5" /> {m.home.ctaPlay}
+          </Link>
+        </div>
       </header>
 
       <section aria-labelledby="start-heading">
@@ -40,7 +48,7 @@ export function HomePage() {
           {m.home.startHeading}
         </h2>
         <ul className="mt-4 grid gap-4 sm:grid-cols-2 sm:[&>li:last-child:nth-child(odd)]:col-span-2">
-          {items.map(({ path, image }) => {
+          {items.map(({ path, image, tint }) => {
             const nav = m.nav[path]
             return (
               <li key={path}>
@@ -48,7 +56,7 @@ export function HomePage() {
                   to={path}
                   className="group flex h-full items-start gap-4 rounded-lg border border-line bg-panel p-5 shadow-sm transition duration-200 hover:border-accent/40 hover:bg-elevated hover:shadow-sm"
                 >
-                  <span className="grid size-12 shrink-0 place-items-center rounded-md bg-elevated">
+                  <span style={{ background: `color-mix(in srgb, ${tint} 14%, transparent)` }} className="grid size-12 shrink-0 place-items-center rounded-md">
                     <img src={image} alt="" draggable={false} className="size-8" />
                   </span>
                   <span className="min-w-0 flex-1">

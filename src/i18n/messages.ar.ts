@@ -71,6 +71,8 @@ export const ar: Messages = {
     title: 'مدرّب افتتاحات الشطرنج',
     subtitle: 'تعلّم افتتاحات الشطرنج وتدرّب عليها وأتقنها، ثم راجع مبارياتك بمحرك Stockfish.',
     startHeading: 'من أين تبدأ',
+    ctaPractice: 'ابدأ التدريب',
+    ctaPlay: 'العب مباراة',
     capabilityHeading: 'فحص إمكانات المتصفح',
     checkIsolated: 'عزل المصدر (COOP/COEP)',
     checkSab: 'SharedArrayBuffer متاح',

@@ -287,7 +287,7 @@ function Toggle({ label, hint, checked, onChange }: { label: string; hint?: stri
         type="checkbox"
         checked={checked}
         onChange={(event) => onChange(event.target.checked)}
-        className="mt-0.5 size-4 shrink-0 accent-[#81b64c]"
+        className="mt-0.5 size-4 shrink-0 accent-accent"
       />
       <span>
         <span className="font-semibold">{label}</span>

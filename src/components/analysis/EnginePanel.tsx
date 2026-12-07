@@ -148,7 +148,7 @@ export function EnginePanel({ engine }: EnginePanelProps) {
             type="checkbox"
             checked={showBestMoves}
             onChange={(event) => actions.setShowBestMoves(event.target.checked)}
-            className="accent-[#81b64c]"
+            className="accent-accent"
           />
           {m.engine.showBestMoves}
         </label>

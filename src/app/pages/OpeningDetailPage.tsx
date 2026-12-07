@@ -58,7 +58,7 @@ function OpeningDetail({ repertoire }: { repertoire: RepertoireService }) {
         </div>
         <Link
           to={explorerPath(opening.id)}
-          className="inline-flex items-center justify-center gap-2 rounded-md bg-accent px-5 py-3 text-sm font-bold text-on-accent shadow-[0_4px_0_0_#5d8a35] transition-all hover:bg-accent-hover active:translate-y-0.5 active:shadow-none"
+          className="inline-flex items-center justify-center gap-2 rounded-md bg-accent px-5 py-3 text-sm font-bold text-on-accent transition-colors hover:bg-accent-hover"
         >
           <Play className="size-4 fill-current rtl:-scale-x-100" aria-hidden="true" /> {m.detail.explore}
         </Link>

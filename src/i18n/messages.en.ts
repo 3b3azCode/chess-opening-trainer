@@ -47,6 +47,8 @@ export const en = {
     title: 'Chess Opening Trainer',
     subtitle: 'Learn, practice and master chess openings, then review your own games with Stockfish.',
     startHeading: 'Where to start',
+    ctaPractice: 'Start practicing',
+    ctaPlay: 'Play a game',
     capabilityHeading: 'Browser capability check',
     checkIsolated: 'Cross-origin isolated (COOP/COEP)',
     checkSab: 'SharedArrayBuffer available',
