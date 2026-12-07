@@ -69,3 +69,14 @@ e2e/              Playwright tests
 7. Progress tracking and spaced repetition
 8. Settings and persistence
 9. Testing, performance, visual refinement
+
+## Future roadmap (not scheduled, not implemented)
+
+- **Play vs Human (multiplayer).** Play a game against another person, then open it in Game Review
+  like a computer game. Open questions to settle before any work starts, because the project rules
+  forbid a backend, auth, paid APIs and an external database:
+  - Transport: same-device "pass and play" needs nothing new; remote play would need peer-to-peer
+    (e.g. WebRTC with a manual offer/answer exchange) or a decision to relax the no-backend rule.
+  - Fair play: the Coach and live analysis must stay off during a human game.
+  - Clocks, draw offers, takeback requests, reconnection and game saving.
+  Nothing in the code depends on this yet; the Play vs Computer store is single-player by design.

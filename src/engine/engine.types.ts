@@ -115,6 +115,12 @@ export interface SearchRequest {
    * search settings as the baseline search.
    */
   readonly searchMoves?: readonly string[]
+  /**
+   * Optional strength limit for THIS search only (Stockfish `UCI_LimitStrength` + `UCI_Elo`,
+   * calibrated by the Stockfish team). Only the Play vs Computer opponent sets it; every search
+   * without it runs at full strength (the service switches the limit off again).
+   */
+  readonly limitElo?: number
 }
 
 /** One candidate line (one MultiPV entry) of a completed depth. */

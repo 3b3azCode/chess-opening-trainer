@@ -166,6 +166,7 @@ export function createPlayStore(deps: PlayDeps): StoreApi<PlayStore> {
         position: { startFen: snapshot.startFen, moves, fen: snapshot.fen, legalMoveCount: countLegalMoves(snapshot.fen) },
         limits: level.depth !== undefined ? { depth: level.depth } : { movetime: level.movetimeMs ?? 1000 },
         multiPv: level.multiPv,
+        ...(level.limitElo !== undefined ? { limitElo: level.limitElo } : {}),
       })
     }
 

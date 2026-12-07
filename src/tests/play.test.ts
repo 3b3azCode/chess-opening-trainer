@@ -38,21 +38,34 @@ describe('pickMove', () => {
     expect(scoreToCp({ kind: 'mate', value: -2 })).toBeLessThan(scoreToCp({ kind: 'cp', value: -5000 }))
   })
 
-  it('defines levels with increasing search effort', () => {
+  it('plays the engine bestmove (not PV line 1) on Elo-limited levels', () => {
+    const r = { ...result([line('e2e4', 30), line('a2a3', -20, 2)]), bestMove: 'a2a3' }
+    expect(pickMove(r, levelById('club'), () => 0)).toBe('a2a3')
+    expect(pickMove(r, levelById('strong'), () => 0)).toBe('a2a3')
+    expect(pickMove(r, levelById('maximum'), () => 0)).toBe('e2e4')
+  })
+
+  it('defines the hybrid levels: approximate targets, calibrated UCI_Elo, then full strength', () => {
     expect(PLAY_LEVELS.map((l) => l.id)).toEqual(['beginner', 'casual', 'club', 'strong', 'maximum'])
-    const depths = PLAY_LEVELS.map((l) => l.depth ?? 99)
-    expect([...depths].sort((a, b) => a - b)).toEqual(depths)
+    expect(PLAY_LEVELS.map((l) => l.rating.kind)).toEqual(['approximate', 'approximate', 'calibrated', 'calibrated', 'full'])
+    for (const level of PLAY_LEVELS) {
+      // A calibrated label must come from the engine's own Elo setting, never from a guess.
+      if (level.rating.kind === 'calibrated') expect(level.limitElo).toBe(level.rating.elo)
+      else expect(level.limitElo).toBeUndefined()
+    }
+    expect(levelById('beginner').depth).toBeLessThan(levelById('casual').depth ?? 0)
+    expect(levelById('club').limitElo).toBeLessThan(levelById('strong').limitElo ?? 0)
   })
 })
 
 function fakeEngine() {
   const listeners = new Set<(event: EngineEvent) => void>()
-  const requests: { limits: unknown; multiPv: number; moves: readonly string[] }[] = []
+  const requests: { limits: unknown; multiPv: number; moves: readonly string[]; limitElo?: number }[] = []
   const client = {
     name: 'play',
     priority: 4,
-    analyze: (request: { limits: unknown; multiPv: number; position: { moves: readonly string[] } }) => {
-      requests.push({ limits: request.limits, multiPv: request.multiPv, moves: request.position.moves })
+    analyze: (request: { limits: unknown; multiPv: number; position: { moves: readonly string[] }; limitElo?: number }) => {
+      requests.push({ limits: request.limits, multiPv: request.multiPv, moves: request.position.moves, limitElo: request.limitElo })
       return requests.length
     },
     cancel: () => undefined,
@@ -88,7 +101,7 @@ describe('play store', () => {
     expect(fake.requests).toHaveLength(0)
     expect(store.getState().chess?.getState().tryMove('e2', 'e4')).toBe('moved')
     expect(store.getState().thinking).toBe(true)
-    expect(fake.requests[0]).toMatchObject({ multiPv: 3, limits: { depth: 8 }, moves: ['e2e4'] })
+    expect(fake.requests[0]).toMatchObject({ multiPv: 1, limits: { movetime: 1500 }, limitElo: 1400, moves: ['e2e4'] })
     fake.respond('e7e5')
     await wait()
     expect(store.getState().thinking).toBe(false)

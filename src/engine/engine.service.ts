@@ -147,6 +147,8 @@ export class EngineService {
   private desiredHashMb: number
   private optionsDirty = false
   private lastStartFen: string | null = null
+  /** Elo limit currently set on the worker; null = full strength (the default after load). */
+  private appliedElo: number | null = null
 
   private searchSeq = 0
   private current: ActiveSearch | null = null
@@ -329,6 +331,7 @@ export class EngineService {
       const option = identity.options.get(name)
       if (option !== undefined) this.send(`setoption name ${name} value ${value(option)}`)
     }
+    this.appliedElo = null
     await this.barrier()
 
     this.setState({ status: 'ready', identity, applied })
@@ -365,6 +368,29 @@ export class EngineService {
     if (multiPvOption !== undefined) this.send(`setoption name MultiPV value ${pv}`)
     this.optionsDirty = false
     return { threads, hashMb, multiPv: pv }
+  }
+
+  /**
+   * Switches Stockfish's own strength limit on (clamped to the advertised UCI_Elo range) or back
+   * off. Returns true when a command was sent. Engines without the options always play at full
+   * strength.
+   */
+  private applyStrength(elo: number | null): boolean {
+    const limit = this.idOptions.get('UCI_LimitStrength')
+    const eloOption = this.idOptions.get('UCI_Elo')
+    const target =
+      elo === null || limit === undefined || eloOption === undefined
+        ? null
+        : Math.round(Math.min(eloOption.max ?? elo, Math.max(eloOption.min ?? elo, elo)))
+    if (target === this.appliedElo) return false
+    if (target === null) {
+      if (limit !== undefined) this.send('setoption name UCI_LimitStrength value false')
+    } else {
+      this.send('setoption name UCI_LimitStrength value true')
+      this.send(`setoption name UCI_Elo value ${target}`)
+    }
+    this.appliedElo = target
+    return true
   }
 
   private barrier(): Promise<void> {
@@ -431,6 +457,7 @@ export class EngineService {
         this.setState({ applied: this.applyOptions(build, multiPv) })
         needsBarrier = true
       }
+      if (this.applyStrength(request.limitElo ?? null)) needsBarrier = true
       if (needsBarrier) await this.barrier()
     } catch (error) {
       // A crash or worker replacement already handled this search: nothing more to do.

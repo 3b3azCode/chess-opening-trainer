@@ -272,6 +272,40 @@ describe('EngineService: searching', () => {
   })
 })
 
+describe('EngineService: opponent strength limit', () => {
+  it('limits only searches that ask for it, clamped to the engine range, and restores full strength', async () => {
+    const { mock, service } = setup()
+    await service.init()
+    mock.last.sent.length = 0
+    service.analyze(request(['e2e4'], AFTER_E4, { limitElo: 1400, multiPv: 1, limits: { movetime: 1500 } }))
+    await flush()
+    expect(mock.last.sent).toContain('setoption name UCI_LimitStrength value true')
+    expect(mock.last.sent).toContain('setoption name UCI_Elo value 1400')
+    mock.last.emit('bestmove e7e5')
+    await flush()
+
+    mock.last.sent.length = 0
+    service.analyze(request(['e2e4'], AFTER_E4, { limitElo: 1400, multiPv: 1, limits: { movetime: 1500 } }))
+    await flush()
+    expect(mock.last.sent.some((c) => c.startsWith('setoption name UCI'))).toBe(false)
+    mock.last.emit('bestmove e7e5')
+    await flush()
+
+    mock.last.sent.length = 0
+    service.analyze(request(['e2e4'], AFTER_E4, { limitElo: 400, multiPv: 1 }))
+    await flush()
+    expect(mock.last.sent).toContain('setoption name UCI_Elo value 1320')
+    mock.last.emit('bestmove e7e5')
+    await flush()
+
+    mock.last.sent.length = 0
+    service.analyze(request(['e2e4'], AFTER_E4))
+    await flush()
+    expect(mock.last.sent).toContain('setoption name UCI_LimitStrength value false')
+    expect(mock.last.sent.indexOf('setoption name UCI_LimitStrength value false')).toBeLessThan(mock.last.sent.indexOf('go depth 16'))
+  })
+})
+
 describe('EngineService: cancellation and stale results', () => {
   it('stops the old search and waits for its bestmove before starting the new one', async () => {
     const { mock, service, results } = setup()

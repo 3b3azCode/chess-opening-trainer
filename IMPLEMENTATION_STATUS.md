@@ -796,15 +796,25 @@ No dependency was added or changed during Phases 2, 4 and 5. Phase 3 added one r
 
 - Files: `src/play/play.levels.ts` (levels + pure `pickMove`), `src/play/play.store.ts` (game flow, singleton `playStore`),
   `src/components/play/{PlaySetup,PlayPanel}.tsx`, `src/features/play/PlayPage.tsx`, `src/i18n/play.{en,ar}.ts`, `src/tests/play.test.ts`.
-- The opponent is the real full-strength Stockfish (no UCI_LimitStrength / Skill Level). A level only sets the search depth (or a 2.5 s
-  movetime for "Maximum") and how willing the engine is to play a lower-ranked MultiPV candidate (softmax temperature). Levels are NOT
-  Elo ratings and the UI says so.
+- Hybrid levels (user decision 2026-12-07):
+  - Beginner (depth 1, softmax over 5 candidates) and Casual (depth 4, over 4): APPROXIMATE difficulty targets ≈ 400–600 and
+    ≈ 800–1000, not measured; the UI marks them with ≈ and a tooltip.
+  - Club player and Strong: Stockfish's own `UCI_LimitStrength` + `UCI_Elo` 1400 / 2000 (calibrated by the Stockfish team),
+    movetime 1.5 s; the move played is the engine's `bestmove`, not PV line 1 (with the limit on, Stockfish picks a weaker move itself).
+  - Maximum: unrestricted, 2.5 s.
+  - The limit is per search (`SearchRequest.limitElo`): EngineService sets it before the opponent's `go` and switches it off again
+    before any search without it, so the coach, review and analysis always run at full strength. Verified with the real engine in the
+    browser (opponent `UCI_Elo 1400` + `go movetime 1500`, then `UCI_LimitStrength false` before the coach's `go depth 16`).
+- Setup UI: each level has its own colour and glyph (sprout / lightning / shield / flame / flexed biceps, Lucide) and a rating pill;
+  the Coach toggle is a pink brain that springs, pulses and glows when switched on. Colours come from `--lvl` / `--coach` in index.css
+  with light-theme variants; animations are covered by the global prefers-reduced-motion rule.
 - The opponent search uses a scheduler client with priority `classify + 1`, so it preempts live analysis and classification.
 - Linear game (no variations). The board is interactive only on the user's turn; stale engine results are dropped via a game id.
 - Take back (user move + reply), resign (with confirmation), play again, new game. Game over by checkmate, stalemate or draw rules.
 - Coach (optional, off by default): evaluation bar, badges on the user's moves, Show Best Moves. Off = plain game, no live analysis.
 - "Review this game" exports a PGN with real headers (White/Black = "You" / "Stockfish (level)", no invented ratings) and opens it in Game Review.
 - Not covered: Playwright e2e, clocks/time controls, saving finished games, resuming after a page reload.
+- Roadmap only (not implemented): Play vs Human, see PROJECT_PLAN.md "Future roadmap".
 
 ## Animated chess background (post-Phase 6 UI addition, 2026-12-07)
 
