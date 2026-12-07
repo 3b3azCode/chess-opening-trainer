@@ -22,6 +22,10 @@ export interface Body {
   spin: Vec3
   radius: number
   scale: number
+  /** Spin the body eases towards; changed now and then so poses never freeze. */
+  spinTarget?: Vec3
+  /** Seconds until the next gentle change of spin. */
+  turnIn?: number
 }
 
 /** Visible volume: x/y half extents at the far plane z = zMin, near plane z = zMax. */
@@ -30,6 +34,8 @@ export interface Volume {
   halfHeight: number
   zMin: number
   zMax: number
+  /** Distance from the camera to the nearest plane (default 4). */
+  near?: number
 }
 
 export interface World {
@@ -64,7 +70,7 @@ export function createWorld(volume: Volume, count: number, materials: number, ra
   for (let i = 0; i < count; i++) {
     const scale = 0.85 + random() * 0.5
     const heading = random() * Math.PI * 2
-    const speed = 0.12 + random() * 0.22
+    const speed = 0.07 + random() * 0.11
     bodies.push({
       type: PIECE_TYPES[i % PIECE_TYPES.length] as PieceType,
       material: i % materials,
@@ -75,7 +81,9 @@ export function createWorld(volume: Volume, count: number, materials: number, ra
       ],
       velocity: [Math.cos(heading) * speed, Math.sin(heading) * speed, (random() - 0.5) * 0.08],
       rotation: randomQuaternion(random),
-      spin: [(random() - 0.5) * 0.35, (random() - 0.5) * 0.35, (random() - 0.5) * 0.25],
+      spin: [(random() - 0.5) * 0.12, (random() - 0.5) * 0.12, (random() - 0.5) * 0.08],
+      spinTarget: [(random() - 0.5) * 0.12, (random() - 0.5) * 0.12, (random() - 0.5) * 0.08],
+      turnIn: 4 + random() * 12,
       radius: 0.62 * scale,
       scale,
     })
@@ -104,7 +112,7 @@ export function integrateRotation(q: [number, number, number, number], w: Vec3, 
  * Advances the world by dt seconds (clamped). Returns the collisions of this step so the
  * renderer can emit sparks where pieces touched.
  */
-export function stepWorld(world: World, dtSeconds: number): Collision[] {
+export function stepWorld(world: World, dtSeconds: number, random: Random = Math.random): Collision[] {
   const dt = Math.min(Math.max(dtSeconds, 0), 0.05)
   const { volume, bodies } = world
   const collisions: Collision[] = []
@@ -124,7 +132,8 @@ export function stepWorld(world: World, dtSeconds: number): Collision[] {
       body.velocity[2] = -Math.abs(body.velocity[2])
     }
     // The visible half-width grows with distance from the camera (perspective).
-    const depth = (volume.zMax + 4 - body.position[2]) / (volume.zMax + 4 - volume.zMin)
+    const near = volume.near ?? 4
+    const depth = (volume.zMax + near - body.position[2]) / (volume.zMax + near - volume.zMin)
     const hw = volume.halfWidth * depth + body.radius * 2
     const hh = volume.halfHeight * depth + body.radius * 2
     if (body.position[0] < -hw) body.position[0] = hw
@@ -174,13 +183,26 @@ export function stepWorld(world: World, dtSeconds: number): Collision[] {
   }
 
   for (const body of bodies) {
-    // Gentle damping so knocked pieces settle back to a slow drift.
-    const spinDamp = 1 - 0.08 * dt
-    body.spin[0] *= spinDamp
-    body.spin[1] *= spinDamp
-    body.spin[2] *= spinDamp
+    // Every few seconds a piece picks a new, gentle tumble and eases into it, so its pose keeps
+    // changing without any sudden jerk. Knocks from collisions fade back towards that tumble.
+    if (body.turnIn !== undefined && body.spinTarget !== undefined) {
+      body.turnIn -= dt
+      if (body.turnIn <= 0) {
+        const strong = random() < 0.25
+        const amount = strong ? 0.5 : 0.16
+        body.spinTarget = [(random() - 0.5) * amount, (random() - 0.5) * amount, (random() - 0.5) * amount * 0.7]
+        body.turnIn = 6 + random() * 14
+      }
+      const ease = Math.min(1, 0.35 * dt)
+      for (let k = 0; k < 3; k++) body.spin[k] = (body.spin[k] as number) + ((body.spinTarget[k] as number) - (body.spin[k] as number)) * ease
+    } else {
+      const spinDamp = 1 - 0.08 * dt
+      body.spin[0] *= spinDamp
+      body.spin[1] *= spinDamp
+      body.spin[2] *= spinDamp
+    }
     const speed = Math.hypot(body.velocity[0], body.velocity[1], body.velocity[2])
-    if (speed > 0.45) {
+    if (speed > 0.3) {
       const damp = 1 - 0.4 * dt
       body.velocity[0] *= damp
       body.velocity[1] *= damp

@@ -28,11 +28,12 @@ export interface BackdropHandle {
 
 const MODEL_URL = '/backdrop/chess-pieces.glb'
 const FOV = 38
-const VOLUME: Volume = { halfWidth: 9, halfHeight: 5.5, zMin: -17, zMax: -5.5 }
-// Physics assumes the camera sits 4 units in front of the nearest plane.
-const CAMERA_Z = VOLUME.zMax + 4
-const KING_HEIGHT = 1.7
-const DUST = 220
+// Pieces live 13 to 30 units from the camera: far enough to read as background, not foreground.
+const VOLUME: Volume = { halfWidth: 18, halfHeight: 10, zMin: -30, zMax: -13, near: 13 }
+const CAMERA_Z = VOLUME.zMax + (VOLUME.near ?? 4)
+const KING_HEIGHT = 1.45
+const DUST = 160
+const STARS = 420
 const SPARKS = 120
 
 interface ThemeLook {
@@ -46,6 +47,8 @@ interface ThemeLook {
   fill: [number, number]
   dust: number
   dustOpacity: number
+  star: number
+  starOpacity: number
   spark: number
   blending: THREE.Blending
   materials: () => THREE.Material[]
@@ -56,13 +59,15 @@ const LOOKS: Record<BackdropTheme, ThemeLook> = {
     exposure: 1.05,
     environment: 0.55,
     fog: 0x0f1115,
-    fogDensity: 0.04,
+    fogDensity: 0.03,
     hemi: [0x2a3550, 0x050608, 0.5],
     key: [0xfff1dc, 2.6],
     rim: [0x4cd08a, 4.5],
     fill: [0x6d6ff5, 1.8],
     dust: 0x9fe6c0,
-    dustOpacity: 0.55,
+    dustOpacity: 0.45,
+    star: 0xe6f2ff,
+    starOpacity: 0.8,
     spark: 0x7cf0b0,
     blending: THREE.AdditiveBlending,
     materials: () => [
@@ -80,13 +85,15 @@ const LOOKS: Record<BackdropTheme, ThemeLook> = {
     exposure: 1.1,
     environment: 1,
     fog: 0xf3f5f8,
-    fogDensity: 0.034,
+    fogDensity: 0.03,
     hemi: [0xffffff, 0xc9d2de, 1.1],
     key: [0xffffff, 2.2],
     rim: [0x1a9a5f, 2.2],
     fill: [0x9db4ff, 0.9],
     dust: 0x1a9a5f,
-    dustOpacity: 0.35,
+    dustOpacity: 0.3,
+    star: 0x4a5568,
+    starOpacity: 0.45,
     spark: 0x1a9a5f,
     blending: THREE.NormalBlending,
     materials: () => [
@@ -118,6 +125,31 @@ function dotTexture(): THREE.Texture {
   }
   const texture = new THREE.CanvasTexture(canvas)
   texture.colorSpace = THREE.SRGBColorSpace
+  return texture
+}
+
+/**
+ * Stars are only 2-3 px wide: a mipmapped soft dot averages out to a near-invisible smear at
+ * that size, so they get a solid-core disc sampled without mipmaps.
+ */
+function starTexture(): THREE.Texture {
+  const size = 16
+  const canvas = document.createElement('canvas')
+  canvas.width = size
+  canvas.height = size
+  const ctx = canvas.getContext('2d')
+  if (ctx !== null) {
+    const g = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2)
+    g.addColorStop(0, 'rgba(255,255,255,1)')
+    g.addColorStop(0.55, 'rgba(255,255,255,0.85)')
+    g.addColorStop(1, 'rgba(255,255,255,0)')
+    ctx.fillStyle = g
+    ctx.fillRect(0, 0, size, size)
+  }
+  const texture = new THREE.CanvasTexture(canvas)
+  texture.colorSpace = THREE.SRGBColorSpace
+  texture.generateMipmaps = false
+  texture.minFilter = THREE.LinearFilter
   return texture
 }
 
@@ -185,15 +217,16 @@ function mergeTwo(a: THREE.BufferGeometry, b: THREE.BufferGeometry): THREE.Buffe
 }
 
 export async function createBackdropScene(canvas: HTMLCanvasElement, options: BackdropOptions): Promise<BackdropHandle> {
-  const dpr = Math.min(window.devicePixelRatio || 1, 1.5)
-  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: dpr < 1.5, powerPreference: 'low-power' })
+  // Rendered at (at most) 1x: the scene is soft background, and this keeps the GPU cost low.
+  const dpr = Math.min(window.devicePixelRatio || 1, 1)
+  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'low-power' })
   renderer.setPixelRatio(dpr)
   renderer.toneMapping = THREE.ACESFilmicToneMapping
   renderer.outputColorSpace = THREE.SRGBColorSpace
   renderer.setClearColor(0x000000, 0)
 
   const scene = new THREE.Scene()
-  const camera = new THREE.PerspectiveCamera(FOV, 1, 0.1, 60)
+  const camera = new THREE.PerspectiveCamera(FOV, 1, 0.5, 80)
   camera.position.set(0, 0, CAMERA_Z)
 
   const pmrem = new THREE.PMREMGenerator(renderer)
@@ -234,9 +267,28 @@ export async function createBackdropScene(canvas: HTMLCanvasElement, options: Ba
   }
   const dustGeometry = new THREE.BufferGeometry()
   dustGeometry.setAttribute('position', new THREE.BufferAttribute(dustPositions, 3))
-  const dustMaterial = new THREE.PointsMaterial({ size: 0.07, map: dot, transparent: true, depthWrite: false, sizeAttenuation: true })
+  const dustMaterial = new THREE.PointsMaterial({ size: 0.13, map: dot, transparent: true, depthWrite: false, sizeAttenuation: true })
   const dust = new THREE.Points(dustGeometry, dustMaterial)
   scene.add(dust)
+
+  // Starfield: two sheets of tiny points far behind the pieces, twinkling in opposite phase.
+  // Sizes are in pixels (no attenuation: at this distance attenuated points shrink below a
+  // pixel). Not fogged, so they stay crisp pin-pricks behind the hazy pieces (that contrast sells depth).
+  const star = starTexture()
+  const starSheets = [2, 3].map((size) => {
+    const positions = new Float32Array(STARS * 3)
+    for (let i = 0; i < STARS; i++) {
+      positions[i * 3] = (Math.random() * 2 - 1) * 34
+      positions[i * 3 + 1] = (Math.random() * 2 - 1) * 19
+      positions[i * 3 + 2] = -36 - Math.random() * 8
+    }
+    const geometry = new THREE.BufferGeometry()
+    geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3))
+    const material = new THREE.PointsMaterial({ size, map: star, transparent: true, depthWrite: false, sizeAttenuation: false, fog: false, toneMapped: false })
+    const points = new THREE.Points(geometry, material)
+    scene.add(points)
+    return { geometry, material, points }
+  })
 
   // Sparks: a fixed pool, reused on every collision.
   const sparkPositions = new Float32Array(SPARKS * 3)
@@ -244,7 +296,7 @@ export async function createBackdropScene(canvas: HTMLCanvasElement, options: Ba
   const sparkLife = new Float32Array(SPARKS)
   const sparkGeometry = new THREE.BufferGeometry()
   sparkGeometry.setAttribute('position', new THREE.BufferAttribute(sparkPositions, 3))
-  const sparkMaterial = new THREE.PointsMaterial({ size: 0.11, map: dot, transparent: true, depthWrite: false, sizeAttenuation: true })
+  const sparkMaterial = new THREE.PointsMaterial({ size: 0.2, map: dot, transparent: true, depthWrite: false, sizeAttenuation: true })
   const sparks = new THREE.Points(sparkGeometry, sparkMaterial)
   sparks.frustumCulled = false
   scene.add(sparks)
@@ -268,6 +320,11 @@ export async function createBackdropScene(canvas: HTMLCanvasElement, options: Ba
     dustMaterial.blending = look.blending
     sparkMaterial.color.set(look.spark)
     sparkMaterial.blending = look.blending
+    for (const sheet of starSheets) {
+      sheet.material.color.set(look.star)
+      sheet.material.blending = look.blending
+      sheet.material.needsUpdate = true
+    }
     dustMaterial.needsUpdate = true
     sparkMaterial.needsUpdate = true
   }
@@ -324,6 +381,7 @@ export async function createBackdropScene(canvas: HTMLCanvasElement, options: Ba
 
   let frame = 0
   let last = 0
+  let elapsed = 0
   let disposed = false
 
   const render = (dt: number): void => {
@@ -335,6 +393,12 @@ export async function createBackdropScene(canvas: HTMLCanvasElement, options: Ba
       if ((dustPositions[y] as number) > VOLUME.halfHeight * 1.4) dustPositions[y] = -VOLUME.halfHeight * 1.4
     }
     dustGeometry.getAttribute('position').needsUpdate = true
+    elapsed += dt
+    starSheets.forEach((sheet, index) => {
+      const phase = elapsed * 0.5 + index * Math.PI
+      sheet.material.opacity = look.starOpacity * (0.65 + 0.35 * Math.sin(phase))
+      sheet.points.rotation.z = elapsed * 0.004 * (index === 0 ? 1 : -1)
+    })
     let alive = 0
     for (let i = 0; i < SPARKS; i++) {
       if ((sparkLife[i] as number) <= 0) {
@@ -351,8 +415,8 @@ export async function createBackdropScene(canvas: HTMLCanvasElement, options: Ba
     }
     sparkMaterial.opacity = alive > 0 ? 0.9 : 0
     sparkGeometry.getAttribute('position').needsUpdate = true
-    camera.position.x += (pointer.x * 0.6 - camera.position.x) * Math.min(1, dt * 2)
-    camera.position.y += (-pointer.y * 0.4 - camera.position.y) * Math.min(1, dt * 2)
+    camera.position.x += (pointer.x * 0.9 - camera.position.x) * Math.min(1, dt * 1.2)
+    camera.position.y += (-pointer.y * 0.6 - camera.position.y) * Math.min(1, dt * 1.2)
     camera.lookAt(0, 0, (VOLUME.zMin + VOLUME.zMax) / 2)
     renderer.render(scene, camera)
   }
@@ -405,10 +469,15 @@ export async function createBackdropScene(canvas: HTMLCanvasElement, options: Ba
       for (const geometry of geometries.values()) geometry.dispose()
       for (const material of materials) material.dispose()
       dustGeometry.dispose()
+      for (const sheet of starSheets) {
+        sheet.geometry.dispose()
+        sheet.material.dispose()
+      }
       sparkGeometry.dispose()
       dustMaterial.dispose()
       sparkMaterial.dispose()
       dot.dispose()
+      star.dispose()
       environment.dispose()
       pmrem.dispose()
       renderer.dispose()

@@ -823,8 +823,15 @@ No dependency was added or changed during Phases 2, 4 and 5. Phase 3 added one r
 - Physics (`src/backdrop/backdrop.physics.ts`, framework-free, tests in
   `src/tests/backdrop.physics.test.ts`): zero-gravity drift, quaternion tumbling, slightly
   inelastic sphere collisions, x/y wrap, depth bounce. 6 to 14 pieces depending on screen area.
+- Depth refinement: the piece volume sits 13 to 30 units from the camera (small, far pieces),
+  denser fog (0.03), a 0.7px CSS blur on the canvas and a `.backdrop-haze` gradient over it keep
+  the pieces as background. Drift is slower (0.07 to 0.18 units/s); every 6 to 20 s each piece
+  eases into a new gentle tumble (25% chance of a stronger one), so poses never freeze.
+- Starfield: two unfogged point sheets behind the pieces (fixed 2 px and 3 px, solid-core texture
+  without mipmaps, because attenuated or mipmapped dots vanish at that size), twinkling in
+  opposite phase; pale blue on dark, slate on light.
 - Performance guards: 60 fps cap, 24 fps while the engine status is `analyzing`, paused while the
-  tab is hidden, DPR capped at 1.5, low-power GPU preference, no transmission pass or shadows.
+  tab is hidden, DPR capped at 1, low-power GPU preference, no transmission pass or shadows.
   `prefers-reduced-motion`: one static frame. Without WebGL only the CSS light pools remain.
 - Toggle: command palette (Ctrl+K) "Toggle animated background", stored under `cot.backdrop`.
 - Not measured: real GPU frame time (the in-app browser pane throttles hidden tabs).

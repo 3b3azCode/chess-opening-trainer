@@ -74,6 +74,7 @@ export function ChessBackdrop() {
       <div className="backdrop-light backdrop-light-a" />
       <div className="backdrop-light backdrop-light-b" />
       {enabled && <canvas ref={canvasRef} className="backdrop-canvas absolute inset-0 size-full" />}
+      <div className="backdrop-haze absolute inset-0" />
       <div className="backdrop-vignette absolute inset-0" />
     </div>
   )
