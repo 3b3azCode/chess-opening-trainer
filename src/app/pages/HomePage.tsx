@@ -40,7 +40,7 @@ export function HomePage() {
           {m.home.startHeading}
         </h2>
         <ul className="mt-4 grid gap-4 sm:grid-cols-2 sm:[&>li:last-child:nth-child(odd)]:col-span-2">
-          {items.map(({ path, icon: Icon }) => {
+          {items.map(({ path, image }) => {
             const nav = m.nav[path]
             return (
               <li key={path}>
@@ -48,8 +48,8 @@ export function HomePage() {
                   to={path}
                   className="group flex h-full items-start gap-4 rounded-lg border border-line bg-panel p-5 shadow-sm transition duration-200 hover:border-accent/40 hover:bg-elevated hover:shadow-sm"
                 >
-                  <span className="grid size-11 shrink-0 place-items-center rounded-md bg-accent/12 text-accent ring-1 ring-inset ring-accent/20">
-                    <Icon className="size-5" aria-hidden="true" />
+                  <span className="grid size-12 shrink-0 place-items-center rounded-md bg-elevated">
+                    <img src={image} alt="" draggable={false} className="size-8" />
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="block text-base font-bold">{nav?.label}</span>

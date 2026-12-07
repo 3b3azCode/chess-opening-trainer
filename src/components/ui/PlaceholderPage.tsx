@@ -14,11 +14,11 @@ interface PlaceholderPageProps {
 export function PlaceholderPage({ path, title, description, phase }: PlaceholderPageProps) {
   const { m } = useI18n()
   const text = m.nav[path]
-  const Icon = NAV_ITEMS.find((item) => item.path === path)?.icon ?? Hammer
+  const image = NAV_ITEMS.find((item) => item.path === path)?.image
   return (
     <div className="mx-auto flex min-h-full max-w-xl flex-col items-center justify-center gap-5 p-8 text-center">
       <span className="grid size-20 place-items-center rounded-2xl border border-line bg-panel text-accent">
-        <Icon className="size-9" aria-hidden="true" />
+        {image ? <img src={image} alt="" className="size-11" /> : <Hammer className="size-9" aria-hidden="true" />}
       </span>
       <div>
         <h1 className="text-3xl font-extrabold">{text?.label ?? title}</h1>

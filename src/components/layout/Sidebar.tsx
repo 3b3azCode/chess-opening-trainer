@@ -35,7 +35,6 @@ export function Sidebar() {
 
   const link = (item: NavItem) => {
     const text = m.nav[item.path]?.label ?? item.label
-    const Icon = item.icon
     return (
       <NavLink
         key={item.path}
@@ -51,7 +50,7 @@ export function Sidebar() {
       >
         {({ isActive }) => (
           <>
-            <Icon className={`size-[19px] shrink-0 ${isActive ? 'text-accent' : ''}`} aria-hidden="true" />
+            <img src={item.image} alt="" draggable={false} className={`size-6 shrink-0 transition ${isActive ? '' : 'opacity-90 saturate-[.85]'}`} />
             {wide && <span className="hidden truncate lg:inline">{text}</span>}
           </>
         )}

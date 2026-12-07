@@ -82,3 +82,9 @@ files.
   notes in `src/openings/data/` are original text, so no CC BY-SA material is redistributed.
 - Evaluations shown in the app come from local Stockfish 19 runs (see above), recorded in
   `src/openings/data/italian-game/engine-checks.json` with engine, network and depth.
+
+## Navigation icons (public/icons/nav)
+
+Full-colour icons from Microsoft Fluent UI Emoji (https://github.com/microsoft/fluentui-emoji),
+"Color" variants of House, Books, Open book, Bullseye, Robot, Magnifying glass tilted left,
+Chart increasing and Gear. License: MIT, Copyright (c) Microsoft Corporation.
