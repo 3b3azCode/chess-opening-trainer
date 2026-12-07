@@ -88,3 +88,15 @@ files.
 Full-colour icons from Microsoft Fluent UI Emoji (https://github.com/microsoft/fluentui-emoji),
 "Color" variants of House, Books, Open book, Bullseye, Robot, Magnifying glass tilted left,
 Chart increasing and Gear. License: MIT, Copyright (c) Microsoft Corporation.
+
+## 3D chess pieces for the animated background (public/backdrop/chess-pieces.glb)
+
+"A Beautiful Game" by the MaterialX Project / ASWF (original model, 2020) with the glTF conversion by
+Ed Mackey (2022), from https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/ABeautifulGame.
+License: CC BY 4.0. Modified: geometry only (one mesh per piece type), simplified and quantized;
+board, materials and textures removed. Details in public/backdrop/LICENSE.txt.
+
+## three.js
+
+three (npm, 0.187.0), Copyright 2010-2025 three.js authors. License: MIT. Used for the animated background only,
+loaded on demand.

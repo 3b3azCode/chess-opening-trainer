@@ -1,223 +1,191 @@
 /**
- * Framework-free simulation for the animated background: chess pieces drifting in zero gravity
- * plus dust and spark particles. Rendering lives in the React component; this file only moves
- * things, so it can be unit-tested without a canvas.
+ * Framework-free zero-gravity simulation for the 3D background: chess pieces drift through a
+ * box-shaped volume in front of the camera, tumble slowly on all three axes and bounce off each
+ * other. Rendering (three.js) lives in backdrop.scene.ts; this file only moves numbers around,
+ * so it is unit-tested without WebGL.
  */
 
 export const PIECE_TYPES = ['K', 'Q', 'R', 'B', 'N', 'P'] as const
 export type PieceType = (typeof PIECE_TYPES)[number]
 
-/** Three depth layers: far pieces are small, slow, faint and blurred; near ones the opposite. */
-export const LAYERS = [
-  { scale: 0.45, speed: 0.45, alpha: 0.55 },
-  { scale: 0.72, speed: 0.7, alpha: 0.8 },
-  { scale: 1, speed: 1, alpha: 1 },
-] as const
-export type LayerIndex = 0 | 1 | 2
+export type Vec3 = [number, number, number]
 
-export interface FloatingPiece {
+export interface Body {
   type: PieceType
-  layer: LayerIndex
-  x: number
-  y: number
-  vx: number
-  vy: number
-  angle: number
-  spin: number
-  /** Collision radius in CSS pixels (about 40% of the drawn size). */
+  /** Index into the material palette (obsidian, metal, glass...). */
+  material: number
+  position: Vec3
+  velocity: Vec3
+  /** Orientation as a quaternion [x, y, z, w]. */
+  rotation: [number, number, number, number]
+  /** Angular velocity in radians per second (world axes). */
+  spin: Vec3
   radius: number
-  size: number
+  scale: number
 }
 
-export interface Particle {
-  x: number
-  y: number
-  vx: number
-  vy: number
-  life: number
-  maxLife: number
-  size: number
-  /** Sparks come from collisions; dust floats all the time. */
-  kind: 'dust' | 'spark'
-  twinkle: number
+/** Visible volume: x/y half extents at the far plane z = zMin, near plane z = zMax. */
+export interface Volume {
+  halfWidth: number
+  halfHeight: number
+  zMin: number
+  zMax: number
 }
 
-export interface Scene {
-  width: number
-  height: number
-  pieces: FloatingPiece[]
-  particles: Particle[]
+export interface World {
+  volume: Volume
+  bodies: Body[]
+}
+
+export interface Collision {
+  point: Vec3
+  strength: number
 }
 
 export type Random = () => number
 
-const TAU = Math.PI * 2
-
-/** Piece and dust counts scale with the area so small screens stay calm and cheap. */
-export function sceneCounts(width: number, height: number): { pieces: number; dust: number } {
-  const area = Math.max(0, width * height)
-  return {
-    pieces: Math.max(5, Math.min(16, Math.round(area / 90000))),
-    dust: Math.max(18, Math.min(70, Math.round(area / 22000))),
-  }
+/** Piece count grows with the screen area, within calm bounds. */
+export function bodyCount(widthPx: number, heightPx: number): number {
+  return Math.max(6, Math.min(14, Math.round((widthPx * heightPx) / 130000)))
 }
 
-export function createScene(width: number, height: number, random: Random = Math.random): Scene {
-  const counts = sceneCounts(width, height)
-  const pieces: FloatingPiece[] = []
-  for (let i = 0; i < counts.pieces; i++) {
-    // Most pieces sit far away; only a few come close, which keeps the foreground quiet.
-    const roll = random()
-    const layer: LayerIndex = roll < 0.45 ? 0 : roll < 0.82 ? 1 : 2
-    const base = LAYERS[layer]
-    const size = (70 + random() * 70) * base.scale
-    const heading = random() * TAU
-    const speed = (6 + random() * 10) * base.speed
-    pieces.push({
+function randomQuaternion(random: Random): [number, number, number, number] {
+  // Uniform random rotation (Shoemake).
+  const u1 = random()
+  const u2 = random() * Math.PI * 2
+  const u3 = random() * Math.PI * 2
+  const a = Math.sqrt(1 - u1)
+  const b = Math.sqrt(u1)
+  return [a * Math.sin(u2), a * Math.cos(u2), b * Math.sin(u3), b * Math.cos(u3)]
+}
+
+export function createWorld(volume: Volume, count: number, materials: number, random: Random = Math.random): World {
+  const bodies: Body[] = []
+  for (let i = 0; i < count; i++) {
+    const scale = 0.85 + random() * 0.5
+    const heading = random() * Math.PI * 2
+    const speed = 0.12 + random() * 0.22
+    bodies.push({
       type: PIECE_TYPES[i % PIECE_TYPES.length] as PieceType,
-      layer,
-      x: random() * width,
-      y: random() * height,
-      vx: Math.cos(heading) * speed,
-      vy: Math.sin(heading) * speed,
-      angle: (random() - 0.5) * 0.8,
-      spin: (random() - 0.5) * 0.12 * base.speed,
-      radius: size * 0.4,
-      size,
+      material: i % materials,
+      position: [
+        (random() * 2 - 1) * volume.halfWidth,
+        (random() * 2 - 1) * volume.halfHeight,
+        volume.zMin + random() * (volume.zMax - volume.zMin),
+      ],
+      velocity: [Math.cos(heading) * speed, Math.sin(heading) * speed, (random() - 0.5) * 0.08],
+      rotation: randomQuaternion(random),
+      spin: [(random() - 0.5) * 0.35, (random() - 0.5) * 0.35, (random() - 0.5) * 0.25],
+      radius: 0.62 * scale,
+      scale,
     })
   }
-  const particles: Particle[] = []
-  for (let i = 0; i < counts.dust; i++) particles.push(makeDust(width, height, random, true))
-  return { width, height, pieces, particles }
+  return { volume, bodies }
 }
 
-function makeDust(width: number, height: number, random: Random, anywhere: boolean): Particle {
-  const maxLife = 8 + random() * 10
-  return {
-    x: random() * width,
-    y: anywhere ? random() * height : height + 10,
-    vx: (random() - 0.5) * 4,
-    vy: -(3 + random() * 7),
-    life: anywhere ? random() * maxLife : maxLife,
-    maxLife,
-    size: 0.6 + random() * 1.6,
-    kind: 'dust',
-    twinkle: random() * TAU,
-  }
+/** Integrates the quaternion q by angular velocity w over dt (small-angle update, renormalised). */
+export function integrateRotation(q: [number, number, number, number], w: Vec3, dt: number): void {
+  const [x, y, z, s] = q
+  const hx = w[0] * dt * 0.5
+  const hy = w[1] * dt * 0.5
+  const hz = w[2] * dt * 0.5
+  q[0] = x + hx * s + hy * z - hz * y
+  q[1] = y + hy * s + hz * x - hx * z
+  q[2] = z + hz * s + hx * y - hy * x
+  q[3] = s - hx * x - hy * y - hz * z
+  const length = Math.hypot(q[0], q[1], q[2], q[3]) || 1
+  q[0] /= length
+  q[1] /= length
+  q[2] /= length
+  q[3] /= length
 }
 
-/** Keeps the scene when the viewport changes size: positions are rescaled, nothing is recreated. */
-export function resizeScene(scene: Scene, width: number, height: number): void {
-  if (scene.width > 0 && scene.height > 0) {
-    const sx = width / scene.width
-    const sy = height / scene.height
-    for (const piece of scene.pieces) {
-      piece.x *= sx
-      piece.y *= sy
-    }
-    for (const particle of scene.particles) {
-      particle.x *= sx
-      particle.y *= sy
-    }
-  }
-  scene.width = width
-  scene.height = height
-}
-
-const MAX_SPARKS = 60
-
-/** Advances the simulation by dt seconds (clamped so a background tab does not teleport pieces). */
-export function stepScene(scene: Scene, dtSeconds: number, random: Random = Math.random): void {
+/**
+ * Advances the world by dt seconds (clamped). Returns the collisions of this step so the
+ * renderer can emit sparks where pieces touched.
+ */
+export function stepWorld(world: World, dtSeconds: number): Collision[] {
   const dt = Math.min(Math.max(dtSeconds, 0), 0.05)
-  const { width, height, pieces } = scene
+  const { volume, bodies } = world
+  const collisions: Collision[] = []
 
-  for (const piece of pieces) {
-    piece.x += piece.vx * dt
-    piece.y += piece.vy * dt
-    piece.angle += piece.spin * dt
-    // Wrap around with a margin so pieces glide out of view before reappearing.
-    const margin = piece.size
-    if (piece.x < -margin) piece.x = width + margin
-    else if (piece.x > width + margin) piece.x = -margin
-    if (piece.y < -margin) piece.y = height + margin
-    else if (piece.y > height + margin) piece.y = -margin
+  for (const body of bodies) {
+    body.position[0] += body.velocity[0] * dt
+    body.position[1] += body.velocity[1] * dt
+    body.position[2] += body.velocity[2] * dt
+    integrateRotation(body.rotation, body.spin, dt)
+
+    // Depth stays inside the volume (soft bounce); x/y wrap so pieces drift out and back in.
+    if (body.position[2] < volume.zMin) {
+      body.position[2] = volume.zMin
+      body.velocity[2] = Math.abs(body.velocity[2])
+    } else if (body.position[2] > volume.zMax) {
+      body.position[2] = volume.zMax
+      body.velocity[2] = -Math.abs(body.velocity[2])
+    }
+    // The visible half-width grows with distance from the camera (perspective).
+    const depth = (volume.zMax + 4 - body.position[2]) / (volume.zMax + 4 - volume.zMin)
+    const hw = volume.halfWidth * depth + body.radius * 2
+    const hh = volume.halfHeight * depth + body.radius * 2
+    if (body.position[0] < -hw) body.position[0] = hw
+    else if (body.position[0] > hw) body.position[0] = -hw
+    if (body.position[1] < -hh) body.position[1] = hh
+    else if (body.position[1] > hh) body.position[1] = -hh
   }
 
-  // Elastic collisions, only between pieces of the same depth layer (others pass "behind").
-  for (let i = 0; i < pieces.length; i++) {
-    const a = pieces[i] as FloatingPiece
-    for (let j = i + 1; j < pieces.length; j++) {
-      const b = pieces[j] as FloatingPiece
-      if (a.layer !== b.layer) continue
-      const dx = b.x - a.x
-      const dy = b.y - a.y
+  for (let i = 0; i < bodies.length; i++) {
+    const a = bodies[i] as Body
+    for (let j = i + 1; j < bodies.length; j++) {
+      const b = bodies[j] as Body
+      const dx = b.position[0] - a.position[0]
+      const dy = b.position[1] - a.position[1]
+      const dz = b.position[2] - a.position[2]
       const min = a.radius + b.radius
-      const distSq = dx * dx + dy * dy
+      const distSq = dx * dx + dy * dy + dz * dz
       if (distSq === 0 || distSq >= min * min) continue
       const dist = Math.sqrt(distSq)
-      const nx = dx / dist
-      const ny = dy / dist
-      const approach = (a.vx - b.vx) * nx + (a.vy - b.vy) * ny
-      // Separate overlapping pieces either way, but only bounce when they are moving together.
+      const n: Vec3 = [dx / dist, dy / dist, dz / dist]
       const overlap = (min - dist) / 2
-      a.x -= nx * overlap
-      a.y -= ny * overlap
-      b.x += nx * overlap
-      b.y += ny * overlap
+      for (let k = 0; k < 3; k++) {
+        a.position[k] = (a.position[k] as number) - (n[k] as number) * overlap
+        b.position[k] = (b.position[k] as number) + (n[k] as number) * overlap
+      }
+      const approach =
+        (a.velocity[0] - b.velocity[0]) * n[0] + (a.velocity[1] - b.velocity[1]) * n[1] + (a.velocity[2] - b.velocity[2]) * n[2]
       if (approach <= 0) continue
-      const ma = a.radius * a.radius
-      const mb = b.radius * b.radius
-      const impulse = (2 * approach) / (ma + mb)
-      a.vx -= impulse * mb * nx
-      a.vy -= impulse * mb * ny
-      b.vx += impulse * ma * nx
-      b.vy += impulse * ma * ny
-      // A collision nudges the spin too, so it reads as a real knock.
-      a.spin -= approach * 0.004
-      b.spin += approach * 0.004
-      emitSparks(scene, a.x + nx * a.radius, a.y + ny * a.radius, a.layer, random)
+      // Slightly inelastic (restitution 0.9): gentle knocks, never a pinball.
+      const ma = a.scale ** 3
+      const mb = b.scale ** 3
+      const impulse = (1.9 * approach) / (ma + mb)
+      for (let k = 0; k < 3; k++) {
+        a.velocity[k] = (a.velocity[k] as number) - impulse * mb * (n[k] as number)
+        b.velocity[k] = (b.velocity[k] as number) + impulse * ma * (n[k] as number)
+      }
+      // A knock adds a little tumble perpendicular to the contact normal.
+      a.spin[0] += n[1] * approach * 0.6
+      a.spin[1] -= n[0] * approach * 0.6
+      b.spin[0] -= n[1] * approach * 0.6
+      b.spin[1] += n[0] * approach * 0.6
+      collisions.push({
+        point: [a.position[0] + n[0] * a.radius, a.position[1] + n[1] * a.radius, a.position[2] + n[2] * a.radius],
+        strength: Math.min(1, approach / 0.4),
+      })
     }
   }
 
-  for (const piece of pieces) {
-    // Gentle damping of spin keeps knocked pieces from whirling forever.
-    piece.spin *= 1 - 0.15 * dt
-  }
-
-  const next: Particle[] = []
-  for (const particle of scene.particles) {
-    particle.life -= dt
-    particle.x += particle.vx * dt
-    particle.y += particle.vy * dt
-    particle.twinkle += dt * 2
-    if (particle.kind === 'spark') {
-      particle.vx *= 1 - 1.8 * dt
-      particle.vy *= 1 - 1.8 * dt
+  for (const body of bodies) {
+    // Gentle damping so knocked pieces settle back to a slow drift.
+    const spinDamp = 1 - 0.08 * dt
+    body.spin[0] *= spinDamp
+    body.spin[1] *= spinDamp
+    body.spin[2] *= spinDamp
+    const speed = Math.hypot(body.velocity[0], body.velocity[1], body.velocity[2])
+    if (speed > 0.45) {
+      const damp = 1 - 0.4 * dt
+      body.velocity[0] *= damp
+      body.velocity[1] *= damp
+      body.velocity[2] *= damp
     }
-    if (particle.life > 0 && particle.y > -20) next.push(particle)
-    else if (particle.kind === 'dust') next.push(makeDust(width, height, random, false))
   }
-  scene.particles = next
-}
-
-function emitSparks(scene: Scene, x: number, y: number, layer: LayerIndex, random: Random): void {
-  const sparks = scene.particles.reduce((count, p) => count + (p.kind === 'spark' ? 1 : 0), 0)
-  const amount = Math.min(10, MAX_SPARKS - sparks)
-  const scale = LAYERS[layer].scale
-  for (let i = 0; i < amount; i++) {
-    const heading = random() * TAU
-    const speed = (20 + random() * 50) * scale
-    const maxLife = 0.6 + random() * 0.7
-    scene.particles.push({
-      x,
-      y,
-      vx: Math.cos(heading) * speed,
-      vy: Math.sin(heading) * speed,
-      life: maxLife,
-      maxLife,
-      size: (1 + random() * 1.5) * scale + 0.5,
-      kind: 'spark',
-      twinkle: 0,
-    })
-  }
+  return collisions
 }

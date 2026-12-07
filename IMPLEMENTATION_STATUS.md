@@ -808,14 +808,23 @@ No dependency was added or changed during Phases 2, 4 and 5. Phase 3 added one r
 
 ## Animated chess background (post-Phase 6 UI addition, 2026-12-07)
 
-- `src/components/layout/ChessBackdrop.tsx` renders behind the page content (inside `AppLayout`,
-  not under the sidebar): Chessnut piece silhouettes (Apache-2.0, `public/pieces/modern`, already
-  documented in THIRD_PARTY_NOTICES.md) drift in zero gravity on three depth layers, knock into
-  pieces of the same layer (elastic collisions with sparks), with dust motes, two slow CSS light
-  pools and a vignette. Sprites are pre-rendered per layer (tint, rim glow, blur), so a frame is
-  about 30 draw calls (~0.07 ms CPU measured in the browser).
-- Simulation is framework-free in `src/backdrop/backdrop.physics.ts` (tests in
-  `src/tests/backdrop.physics.test.ts`). Counts scale with the viewport area.
-- Paused when the tab is hidden; a single static frame under `prefers-reduced-motion`; DPR capped at 1.5.
-- Can be switched off from the command palette (Ctrl+K, "Toggle animated background"), stored under
-  `cot.backdrop`. Light theme uses pale slate pieces and normal blending.
+- `src/components/layout/ChessBackdrop.tsx` sits behind the page content (inside `AppLayout`, not
+  under the sidebar). It loads `src/backdrop/backdrop.scene.ts` (three.js 0.187, MIT) with a dynamic
+  import during an idle moment, so three.js is a separate chunk and never delays first paint or
+  the engine.
+- Models: "A Beautiful Game" (ASWF / MaterialX, glTF by Ed Mackey, CC BY 4.0), reduced to geometry
+  only (one mesh per piece type, ~25% triangles, quantized, 1.3 MB) in
+  `public/backdrop/chess-pieces.glb`; attribution and changes in `public/backdrop/LICENSE.txt` and
+  THIRD_PARTY_NOTICES.md. Materials are our own MeshPhysicalMaterial presets: dark theme obsidian,
+  chrome, emerald glass, brass; light theme porcelain, chrome, emerald glass, obsidian.
+- Lighting: RoomEnvironment reflections, warm key, emerald rim, indigo fill, exponential fog for
+  depth; per-theme exposure and intensities (`LOOKS` in backdrop.scene.ts). Dust motes and
+  collision sparks are point sprites. The camera leans slightly towards the pointer (parallax).
+- Physics (`src/backdrop/backdrop.physics.ts`, framework-free, tests in
+  `src/tests/backdrop.physics.test.ts`): zero-gravity drift, quaternion tumbling, slightly
+  inelastic sphere collisions, x/y wrap, depth bounce. 6 to 14 pieces depending on screen area.
+- Performance guards: 60 fps cap, 24 fps while the engine status is `analyzing`, paused while the
+  tab is hidden, DPR capped at 1.5, low-power GPU preference, no transmission pass or shadows.
+  `prefers-reduced-motion`: one static frame. Without WebGL only the CSS light pools remain.
+- Toggle: command palette (Ctrl+K) "Toggle animated background", stored under `cot.backdrop`.
+- Not measured: real GPU frame time (the in-app browser pane throttles hidden tabs).

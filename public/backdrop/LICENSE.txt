@@ -1,0 +1,18 @@
+chess-pieces.glb: 3D chess piece geometry for the animated background
+=====================================================================
+
+Source model: "A Beautiful Game"
+  https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/ABeautifulGame
+Original model: MaterialX Project / Academy Software Foundation (ASWF), 2020,
+  crafted by Moeen Sayed and Mujtaba Sayed for a SideFX Karma tutorial.
+Conversion to glTF: Ed Mackey, 2022.
+License: Creative Commons Attribution 4.0 International (CC BY 4.0)
+  https://creativecommons.org/licenses/by/4.0/legalcode
+
+Changes made for this project (2026-12-07):
+  - kept only one mesh per piece type (King, Queen, Castle -> R, Bishop, Knight,
+    Pawn body + top -> P); removed the chessboard, all materials, textures and UVs;
+  - simplified the geometry to about 25% of the triangles (meshoptimizer) and
+    quantized positions/normals (KHR_mesh_quantization);
+  - materials shown in the app (obsidian, chrome, glass, brass, porcelain) are our own.
+The modified file is distributed under the same CC BY 4.0 license.

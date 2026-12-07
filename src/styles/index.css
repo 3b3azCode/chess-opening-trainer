@@ -218,3 +218,11 @@
     transform: translate(-16vmax, -10vmax) scale(1.1);
   }
 }
+/* The 3D canvas fades in once the scene is ready. */
+.backdrop-canvas {
+  opacity: 0;
+  transition: opacity 1.2s ease-out;
+}
+.backdrop-canvas[data-ready="true"] {
+  opacity: 1;
+}

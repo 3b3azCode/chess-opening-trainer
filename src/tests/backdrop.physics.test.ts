@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { createScene, resizeScene, sceneCounts, stepScene } from '@/backdrop/backdrop.physics'
-import type { FloatingPiece, Scene } from '@/backdrop/backdrop.physics'
+import { bodyCount, createWorld, integrateRotation, stepWorld } from '@/backdrop/backdrop.physics'
+import type { Body, Volume, World } from '@/backdrop/backdrop.physics'
 
-/** Deterministic pseudo-random numbers so the tests do not flake. */
-function seeded(seed = 1): () => number {
+const VOLUME: Volume = { halfWidth: 9, halfHeight: 5, zMin: -16, zMax: -3 }
+
+function seeded(seed = 7): () => number {
   let s = seed
   return () => {
     s = (s * 16807) % 2147483647
@@ -11,62 +12,64 @@ function seeded(seed = 1): () => number {
   }
 }
 
-const piece = (over: Partial<FloatingPiece>): FloatingPiece => ({
-  type: 'N',
-  layer: 2,
-  x: 0,
-  y: 0,
-  vx: 0,
-  vy: 0,
-  angle: 0,
-  spin: 0,
-  radius: 20,
-  size: 50,
+const body = (over: Partial<Body>): Body => ({
+  type: 'K',
+  material: 0,
+  position: [0, 0, -8],
+  velocity: [0, 0, 0],
+  rotation: [0, 0, 0, 1],
+  spin: [0, 0, 0],
+  radius: 0.6,
+  scale: 1,
   ...over,
 })
 
-describe('backdrop physics', () => {
-  it('scales the number of pieces and dust with the area, within bounds', () => {
-    expect(sceneCounts(390, 844).pieces).toBeGreaterThanOrEqual(5)
-    expect(sceneCounts(3840, 2160).pieces).toBeLessThanOrEqual(16)
-    expect(sceneCounts(1920, 1080).dust).toBeLessThanOrEqual(70)
+describe('backdrop 3D physics', () => {
+  it('keeps the piece count calm and proportional to the screen', () => {
+    expect(bodyCount(390, 844)).toBe(6)
+    expect(bodyCount(3840, 2160)).toBe(14)
   })
 
-  it('creates pieces inside the viewport', () => {
-    const scene = createScene(1200, 800, seeded())
-    expect(scene.pieces.length).toBe(sceneCounts(1200, 800).pieces)
-    for (const p of scene.pieces) {
-      expect(p.x).toBeGreaterThanOrEqual(0)
-      expect(p.x).toBeLessThanOrEqual(1200)
+  it('creates bodies inside the volume with unit quaternions', () => {
+    const world = createWorld(VOLUME, 10, 4, seeded())
+    expect(world.bodies).toHaveLength(10)
+    for (const b of world.bodies) {
+      expect(b.position[2]).toBeGreaterThanOrEqual(VOLUME.zMin)
+      expect(b.position[2]).toBeLessThanOrEqual(VOLUME.zMax)
+      expect(Math.hypot(...b.rotation)).toBeCloseTo(1, 6)
+      expect(b.material).toBeLessThan(4)
     }
   })
 
-  it('bounces two approaching pieces of the same layer, conserving momentum, and emits sparks', () => {
-    const scene: Scene = { width: 500, height: 500, pieces: [piece({ x: 100, y: 100, vx: 30 }), piece({ x: 138, y: 100, vx: -30 })], particles: [] }
-    stepScene(scene, 0.016, seeded())
-    const [a, b] = scene.pieces as [FloatingPiece, FloatingPiece]
-    expect(a.vx).toBeLessThan(0)
-    expect(b.vx).toBeGreaterThan(0)
-    expect(a.vx + b.vx).toBeCloseTo(0, 6)
-    expect(scene.particles.some((p) => p.kind === 'spark')).toBe(true)
+  it('bounces approaching pieces, conserves momentum for equal masses and reports the contact', () => {
+    const world: World = { volume: VOLUME, bodies: [body({ position: [-0.55, 0, -8], velocity: [0.3, 0, 0] }), body({ position: [0.55, 0, -8], velocity: [-0.3, 0, 0] })] }
+    const collisions = stepWorld(world, 0.016)
+    const [a, b] = world.bodies as [Body, Body]
+    expect(a.velocity[0]).toBeLessThan(0)
+    expect(b.velocity[0]).toBeGreaterThan(0)
+    expect(a.velocity[0] + b.velocity[0]).toBeCloseTo(0, 6)
+    expect(collisions).toHaveLength(1)
+    expect(collisions[0]?.strength).toBeGreaterThan(0)
   })
 
-  it('lets pieces on different layers pass each other', () => {
-    const scene: Scene = { width: 500, height: 500, pieces: [piece({ x: 100, y: 100, vx: 30, layer: 0 }), piece({ x: 110, y: 100, vx: -30, layer: 2 })], particles: [] }
-    stepScene(scene, 0.016, seeded())
-    expect(scene.pieces[0]?.vx).toBe(30)
-    expect(scene.particles).toHaveLength(0)
+  it('does not bounce pieces that are already separating', () => {
+    const world: World = { volume: VOLUME, bodies: [body({ position: [-0.5, 0, -8], velocity: [-0.2, 0, 0] }), body({ position: [0.5, 0, -8], velocity: [0.2, 0, 0] })] }
+    expect(stepWorld(world, 0.016)).toHaveLength(0)
   })
 
-  it('wraps pieces that leave the screen and clamps long frames', () => {
-    const scene: Scene = { width: 300, height: 300, pieces: [piece({ x: 349, y: 150, vx: 100 })], particles: [] }
-    stepScene(scene, 5, seeded())
-    expect(scene.pieces[0]?.x).toBe(-50)
+  it('keeps depth inside the volume and clamps long frames', () => {
+    const world: World = { volume: VOLUME, bodies: [body({ position: [0, 0, -3.01], velocity: [0, 0, 5] })] }
+    stepWorld(world, 10)
+    const b = world.bodies[0] as Body
+    expect(b.position[2]).toBe(VOLUME.zMax)
+    expect(b.velocity[2]).toBeLessThan(0)
   })
 
-  it('rescales positions on resize', () => {
-    const scene: Scene = { width: 100, height: 100, pieces: [piece({ x: 50, y: 25 })], particles: [] }
-    resizeScene(scene, 200, 400)
-    expect(scene.pieces[0]).toMatchObject({ x: 100, y: 100 })
+  it('rotates around the spin axis and stays normalised', () => {
+    const q: [number, number, number, number] = [0, 0, 0, 1]
+    for (let i = 0; i < 100; i++) integrateRotation(q, [0, Math.PI, 0], 0.01)
+    // Half a turn about Y: quaternion close to (0, 1, 0, 0) up to sign.
+    expect(Math.abs(q[1])).toBeCloseTo(1, 2)
+    expect(Math.hypot(...q)).toBeCloseTo(1, 6)
   })
 })
