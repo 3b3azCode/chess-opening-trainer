@@ -36,3 +36,6 @@ Thumbs.db
 
 # Stockfish engine assets, regenerated from node_modules/stockfish by scripts/prepare-engine.mjs
 public/engine/stockfish/
+
+# Dev tunnel logs (scripts/dev-tunnel.ps1)
+.tunnel/

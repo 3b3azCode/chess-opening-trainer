@@ -107,6 +107,29 @@ npm run openings:verify-engine         # re-run the recorded Stockfish checks (a
 npm run openings:import-classification # re-import the lichess names / ECO dataset
 ```
 
+## Public dev access (Cloudflare quick tunnel)
+
+```powershell
+npm run dev:tunnel
+```
+
+`scripts/dev-tunnel.ps1` starts Vite in tunnel mode and a Cloudflare quick tunnel, then prints the
+public `https://<random>.trycloudflare.com` URL (also copied to the clipboard and written to
+`.tunnel/url.txt`). Ctrl+C stops both. It needs `cloudflared`
+(`winget install --id Cloudflare.cloudflared`); no Cloudflare account is used, and the URL changes on
+every start.
+
+- Live updates: HMR runs over `wss` on 443 through the tunnel; edits reach every open tab without a
+  rebuild or tunnel restart (Vite also restarts itself on config changes, the tunnel stays up).
+- Cross-origin isolation is kept: COOP/COEP headers pass through Cloudflare and the page is HTTPS, so
+  `SharedArrayBuffer` and multithreaded Stockfish work for remote visitors.
+- Exposure: Vite listens on `127.0.0.1` only and the tunnel forwards only that port. Only
+  `*.trycloudflare.com` host names are accepted (`server.allowedHosts`). Files outside the project
+  are refused, and `fs.deny` also blocks `.env*`, keys, `.npmrc`, `.git`, `.claude`, `.vscode`,
+  `*.local.*`, logs, `.tunnel` and every `*.md`. The app's source code itself is visible, as on any
+  dev server.
+- Anyone with the URL can open the dev site while the script runs. Stop it when you are done.
+
 ## Checks
 
 ```powershell

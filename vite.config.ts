@@ -14,6 +14,43 @@ const crossOriginIsolationHeaders = {
   'Cross-Origin-Embedder-Policy': 'require-corp',
 }
 
+/**
+ * Public dev access through a Cloudflare quick tunnel (scripts/dev-tunnel.ps1 sets COT_TUNNEL=1).
+ * - Only *.trycloudflare.com host names are accepted besides localhost (DNS-rebinding guard).
+ * - The page is served over HTTPS on 443, so the HMR client connects with wss on 443; if that
+ *   fails Vite falls back to the direct localhost socket, so local tabs keep working too.
+ * - Vite listens on 127.0.0.1 only (explicit IPv4 so cloudflared and the script reach it; Node
+ *   would otherwise pick ::1): the tunnel reaches it locally, the LAN does not.
+ * - Extra deny rules on top of Vite's defaults keep repo internals out of reach.
+ */
+const tunnel = process.env.COT_TUNNEL === '1'
+const tunnelServer = tunnel
+  ? {
+      host: '127.0.0.1',
+      allowedHosts: ['.trycloudflare.com'],
+      hmr: { protocol: 'wss', clientPort: 443 },
+      fs: {
+        deny: [
+          // Vite defaults (fs.deny replaces them, so they are repeated here).
+          '.env',
+          '.env.*',
+          '*.{crt,pem,key,p12,pfx,cer,der}',
+          '.npmrc',
+          '.yarnrc.yml',
+          // Repo internals and local tooling.
+          '**/.git/**',
+          '**/.claude/**',
+          '**/.vscode/**',
+          '**/*.local.*',
+          '**/*.log',
+          '**/.tunnel/**',
+          // Project notes and docs (CLAUDE.md holds personal working notes); the app imports none.
+          '**/*.md',
+        ],
+      },
+    }
+  : {}
+
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   resolve: {
@@ -23,6 +60,7 @@ export default defineConfig({
     port: 5173,
     strictPort: true,
     headers: crossOriginIsolationHeaders,
+    ...tunnelServer,
   },
   preview: {
     port: 4173,
