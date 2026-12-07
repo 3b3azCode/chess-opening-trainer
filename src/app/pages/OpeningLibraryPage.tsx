@@ -1,4 +1,4 @@
-import { BookOpen, ChevronRight, GraduationCap, Shuffle, Target } from 'lucide-react'
+import { ChevronRight, GraduationCap, Shuffle, Target } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { BoardPreview } from '@/components/openings/BoardPreview'
 import { trainingPath } from '@/components/openings/labels'
@@ -14,8 +14,8 @@ export function OpeningLibraryPage() {
   return (
     <div className="mx-auto max-w-6xl animate-fade-up p-4 sm:p-6 lg:p-8">
       <header className="flex items-center gap-4">
-        <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-accent text-on-accent shadow-sm" aria-hidden="true">
-          <BookOpen className="size-6" />
+        <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-[color-mix(in_srgb,#16a34a_14%,transparent)]" aria-hidden="true">
+          <img src="/icons/nav/openings.svg" alt="" className="size-8" />
         </span>
         <div>
           <h1 className="text-2xl font-extrabold sm:text-3xl">{m.library.title}</h1>

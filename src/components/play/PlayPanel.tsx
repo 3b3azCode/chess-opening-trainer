@@ -1,4 +1,4 @@
-import { FlipVertical2, Loader2, RotateCcw, Swords, Undo2, Flag, Trophy, Handshake, Frown } from 'lucide-react'
+import { FlipVertical2, Loader2, RotateCcw, Undo2, Flag, Trophy, Handshake, Frown } from 'lucide-react'
 import { useState } from 'react'
 import { useStore } from 'zustand'
 import { useShallow } from 'zustand/react/shallow'
@@ -34,8 +34,8 @@ export function PlayPanel({ badgeFor, onReview }: PlayPanelProps) {
   return (
     <div className="flex min-h-0 flex-1 flex-col lg:overflow-y-auto">
       <header className="flex items-center gap-3 border-b border-line px-4 py-3">
-        <span className="grid size-9 place-items-center rounded-lg bg-accent text-on-accent">
-          <Swords className="size-5" aria-hidden="true" />
+        <span className="grid size-9 place-items-center rounded-lg bg-[color-mix(in_srgb,#8b5cf6_14%,transparent)]">
+          <img src="/icons/nav/play.svg" alt="" className="size-6" />
         </span>
         <div className="min-w-0">
           <h1 className="text-base font-bold">{t.title}</h1>

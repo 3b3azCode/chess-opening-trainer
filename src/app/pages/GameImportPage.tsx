@@ -86,6 +86,7 @@ function Landing() {
     <div className="mx-auto flex min-h-full w-full max-w-6xl flex-col gap-8 p-4 lg:flex-row lg:items-start lg:p-10" data-testid="game-import">
       <section className="flex min-w-0 flex-1 flex-col gap-6">
         <header>
+          <img src="/icons/nav/analysis.svg" alt="" className="mb-4 size-14" />
           <h1 className="text-3xl font-extrabold leading-tight sm:text-4xl">{t.title}</h1>
           <p className="mt-3 max-w-xl text-base leading-relaxed text-fg-muted">{t.subtitle}</p>
         </header>

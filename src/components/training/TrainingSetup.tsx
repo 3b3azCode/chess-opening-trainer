@@ -47,9 +47,12 @@ export function TrainingSetup({ initial, modes, onStart }: TrainingSetupProps) {
         if (issues.length === 0) onStart(config)
       }}
     >
-      <header>
-        <h1 className="text-3xl font-extrabold">{m.training.modes[config.mode]}</h1>
-        <p className="mt-2 text-base text-fg-muted">{m.training.modeDescriptions[config.mode]}</p>
+      <header className="flex items-center gap-4">
+        <img src={config.mode === 'learn' ? '/icons/nav/learn.svg' : '/icons/nav/practice.svg'} alt="" className="size-12 shrink-0" />
+        <div>
+          <h1 className="text-3xl font-extrabold">{m.training.modes[config.mode]}</h1>
+          <p className="mt-1 text-base text-fg-muted">{m.training.modeDescriptions[config.mode]}</p>
+        </div>
       </header>
 
       <div className="flex flex-col gap-5 rounded-xl border border-line bg-panel p-5 shadow-sm sm:p-6">

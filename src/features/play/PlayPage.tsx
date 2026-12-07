@@ -52,7 +52,13 @@ function PlayGame() {
     const toMove = snapshot.turn === color && phase === 'playing'
     return (
       <div className="flex h-9 min-w-0 items-center gap-2" data-testid={`player-bar-${color}`}>
-        <Avatar name={mine ? m.play.game.you : 'Stockfish'} size={30} />
+        {mine ? (
+          <Avatar name={m.play.game.you} size={30} />
+        ) : (
+          <span className="grid size-[30px] shrink-0 place-items-center rounded-sm bg-elevated">
+            <img src="/icons/nav/play.svg" alt="" className="size-5" />
+          </span>
+        )}
         <span aria-hidden="true" className={`size-3 shrink-0 rounded-[2px] border ${color === 'w' ? 'border-fg-muted bg-white' : 'border-line bg-[#1f1e1b]'}`} />
         <span className={`truncate text-sm ${mine ? 'font-bold' : 'font-semibold text-fg-muted'}`}>{name}</span>
         {toMove && (
