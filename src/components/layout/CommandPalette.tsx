@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { CornerDownLeft, Languages, Moon, Search, Sun, Volume2 } from 'lucide-react'
+import { CornerDownLeft, Languages, Moon, Search, Sparkles, Sun, Volume2 } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { NAV_ITEMS } from '@/app/navigation'
 import { useI18n, useLocaleStore } from '@/i18n'
+import { backdropStore } from '@/stores/backdrop.store'
 import { useSoundStore } from '@/stores/sound.store'
 import { themeStore, useThemeStore } from '@/stores/theme.store'
 
@@ -16,6 +17,7 @@ const TEXT = {
     theme: 'Switch theme',
     language: 'Switch language (English / العربية)',
     sound: 'Toggle piece sounds',
+    backdrop: 'Toggle animated background',
     hint: 'Search',
     label: 'Command palette',
   },
@@ -28,6 +30,7 @@ const TEXT = {
     theme: 'تبديل المظهر',
     language: 'تبديل اللغة (English / العربية)',
     sound: 'تشغيل/إيقاف أصوات القطع',
+    backdrop: 'تشغيل/إيقاف الخلفية المتحركة',
     hint: 'بحث',
     label: 'لوحة الأوامر',
   },
@@ -87,6 +90,7 @@ export function CommandPalette() {
       { id: 'theme', group: 'actions', label: t.theme, icon: theme === 'dark' ? Sun : Moon, run: () => themeStore.getState().toggle() },
       { id: 'language', group: 'actions', label: t.language, icon: Languages, run: () => setLocale(locale === 'ar' ? 'en' : 'ar') },
       { id: 'sound', group: 'actions', label: t.sound, icon: Volume2, run: () => toggleSound() },
+      { id: 'backdrop', group: 'actions', label: t.backdrop, icon: Sparkles, run: () => backdropStore.getState().toggle() },
     ]
   }, [m, t, theme, locale, navigate, setLocale, toggleSound])
 

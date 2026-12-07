@@ -176,3 +176,45 @@
     transform: translate(var(--dx), calc(var(--dy) + 140px)) rotate(var(--rot)) scale(1);
   }
 }
+
+/* Animated chess background (ChessBackdrop.tsx): two slow light pools and a vignette. */
+.backdrop-light {
+  position: absolute;
+  width: 60vmax;
+  height: 60vmax;
+  border-radius: 9999px;
+  filter: blur(40px);
+  opacity: 0.5;
+  will-change: transform;
+}
+.backdrop-light-a {
+  top: -25vmax;
+  left: -10vmax;
+  background: radial-gradient(closest-side, rgb(76 208 138 / 0.22), transparent);
+  animation: backdrop-drift-a 38s ease-in-out infinite alternate;
+}
+.backdrop-light-b {
+  bottom: -30vmax;
+  right: -15vmax;
+  background: radial-gradient(closest-side, rgb(99 102 241 / 0.2), transparent);
+  animation: backdrop-drift-b 46s ease-in-out infinite alternate;
+}
+.backdrop-vignette {
+  background: radial-gradient(ellipse at 50% 40%, transparent 55%, rgb(0 0 0 / 0.45));
+}
+:root[data-theme="light"] .backdrop-light {
+  opacity: 0.6;
+}
+:root[data-theme="light"] .backdrop-vignette {
+  background: radial-gradient(ellipse at 50% 40%, transparent 60%, rgb(20 30 50 / 0.06));
+}
+@keyframes backdrop-drift-a {
+  to {
+    transform: translate(18vmax, 12vmax) scale(1.15);
+  }
+}
+@keyframes backdrop-drift-b {
+  to {
+    transform: translate(-16vmax, -10vmax) scale(1.1);
+  }
+}

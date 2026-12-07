@@ -805,3 +805,17 @@ No dependency was added or changed during Phases 2, 4 and 5. Phase 3 added one r
 - Coach (optional, off by default): evaluation bar, badges on the user's moves, Show Best Moves. Off = plain game, no live analysis.
 - "Review this game" exports a PGN with real headers (White/Black = "You" / "Stockfish (level)", no invented ratings) and opens it in Game Review.
 - Not covered: Playwright e2e, clocks/time controls, saving finished games, resuming after a page reload.
+
+## Animated chess background (post-Phase 6 UI addition, 2026-12-07)
+
+- `src/components/layout/ChessBackdrop.tsx` renders behind the page content (inside `AppLayout`,
+  not under the sidebar): Chessnut piece silhouettes (Apache-2.0, `public/pieces/modern`, already
+  documented in THIRD_PARTY_NOTICES.md) drift in zero gravity on three depth layers, knock into
+  pieces of the same layer (elastic collisions with sparks), with dust motes, two slow CSS light
+  pools and a vignette. Sprites are pre-rendered per layer (tint, rim glow, blur), so a frame is
+  about 30 draw calls (~0.07 ms CPU measured in the browser).
+- Simulation is framework-free in `src/backdrop/backdrop.physics.ts` (tests in
+  `src/tests/backdrop.physics.test.ts`). Counts scale with the viewport area.
+- Paused when the tab is hidden; a single static frame under `prefers-reduced-motion`; DPR capped at 1.5.
+- Can be switched off from the command palette (Ctrl+K, "Toggle animated background"), stored under
+  `cot.backdrop`. Light theme uses pale slate pieces and normal blending.
