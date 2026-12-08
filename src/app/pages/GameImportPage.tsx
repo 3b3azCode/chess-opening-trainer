@@ -190,7 +190,8 @@ function Landing() {
         </aside>
       </div>
 
-      {/* Recent games: same container edges as the hero; tall row cards, newest first. */}
+      {/* Recent games: same container edges as the hero; tall row cards, newest first. The list is a
+          size container: cards switch to their full column layout from their own width (52rem). */}
       {gamesStatus === 'ready' && searched !== null && (
         <section aria-label={t.gamesList} className="flex w-full flex-col gap-4 border-t border-line pt-8 lg:pt-10">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
@@ -227,7 +228,7 @@ function Landing() {
           ) : visible.length === 0 ? (
             <p className="rounded-2xl border border-dashed border-line px-6 py-10 text-center text-sm text-fg-muted">{t.noMatch}</p>
           ) : (
-            <ul className="stagger flex flex-col gap-2.5" data-testid="game-list">
+            <ul className="stagger @container flex flex-col gap-2.5" data-testid="game-list">
               {visible.map((item) => (
                 <GameRowCard key={`${item.provider}:${item.id}`} game={item} username={name} reviewed={reviewed.get(gameKeyOf(item))} onOpen={() => review(item)} />
               ))}

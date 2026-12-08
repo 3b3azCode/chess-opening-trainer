@@ -114,6 +114,9 @@ describe('GameRowCard', () => {
     expect(within(row).getByText('Alice')).toBeInTheDocument()
     expect(within(row).getByText('1820')).toBeInTheDocument()
     expect(within(row).getByText('1755')).toBeInTheDocument()
+    // Each rating directly follows its player's name (one visual unit).
+    expect(within(row).getByText('1820').previousElementSibling).toHaveTextContent('Alice')
+    expect(within(row).getByText('1755').previousElementSibling).toHaveTextContent('Bob')
     expect(within(row).getAllByText('3+2')[0]).toHaveAttribute('dir', 'ltr')
     expect(within(row).getByTestId('platform-mark')).toHaveTextContent('Lichess')
     expect(within(row).getByTestId('result-badge')).toHaveTextContent('Victory')

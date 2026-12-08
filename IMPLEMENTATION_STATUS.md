@@ -1192,3 +1192,21 @@ No component was redesigned. Only the layout changed.
   - The badge text is now part of the card button's accessible description (`aria-describedby` = result plus saved review), so screen readers announce the result.
 - **Tests**: game-list tests cover the Victory and Defeat labels, the hidden icon, and the description text.
 - **Results**: `npm run check` passed (42 files, 606 tests, build OK).
+
+## Recent games: rating readability (2026-12-08)
+
+- **Ratings**:
+  - Each rating now sits directly after its player's name, at a fixed 6px gap. Name and rating share one flex unit; the name truncates and the rating never does.
+  - This replaces the earlier end-pinned rating column.
+  - Style: 13px semibold tabular figures (was 11px) in a 20px chip, `bg-fg/[0.07]` with a hairline ring.
+  - Text is full foreground for the searched player and 80% foreground for the opponent (was the muted colour).
+- **Layout switch** (found while verifying): at an 800px viewport the card is only about 670px wide, and the six-column layout left about 150px for names.
+  - The full column layout now switches on the card's own width through a container query (`@container` on the list, `@[52rem]:` in the card) instead of the md viewport breakpoint.
+  - Narrower cards use the stacked layout: meta line under the players, result and review stacked.
+- **Verified**:
+  - 6px name-to-rating gap in every row at 375px (LTR) and at 800px (RTL).
+  - 800px, Arabic, light theme: 0 of 80 names truncated.
+  - 1366px, English, dark theme: columns 44 / 400 / 250 / 108 / 88 / 16px, no truncation, badges at one x.
+  - No horizontal overflow at any width.
+- **Tests**: a game-list test checks that each rating directly follows its name.
+- **Results**: `npm run check` passed (42 files, 606 tests, build OK).

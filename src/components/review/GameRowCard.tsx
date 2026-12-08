@@ -69,7 +69,7 @@ export function GameRowCard({ game, username, reviewed, onOpen }: GameRowCardPro
         data-outcome={outcome ?? 'none'}
         data-reviewed={reviewed !== undefined}
         style={{ '--result': RESULT_COLOR[outcome ?? 'none'], '--tc': style.tint } as CSSProperties}
-        className="group relative grid min-h-[5.75rem] w-full grid-cols-[minmax(0,1fr)_5.75rem_1rem] items-center gap-x-3 overflow-hidden rounded-2xl border border-line bg-panel py-3.5 ps-4 pe-3 text-start shadow-sm transition duration-200 hover:-translate-y-px hover:border-[color-mix(in_srgb,var(--result)_45%,var(--color-line))] hover:shadow-md focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-accent/25 sm:grid-cols-[2.75rem_minmax(0,1fr)_6.75rem_1rem] sm:gap-x-4 sm:ps-5 sm:pe-4 md:grid-cols-[2.75rem_minmax(0,1.6fr)_minmax(9rem,1fr)_6.75rem_5.5rem_1rem]"
+        className="group relative grid min-h-[5.75rem] w-full grid-cols-[minmax(0,1fr)_5.75rem_1rem] items-center gap-x-3 overflow-hidden rounded-2xl border border-line bg-panel py-3.5 ps-4 pe-3 text-start shadow-sm transition duration-200 hover:-translate-y-px hover:border-[color-mix(in_srgb,var(--result)_45%,var(--color-line))] hover:shadow-md focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-accent/25 sm:grid-cols-[2.75rem_minmax(0,1fr)_6.75rem_1rem] sm:gap-x-4 sm:ps-5 sm:pe-4 @[52rem]:grid-cols-[2.75rem_minmax(0,1.6fr)_minmax(9rem,1fr)_6.75rem_5.5rem_1rem]"
       >
         {/* Result accent on the inline-start edge (absolute: takes no grid cell). */}
         <span className="absolute inset-y-0 start-0 w-1 bg-[var(--result)]" aria-hidden="true" />
@@ -83,8 +83,8 @@ export function GameRowCard({ game, username, reviewed, onOpen }: GameRowCardPro
         <span className="flex min-w-0 flex-col gap-1.5">
           <PlayerLine player={game.white} color="w" mine={myColor === 'w'} />
           <PlayerLine player={game.black} color="b" mine={myColor === 'b'} />
-          {/* Below md: compact meta line under the players. */}
-          <span className="flex min-w-0 items-center gap-1.5 text-xs text-fg-muted md:hidden">
+          {/* Cards narrower than 52rem: compact meta line under the players. */}
+          <span className="flex min-w-0 items-center gap-1.5 text-xs text-fg-muted @[52rem]:hidden">
             <TimeIcon className="size-3.5 shrink-0 text-[var(--tc)] sm:hidden" aria-hidden="true" />
             <span className="shrink-0 font-semibold text-fg">{t.categories[game.category]}</span>
             {timeControl !== null && (
@@ -96,8 +96,8 @@ export function GameRowCard({ game, username, reviewed, onOpen }: GameRowCardPro
           </span>
         </span>
 
-        {/* Column 3 (md+): time control, date, platform on one start-aligned guide. */}
-        <span className="hidden min-w-0 flex-col items-start gap-1.5 text-xs md:flex">
+        {/* Column 3 (cards from 52rem): time control, date, platform on one start-aligned guide. */}
+        <span className="hidden min-w-0 flex-col items-start gap-1.5 text-xs @[52rem]:flex">
           <span className="flex max-w-full items-center gap-1.5 font-semibold text-fg">
             <span className="truncate">{t.categories[game.category]}</span>
             {timeControl !== null && (
@@ -110,8 +110,8 @@ export function GameRowCard({ game, username, reviewed, onOpen }: GameRowCardPro
           <PlatformMark provider={game.provider} />
         </span>
 
-        {/* Result + saved review: stacked below md, two fixed columns from md (the review cell stays even when empty). */}
-        <span className="flex flex-col items-center gap-1.5 md:contents">
+        {/* Result + saved review: stacked on narrower cards, two fixed columns from 52rem (the review cell stays even when empty). */}
+        <span className="flex flex-col items-center gap-1.5 @[52rem]:contents">
           <ResultBadge id={resultId} outcome={outcome} result={game.result} />
           {reviewed !== undefined ? (
             <span
@@ -123,7 +123,7 @@ export function GameRowCard({ game, username, reviewed, onOpen }: GameRowCardPro
               {myAccuracy !== null ? <span style={{ color: accuracyColor(myAccuracy) }}>{fmt(myAccuracy)}%</span> : <span className="truncate">{t.reviewed}</span>}
             </span>
           ) : (
-            <span className="hidden md:block" aria-hidden="true" />
+            <span className="hidden @[52rem]:block" aria-hidden="true" />
           )}
           {reviewedText !== null && (
             <span id={descriptionId} className="sr-only">
@@ -178,10 +178,18 @@ function PlayerLine({ player, color, mine }: { player: ImportedPlayer; color: 'w
         aria-hidden="true"
       />
       <Avatar name={player.username} size={24} />
-      <bdi className={`min-w-0 truncate text-[15px] leading-tight ${mine ? 'font-bold text-fg' : 'font-medium text-fg-muted'}`}>{player.username}</bdi>
-      {player.rating !== null && (
-        <span className="ms-auto shrink-0 rounded-md bg-elevated px-1.5 py-0.5 text-[11px] font-semibold leading-none tabular-nums text-fg-muted">{player.rating}</span>
-      )}
+      {/* Name + rating read as one unit: the rating follows the (truncating) name at a fixed 6px gap. */}
+      <span className="flex min-w-0 items-center gap-1.5">
+        <bdi className={`min-w-0 truncate text-[15px] leading-tight ${mine ? 'font-bold text-fg' : 'font-medium text-fg-muted'}`}>{player.username}</bdi>
+        {player.rating !== null && (
+          <span
+            className={`inline-flex h-5 shrink-0 items-center rounded-md bg-fg/[0.07] px-1.5 text-[13px] font-semibold leading-none tabular-nums ring-1 ring-inset ring-line ${mine ? 'text-fg' : 'text-fg/80'}`}
+            data-testid="player-rating"
+          >
+            {player.rating}
+          </span>
+        )}
+      </span>
     </span>
   )
 }
