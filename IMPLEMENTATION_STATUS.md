@@ -1210,3 +1210,28 @@ No component was redesigned. Only the layout changed.
   - No horizontal overflow at any width.
 - **Tests**: a game-list test checks that each rating directly follows its name.
 - **Results**: `npm run check` passed (42 files, 606 tests, build OK).
+
+## One-time startup splash (2026-12-08)
+
+- `src/components/layout/StartupSplash.tsx` is mounted in `main.tsx` next to `<App />`, outside the routes, so navigation never remounts it.
+- **Once per browser**:
+  - `src/utils/splash.ts` keeps the localStorage flag `cot.splash.seen`.
+  - The initializer only reads the flag (safe under the StrictMode double call); the effect writes it.
+  - If storage is unavailable or throws, the splash is not shown.
+  - Reloads, new tabs, tab switches and route changes do not show it again.
+- **Timeline** (`SPLASH_TIMING` plus the `.splash-*` keyframes in index.css):
+  - 0–0.8s: the nine squares of a 3x3 green-and-white board pop in (`board-dark` / `board-light`), and the site emblem lands on the centre square (`Logo`, 7rem).
+  - 0.85s: the emblem's rook, first drawn white, turns red (`#e5484d`); its details turn dark red.
+  - 1.35s: angry slanted eyes open (white lids slanting down to the centre, small pupils, heavy brows) with a short jolt.
+  - 2.3s: the splash fades and scales up (500ms) into the app, then unmounts at 2.8s.
+- **Skipping and reduced motion**:
+  - A click or any key skips straight to the exit.
+  - With reduced motion, the global rule collapses the steps: the fierce emblem shows at once and fades after 0.7s.
+- **Logo**: `Logo` gained optional `rookClassName`, `detailClassName` and `children`. Its default rendering is unchanged.
+- **Accessibility**: the splash is decorative (`aria-hidden`); the app underneath stays readable. The board and emblem are `dir="ltr"`, and the app name is localized.
+- **Tests**: `src/tests/splash.test.tsx` covers the flag logic, including blocked storage; one play then removal; no replay on a second mount; and skipping with a key or a click.
+- **Verified in the browser**:
+  - The frames at 0.3s, 1.0s and 2.0s were captured by pausing the CSS animations.
+  - A first load shows the splash and sets the flag. Later reloads and internal navigation do not mount it (checked with a MutationObserver).
+- **Note for Phase 9 e2e**: a fresh Playwright context counts as a first visit. Set `cot.splash.seen` in the storage state, or wait about 2.8s, before interacting.
+- **Results**: `npm run check` passed (43 files, 609 tests, build OK).

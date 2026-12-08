@@ -489,6 +489,75 @@
 }
 .collapse-body.is-open { grid-template-rows: 1fr; opacity: 1; }
 
+/* One-time startup splash (StartupSplash.tsx; timeline in utils/splash.ts).
+   0–0.8s squares and emblem land · 0.85s rook white → red · 1.35s angry eyes open with a jolt ·
+   exit (JS-driven, 2.3s or on skip): fade + gentle scale into the app. Reduced motion collapses
+   every step (global rule) so the final fierce logo shows at once and then fades. */
+.splash-cell {
+  animation: splash-cell-in 420ms cubic-bezier(0.2, 0.8, 0.3, 1.15) both;
+  animation-delay: calc(var(--i) * 50ms);
+}
+.splash-emblem {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation:
+    splash-emblem-in 520ms cubic-bezier(0.2, 0.9, 0.3, 1.25) 380ms both,
+    splash-jolt 360ms ease-in-out 1380ms;
+}
+.splash-rook {
+  fill: #fff;
+  animation: splash-rook-red 420ms ease-out 850ms forwards;
+}
+.splash-detail {
+  fill: #46c98a;
+  animation: splash-detail-red 420ms ease-out 850ms forwards;
+}
+.splash-eyes {
+  transform-box: fill-box;
+  transform-origin: 50% 70%;
+  animation: splash-eyes-in 280ms cubic-bezier(0.3, 1.5, 0.5, 1) 1350ms both;
+}
+.splash-title {
+  animation: fade-up 420ms ease-out 600ms both;
+}
+.splash.is-exiting {
+  animation: splash-fade 500ms ease-in forwards;
+  pointer-events: none;
+}
+.splash.is-exiting .splash-stage {
+  animation: splash-zoom 500ms ease-in forwards;
+}
+@keyframes splash-cell-in {
+  from { opacity: 0; transform: scale(0.6); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes splash-emblem-in {
+  from { opacity: 0; transform: scale(0.3) rotate(-12deg); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes splash-jolt {
+  0%, 100% { transform: none; }
+  25% { transform: translateX(-2px) rotate(-3deg) scale(1.06); }
+  50% { transform: translateX(2px) rotate(3deg) scale(1.06); }
+  75% { transform: translateX(-1px) rotate(-1deg) scale(1.03); }
+}
+@keyframes splash-rook-red {
+  to { fill: #e5484d; }
+}
+@keyframes splash-detail-red {
+  to { fill: #8f1d22; }
+}
+@keyframes splash-eyes-in {
+  from { opacity: 0; transform: scaleY(0); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes splash-fade {
+  to { opacity: 0; }
+}
+@keyframes splash-zoom {
+  to { transform: scale(1.12); }
+}
+
 /* Dropdown listbox entrance (top-anchored). */
 .dropdown-pop {
   transform-origin: top;
