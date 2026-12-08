@@ -38,3 +38,22 @@ export function definingMoves(repertoire: RepertoireService, variationId: string
     .map((ply, index) => (ply.color === 'w' || index === 0 ? ply.label : ply.san))
     .join(' ')
 }
+
+/**
+ * The move that opens a branch: the last move of its start sequence, numbered
+ * ("1.e4 e5 2.Nf3 Nc6 3.Bc4 Bc5" → "3…Bc5", "… 4.c3" → "4.c3"). Empty for the root.
+ */
+export function branchMove(startMoves: string): string {
+  const tokens = startMoves.trim().split(/\s+/).filter(Boolean)
+  const last = tokens.at(-1)
+  if (last === undefined) return ''
+  if (/^\d+\./.test(last)) return last
+  for (let index = tokens.length - 2; index >= 0; index -= 1) {
+    const number = /^(\d+)\./.exec(tokens[index] ?? '')
+    if (number !== null) return `${number[1]}…${last}`
+  }
+  return last
+}
+
+/** DOM id of a variation's card on the opening page (the variation map scrolls to it). */
+export const variationCardId = (variationId: string): string => `var-card-${variationId}`

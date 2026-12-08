@@ -76,6 +76,38 @@ describe('Opening detail page', () => {
     expect(screen.getByRole('link', { name: /lichess-org\/chess-openings/ })).toBeInTheDocument()
   })
 
+  it('keeps long texts in a collapsed About section that expands on demand', () => {
+    renderRoutes('/openings/italian-game')
+    const toggle = screen.getByRole('button', { name: /About this opening/ })
+    expect(toggle).toHaveAttribute('aria-expanded', 'false')
+    expect(document.getElementById(toggle.getAttribute('aria-controls')!)).toHaveAttribute('inert')
+    fireEvent.click(toggle)
+    expect(toggle).toHaveAttribute('aria-expanded', 'true')
+    expect(screen.getByRole('heading', { name: /Goals/ })).toBeInTheDocument()
+  })
+
+  it('draws the variation map from the repertoire and folds sub-variations', () => {
+    renderRoutes('/openings/italian-game')
+    const tree = screen.getByRole('tree', { name: 'Variation tree' })
+    for (const variation of repertoire.getVariations()) {
+      expect(within(tree).getByRole('button', { name: `Go to ${variation.name}` })).toBeInTheDocument()
+    }
+    const fold = within(tree).getByRole('button', { name: 'Hide sub-variations of Two Knights Defense' })
+    expect(fold).toHaveAttribute('aria-expanded', 'true')
+    fireEvent.click(fold)
+    expect(within(tree).getByRole('button', { name: 'Show sub-variations of Two Knights Defense' })).toHaveAttribute('aria-expanded', 'false')
+  })
+
+  it('shows one large, LTR board card per variation with its training actions', () => {
+    renderRoutes('/openings/italian-game')
+    for (const variation of repertoire.getVariations()) {
+      const card = document.getElementById(`var-card-${variation.id}`)!
+      expect(card).not.toBeNull()
+      expect(within(card).getByRole('img', { name: `${variation.name} position` })).toHaveAttribute('dir', 'ltr')
+      expect(within(card).getByRole('link', { name: `Learn ${variation.name}` })).toBeInTheDocument()
+    }
+  })
+
   it('redirects unknown openings to the library', () => {
     renderRoutes('/openings/does-not-exist')
     expect(screen.getByRole('heading', { name: 'Opening Library' })).toBeInTheDocument()
@@ -139,5 +171,15 @@ describe('OpeningInfo (practice board)', () => {
       store.getState().loadPgn('1. d4 d5 *')
     })
     expect(info).toHaveTextContent('Not covered by the opening repertoires')
+  })
+})
+
+describe('branchMove', () => {
+  it('numbers the move that opens a branch', async () => {
+    const { branchMove } = await import('@/components/openings/opening-view.utils')
+    expect(branchMove('1.e4 e5 2.Nf3 Nc6 3.Bc4 Bc5')).toBe('3…Bc5')
+    expect(branchMove('1.e4 e5 2.Nf3 Nc6 3.Bc4 Bc5 4.c3')).toBe('4.c3')
+    expect(branchMove('1.e4 e5 2.Nf3 Nc6 3.Bc4 Nf6 4.Ng5 d5 5.exd5 Nxd5 6.Nxf7')).toBe('6.Nxf7')
+    expect(branchMove('')).toBe('')
   })
 })

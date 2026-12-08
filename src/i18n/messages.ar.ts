@@ -322,6 +322,13 @@ export const ar: Messages = {
     linesCount: (n) => count(n, 'خط', 'خطان', 'خطوط'),
     subVariations: (n) => countF(n, 'تفريعة فرعية', 'تفريعتان فرعيتان', 'تفريعات فرعية'),
     positionLabel: (name) => `وضع ${name}`,
+    about: 'عن هذا الافتتاح',
+    variationMap: 'خريطة التفريعات',
+    mapHint: 'كل فروع الذخيرة. اختر فرعًا للانتقال إلى بطاقته، واطوِ التفريعات الفرعية بالسهم.',
+    startNode: 'الوضع الابتدائي',
+    jumpTo: (name) => `انتقل إلى ${name}`,
+    expandBranch: (name) => `أظهر التفريعات الفرعية لـ${name}`,
+    collapseBranch: (name) => `أخفِ التفريعات الفرعية لـ${name}`,
   },
   explorer: {
     viewOnly: 'عرض فقط',

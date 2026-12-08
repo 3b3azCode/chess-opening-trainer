@@ -465,3 +465,17 @@
   transition: opacity 260ms ease-out, transform 320ms cubic-bezier(0.2, 0.8, 0.2, 1), background-color 150ms, color 150ms;
   transition-delay: calc(60ms + var(--i, 0) * 28ms), calc(60ms + var(--i, 0) * 28ms), 0ms, 0ms;
 }
+
+/* ---------------------------------------------------------------- Collapsible sections and the variation map
+   Height animates through grid rows (0fr → 1fr), so nothing is measured. Reduced motion collapses it. */
+.collapse-body {
+  display: grid; grid-template-rows: 0fr; opacity: 0;
+  transition: grid-template-rows 320ms cubic-bezier(0.2, 0.8, 0.2, 1), opacity 220ms ease-out;
+}
+.collapse-body.is-open { grid-template-rows: 1fr; opacity: 1; }
+/* Briefly rings a variation card reached from the map. */
+.card-flash { animation: card-flash 1600ms ease-out; }
+@keyframes card-flash {
+  0%, 30% { box-shadow: 0 0 0 3px color-mix(in srgb, var(--tone, var(--color-accent)) 70%, transparent); }
+  100% { box-shadow: 0 0 0 0 transparent; }
+}

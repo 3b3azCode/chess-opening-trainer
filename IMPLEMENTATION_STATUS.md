@@ -1058,3 +1058,33 @@ Desktop (md and up) is unchanged. Below 768px:
   `notation.style.ts`); `BoardPreview` also takes `orientation`. The starting moves are a
   `<bdi dir="ltr">` inside a line that keeps the card's alignment. Verified in Arabic: files read a→h
   from left to right, and the White king is on e1, both static and during playback.
+
+## Opening Details page: visual explorer (2026-12-08)
+
+`OpeningDetailPage` was rebuilt around boards instead of text. All repertoire data and every action is kept.
+
+- **Hero**: a large board (coordinates, training-side orientation; it opens the explorer), name,
+  starting moves (`<bdi dir="ltr">`), the training-side chip, four stat tiles (variations, lines, traps,
+  engine checks), and Explore / Learn / Mixed practice. The ECO range moved to "All statistics".
+- **Collapsible sections** (`src/components/ui/Collapsible.tsx`): "About this opening" (description,
+  goals, key ideas), "All statistics" and "Sources and verification". All start closed. Height animates
+  via grid rows 0fr→1fr (`.collapse-body`), so nothing is measured. The closed body is `inert`, and
+  reduced motion turns the animation off.
+- **Variation map** (`VariationMap.tsx`): built from `getRootVariations()` / `getChildren()`, so nothing
+  is hard-coded. The start position sits on top, each top-level variation is a branch column (auto-fill
+  grid), and sub-variations hang underneath on lines in their category color (`TONE_COLOR` in
+  tones.ts, mixed with theme tokens for both themes), with a color legend. Each node shows a mini board,
+  the name and its branch move (`branchMove`, e.g. "3…Bc5"). Picking a node scrolls to that variation's
+  card, focuses it and rings it briefly (`.card-flash`). The arrow button folds or unfolds
+  sub-variations with the same animation (`aria-expanded`, tree/treeitem/group roles).
+- **Variation cards** (`VariationCard.tsx`): vertical cards. The board preview fills the card width
+  (about 230px at 1366px and about 325px on a phone, versus 96px before), with a category color bar,
+  the parent variation, title, ECO, defining moves (LTR), track chip, difficulty dots, line and trap
+  counts, and Learn / Practice / Drill. Grids use `minmax(min(100%, 13rem), 1fr)`, so 4 cards per row
+  at 1366px and 1 on phones. Each category header has a one-line description and a Practice action
+  for the group.
+- **RTL**: every board is a `BoardPreview` (always LTR), and every move is an LTR `<bdi>`. Verified in
+  Arabic with the light theme at 375px: files a→h, no horizontal overflow. Also verified at 1366px in
+  English with the dark theme.
+- Tests (openings-ui.test.tsx): About collapsed by default and expanding; every variation on the map
+  and folding; one LTR board card with actions per variation; `branchMove`.

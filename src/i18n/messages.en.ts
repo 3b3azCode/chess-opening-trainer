@@ -280,6 +280,13 @@ export const en = {
     linesCount: (n: number) => plural(n, 'line', 'lines'),
     subVariations: (n: number) => plural(n, 'sub-variation', 'sub-variations'),
     positionLabel: (name: string) => `${name} position`,
+    about: 'About this opening',
+    variationMap: 'Variation map',
+    mapHint: 'Every branch of the repertoire. Pick one to jump to its card; fold sub-variations with the arrow.',
+    startNode: 'Start position',
+    jumpTo: (name: string) => `Go to ${name}`,
+    expandBranch: (name: string) => `Show sub-variations of ${name}`,
+    collapseBranch: (name: string) => `Hide sub-variations of ${name}`,
   },
   explorer: {
     viewOnly: 'View only',
