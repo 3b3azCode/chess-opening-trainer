@@ -489,73 +489,124 @@
 }
 .collapse-body.is-open { grid-template-rows: 1fr; opacity: 1; }
 
-/* One-time startup splash (StartupSplash.tsx; timeline in utils/splash.ts).
-   0–0.8s squares and emblem land · 0.85s rook white → red · 1.35s angry eyes open with a jolt ·
-   exit (JS-driven, 2.3s or on skip): fade + gentle scale into the app. Reduced motion collapses
-   every step (global rule) so the final fierce logo shows at once and then fades. */
-.splash-cell {
-  animation: splash-cell-in 420ms cubic-bezier(0.2, 0.8, 0.3, 1.15) both;
-  animation-delay: calc(var(--i) * 50ms);
+/* One-time startup splash: a dark chess character awakening (StartupSplash.tsx; exit moments
+   in utils/splash.ts). Only transform, opacity and fill are animated (plus one drop-shadow on the
+   small rook). Reduced motion collapses every step (global rule): the final red character shows at
+   once and the splash fades after 0.7s. */
+.splash {
+  background: radial-gradient(ellipse at 50% 42%, #1d1c1a 0%, #0e0d0c 70%);
+  color: #f2f1ec;
 }
-.splash-emblem {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation:
-    splash-emblem-in 520ms cubic-bezier(0.2, 0.9, 0.3, 1.25) 380ms both,
-    splash-jolt 360ms ease-in-out 1380ms;
+:root[data-theme='light'] .splash {
+  background: radial-gradient(ellipse at 50% 42%, #ffffff 0%, #ecebe5 75%);
+  color: #1f1e1c;
+}
+.splash-cell {
+  animation: splash-cell-in 380ms cubic-bezier(0.2, 0.8, 0.3, 1) both;
+  animation-delay: calc(var(--i) * 35ms);
+}
+.splash-board {
+  animation: splash-impact 260ms ease-out 1000ms;
+}
+.splash-spill {
+  opacity: 0;
+  background: radial-gradient(circle at 50% 50%, rgb(239 32 32 / 0.5) 0%, rgb(239 32 32 / 0.16) 30%, rgb(9 9 9 / 0.38) 72%);
+  animation: splash-spill 900ms ease-out 1000ms forwards;
 }
 .splash-rook {
-  fill: #fff;
-  animation: splash-rook-red 420ms ease-out 850ms forwards;
+  transform-origin: 50% 92%;
+  animation:
+    splash-rook-in 420ms cubic-bezier(0.2, 0.8, 0.3, 1) 200ms both,
+    splash-rook-wake 620ms linear 750ms forwards;
 }
-.splash-detail {
-  fill: #46c98a;
-  animation: splash-detail-red 420ms ease-out 850ms forwards;
+.splash-rook-shape {
+  fill: #090909;
+  animation: splash-rook-red 300ms ease-out 1000ms forwards;
 }
 .splash-eyes {
   transform-box: fill-box;
   transform-origin: 50% 70%;
-  animation: splash-eyes-in 280ms cubic-bezier(0.3, 1.5, 0.5, 1) 1350ms both;
+  animation: splash-eyes-open 240ms cubic-bezier(0.2, 1.4, 0.4, 1) 1300ms both;
+}
+.splash-glow {
+  opacity: 0;
+  background: radial-gradient(circle, rgb(239 32 32 / 0.55) 0%, rgb(239 32 32 / 0.18) 45%, transparent 70%);
+  animation: splash-glow 1000ms ease-out 1000ms forwards;
+}
+.splash-pulse {
+  opacity: 0;
+  box-shadow: 0 0 0 2px rgb(239 32 32 / 0.6), 0 0 24px 4px rgb(239 32 32 / 0.35);
+  animation: splash-pulse 650ms ease-out 1020ms;
+}
+.splash-ember {
+  opacity: 0;
+  background: #ff5a3c;
+  box-shadow: 0 0 6px 1px rgb(239 32 32 / 0.8);
+  animation: splash-ember 620ms ease-out calc(1040ms + var(--d)) both;
 }
 .splash-title {
-  animation: fade-up 420ms ease-out 600ms both;
+  animation: fade-up 420ms ease-out 450ms both;
 }
 .splash.is-exiting {
-  animation: splash-fade 500ms ease-in forwards;
+  animation: splash-fade 450ms ease-in forwards;
   pointer-events: none;
 }
 .splash.is-exiting .splash-stage {
-  animation: splash-zoom 500ms ease-in forwards;
+  animation: splash-zoom 450ms cubic-bezier(0.4, 0, 0.7, 0.2) forwards;
 }
 @keyframes splash-cell-in {
-  from { opacity: 0; transform: scale(0.6); }
+  from { opacity: 0; transform: scale(0.82); }
   to { opacity: 1; transform: none; }
 }
-@keyframes splash-emblem-in {
-  from { opacity: 0; transform: scale(0.3) rotate(-12deg); }
+@keyframes splash-rook-in {
+  from { opacity: 0; transform: translateY(6px); }
   to { opacity: 1; transform: none; }
 }
-@keyframes splash-jolt {
-  0%, 100% { transform: none; }
-  25% { transform: translateX(-2px) rotate(-3deg) scale(1.06); }
-  50% { transform: translateX(2px) rotate(3deg) scale(1.06); }
-  75% { transform: translateX(-1px) rotate(-1deg) scale(1.03); }
+/* 750ms: calm → anticipation squash (to 1000ms) → spring to ~118% with overshoot → settle. */
+@keyframes splash-rook-wake {
+  0% { transform: none; filter: none; }
+  36% { transform: scale(1.03, 0.92); filter: none; }
+  48% { transform: scale(1.26, 1.24); filter: drop-shadow(0 0 16px rgb(239 32 32 / 0.85)); }
+  62% { transform: scale(1.13, 1.15); }
+  76% { transform: scale(1.2, 1.19); }
+  100% { transform: scale(1.18); filter: drop-shadow(0 0 10px rgb(239 32 32 / 0.55)); }
 }
 @keyframes splash-rook-red {
-  to { fill: #e5484d; }
+  to { fill: #ef2020; }
 }
-@keyframes splash-detail-red {
-  to { fill: #8f1d22; }
-}
-@keyframes splash-eyes-in {
-  from { opacity: 0; transform: scaleY(0); }
+@keyframes splash-eyes-open {
+  from { opacity: 0; transform: scaleY(0.05); }
   to { opacity: 1; transform: none; }
+}
+@keyframes splash-impact {
+  0%, 100% { transform: none; }
+  30% { transform: translateY(2px) scale(0.995); }
+  60% { transform: translateY(-1px); }
+}
+@keyframes splash-spill {
+  0% { opacity: 0; }
+  25% { opacity: 1; }
+  100% { opacity: 0.55; }
+}
+@keyframes splash-glow {
+  0% { opacity: 0; transform: scale(0.6); }
+  30% { opacity: 1; transform: scale(1.1); }
+  100% { opacity: 0.6; transform: scale(1); }
+}
+@keyframes splash-pulse {
+  from { opacity: 0.9; transform: scale(0.55); }
+  to { opacity: 0; transform: scale(1.9); }
+}
+@keyframes splash-ember {
+  0% { opacity: 0; transform: translate(0, 0) scale(1); }
+  20% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(0.3); }
 }
 @keyframes splash-fade {
   to { opacity: 0; }
 }
 @keyframes splash-zoom {
-  to { transform: scale(1.12); }
+  to { transform: scale(1.08); }
 }
 
 /* Dropdown listbox entrance (top-anchored). */

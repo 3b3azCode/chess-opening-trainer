@@ -8,13 +8,12 @@ export const SPLASH_KEY = 'cot.splash.seen'
 
 /** Timeline (ms). The CSS keyframes in index.css (`.splash-*`) use the same moments. */
 export const SPLASH_TIMING = {
-  /** Splash starts fading into the app. */
-  exitAt: 2300,
-  /** Splash is removed. */
-  doneAt: 2800,
-  /** Reduced motion: the final logo is shown briefly, then a plain fade. */
+  /** Splash starts its exit (scale + fade) into the app, after a short hold on the final expression. */
+  exitAt: 2000,
+  /** Splash is removed (total about 2.45s). */
+  doneAt: 2450,
+  /** Reduced motion: the final character is shown briefly, then a plain fade. */
   reducedExitAt: 700,
-  reducedDoneAt: 1000,
 } as const
 
 type Store = Pick<Storage, 'getItem' | 'setItem'>

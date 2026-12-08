@@ -40,8 +40,10 @@ describe('StartupSplash', () => {
     const splash = screen.getByTestId('startup-splash')
     expect(splash).toHaveAttribute('aria-hidden', 'true')
     expect(localStorage.getItem(SPLASH_KEY)).toBe('1')
-    // The angry eyes and the rook hooks are part of the emblem.
-    expect(splash.querySelector('.splash-rook')).not.toBeNull()
+    // The rook (solid shape) and its eyes are part of the character.
+    expect(splash.querySelector('.splash-rook-shape')).not.toBeNull()
+    expect(splash.querySelectorAll('.splash-eyes path')).toHaveLength(2)
+    expect(splash.querySelectorAll('.splash-cell')).toHaveLength(9)
     expect(splash.querySelector('.splash-eyes')).not.toBeNull()
 
     act(() => vi.advanceTimersByTime(SPLASH_TIMING.exitAt))

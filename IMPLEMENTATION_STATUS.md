@@ -1235,3 +1235,30 @@ No component was redesigned. Only the layout changed.
   - A first load shows the splash and sets the flag. Later reloads and internal navigation do not mount it (checked with a MutationObserver).
 - **Note for Phase 9 e2e**: a fresh Playwright context counts as a first visit. Set `cot.splash.seen` in the storage state, or wait about 2.8s, before interacting.
 - **Results**: `npm run check` passed (43 files, 609 tests, build OK).
+
+### Splash redesign: "dark chess character awakening" (2026-12-08)
+
+Replaces the timeline above. The flag logic, the mounting point and the skip behaviour are unchanged.
+
+- **Composition**:
+  - A 3x3 board in the given palette (green `#779556`, cream `#EBECD0`) with slightly rounded corners.
+  - The rook stands directly on the centre square. It uses the new `RookGlyph` from `Logo.tsx`: the logo's rook silhouette alone, with no tile and no inner details.
+  - The rook is solid black (`#090909`) at first. The title sits underneath.
+  - `Logo` itself is back to its original API and rendering; the earlier class hooks are removed.
+- **Timeline** (`SPLASH_TIMING` exit at 2.0s, removal at 2.45s):
+  - 0–0.45s: the squares and the calm rook appear.
+  - 0.75–1.0s: anticipation squash.
+  - 1.0s: the rook turns `#EF2020` (300ms) and springs to 118% with overshoot. At the same moment:
+    - a red drop-shadow glow and a radial atmospheric glow;
+    - a one-shot shadow pulse ring;
+    - 7 tiny embers that fly out and fade;
+    - a red light spill that reddens the centre and briefly darkens the outer squares (settles at 55%);
+    - a 2px board impact.
+  - 1.3s: two solid black, narrow, angular eyes slanting down towards the centre snap open (scaleY). No whites, pupils or brows.
+  - Hold, then a 450ms exit (scale to 1.08 plus fade).
+- **Themes**: dark uses a near-black radial background; light uses a soft off-white one.
+- **Performance and reduced motion**:
+  - Only transform, opacity and fill are animated, plus one drop-shadow on the small rook.
+  - With reduced motion, the global rule shows the final red character at once and the splash fades after 0.7s.
+- **Verified**: frames captured by pausing the CSS animations at 0.6s (calm black), 1.12s (spring, glow and spill) and 1.85s (final expression), in the dark and light themes.
+- **Results**: `npm run check` passed (43 files, 609 tests, build OK).
