@@ -1092,3 +1092,22 @@ repertoire data and actions are kept.
 - Verified: Arabic with the light theme at 375px (files a→h, no overflow, no truncated label) and
   English with the dark theme at 1366px. Tests: tabs, About, nested reveal, filter and group practice,
   every variation reachable with LTR board and Learn/Practice, `topLevelFor`.
+
+## Analysis landing page polish (2026-12-08)
+
+`GameImportPage` (landing only; the review workflow is unchanged):
+
+- Header: the icon is in a tinted tile next to the title, and the subtitle is shorter and lighter. The
+  page is narrower (`max-w-6xl`) with more spacing.
+- Import form: rounded-2xl card with uppercase field labels. The platform switch is a `Segmented`
+  control (radio group, raised active pill). The username field has a leading search icon and an
+  accent focus ring. Get games / Cancel keep the same behavior.
+- Source buttons (Paste PGN, Import file, Sample game) have tinted icon tiles and the `lift` hover.
+- Recent games: a contained `max-w-4xl` card. The header holds the title, the skipped note, the result
+  filter (the same `Segmented`, `aria-pressed`) and a styled time-control select (no native arrow,
+  chevron icon). Rows: a tinted result pill, a 36px avatar, the players on a 15px line with ratings in
+  a lighter weight, and a second line with category, time control (LTR) and end reason (hidden on
+  phones). Date and Review sit in end columns from sm up. The "Latest" badge and its strings were
+  removed (`latestGame()` stays in the service, which has its own tests).
+- Verified at 1366px in dark and light (40 games from a public Lichess account; filters work) and at
+  375px in Arabic (no overflow, no truncated control).

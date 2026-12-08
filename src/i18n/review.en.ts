@@ -37,7 +37,6 @@ export const reviewEn = {
       daily: 'Daily',
       unknown: 'Other',
     } as Record<GameCategory, string>,
-    latest: 'Latest',
     review: 'Review',
     reviewGame: (white: string, black: string) => `Review the game ${white} vs ${black}`,
     outcome: { win: 'Win', loss: 'Loss', draw: 'Draw' },

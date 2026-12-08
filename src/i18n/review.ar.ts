@@ -41,7 +41,6 @@ export const reviewAr: ReviewMessages = {
       daily: 'يومي',
       unknown: 'أخرى',
     },
-    latest: 'الأحدث',
     review: 'مراجعة',
     reviewGame: (white, black) => `مراجعة مباراة ${white} ضد ${black}`,
     outcome: { win: 'فوز', loss: 'خسارة', draw: 'تعادل' },
