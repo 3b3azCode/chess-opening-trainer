@@ -26,7 +26,7 @@ import { matchingMoves } from './review.metrics'
 import { PositionEvalCache } from './review.analyzer'
 import { loadReviewGame, resolveReviewSettings, ReviewError, runReview } from './review.pipeline'
 import { createDefaultStorage, reviewCacheKey } from './review.storage'
-import type { ReviewStorage } from './review.storage'
+import type { ReviewedGameInfo, ReviewStorage } from './review.storage'
 import { CLASSIFICATION_ALGORITHM_VERSION } from './review.types'
 import type { ReviewCategory, ReviewedMove, ReviewProgress, ReviewResult } from './review.types'
 
@@ -54,6 +54,8 @@ export interface ReviewState {
   readonly skipped: number
   readonly searched: { provider: RemoteProvider; username: string } | null
   readonly filter: GameFilter
+  /** Games with a saved review (game key -> newest review's accuracies), for the games list. */
+  readonly reviewed: ReadonlyMap<string, ReviewedGameInfo>
 
   readonly game: ImportedGame | null
   /** Colour of the reviewed player (the searched user, else White). */
@@ -76,6 +78,8 @@ export interface ReviewActions {
   setFilter: (filter: Partial<GameFilter>) => void
   loadGames: () => Promise<void>
   cancelLoadGames: () => void
+  /** Reloads the saved-review indicators from storage (storage errors leave them unchanged). */
+  refreshReviewed: () => Promise<void>
   openGame: (game: ImportedGame, username?: string) => Promise<void>
   cancelReview: () => void
   retryReview: () => Promise<void>
@@ -294,6 +298,7 @@ export function createReviewStore(deps: ReviewDeps): StoreApi<ReviewStore> {
       skipped: 0,
       searched: null,
       filter: { outcome: 'all', category: 'all' },
+      reviewed: new Map(),
       game: null,
       perspective: 'w',
       phase: 'idle',
@@ -309,6 +314,13 @@ export function createReviewStore(deps: ReviewDeps): StoreApi<ReviewStore> {
       setProvider: (provider) => set({ provider }),
       setUsername: (username) => set({ username }),
       setFilter: (filter) => set((state) => ({ filter: { ...state.filter, ...filter } })),
+      refreshReviewed: async () => {
+        try {
+          set({ reviewed: await deps.storage.listReviewed() })
+        } catch {
+          // The list simply shows no indicators.
+        }
+      },
 
       loadGames: async () => {
         const { provider, username } = get()

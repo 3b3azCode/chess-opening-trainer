@@ -57,6 +57,27 @@ export interface StoredVariations {
   readonly updatedAt: number
 }
 
+/** What the games list shows for a game with a saved review: its newest review's accuracies. */
+export interface ReviewedGameInfo {
+  readonly gameKey: string
+  readonly savedAt: number
+  readonly accuracy: { readonly w: number | null; readonly b: number | null }
+}
+
+/** Newest valid review per game key (corrupted or obsolete records are skipped). */
+export function summarizeReviewed(records: readonly unknown[]): Map<string, ReviewedGameInfo> {
+  const byGame = new Map<string, ReviewedGameInfo>()
+  for (const record of records) {
+    const stored = record as Partial<StoredReview> | null
+    if (stored === null || typeof stored !== 'object' || typeof stored.savedAt !== 'number' || !isValidReview(stored.result)) continue
+    const previous = byGame.get(stored.result.gameKey)
+    if (previous !== undefined && previous.savedAt >= stored.savedAt) continue
+    const { w, b } = stored.result.summary
+    byGame.set(stored.result.gameKey, { gameKey: stored.result.gameKey, savedAt: stored.savedAt, accuracy: { w: w.accuracy, b: b.accuracy } })
+  }
+  return byGame
+}
+
 export interface ReviewStorage {
   getReview(cacheKey: string): Promise<ReviewResult | null>
   putReview(cacheKey: string, result: ReviewResult): Promise<void>
@@ -64,6 +85,8 @@ export interface ReviewStorage {
   getVariations(gameKey: string): Promise<StoredVariations | null>
   putVariations(value: StoredVariations): Promise<void>
   count(): Promise<number>
+  /** Saved-review indicators for the games list (bounded by MAX_REVIEWS records). */
+  listReviewed(): Promise<Map<string, ReviewedGameInfo>>
 }
 
 /** Structural check of a stored review; anything else is treated as corrupted. */
@@ -113,6 +136,9 @@ export function createMemoryStorage(): ReviewStorage & { readonly raw: Map<strin
     },
     async count() {
       return reviews.size
+    },
+    async listReviewed() {
+      return summarizeReviewed([...reviews.values()])
     },
   }
 }
@@ -221,6 +247,10 @@ export function createIndexedDbStorage(factory: IDBFactory = indexedDB): ReviewS
     async count() {
       const db = await open()
       return request(db.transaction('reviews').objectStore('reviews').count())
+    },
+    async listReviewed() {
+      const db = await open()
+      return summarizeReviewed(await request(db.transaction('reviews').objectStore('reviews').getAll()))
     },
   }
 }

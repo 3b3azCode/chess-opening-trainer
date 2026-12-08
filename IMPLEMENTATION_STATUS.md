@@ -1111,3 +1111,30 @@ repertoire data and actions are kept.
   removed (`latestGame()` stays in the service, which has its own tests).
 - Verified at 1366px in dark and light (40 games from a public Lichess account; filters work) and at
   375px in Arabic (no overflow, no truncated control).
+
+## Analysis page: Game Review Dashboard (2026-12-08)
+
+- **Recent games** sit in a centered column (`max-w-[60rem]`, about 960px). Each game is its own tall row card (`src/components/review/GameRowCard.tsx`) with:
+  - a result accent on the inline-start edge (green for a win, red for a loss, grey for a draw);
+  - a time-control icon tile;
+  - both players on separate lines (colour swatch, avatar, name, rating chip);
+  - the time control, date and platform (desktop), or a compact meta line (phones);
+  - the result badge from the searched player's side (raw `1-0` style result when that player is not in the game).
+  The order is unchanged: provider order, newest first. The "Latest" badge stays removed.
+- **Time-control filter**: `src/components/ui/Dropdown.tsx` is a themed single-select dropdown that replaces the native `<select>`.
+  - Accessibility: the WAI-ARIA select-only combobox pattern, with a button (`aria-haspopup="listbox"`, `aria-expanded`) and a listbox (`aria-activedescendant`, `aria-selected`).
+  - Keyboard: Arrow keys, Home and End move; Enter or Space selects; Escape or Tab closes; typing a letter jumps to a matching option.
+  - Mouse: a click outside closes it.
+  - Focus returns to the button after a choice.
+  - The entrance is a 160ms animation (`.dropdown-pop`), and the list scrolls only itself.
+  - Icons and tints come from `src/components/review/time-control.ts` (`TIME_CONTROL_STYLE`, `CATEGORY_ORDER`, fastest first).
+- **Saved-review indicator**: `ReviewStorage.listReviewed()` (IndexedDB `getAll` on at most `MAX_REVIEWS` records, plus the memory storage) and `summarizeReviewed()` return the newest valid review per game key.
+  - The review store keeps this in `reviewed` and refreshes it with `refreshReviewed()` every time the landing mounts, for example after closing a review.
+  - A card with a saved review shows a check chip with the searched player's saved accuracy, coloured with the same thresholds as the summary ring. When the searched player is not in the game, the chip reads "Reviewed".
+  - The full text, including both accuracies when relevant, is the button's `aria-describedby` description.
+  - Corrupted or obsolete records are skipped. No schema change (`DB_VERSION` is still 1).
+- **Avatars**: neither game-list API returns avatars. Lichess has no avatar API, and Chess.com avatars would need one profile request per player plus images from its CDN. That CDN is excluded by the asset rules and blocked by COEP. Cards therefore keep the local initials avatar.
+- **Platform marks**: original and generic (a Lucide chess glyph plus the platform name), not the platforms' logos.
+- **Tests**: `src/tests/game-list.test.tsx` covers dropdown keyboard, mouse and focus behaviour; card content, outcome and the cached accuracy with its accessible description; and `summarizeReviewed` with memory storage.
+- **Results**: `npm run check` passed (42 files, 605 tests, build OK).
+- **Browser check**: verified with a real Lichess account (public test account) at 800px in English with the dark theme, and at 375px in Arabic with the light theme. A real review saved 98.2% and showed on its card after "Back to games". The dropdown keyboard selection worked, and there was no horizontal overflow.

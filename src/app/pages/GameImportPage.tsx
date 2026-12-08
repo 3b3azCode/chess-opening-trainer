@@ -1,27 +1,25 @@
-import { ChevronDown, ChevronRight, ClipboardPaste, FileUp, FlaskConical, Layers, Loader2, Search } from 'lucide-react'
+import { ChevronRight, ClipboardPaste, FileUp, FlaskConical, Layers, Loader2, Search } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { CSSProperties } from 'react'
 import { Link } from 'react-router-dom'
 import { useShallow } from 'zustand/react/shallow'
 import { ChessBoard } from '@/components/board/ChessBoard'
-import { Avatar } from '@/components/review/Avatar'
+import { GameRowCard, PlatformMark } from '@/components/review/GameRowCard'
 import { ReviewWorkspace } from '@/components/review/ReviewWorkspace'
-import { filterGames, gameFromPgn, outcomeFor } from '@/games/game-import.service'
-import type { GameCategory, ImportedGame, PlayerOutcome } from '@/games/game.types'
+import { CATEGORY_ORDER, TIME_CONTROL_STYLE } from '@/components/review/time-control'
+import { Dropdown } from '@/components/ui/Dropdown'
+import type { DropdownOption } from '@/components/ui/Dropdown'
+import { filterGames, gameFromPgn } from '@/games/game-import.service'
+import type { GameCategory, ImportedGame } from '@/games/game.types'
 import { SAMPLE_GAME_PGN } from '@/games/sample-game'
 import { useI18n } from '@/i18n'
-import { restoreCurrentGame, reviewStore, useReviewStore } from '@/review/review.store'
+import { gameKeyOf, restoreCurrentGame, reviewStore, useReviewStore } from '@/review/review.store'
 import { createBranchingService, createChessStore } from '@/stores/chess.store'
 
 const FIELD_LABEL = 'text-xs font-semibold uppercase tracking-wider text-fg-subtle'
 
 const MAX_FILE_BYTES = 1_000_000
-const RESULT_PILL: Record<PlayerOutcome, string> = {
-  win: 'bg-success/15 text-success',
-  loss: 'bg-danger/15 text-danger',
-  draw: 'bg-elevated text-fg-muted',
-}
 
 /** /analysis: game import landing page. An open review replaces it (same route, same board). */
 export function GameImportPage() {
@@ -40,8 +38,8 @@ export function GameImportPage() {
 function Landing() {
   const { m } = useI18n()
   const t = m.review.landing
-  const { provider, username, games, gamesStatus, gamesError, skipped, searched, filter } = useReviewStore(
-    useShallow((s) => ({ provider: s.provider, username: s.username, games: s.games, gamesStatus: s.gamesStatus, gamesError: s.gamesError, skipped: s.skipped, searched: s.searched, filter: s.filter })),
+  const { provider, username, games, gamesStatus, gamesError, skipped, searched, filter, reviewed } = useReviewStore(
+    useShallow((s) => ({ provider: s.provider, username: s.username, games: s.games, gamesStatus: s.gamesStatus, gamesError: s.gamesError, skipped: s.skipped, searched: s.searched, filter: s.filter, reviewed: s.reviewed })),
   )
   const actions = reviewStore.getState()
   const [pgnOpen, setPgnOpen] = useState(false)
@@ -49,6 +47,11 @@ function Landing() {
   const [pgnError, setPgnError] = useState<string | null>(null)
   const [fileError, setFileError] = useState<string | null>(null)
   const fileRef = useRef<HTMLInputElement>(null)
+
+  // Saved-review indicators: refreshed whenever the landing is shown (e.g. after closing a review).
+  useEffect(() => {
+    void reviewStore.getState().refreshReviewed()
+  }, [])
 
   const preview = useMemo(() => {
     const store = createChessStore(createBranchingService())
@@ -80,7 +83,13 @@ function Landing() {
     }
   }
   const platformLabel = provider === 'chesscom' ? t.chesscom : t.lichess
-  const categories = [...new Set(games.map((g) => g.category))] as GameCategory[]
+  const present = new Set(games.map((g) => g.category))
+  const categoryOptions: DropdownOption<GameCategory | 'all'>[] = (['all', ...CATEGORY_ORDER.filter((category) => present.has(category))] as const).map((value) => ({
+    value,
+    label: value === 'all' ? t.allCategories : t.categories[value],
+    icon: TIME_CONTROL_STYLE[value].icon,
+    tint: TIME_CONTROL_STYLE[value].tint,
+  }))
 
   return (
     <div className="mx-auto flex min-h-full w-full max-w-6xl flex-col gap-10 px-4 py-6 sm:px-6 lg:px-10 lg:py-10" data-testid="game-import">
@@ -179,16 +188,19 @@ function Landing() {
         </aside>
       </div>
 
-      {/* Recent games: a contained column (not full width) that is easy to scan. */}
+      {/* Recent games: a centered column (max 960px) of tall row cards, newest first. */}
       {gamesStatus === 'ready' && searched !== null && (
-        <section aria-label={t.gamesList} className="mx-auto flex w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-line bg-panel shadow-sm">
-          <div className="flex flex-col gap-4 border-b border-line px-4 py-4 sm:px-6 sm:py-5">
-            <div>
-              <h2 className="text-lg font-bold">{t.recent(games.length, searched.username)}</h2>
+        <section aria-label={t.gamesList} className="mx-auto flex w-full max-w-[60rem] flex-col gap-4">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+            <div className="min-w-0">
+              <div className="flex items-center gap-2">
+                <PlatformMark provider={searched.provider} />
+              </div>
+              <h2 className="mt-1.5 text-xl font-bold tracking-tight">{t.recent(games.length, searched.username)}</h2>
               {skipped > 0 && <p className="mt-1 text-xs text-fg-subtle">{t.skipped(skipped)}</p>}
             </div>
             {games.length > 0 && (
-              <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex flex-wrap items-center gap-2.5">
                 <Segmented
                   role="group"
                   label={t.filterGroup}
@@ -197,77 +209,26 @@ function Landing() {
                   onChange={(value) => actions.setFilter({ outcome: value })}
                   size="sm"
                 />
-                <label className="sr-only" htmlFor="category-filter">{t.categoryFilter}</label>
-                <span className="relative">
-                  <select
-                    id="category-filter"
-                    value={filter.category}
-                    onChange={(event) => actions.setFilter({ category: event.target.value as GameCategory | 'all' })}
-                    className="h-9 cursor-pointer appearance-none rounded-lg border border-line bg-app/60 ps-3 pe-9 text-xs font-semibold text-fg transition hover:border-fg-subtle/40 focus:border-accent/60 focus:outline-none focus:ring-4 focus:ring-accent/15"
-                  >
-                    <option value="all">{t.allCategories}</option>
-                    {categories.map((category) => (
-                      <option key={category} value={category}>{t.categories[category]}</option>
-                    ))}
-                  </select>
-                  <ChevronDown className="pointer-events-none absolute end-3 top-1/2 size-3.5 -translate-y-1/2 text-fg-subtle" aria-hidden="true" />
-                </span>
+                <Dropdown
+                  id="category-filter"
+                  label={t.categoryFilter}
+                  value={filter.category}
+                  options={categoryOptions}
+                  onChange={(value) => actions.setFilter({ category: value })}
+                  className="min-w-44"
+                />
               </div>
             )}
           </div>
           {games.length === 0 ? (
-            <p className="px-6 py-8 text-center text-sm text-fg-muted">{t.none}</p>
+            <p className="rounded-2xl border border-dashed border-line px-6 py-10 text-center text-sm text-fg-muted">{t.none}</p>
           ) : visible.length === 0 ? (
-            <p className="px-6 py-8 text-center text-sm text-fg-muted">{t.noMatch}</p>
+            <p className="rounded-2xl border border-dashed border-line px-6 py-10 text-center text-sm text-fg-muted">{t.noMatch}</p>
           ) : (
-            <ul className="stagger divide-y divide-line" data-testid="game-list">
-              {visible.map((item) => {
-                const outcome = outcomeFor(item, name)
-                const mine = (player: ImportedGame['white']): boolean => player.username.toLowerCase() === name.toLowerCase()
-                const opponent = mine(item.white) ? item.black : item.white
-                const date = item.playedAt === null ? null : new Date(item.playedAt).toLocaleDateString()
-                return (
-                  <li key={`${item.provider}:${item.id}`}>
-                    <button
-                      type="button"
-                      aria-label={t.reviewGame(item.white.username, item.black.username)}
-                      onClick={() => review(item)}
-                      data-outcome={outcome ?? 'none'}
-                      className="group flex w-full items-center gap-3 px-4 py-3.5 text-start transition-colors hover:bg-elevated/60 sm:gap-4 sm:px-6"
-                    >
-                      <span className={`inline-flex h-7 w-14 shrink-0 items-center justify-center rounded-full text-[11px] font-bold uppercase tracking-wide ${outcome === null ? 'bg-elevated text-fg-subtle' : RESULT_PILL[outcome]}`}>
-                        {outcome === null ? item.result : t.outcome[outcome]}
-                      </span>
-                      <Avatar name={opponent.username} size={36} />
-                      <span className="min-w-0 flex-1">
-                        <span className="block truncate text-[15px] font-semibold leading-snug" dir="ltr">
-                          <span className={mine(item.white) ? 'text-fg' : 'text-fg-muted'}>{item.white.username}</span>
-                          {item.white.rating !== null && <span className="font-normal text-fg-subtle"> ({item.white.rating})</span>}
-                          <span className="font-normal text-fg-subtle"> vs </span>
-                          <span className={mine(item.black) ? 'text-fg' : 'text-fg-muted'}>{item.black.username}</span>
-                          {item.black.rating !== null && <span className="font-normal text-fg-subtle"> ({item.black.rating})</span>}
-                        </span>
-                        <span className="mt-1 flex min-w-0 items-center gap-1.5 text-xs text-fg-muted">
-                          <span className="shrink-0 font-semibold text-fg">{t.categories[item.category]}</span>
-                          {item.timeControl !== null && item.timeControl !== '' && (
-                            <span className="shrink-0 tabular-nums">
-                              · <bdi dir="ltr">{item.timeControl}</bdi>
-                            </span>
-                          )}
-                          {outcome !== null && item.termination !== null && item.termination !== '' && <span className="hidden truncate sm:inline">· {item.termination}</span>}
-                          {date !== null && <span className="shrink-0 tabular-nums sm:hidden">· {date}</span>}
-                        </span>
-                      </span>
-                      {date !== null && <span className="hidden w-24 shrink-0 text-end text-xs tabular-nums text-fg-subtle sm:block">{date}</span>}
-                      <span className="hidden items-center gap-0.5 rounded-lg px-2 py-1 text-xs font-semibold text-fg-subtle transition-colors group-hover:bg-accent/10 group-hover:text-accent sm:flex">
-                        {t.review}
-                        <ChevronRight className="size-4 rtl:rotate-180" aria-hidden="true" />
-                      </span>
-                      <ChevronRight className="size-4 shrink-0 text-fg-subtle sm:hidden rtl:rotate-180" aria-hidden="true" />
-                    </button>
-                  </li>
-                )
-              })}
+            <ul className="stagger flex flex-col gap-2.5" data-testid="game-list">
+              {visible.map((item) => (
+                <GameRowCard key={`${item.provider}:${item.id}`} game={item} username={name} reviewed={reviewed.get(gameKeyOf(item))} onOpen={() => review(item)} />
+              ))}
             </ul>
           )}
         </section>

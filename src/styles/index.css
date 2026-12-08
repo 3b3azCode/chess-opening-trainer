@@ -66,6 +66,16 @@
       opacity: 1;
     }
   }
+  @keyframes dropdown-in {
+    from {
+      opacity: 0;
+      transform: translateY(-4px) scale(0.98);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
   @keyframes pop {
     from {
       opacity: 0;
@@ -478,3 +488,9 @@
   transition: grid-template-rows 320ms cubic-bezier(0.2, 0.8, 0.2, 1), opacity 220ms ease-out;
 }
 .collapse-body.is-open { grid-template-rows: 1fr; opacity: 1; }
+
+/* Dropdown listbox entrance (top-anchored). */
+.dropdown-pop {
+  transform-origin: top;
+  animation: dropdown-in 160ms cubic-bezier(0.2, 0.8, 0.3, 1) both;
+}
