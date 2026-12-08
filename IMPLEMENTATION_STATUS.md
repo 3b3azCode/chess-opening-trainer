@@ -1042,3 +1042,19 @@ Desktop (md and up) is unchanged. Below 768px:
   show-best-moves toggle, undo, redo and the other commands stay in the panel.
 - Tests: `src/tests/mobile-nav.test.tsx` (drawer open/close, focus, Escape, close on navigation;
   BoardNavBar actions and disabled states; scrollIntoContainer).
+
+## Opening Library cards: compact vertical layout (2026-12-08)
+
+- `OpeningLibraryPage`: each opening is a vertical card. The board preview sits on top (it plays the
+  main line on hover or focus, at the same size, so the card does not jump). Below it: name, starting
+  moves, a description clamped to two lines, variation/line/trap counts, and a 2×2 grid of actions
+  (Explore, Learn, Practice, Mixed practice). The ECO range, repertoire side, difficulty dots and
+  variation-family chips were removed from the card. They are still on the opening detail page.
+- Grid: `repeat(auto-fill, minmax(min(100%, 17rem), 1fr))`, so new openings add cards and the column
+  count follows the width (1 on phones, 3 at 1366px). Measured: no truncated label in English or
+  Arabic at 375px or 1366px, and no horizontal overflow.
+- RTL isolation: `BoardPreview` and `LinePlayback` are always `dir="ltr"`. Before this, react-chessboard's
+  CSS grid followed the page direction in Arabic. Both take `showNotation` (small coordinates,
+  `notation.style.ts`); `BoardPreview` also takes `orientation`. The starting moves are a
+  `<bdi dir="ltr">` inside a line that keeps the card's alignment. Verified in Arabic: files read a→h
+  from left to right, and the White king is on e1, both static and during playback.

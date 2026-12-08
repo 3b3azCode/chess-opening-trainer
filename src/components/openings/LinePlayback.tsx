@@ -3,6 +3,7 @@ import type { CSSProperties } from 'react'
 import { Chessboard } from 'react-chessboard'
 import type { Color } from '@/chess'
 import { createPieceRenderer } from '@/components/board/pieceRenderer'
+import { NOTATION_STYLE } from './notation.style'
 import { useActiveBoardTheme, useActivePieceTheme } from '@/hooks/useActiveThemes'
 import type { LinePly } from '@/openings/opening.types'
 
@@ -16,6 +17,10 @@ interface LinePlaybackProps {
   label: string
   /** Milliseconds per move. */
   stepMs?: number
+  /** Show file and rank coordinates. Default false. */
+  showNotation?: boolean
+  /** Hide the caption (current move and progress dots). Default false. */
+  hideCaption?: boolean
 }
 
 const PAUSE_AT_END_MS = 2600
@@ -29,7 +34,7 @@ function reducedMotion(): boolean {
  * then starts over. The moves come from the validated repertoire (never invented). With reduced
  * motion it shows the final position only. It pauses while the tab is hidden.
  */
-export function LinePlayback({ id, startFen, plies, orientation, label, stepMs = 1100 }: LinePlaybackProps) {
+export function LinePlayback({ id, startFen, plies, orientation, label, stepMs = 1100, showNotation = false, hideCaption = false }: LinePlaybackProps) {
   const pieceTheme = useActivePieceTheme()
   const boardTheme = useActiveBoardTheme()
   const pieces = useMemo(() => createPieceRenderer(pieceTheme), [pieceTheme])
@@ -68,7 +73,8 @@ export function LinePlayback({ id, startFen, plies, orientation, label, stepMs =
   }
 
   return (
-    <figure className="flex flex-col gap-2">
+    // Left-to-right in every language: the board, the move label and the progress dots.
+    <figure className="flex flex-col gap-2" dir="ltr">
       <div role="img" aria-label={label} className="pointer-events-none aspect-square w-full select-none overflow-hidden rounded-md shadow-lg ring-1 ring-line">
         <Chessboard
           options={{
@@ -78,7 +84,9 @@ export function LinePlayback({ id, startFen, plies, orientation, label, stepMs =
             boardOrientation: orientation === 'w' ? 'white' : 'black',
             allowDragging: false,
             allowDrawingArrows: false,
-            showNotation: false,
+            showNotation,
+            alphaNotationStyle: NOTATION_STYLE,
+            numericNotationStyle: NOTATION_STYLE,
             showAnimations: !still,
             animationDurationInMs: 320,
             squareStyles,
@@ -87,7 +95,7 @@ export function LinePlayback({ id, startFen, plies, orientation, label, stepMs =
           }}
         />
       </div>
-      <figcaption className="flex items-center justify-between gap-2 text-xs text-fg-muted" aria-hidden="true">
+      <figcaption className={`${hideCaption ? 'hidden' : 'flex'} items-center justify-between gap-2 text-xs text-fg-muted`} aria-hidden="true">
         <span dir="ltr" className="shrink-0 font-semibold tabular-nums text-fg">
           {current?.label ?? ' '}
         </span>

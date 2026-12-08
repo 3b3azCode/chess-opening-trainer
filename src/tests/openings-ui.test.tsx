@@ -44,6 +44,23 @@ describe('Opening Library', () => {
       '/practice?opening=italian-game&scope=all&strategy=random&length=all&run=1',
     )
   })
+
+  it('shows a compact card: name, starting moves, counts and actions only, with an LTR board', () => {
+    renderRoutes('/openings')
+    const card = screen.getByTestId('opening-card')
+    expect(within(card).getByRole('heading', { name: 'Italian Game' })).toBeInTheDocument()
+    expect(within(card).getByText(repertoire.opening.rootMoves)).toHaveAttribute('dir', 'ltr')
+    expect(within(card).getByText(String(metrics.variations))).toBeInTheDocument()
+    expect(within(card).getByRole('link', { name: /Explore/ })).toHaveAttribute('href', '/openings/italian-game')
+    // Removed metadata: variation-family chips, ECO range, difficulty.
+    expect(within(card).queryByText('Variation families')).not.toBeInTheDocument()
+    expect(within(card).queryByText(/^ECO /)).not.toBeInTheDocument()
+    for (const category of repertoire.opening.categories) {
+      expect(within(card).queryByText(category.name)).not.toBeInTheDocument()
+    }
+    // The board preview never mirrors in RTL.
+    expect(within(card).getByRole('img', { name: /Italian Game position/ })).toHaveAttribute('dir', 'ltr')
+  })
 })
 
 describe('Opening detail page', () => {
