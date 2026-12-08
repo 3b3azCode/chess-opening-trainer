@@ -42,7 +42,7 @@ export const reviewAr: ReviewMessages = {
       unknown: 'أخرى',
     },
     review: 'مراجعة',
-    reviewed: 'تمت مراجعتها',
+    reviewed: 'مُراجَعة',
     reviewedTitle: (accuracy) => (accuracy === null ? 'توجد مراجعة محفوظة لهذه المباراة' : `مراجعة محفوظة · دقتك ${accuracy}%`),
     reviewedBoth: (white, black) => `مراجعة محفوظة · الدقة: الأبيض ${white}%، الأسود ${black}%`,
     white: 'الأبيض',

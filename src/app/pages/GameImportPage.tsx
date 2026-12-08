@@ -92,9 +92,11 @@ function Landing() {
   }))
 
   return (
-    <div className="mx-auto flex min-h-full w-full max-w-6xl flex-col gap-10 px-4 py-6 sm:px-6 lg:px-10 lg:py-10" data-testid="game-import">
-      <div className="stagger flex flex-col gap-8 lg:flex-row lg:items-start lg:gap-12">
-        <section className="flex min-w-0 flex-1 flex-col gap-6">
+    // One centered container (68rem) shared by the hero and the games list: both use the same edges.
+    <div className="mx-auto flex min-h-full w-full max-w-[68rem] flex-col gap-10 px-4 py-6 sm:px-6 lg:gap-12 lg:px-8 lg:py-10" data-testid="game-import">
+      {/* Hero: 65 / 35 grid (form column / board preview), stacked below lg. */}
+      <div className="stagger grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,65fr)_minmax(0,35fr)] lg:items-center lg:gap-10">
+        <section className="flex min-w-0 flex-col gap-6">
           <header className="flex items-start gap-4">
             <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-[color-mix(in_srgb,#60a5fa_14%,transparent)]" aria-hidden="true">
               <img src="/icons/nav/analysis.svg" alt="" className="size-9" />
@@ -161,7 +163,7 @@ function Landing() {
             <input ref={fileRef} type="file" accept=".pgn,text/plain" className="sr-only" tabIndex={-1} aria-label={t.importFile} onChange={(event) => { void onFile(event.target.files?.[0]); event.target.value = '' }} />
             <SourceButton icon={FlaskConical} tint="#f59e0b" label={t.trySample} onClick={() => review(gameFromPgn(SAMPLE_GAME_PGN, 'sample', 'opera-game'))} />
           </div>
-          <Link to="/analysis/free" className="flex w-fit items-center gap-2 rounded-lg px-1 py-1 text-sm font-semibold text-accent transition-colors hover:text-accent-hover">
+          <Link to="/analysis/free" className="flex w-fit items-center gap-2 rounded-lg py-1 text-sm font-semibold text-accent transition-colors hover:text-accent-hover">
             <Layers className="size-4" aria-hidden="true" />
             {t.freeAnalysis}
             <ChevronRight className="size-3.5 rtl:rotate-180" aria-hidden="true" />
@@ -180,7 +182,7 @@ function Landing() {
           )}
         </section>
 
-        <aside className="mx-auto hidden w-full max-w-sm shrink-0 lg:sticky lg:top-10 lg:block lg:w-80 xl:w-[22rem]" aria-hidden="true">
+        <aside className="hidden w-full min-w-0 lg:block" aria-hidden="true">
           <div className="pointer-events-none overflow-hidden rounded-2xl border border-line bg-panel p-2 shadow-lg ring-8 ring-accent/5" style={{ aspectRatio: '1 / 1' }}>
             <ChessBoard store={preview} interactive={false} id="landing-preview" />
           </div>
@@ -188,9 +190,9 @@ function Landing() {
         </aside>
       </div>
 
-      {/* Recent games: a centered column (max 960px) of tall row cards, newest first. */}
+      {/* Recent games: same container edges as the hero; tall row cards, newest first. */}
       {gamesStatus === 'ready' && searched !== null && (
-        <section aria-label={t.gamesList} className="mx-auto flex w-full max-w-[60rem] flex-col gap-4">
+        <section aria-label={t.gamesList} className="flex w-full flex-col gap-4 border-t border-line pt-8 lg:pt-10">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div className="min-w-0">
               <div className="flex items-center gap-2">

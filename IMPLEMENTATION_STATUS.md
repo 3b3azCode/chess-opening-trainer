@@ -1138,3 +1138,33 @@ repertoire data and actions are kept.
 - **Tests**: `src/tests/game-list.test.tsx` covers dropdown keyboard, mouse and focus behaviour; card content, outcome and the cached accuracy with its accessible description; and `summarizeReviewed` with memory storage.
 - **Results**: `npm run check` passed (42 files, 605 tests, build OK).
 - **Browser check**: verified with a real Lichess account (public test account) at 800px in English with the dark theme, and at 375px in Arabic with the light theme. A real review saved 98.2% and showed on its card after "Back to games". The dropdown keyboard selection worked, and there was no horizontal overflow.
+
+## Analysis page: layout and spatial composition (2026-12-08)
+
+No component was redesigned. Only the layout changed.
+
+- **One container**:
+  - The hero and the recent games share one centered container: `max-w-[68rem]`, `px-4 sm:px-6 lg:px-8`.
+  - Both blocks have the same inline edges, measured identical in LTR and RTL.
+  - Vertical rhythm: a 40px gap below lg and 48px from lg up. The games section starts with a hairline divider.
+- **Hero grid**:
+  - From lg, `grid-cols-[minmax(0,65fr)_minmax(0,35fr)]` with a 40px gap, measured 640 / 344px at 1366px wide.
+  - Both columns are vertically centered, so the board no longer leaves empty space under itself.
+  - Below lg it is a single column, and the board stays hidden as before.
+  - The sticky aside and its fixed widths are gone. The free-analysis link no longer has an inline offset.
+- **Recent games**: the 60rem inner column is removed, so the list aligns with the hero edges.
+- **Game card columns**: the card is now a CSS grid with fixed columns, so every card lines up whatever the name length or review status.
+  - md and up: `2.75rem | players 1.6fr | info minmax(9rem,1fr) | result 5.5rem | review 5.5rem | chevron`.
+    - The review cell is kept empty when no review is saved.
+    - The result and review cells use `md:contents` on a wrapper that stacks them below md.
+  - sm: `tile | players | result stack | chevron`.
+  - Phones: `players | result stack | chevron`.
+  - Fixed widths: the result badge and the review chip are both 4.75rem.
+  - The info column is start-aligned.
+  - Rating chips are pinned to the end of the players column, so they form one column.
+  - Arabic "Reviewed" is shortened to «مُراجَعة» so it fits the chip.
+- **Verified in the browser**:
+  - Measured at 1366, 768 and 375px: the badge x position and the rating chip x position were identical across reviewed and unreviewed cards.
+  - No horizontal overflow at any of these widths.
+  - Arabic with the light theme, and English with the dark theme.
+- **Results**: `npm run check` passed (42 files, 605 tests, build OK).
