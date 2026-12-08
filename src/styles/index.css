@@ -502,15 +502,20 @@
   color: #1f1e1c;
 }
 .splash-cell {
-  animation: splash-cell-in 380ms cubic-bezier(0.2, 0.8, 0.3, 1) both;
-  animation-delay: calc(var(--i) * 35ms);
+  animation: splash-cell-in 380ms cubic-bezier(0.2, 0.8, 0.3, 1) calc(var(--i) * 35ms) both;
 }
-.splash-board {
-  animation: splash-impact 260ms ease-out 1000ms;
+/* Seismic reaction: no fill mode, so the square returns exactly to its aligned position. */
+.splash-cell.is-quaking {
+  animation:
+    splash-cell-in 380ms cubic-bezier(0.2, 0.8, 0.3, 1) calc(var(--i) * 35ms) both,
+    splash-quake 760ms linear var(--q);
 }
 .splash-spill {
   opacity: 0;
+  /* One gradient across the whole 3x3 board; each square shows its own third. */
   background: radial-gradient(circle at 50% 50%, rgb(239 32 32 / 0.5) 0%, rgb(239 32 32 / 0.16) 30%, rgb(9 9 9 / 0.38) 72%);
+  background-size: 300% 300%;
+  background-position: calc(var(--col) * 50%) calc(var(--row) * 50%);
   animation: splash-spill 900ms ease-out 1000ms forwards;
 }
 .splash-rook {
@@ -578,10 +583,16 @@
   from { opacity: 0; transform: scaleY(0.05); }
   to { opacity: 1; transform: none; }
 }
-@keyframes splash-impact {
-  0%, 100% { transform: none; }
-  30% { transform: translateY(2px) scale(0.995); }
-  60% { transform: translateY(-1px); }
+/* Hit → shake while separated → damped spring home with a subtle overshoot. */
+@keyframes splash-quake {
+  0% { transform: none; animation-timing-function: cubic-bezier(0.2, 0.9, 0.3, 1); }
+  14% { transform: translate(var(--mx), var(--my)) rotate(var(--rot)); }
+  24% { transform: translate(calc(var(--mx) * 0.8 + var(--jx)), calc(var(--my) * 0.8 + var(--jy))) rotate(calc(var(--rot) * -0.6)); }
+  34% { transform: translate(calc(var(--mx) * 0.9 - var(--jx)), calc(var(--my) * 0.9 - var(--jy))) rotate(calc(var(--rot) * 0.5)); }
+  44% { transform: translate(calc(var(--mx) * 0.7), calc(var(--my) * 0.7)) rotate(calc(var(--rot) * -0.25)); animation-timing-function: cubic-bezier(0.5, 0, 0.3, 1); }
+  66% { transform: translate(calc(var(--mx) * -0.18), calc(var(--my) * -0.18)) rotate(calc(var(--rot) * -0.1)); }
+  82% { transform: translate(calc(var(--mx) * 0.06), calc(var(--my) * 0.06)) rotate(calc(var(--rot) * 0.04)); }
+  100% { transform: none; }
 }
 @keyframes splash-spill {
   0% { opacity: 0; }

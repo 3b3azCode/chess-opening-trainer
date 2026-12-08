@@ -1262,3 +1262,26 @@ Replaces the timeline above. The flag logic, the mounting point and the skip beh
   - With reduced motion, the global rule shows the final red character at once and the splash fades after 0.7s.
 - **Verified**: frames captured by pausing the CSS animations at 0.6s (calm black), 1.12s (spring, glow and spill) and 1.85s (final expression), in the dark and light themes.
 - **Results**: `npm run check` passed (43 files, 609 tests, build OK).
+
+### Splash: seismic shockwave reaction (2026-12-08)
+
+The design, colours, glow, rook transformation, eyes, duration (2.45s) and startup behaviour are unchanged.
+
+- **Independent squares**: each of the nine squares is now its own animated element.
+  - The board no longer clips; corner rounding is applied per square.
+  - The board shadow is a static layer behind the grid.
+  - The red light spill is now drawn per square: each square shows its third of one board-wide gradient (`background-size: 300%`, position from `--col` / `--row`), so it travels with the square.
+- **Quake** (`QUAKE` table plus `@keyframes splash-quake`):
+  - The eight surrounding squares are pushed outward from the rook. Edges move 8px; corners move 7/7px, about 10px along the diagonal.
+  - Each square shakes perpendicular to its push and tilts 2–4°.
+  - Then a damped spring brings it home with a subtle overshoot (−18%, then +6%).
+  - Start times follow the expanding shockwave ring: edges at 1.06–1.075s, corners at 1.12–1.135s.
+  - The centre square is the epicentre and does not move.
+  - The animation has no fill mode, so every square ends exactly at its original position.
+  - The earlier whole-board impact is removed.
+- **Measured** (paused CSS animations, offset in px per square):
+  - 1.09s: edges 4–6, corners 0 (ripple).
+  - 1.18s: peak, 7.7–9.6.
+  - 1.6s: 0.8–1.7.
+  - 1.95s: all 0, before the exit at 2.0s.
+- **Results**: `npm run check` passed (43 files, 609 tests, build OK).

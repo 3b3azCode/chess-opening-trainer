@@ -44,6 +44,8 @@ describe('StartupSplash', () => {
     expect(splash.querySelector('.splash-rook-shape')).not.toBeNull()
     expect(splash.querySelectorAll('.splash-eyes path')).toHaveLength(2)
     expect(splash.querySelectorAll('.splash-cell')).toHaveLength(9)
+    // Eight squares react to the shockwave; the centre (epicentre) stays put.
+    expect(splash.querySelectorAll('.splash-cell.is-quaking')).toHaveLength(8)
     expect(splash.querySelector('.splash-eyes')).not.toBeNull()
 
     act(() => vi.advanceTimersByTime(SPLASH_TIMING.exitAt))
