@@ -1,25 +1,24 @@
 import { ChevronRight, Cpu, ExternalLink, GitBranch, GraduationCap, ListTree, Play, Shuffle, Swords, Target } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
-import { useCallback, useEffect, useRef, useState } from 'react'
 import type { CSSProperties } from 'react'
-import { Link, Navigate, useParams } from 'react-router-dom'
+import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom'
 import { BoardPreview } from '@/components/openings/BoardPreview'
 import { Breadcrumbs } from '@/components/openings/Breadcrumbs'
 import { explorerPath, trainingPath } from '@/components/openings/labels'
-import { variationCardId } from '@/components/openings/opening-view.utils'
-import { TONE_COLOR } from '@/components/openings/tones'
-import { VariationCard } from '@/components/openings/VariationCard'
-import { VariationMap } from '@/components/openings/VariationMap'
+import { topLevelFor } from '@/components/openings/opening-view.utils'
+import { VariationGrid } from '@/components/openings/VariationCard'
 import { Collapsible } from '@/components/ui/Collapsible'
 import { useI18n } from '@/i18n'
+import type { Messages } from '@/i18n'
 import { useContent } from '@/i18n/content'
 import type { ContentText } from '@/i18n/content'
 import { getEngineChecks } from '@/openings/engine-checks'
+import type { OpeningCategory } from '@/openings/opening.types'
 import { keyToFen } from '@/openings/position-key'
 import { getRepertoire } from '@/openings/repertoire.registry'
 import type { RepertoireService } from '@/openings/repertoire.service'
 
-/** /openings/:openingId: hero, variation map, variation cards by category, traps, stats and sources. */
+/** /openings/:openingId: hero, category tabs and variation cards, traps, stats and sources. */
 export function OpeningDetailPage() {
   const { openingId = '' } = useParams()
   const repertoire = getRepertoire(openingId)
@@ -35,19 +34,16 @@ function OpeningDetail({ repertoire }: { repertoire: RepertoireService }) {
   const metrics = repertoire.coverage()
   const checks = getEngineChecks(opening.id)
   const traps = repertoire.getTrapLines()
-  const { id: flashId, trigger: flashCard } = useFlash()
-
-  const pick = useCallback(
-    (variationId: string) => {
-      const card = document.getElementById(variationCardId(variationId))
-      if (card === null) return
-      const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
-      card.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'center' })
-      card.querySelector<HTMLElement>('a')?.focus({ preventScroll: true })
-      flashCard(variationId)
-    },
-    [flashCard],
-  )
+  const [params, setParams] = useSearchParams()
+  const filter = categoryFilterOf(repertoire, params.get('category'))
+  const shown = topLevelFor(repertoire, filter)
+  const setFilter = (next: string): void => {
+    const updated = new URLSearchParams(params)
+    if (next === 'all') updated.delete('category')
+    else updated.set('category', next)
+    setParams(updated, { replace: true })
+  }
+  const activeCategory = opening.categories.find((category) => category.id === filter)
 
   return (
     <div className="mx-auto max-w-6xl animate-fade-up space-y-5 p-3 sm:p-6 lg:p-8">
@@ -98,44 +94,31 @@ function OpeningDetail({ repertoire }: { repertoire: RepertoireService }) {
         </div>
       </Collapsible>
 
-      <VariationMap repertoire={repertoire} onPick={pick} />
-
-      <section aria-labelledby="variations-heading" className="space-y-6 pt-2">
-        <h2 id="variations-heading" className="text-xl font-bold">
-          <span aria-hidden="true">♟️</span> {m.detail.variations}
-        </h2>
-        {opening.categories.map((category) => {
-          const variations = repertoire.getVariationsByCategory(category.id)
-          if (variations.length === 0) return null
-          const categoryName = content.categoryName(category)
-          return (
-            <div key={category.id} style={{ '--tone': TONE_COLOR[category.tone] } as CSSProperties}>
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-[color-mix(in_srgb,var(--tone)_16%,transparent)] text-lg" aria-hidden="true">
-                  {category.emoji}
-                </span>
-                <div className="min-w-0 flex-1">
-                  <h3 className="text-base font-bold leading-tight">{categoryName}</h3>
-                  <p className="line-clamp-1 text-xs text-fg-subtle" title={content.categoryDescription(category)}>
-                    {content.categoryDescription(category)}
-                  </p>
-                </div>
-                <Link
-                  to={trainingPath('practice', opening.id, `category:${category.id}`)}
-                  aria-label={m.training.library.practiceGroup(categoryName)}
-                  className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg border border-line bg-elevated px-3 text-xs font-semibold text-fg-muted transition-colors hover:border-[color-mix(in_srgb,var(--tone)_45%,var(--color-line))] hover:text-fg"
-                >
-                  <Target className="size-3.5 text-[var(--tone)]" aria-hidden="true" /> {m.training.library.practice}
-                </Link>
-              </div>
-              <ul className="mt-3 grid gap-4 [grid-template-columns:repeat(auto-fill,minmax(min(100%,13rem),1fr))]">
-                {variations.map((variation) => (
-                  <VariationCard key={variation.id} repertoire={repertoire} variation={variation} tone={category.tone} flash={flashId === variation.id} />
-                ))}
-              </ul>
-            </div>
-          )
-        })}
+      <section aria-labelledby="variations-heading" className="space-y-3 pt-1">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 id="variations-heading" className="text-xl font-bold">
+            {m.detail.variations}
+          </h2>
+          {activeCategory !== undefined && (
+            <Link
+              to={trainingPath('practice', opening.id, `category:${activeCategory.id}`)}
+              aria-label={m.training.library.practiceGroup(content.categoryName(activeCategory))}
+              className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-line bg-elevated px-3 text-xs font-semibold text-fg-muted transition-colors hover:border-accent/40 hover:text-fg"
+            >
+              <Target className="size-3.5 text-rose-500" aria-hidden="true" /> {m.detail.practiceCategory(tabLabel(m, content, activeCategory))}
+            </Link>
+          )}
+        </div>
+        {/* Compact category tabs; they scroll sideways on narrow screens instead of wrapping. */}
+        <div role="group" aria-label={m.detail.filter} className="-mx-3 flex gap-1.5 overflow-x-auto px-3 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0">
+          <FilterTab label={m.detail.all} count={repertoire.getVariations().length} active={filter === 'all'} onClick={() => setFilter('all')} />
+          {opening.categories.map((category) => {
+            const count = repertoire.getVariationsByCategory(category.id).length
+            if (count === 0) return null
+            return <FilterTab key={category.id} label={tabLabel(m, content, category)} emoji={category.emoji} count={count} active={filter === category.id} onClick={() => setFilter(category.id)} />
+          })}
+        </div>
+        <VariationGrid key={filter} repertoire={repertoire} variations={shown} />
       </section>
 
       {traps.length > 0 && (
@@ -209,21 +192,6 @@ function OpeningDetail({ repertoire }: { repertoire: RepertoireService }) {
   )
 }
 
-/** Which card is ringed after a jump from the map; clears itself. */
-function useFlash(): { id: string | null; trigger: (id: string) => void } {
-  const [id, setId] = useState<string | null>(null)
-  const timer = useRef<number | undefined>(undefined)
-  useEffect(() => () => window.clearTimeout(timer.current), [])
-  const trigger = useCallback((next: string) => {
-    window.clearTimeout(timer.current)
-    setId(null)
-    // Next frame, so the animation restarts when the same card is picked twice.
-    window.requestAnimationFrame(() => setId(next))
-    timer.current = window.setTimeout(() => setId(null), 1700)
-  }, [])
-  return { id, trigger }
-}
-
 function HeroStat({ icon: Icon, tint, value, label }: { icon: LucideIcon; tint: string; value: number; label: string }) {
   return (
     <div style={{ '--tint': tint } as CSSProperties} className="flex min-w-0 flex-col-reverse rounded-lg bg-elevated/70 px-3 py-2">
@@ -270,3 +238,29 @@ function variationNameOf(repertoire: RepertoireService, content: ContentText, va
 
 const HERO_ACTION =
   'inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-line bg-elevated px-4 text-sm font-semibold text-fg transition duration-200 hover:-translate-y-px hover:border-accent/40 active:translate-y-0'
+
+function FilterTab({ label, emoji, count, active, onClick }: { label: string; emoji?: string; count: number; active: boolean; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={active}
+      className={`inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border px-3 text-xs font-semibold transition-colors ${
+        active ? 'border-accent bg-accent text-on-accent' : 'border-line bg-panel text-fg-muted hover:border-accent/40 hover:text-fg'
+      }`}
+    >
+      {emoji !== undefined && <span aria-hidden="true">{emoji}</span>}
+      {label}
+      <span className={`tabular-nums ${active ? 'opacity-80' : 'text-fg-subtle'}`}>{count}</span>
+    </button>
+  )
+}
+
+function tabLabel(m: Messages, content: ContentText, category: OpeningCategory): string {
+  return m.detail.categoryTabs[category.id] ?? content.categoryName(category)
+}
+
+/** 'all' or a category id of this opening (unknown values fall back to 'all'). */
+function categoryFilterOf(repertoire: RepertoireService, value: string | null): string {
+  return value !== null && repertoire.opening.categories.some((category) => category.id === value) ? value : 'all'
+}

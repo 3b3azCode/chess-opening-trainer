@@ -1,103 +1,118 @@
-import { Dumbbell, GraduationCap, Swords, Target } from 'lucide-react'
-import type { CSSProperties } from 'react'
+import { ChevronDown, GraduationCap, Target } from 'lucide-react'
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useI18n } from '@/i18n'
 import { useContent } from '@/i18n/content'
-import type { CategoryTone, VariationRecord } from '@/openings/opening.types'
+import type { VariationRecord } from '@/openings/opening.types'
 import { keyToFen } from '@/openings/position-key'
 import type { RepertoireService } from '@/openings/repertoire.service'
 import { BoardPreview } from './BoardPreview'
-import { DifficultyDots } from './DifficultyDots'
 import { explorerPath, trainingPath } from './labels'
 import { definingMoves, variationCardId } from './opening-view.utils'
-import { TONE_COLOR } from './tones'
 
-const TRACK_COLOR = { aggressive: '#f43f5e', positional: 'var(--color-accent)' } as const
+/** Responsive grid of variation cards (same size everywhere). Sub-variations appear under their parent when it is opened. */
+export function VariationGrid({ repertoire, variations }: { repertoire: RepertoireService; variations: readonly VariationRecord[] }) {
+  const [open, setOpen] = useState<ReadonlySet<string>>(() => new Set())
+  const toggle = (id: string): void =>
+    setOpen((current) => {
+      const next = new Set(current)
+      if (next.has(id)) next.delete(id)
+      else next.add(id)
+      return next
+    })
+  return (
+    <ul className="grid grid-cols-2 gap-2.5 sm:gap-4 sm:[grid-template-columns:repeat(auto-fill,minmax(12.5rem,1fr))]">
+      {variations.map((variation) => {
+        const children = repertoire.getChildren(variation.id)
+        const isOpen = open.has(variation.id)
+        return [
+          <VariationCard
+            key={variation.id}
+            repertoire={repertoire}
+            variation={variation}
+            subCount={children.length}
+            open={isOpen}
+            onToggle={() => toggle(variation.id)}
+          />,
+          isOpen && children.length > 0 ? (
+            <li key={`${variation.id}-children`} id={`${variationCardId(variation.id)}-children`} className="animate-fade-up col-span-full rounded-xl bg-elevated/50 p-3 sm:p-4">
+              <VariationGrid repertoire={repertoire} variations={children} />
+            </li>
+          ) : null,
+        ]
+      })}
+    </ul>
+  )
+}
 
 interface VariationCardProps {
   repertoire: RepertoireService
   variation: VariationRecord
-  tone: CategoryTone
-  /** Briefly rings the card (reached from the variation map). */
-  flash?: boolean
+  subCount: number
+  open: boolean
+  onToggle: () => void
 }
 
 /**
- * Vertical variation card: a large board preview of the variation's start position (with
- * coordinates, LTR in every language) on top; title, defining moves, difficulty and line counts
- * below; Learn / Practice / Drill at the bottom. The board and the title open the explorer.
+ * Variation card: board preview (coordinates, LTR in every language), name, starting moves,
+ * Learn / Practice, and a toggle for sub-variations when there are any. Board and name open the explorer.
  */
-export function VariationCard({ repertoire, variation, tone, flash = false }: VariationCardProps) {
+export function VariationCard({ repertoire, variation, subCount, open, onToggle }: VariationCardProps) {
   const { m } = useI18n()
   const content = useContent(repertoire.opening.id)
   const { opening } = repertoire
   const name = content.variationName(variation)
-  const lines = repertoire.getLines(variation.id)
-  const traps = lines.filter((line) => line.kind === 'trap').length
-  const parent = variation.parentId === null ? null : repertoire.getVariation(variation.parentId)
+  const moves = definingMoves(repertoire, variation.id)
   const explore = explorerPath(opening.id, variation.id)
   const scope = `variation:${variation.id}`
-  const track = TRACK_COLOR[variation.track === 'aggressive' ? 'aggressive' : 'positional']
 
   return (
-    <li
-      id={variationCardId(variation.id)}
-      style={{ '--tone': TONE_COLOR[tone] } as CSSProperties}
-      className={`lift group/card flex min-w-0 scroll-mt-6 flex-col overflow-hidden rounded-2xl border border-line bg-panel shadow-sm hover:border-[color-mix(in_srgb,var(--tone)_45%,var(--color-line))] ${flash ? 'card-flash' : ''}`}
-    >
-      <div className="h-1 bg-[var(--tone)]" aria-hidden="true" />
-      <Link to={explore} aria-label={name} className="block bg-[color-mix(in_srgb,var(--tone)_8%,var(--color-app))] p-3">
-        <div className="overflow-hidden rounded-md shadow-lg ring-1 ring-line transition-transform duration-300 group-hover/card:scale-[1.015]">
+    <li id={variationCardId(variation.id)} className="lift group/card flex min-w-0 flex-col overflow-hidden rounded-xl border border-line bg-panel shadow-sm hover:border-accent/40">
+      <Link to={explore} aria-label={name} className="block p-2.5 pb-0">
+        <div className="overflow-hidden rounded-md ring-1 ring-line">
           <BoardPreview id={`var-${variation.id}`} fen={keyToFen(variation.startKey)} label={m.detail.positionLabel(name)} orientation={opening.trainingSide} showNotation />
         </div>
       </Link>
 
-      <div className="flex min-w-0 flex-1 flex-col gap-2 p-3.5">
-        <div className="min-w-0">
-          {parent !== null && <p className="truncate text-[11px] font-medium text-fg-subtle">{content.variationName(parent)} ›</p>}
-          <div className="flex items-start justify-between gap-2">
-            <h4 className="min-w-0 text-[15px] font-extrabold leading-snug">
-              <Link to={explore} tabIndex={-1} className="transition-colors hover:text-[color-mix(in_srgb,var(--tone)_75%,var(--color-fg))]">
-                {name}
-              </Link>
-            </h4>
-            {variation.eco !== undefined && <span className="mt-0.5 shrink-0 rounded bg-elevated px-1.5 py-0.5 font-mono text-[10px] font-semibold text-fg-muted">{variation.eco}</span>}
-          </div>
-          <p className="mt-1 truncate text-xs font-semibold text-fg-muted" title={definingMoves(repertoire, variation.id)}>
-            <bdi dir="ltr">{definingMoves(repertoire, variation.id)}</bdi>
+      <div className="flex min-w-0 flex-1 flex-col gap-1 p-3">
+        <h3 className="line-clamp-2 text-sm font-bold leading-snug">
+          <Link to={explore} tabIndex={-1} className="transition-colors hover:text-accent">
+            {name}
+          </Link>
+        </h3>
+        {moves !== '' && (
+          <p className="truncate text-xs font-medium text-fg-subtle" title={moves}>
+            <bdi dir="ltr">{moves}</bdi>
           </p>
-        </div>
+        )}
 
-        <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
-          <span
-            style={{ '--chip': track } as CSSProperties}
-            className="rounded-full bg-[color-mix(in_srgb,var(--chip)_15%,transparent)] px-2 py-0.5 font-semibold text-[color-mix(in_srgb,var(--chip)_80%,var(--color-fg))]"
-          >
-            {m.labels.track[variation.track]}
-          </span>
-          <DifficultyDots difficulty={variation.difficulty} />
-          <span className="text-fg-subtle">{lines.length > 0 ? m.detail.linesCount(lines.length) : m.detail.subVariations(variation.childIds.length)}</span>
-          {traps > 0 && (
-            <span className="inline-flex items-center gap-0.5 text-fg-subtle" title={m.detail.traps}>
-              <Swords className="size-3 text-rose-500" aria-hidden="true" />
-              {traps}
-            </span>
+        {/* Bottom block: same position in every card, so the buttons line up across a row. */}
+        <div className="mt-auto flex flex-col gap-1.5 pt-2">
+          {subCount > 0 && (
+            <button
+              type="button"
+              onClick={onToggle}
+              aria-expanded={open}
+              aria-controls={open ? `${variationCardId(variation.id)}-children` : undefined}
+              aria-label={open ? m.detail.collapseBranch(name) : m.detail.expandBranch(name)}
+              className={`inline-flex h-8 w-full items-center justify-center gap-1.5 rounded-lg text-xs font-semibold transition-colors ${
+                open ? 'bg-accent/15 text-accent' : 'text-fg-muted hover:bg-elevated hover:text-fg'
+              }`}
+            >
+              {m.detail.openSub(subCount)}
+              <ChevronDown className={`size-3.5 transition-transform duration-300 ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
+            </button>
           )}
-        </div>
-
-        <div className="mt-auto grid grid-cols-3 gap-1.5 pt-1">
-          <Link to={trainingPath('learn', opening.id, scope)} aria-label={m.training.library.learnVariation(name)} className={ACTION}>
-            <GraduationCap className="size-3.5 shrink-0 text-sky-500" aria-hidden="true" />
-            <span className="truncate">{m.training.library.learn}</span>
-          </Link>
-          <Link to={trainingPath('practice', opening.id, scope)} aria-label={m.training.library.practiceVariation(name)} className={ACTION}>
-            <Target className="size-3.5 shrink-0 text-rose-500" aria-hidden="true" />
-            <span className="truncate">{m.training.library.practice}</span>
-          </Link>
-          <Link to={trainingPath('practice', opening.id, scope, { mode: 'drill' })} aria-label={`${m.training.modes.drill}: ${name}`} className={ACTION}>
-            <Dumbbell className="size-3.5 shrink-0 text-amber-500" aria-hidden="true" />
-            <span className="truncate">{m.training.library.drill}</span>
-          </Link>
+          <div className="grid grid-cols-2 gap-1.5">
+            <Link to={trainingPath('learn', opening.id, scope)} aria-label={m.training.library.learnVariation(name)} className={ACTION}>
+              <GraduationCap className="size-3.5 shrink-0 text-sky-500" aria-hidden="true" />
+              <span className="truncate">{m.training.library.learn}</span>
+            </Link>
+            <Link to={trainingPath('practice', opening.id, scope)} aria-label={m.training.library.practiceVariation(name)} className={ACTION}>
+              <Target className="size-3.5 shrink-0 text-rose-500" aria-hidden="true" />
+              <span className="truncate">{m.training.library.practice}</span>
+            </Link>
+          </div>
         </div>
       </div>
     </li>
@@ -105,4 +120,4 @@ export function VariationCard({ repertoire, variation, tone, flash = false }: Va
 }
 
 const ACTION =
-  'inline-flex h-8 min-w-0 items-center justify-center gap-1 rounded-lg border border-line bg-elevated px-1.5 text-xs font-semibold text-fg-muted transition duration-200 hover:-translate-y-px hover:border-[color-mix(in_srgb,var(--tone)_45%,var(--color-line))] hover:text-fg active:translate-y-0'
+  'inline-flex h-8 min-w-0 items-center justify-center gap-1 rounded-lg border border-line bg-elevated px-1.5 text-xs font-semibold text-fg-muted transition duration-200 hover:border-accent/40 hover:text-fg'

@@ -64,14 +64,14 @@ describe('Opening Library', () => {
 })
 
 describe('Opening detail page', () => {
-  it('shows categories, variations, traps and sources', () => {
+  it('shows the hero, category tabs, variations, traps and sources', () => {
     renderRoutes('/openings/italian-game')
     expect(screen.getByRole('heading', { name: 'Italian Game', level: 1 })).toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: 'Gambits' })).toBeInTheDocument()
-    expect(screen.getAllByRole('link', { name: /^Evans Gambit/ })[0]).toHaveAttribute(
-      'href',
-      '/openings/italian-game/explore?variation=italian.giuoco-piano.evans',
-    )
+    const tabs = screen.getByRole('group', { name: 'Filter variations by category' })
+    for (const label of ['All', 'Fundamentals', 'Positional', 'Classical', 'Aggressive', 'Gambits', 'Other replies']) {
+      expect(within(tabs).getByRole('button', { name: new RegExp(label) })).toBeInTheDocument()
+    }
+    expect(within(tabs).getByRole('button', { name: /All/ })).toHaveAttribute('aria-pressed', 'true')
     expect(screen.getByRole('heading', { name: 'Traps' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: /lichess-org\/chess-openings/ })).toBeInTheDocument()
   })
@@ -86,25 +86,43 @@ describe('Opening detail page', () => {
     expect(screen.getByRole('heading', { name: /Goals/ })).toBeInTheDocument()
   })
 
-  it('draws the variation map from the repertoire and folds sub-variations', () => {
+  it('shows top-level variations first and reveals nested ones only when the parent is opened', () => {
     renderRoutes('/openings/italian-game')
-    const tree = screen.getByRole('tree', { name: 'Variation tree' })
-    for (const variation of repertoire.getVariations()) {
-      expect(within(tree).getByRole('button', { name: `Go to ${variation.name}` })).toBeInTheDocument()
-    }
-    const fold = within(tree).getByRole('button', { name: 'Hide sub-variations of Two Knights Defense' })
-    expect(fold).toHaveAttribute('aria-expanded', 'true')
-    fireEvent.click(fold)
-    expect(within(tree).getByRole('button', { name: 'Show sub-variations of Two Knights Defense' })).toHaveAttribute('aria-expanded', 'false')
+    const card = (id: string) => document.getElementById(`var-card-${id}`)
+    for (const variation of repertoire.getRootVariations()) expect(card(variation.id)).not.toBeNull()
+    expect(card('italian.two-knights.knight-attack')).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Show sub-variations of Two Knights Defense' }))
+    expect(card('italian.two-knights.knight-attack')).not.toBeNull()
+    expect(card('italian.two-knights.fried-liver')).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Show sub-variations of Knight Attack: 4.Ng5' }))
+    expect(card('italian.two-knights.fried-liver')).not.toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Hide sub-variations of Two Knights Defense' }))
+    expect(card('italian.two-knights.knight-attack')).toBeNull()
   })
 
-  it('shows one large, LTR board card per variation with its training actions', () => {
+  it('filters by category and offers practice for the selected group', () => {
     renderRoutes('/openings/italian-game')
+    fireEvent.click(screen.getByRole('button', { name: /Gambits/ }))
+    expect(screen.getByRole('button', { name: /Gambits/ })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getAllByRole('link', { name: /^Evans Gambit/ })[0]).toHaveAttribute('href', '/openings/italian-game/explore?variation=italian.giuoco-piano.evans')
+    expect(document.getElementById('var-card-italian.giuoco-piano')).toBeNull()
+    expect(screen.getByRole('link', { name: 'Practice the Gambits group' })).toHaveAttribute('href', '/practice?opening=italian-game&scope=category%3Agambits&run=1')
+  })
+
+  it('reaches every variation as an LTR board card with Learn and Practice', () => {
+    renderRoutes('/openings/italian-game')
+    // Open every parent until nothing is left to open.
+    for (let guard = 0; guard < 10; guard += 1) {
+      const closed = screen.queryAllByRole('button', { name: /^Show sub-variations of / })
+      if (closed.length === 0) break
+      closed.forEach((button) => fireEvent.click(button))
+    }
     for (const variation of repertoire.getVariations()) {
       const card = document.getElementById(`var-card-${variation.id}`)!
       expect(card).not.toBeNull()
       expect(within(card).getByRole('img', { name: `${variation.name} position` })).toHaveAttribute('dir', 'ltr')
       expect(within(card).getByRole('link', { name: `Learn ${variation.name}` })).toBeInTheDocument()
+      expect(within(card).getByRole('link', { name: `Practice ${variation.name}` })).toBeInTheDocument()
     }
   })
 
@@ -174,12 +192,12 @@ describe('OpeningInfo (practice board)', () => {
   })
 })
 
-describe('branchMove', () => {
-  it('numbers the move that opens a branch', async () => {
-    const { branchMove } = await import('@/components/openings/opening-view.utils')
-    expect(branchMove('1.e4 e5 2.Nf3 Nc6 3.Bc4 Bc5')).toBe('3…Bc5')
-    expect(branchMove('1.e4 e5 2.Nf3 Nc6 3.Bc4 Bc5 4.c3')).toBe('4.c3')
-    expect(branchMove('1.e4 e5 2.Nf3 Nc6 3.Bc4 Nf6 4.Ng5 d5 5.exd5 Nxd5 6.Nxf7')).toBe('6.Nxf7')
-    expect(branchMove('')).toBe('')
+describe('topLevelFor', () => {
+  it('starts each category at its highest variation in that category', async () => {
+    const { topLevelFor } = await import('@/components/openings/opening-view.utils')
+    const ids = (filter: string) => topLevelFor(repertoire, filter).map((variation) => variation.id)
+    expect(ids('all')).toEqual(repertoire.getRootVariations().map((variation) => variation.id))
+    expect(ids('positional')).toEqual(['italian.giuoco-piano.pianissimo', 'italian.two-knights'])
+    expect(ids('aggressive')).toEqual(['italian.two-knights.knight-attack'])
   })
 })

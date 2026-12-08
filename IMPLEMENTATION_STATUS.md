@@ -1059,32 +1059,36 @@ Desktop (md and up) is unchanged. Below 768px:
   `<bdi dir="ltr">` inside a line that keeps the card's alignment. Verified in Arabic: files read a→h
   from left to right, and the White king is on e1, both static and during playback.
 
-## Opening Details page: visual explorer (2026-12-08)
+## Opening Details page: minimal card layout (2026-12-08)
 
-`OpeningDetailPage` was rebuilt around boards instead of text. All repertoire data and every action is kept.
+`OpeningDetailPage` is now a clean card page. An earlier same-day version had a visual variation tree
+(branch lines, mini boards); it was removed at the user's request (`VariationMap.tsx` deleted). All
+repertoire data and actions are kept.
 
 - **Hero**: a large board (coordinates, training-side orientation; it opens the explorer), name,
-  starting moves (`<bdi dir="ltr">`), the training-side chip, four stat tiles (variations, lines, traps,
-  engine checks), and Explore / Learn / Mixed practice. The ECO range moved to "All statistics".
+  starting moves (`<bdi dir="ltr">`), the training-side chip, stat tiles and Explore / Learn /
+  Mixed practice.
 - **Collapsible sections** (`src/components/ui/Collapsible.tsx`): "About this opening" (description,
-  goals, key ideas), "All statistics" and "Sources and verification". All start closed. Height animates
-  via grid rows 0fr→1fr (`.collapse-body`), so nothing is measured. The closed body is `inert`, and
-  reduced motion turns the animation off.
-- **Variation map** (`VariationMap.tsx`): built from `getRootVariations()` / `getChildren()`, so nothing
-  is hard-coded. The start position sits on top, each top-level variation is a branch column (auto-fill
-  grid), and sub-variations hang underneath on lines in their category color (`TONE_COLOR` in
-  tones.ts, mixed with theme tokens for both themes), with a color legend. Each node shows a mini board,
-  the name and its branch move (`branchMove`, e.g. "3…Bc5"). Picking a node scrolls to that variation's
-  card, focuses it and rings it briefly (`.card-flash`). The arrow button folds or unfolds
-  sub-variations with the same animation (`aria-expanded`, tree/treeitem/group roles).
-- **Variation cards** (`VariationCard.tsx`): vertical cards. The board preview fills the card width
-  (about 230px at 1366px and about 325px on a phone, versus 96px before), with a category color bar,
-  the parent variation, title, ECO, defining moves (LTR), track chip, difficulty dots, line and trap
-  counts, and Learn / Practice / Drill. Grids use `minmax(min(100%, 13rem), 1fr)`, so 4 cards per row
-  at 1366px and 1 on phones. Each category header has a one-line description and a Practice action
-  for the group.
-- **RTL**: every board is a `BoardPreview` (always LTR), and every move is an LTR `<bdi>`. Verified in
-  Arabic with the light theme at 375px: files a→h, no horizontal overflow. Also verified at 1366px in
-  English with the dark theme.
-- Tests (openings-ui.test.tsx): About collapsed by default and expanding; every variation on the map
-  and folding; one LTR board card with actions per variation; `branchMove`.
+  goals, key ideas), "All statistics" (with the ECO range) and "Sources and verification". All start
+  closed. Height animates via grid rows (`.collapse-body`), and the closed body is `inert`.
+- **Category tabs**: All plus one compact pill per category (short labels in
+  `m.detail.categoryTabs`: Fundamentals, Positional, Classical, Aggressive, Gambits, Other replies),
+  each with its count. They use `aria-pressed`, and the selection is kept in `?category=`. On phones
+  the pills scroll sideways. With a category selected, a "Practice <category>" button starts that
+  group's practice (the earlier per-category action).
+- **Cards** (`VariationCard.tsx`): the same card everywhere. Board preview (coordinates, LTR), name
+  (two lines at most), starting moves (LTR), Learn and Practice, and a "N sub-variations" toggle when
+  there are children. Buttons sit in one bottom block, so they line up across a row. Removed from
+  cards: ECO, track, difficulty, line counts, category color bars, connecting lines. Drill stays
+  available from the Practice setup.
+- **Nesting**: only top-level cards are shown at first (`topLevelFor`: root variations for All; for
+  a category, its variations whose ancestors are outside that category). Opening a parent inserts a
+  full-width tinted panel with its children right after it, and this nests (Two Knights → Knight
+  Attack → Fried Liver).
+- **Grid**: 2 columns on phones, then `repeat(auto-fill, minmax(12.5rem, 1fr))` (4 per row at 1366px).
+- **Mobile drawer fix found here**: loading or switching to Arabic made the closed drawer slide across
+  the screen while it moved from the left side to the right. The closed drawer is now
+  `visibility: hidden` after its slide-out, and its overlay clips overflow.
+- Verified: Arabic with the light theme at 375px (files a→h, no overflow, no truncated label) and
+  English with the dark theme at 1366px. Tests: tabs, About, nested reveal, filter and group practice,
+  every variation reachable with LTR board and Learn/Practice, `topLevelFor`.
