@@ -1168,3 +1168,27 @@ No component was redesigned. Only the layout changed.
   - No horizontal overflow at any of these widths.
   - Arabic with the light theme, and English with the dark theme.
 - **Results**: `npm run check` passed (42 files, 605 tests, build OK).
+
+## Recent games: expressive result badges (2026-12-08)
+
+- `ResultBadge` in `GameRowCard.tsx` shows the result from the searched player's side.
+  - Each badge is a Lucide icon plus a short label:
+    - Victory: Trophy, green;
+    - Defeat: Frown, red;
+    - Draw: Handshake, neutral grey.
+  - These are the same icons as the Play result card.
+  - Arabic labels: «انتصار» / «هزيمة» / «تعادل».
+  - Games where the searched player did not play keep the plain score, such as `0-1`, in a neutral pill.
+- **Style**:
+  - A soft diagonal gradient of the result colour (24% to 9%) with a 38% hairline ring.
+  - The text colour is mixed 78% result colour with the foreground, so contrast holds in both themes.
+  - Sentence-case 12px semibold labels, not uppercase.
+- **Size and alignment**:
+  - Fixed width: 5.5rem on phones and 6.25rem from sm.
+  - The result column is 5.75rem on phones and 6.75rem from sm.
+  - Measured at 375px: all 40 badges at one x, no truncated labels in English or Arabic, no horizontal overflow.
+- **Accessibility**:
+  - The icon is `aria-hidden`.
+  - The badge text is now part of the card button's accessible description (`aria-describedby` = result plus saved review), so screen readers announce the result.
+- **Tests**: game-list tests cover the Victory and Defeat labels, the hidden icon, and the description text.
+- **Results**: `npm run check` passed (42 files, 606 tests, build OK).

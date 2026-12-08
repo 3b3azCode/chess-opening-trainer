@@ -116,7 +116,10 @@ describe('GameRowCard', () => {
     expect(within(row).getByText('1755')).toBeInTheDocument()
     expect(within(row).getAllByText('3+2')[0]).toHaveAttribute('dir', 'ltr')
     expect(within(row).getByTestId('platform-mark')).toHaveTextContent('Lichess')
-    expect(within(row).getByText('Win')).toBeInTheDocument()
+    expect(within(row).getByTestId('result-badge')).toHaveTextContent('Victory')
+    expect(within(row).getByTestId('result-badge')).toHaveAttribute('data-outcome', 'win')
+    expect(within(row).getByTestId('result-badge').querySelector('svg')).toHaveAttribute('aria-hidden', 'true')
+    expect(row).toHaveAccessibleDescription('Victory')
     expect(within(row).queryByTestId('reviewed-indicator')).not.toBeInTheDocument()
     fireEvent.click(row)
     expect(onOpen).toHaveBeenCalledTimes(1)
@@ -126,15 +129,16 @@ describe('GameRowCard', () => {
     const { row } = renderRow('Bob', REVIEWED)
     expect(row).toHaveAttribute('data-reviewed', 'true')
     expect(within(row).getByTestId('reviewed-indicator')).toHaveTextContent('88.0%')
-    expect(row).toHaveAccessibleDescription('Saved review · your accuracy 88.0%')
+    expect(row).toHaveAccessibleDescription('Victory Saved review · your accuracy 88.0%')
   })
 
   it('describes both accuracies when the searched player is not in the game', () => {
     const { row } = renderRow('someone-else', REVIEWED)
     expect(row).toHaveAttribute('data-outcome', 'none')
-    expect(within(row).getByText('0-1')).toBeInTheDocument()
+    expect(within(row).getByTestId('result-badge')).toHaveTextContent('0-1')
+    expect(within(row).getByTestId('result-badge')).not.toHaveAttribute('data-outcome')
     expect(within(row).getByTestId('reviewed-indicator')).toHaveTextContent('Reviewed')
-    expect(row).toHaveAccessibleDescription('Saved review · accuracy White 71.3%, Black 88.0%')
+    expect(row).toHaveAccessibleDescription('0-1 Saved review · accuracy White 71.3%, Black 88.0%')
   })
 })
 
@@ -152,6 +156,14 @@ function review(gameKey: string, w: number | null, b: number | null): ReviewResu
     summary: { w: player(w), b: player(b), supported: {} },
   } as unknown as ReviewResult
 }
+
+describe('result badges', () => {
+  it('labels a loss as Defeat from the searched side', () => {
+    renderRow('alice')
+    expect(screen.getByTestId('result-badge')).toHaveTextContent('Defeat')
+    expect(screen.getByTestId('result-badge')).toHaveAttribute('data-outcome', 'loss')
+  })
+})
 
 describe('saved review indicators', () => {
   it('keeps the newest valid review per game and skips corrupted records', () => {

@@ -48,7 +48,7 @@ export const reviewAr: ReviewMessages = {
     white: 'الأبيض',
     black: 'الأسود',
     reviewGame: (white, black) => `مراجعة مباراة ${white} ضد ${black}`,
-    outcome: { win: 'فوز', loss: 'خسارة', draw: 'تعادل' },
+    outcome: { win: 'انتصار', loss: 'هزيمة', draw: 'تعادل' },
     playerResult: (outcome, termination) => (termination === null ? outcome : `${outcome} · ${termination}`),
     gamesList: 'المباريات الحديثة',
     errorRetry: 'حاول مرة أخرى',

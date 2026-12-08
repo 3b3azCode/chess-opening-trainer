@@ -44,7 +44,7 @@ export const reviewEn = {
     white: 'White',
     black: 'Black',
     reviewGame: (white: string, black: string) => `Review the game ${white} vs ${black}`,
-    outcome: { win: 'Win', loss: 'Loss', draw: 'Draw' },
+    outcome: { win: 'Victory', loss: 'Defeat', draw: 'Draw' },
     playerResult: (outcome: string, termination: string | null) => (termination === null ? outcome : `${outcome} · ${termination}`),
     gamesList: 'Recent games',
     errorRetry: 'Try again',

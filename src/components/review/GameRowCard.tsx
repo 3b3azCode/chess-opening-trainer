@@ -1,4 +1,5 @@
-import { ChessKnight, ChessPawn, ChevronRight, CircleCheck } from 'lucide-react'
+import { ChessKnight, ChessPawn, ChevronRight, CircleCheck, Frown, Handshake, Trophy } from 'lucide-react'
+import type { LucideIcon } from 'lucide-react'
 import { useId } from 'react'
 import type { CSSProperties } from 'react'
 import { outcomeFor } from '@/games/game-import.service'
@@ -14,6 +15,9 @@ const RESULT_COLOR: Record<PlayerOutcome | 'none', string> = {
   draw: 'var(--color-fg-subtle)',
   none: 'var(--color-line)',
 }
+
+/** Status badge icons (the same set as the Play result card). */
+const RESULT_ICON: Record<PlayerOutcome, LucideIcon> = { win: Trophy, loss: Frown, draw: Handshake }
 
 /** Same thresholds as the review summary's accuracy ring. */
 function accuracyColor(value: number): string {
@@ -37,6 +41,7 @@ export function GameRowCard({ game, username, reviewed, onOpen }: GameRowCardPro
   const { m } = useI18n()
   const t = m.review.landing
   const descriptionId = useId()
+  const resultId = useId()
   const outcome = outcomeFor(game, username)
   const isMine = (player: ImportedPlayer): boolean => player.username.toLowerCase() === username.toLowerCase()
   const myColor = isMine(game.white) ? 'w' : isMine(game.black) ? 'b' : null
@@ -60,11 +65,11 @@ export function GameRowCard({ game, username, reviewed, onOpen }: GameRowCardPro
         type="button"
         onClick={onOpen}
         aria-label={t.reviewGame(game.white.username, game.black.username)}
-        aria-describedby={reviewedText === null ? undefined : descriptionId}
+        aria-describedby={reviewedText === null ? resultId : `${resultId} ${descriptionId}`}
         data-outcome={outcome ?? 'none'}
         data-reviewed={reviewed !== undefined}
         style={{ '--result': RESULT_COLOR[outcome ?? 'none'], '--tc': style.tint } as CSSProperties}
-        className="group relative grid min-h-[5.75rem] w-full grid-cols-[minmax(0,1fr)_5rem_1rem] items-center gap-x-3 overflow-hidden rounded-2xl border border-line bg-panel py-3.5 ps-4 pe-3 text-start shadow-sm transition duration-200 hover:-translate-y-px hover:border-[color-mix(in_srgb,var(--result)_45%,var(--color-line))] hover:shadow-md focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-accent/25 sm:grid-cols-[2.75rem_minmax(0,1fr)_5.5rem_1rem] sm:gap-x-4 sm:ps-5 sm:pe-4 md:grid-cols-[2.75rem_minmax(0,1.6fr)_minmax(9rem,1fr)_5.5rem_5.5rem_1rem]"
+        className="group relative grid min-h-[5.75rem] w-full grid-cols-[minmax(0,1fr)_5.75rem_1rem] items-center gap-x-3 overflow-hidden rounded-2xl border border-line bg-panel py-3.5 ps-4 pe-3 text-start shadow-sm transition duration-200 hover:-translate-y-px hover:border-[color-mix(in_srgb,var(--result)_45%,var(--color-line))] hover:shadow-md focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-accent/25 sm:grid-cols-[2.75rem_minmax(0,1fr)_6.75rem_1rem] sm:gap-x-4 sm:ps-5 sm:pe-4 md:grid-cols-[2.75rem_minmax(0,1.6fr)_minmax(9rem,1fr)_6.75rem_5.5rem_1rem]"
       >
         {/* Result accent on the inline-start edge (absolute: takes no grid cell). */}
         <span className="absolute inset-y-0 start-0 w-1 bg-[var(--result)]" aria-hidden="true" />
@@ -107,12 +112,7 @@ export function GameRowCard({ game, username, reviewed, onOpen }: GameRowCardPro
 
         {/* Result + saved review: stacked below md, two fixed columns from md (the review cell stays even when empty). */}
         <span className="flex flex-col items-center gap-1.5 md:contents">
-          <span
-            className="inline-flex h-7 w-[4.75rem] items-center justify-center justify-self-center rounded-full bg-[color-mix(in_srgb,var(--result)_16%,transparent)] px-2 text-[11px] font-bold uppercase tracking-wide"
-            style={{ color: outcome === null || outcome === 'draw' ? 'var(--color-fg-muted)' : 'var(--result)' }}
-          >
-            <span className="truncate">{outcome === null ? <bdi dir="ltr">{game.result}</bdi> : t.outcome[outcome]}</span>
-          </span>
+          <ResultBadge id={resultId} outcome={outcome} result={game.result} />
           {reviewed !== undefined ? (
             <span
               className="inline-flex h-6 w-[4.75rem] items-center justify-center gap-1 justify-self-center rounded-full bg-elevated px-2 text-[11px] font-semibold tabular-nums text-fg-muted"
@@ -135,6 +135,35 @@ export function GameRowCard({ game, username, reviewed, onOpen }: GameRowCardPro
         <ChevronRight className="size-4 shrink-0 justify-self-end text-fg-subtle transition duration-200 group-hover:translate-x-0.5 group-hover:text-accent rtl:rotate-180 rtl:group-hover:-translate-x-0.5" aria-hidden="true" />
       </button>
     </li>
+  )
+}
+
+/**
+ * Result from the searched player's side: an icon and a short label (Victory / Defeat / Draw) on a
+ * soft tinted surface with a hairline ring. Text colour leans towards the foreground so it keeps
+ * its contrast in both themes. Without a searched player in the game, the plain score is shown.
+ */
+function ResultBadge({ id, outcome, result }: { id: string; outcome: PlayerOutcome | null; result: ImportedGame['result'] }) {
+  const { m } = useI18n()
+  const base = 'inline-flex h-7 w-[5.5rem] items-center justify-center gap-1 justify-self-center rounded-full px-2 text-xs font-semibold sm:w-[6.25rem] sm:gap-1.5 sm:px-2.5'
+  if (outcome === null) {
+    return (
+      <span id={id} data-testid="result-badge" className={`${base} bg-elevated text-fg-muted tabular-nums`}>
+        <bdi dir="ltr">{result}</bdi>
+      </span>
+    )
+  }
+  const Icon = RESULT_ICON[outcome]
+  return (
+    <span
+      id={id}
+      data-testid="result-badge"
+      data-outcome={outcome}
+      className={`${base} bg-[linear-gradient(135deg,color-mix(in_srgb,var(--result)_24%,transparent),color-mix(in_srgb,var(--result)_9%,transparent))] text-[color-mix(in_srgb,var(--result)_78%,var(--color-fg))] ring-1 ring-inset ring-[color-mix(in_srgb,var(--result)_38%,transparent)]`}
+    >
+      <Icon className="size-3.5 shrink-0" strokeWidth={2.25} aria-hidden="true" />
+      <span className="truncate">{m.review.landing.outcome[outcome]}</span>
+    </span>
   )
 }
 
