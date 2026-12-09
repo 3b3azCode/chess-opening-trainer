@@ -11,6 +11,7 @@ import { MoveClassificationOverlay } from '@/components/training/MoveClassificat
 import { MoveHistory } from '@/components/workspace/MoveHistory'
 import { App } from '@/app/App'
 import { TrainingScreen } from '@/features/training/TrainingSessionView'
+import { mockBelowLg, touchSwipe } from './mobileMedia'
 import type { SessionCallbacks } from '@/features/training/TrainingSessionView'
 import { boardBadge, hidesBestMove, historyBadges } from '@/features/training/trainingView'
 import { connectSession } from '@/features/training/useTrainingSession'
@@ -242,6 +243,32 @@ describe('training screen', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Repeat this step' }))
     expect(h.sans()).toEqual([])
     expect(screen.getByTestId('recommended-move')).toHaveTextContent('e4')
+  })
+
+  it('Learn on a phone: navigation bar under the board, lesson progress, details collapsed', () => {
+    const restore = mockBelowLg()
+    try {
+      const { reply, h } = renderSession({ mode: 'learn', hintsEnabled: true })
+      expect(screen.getAllByRole('button', { name: 'Next move' })).toHaveLength(1)
+      expect(within(screen.getByTestId('mobile-controls')).getByRole('group', { name: 'Move navigation' })).toBeInTheDocument()
+      expect(screen.getByRole('progressbar', { name: 'Lesson progress' })).toBeInTheDocument()
+      expect(screen.getByTestId('recommended-move')).toHaveTextContent('e4')
+      for (const name of ['Move list', 'Session']) {
+        expect(screen.getByRole('button', { name: new RegExp(name) })).toHaveAttribute('aria-expanded', 'false')
+      }
+      fireEvent.click(screen.getByRole('button', { name: 'Show the move' }))
+      reply()
+      expect(h.sans()).toEqual(['e4', 'e5'])
+      expect(screen.getByTestId('current-move')).toHaveTextContent('e5')
+      expect(screen.getByTestId('recommended-move')).toHaveTextContent('Nf3')
+      // Back and forward through the bar; a swipe outside the board does the same.
+      fireEvent.click(screen.getByRole('button', { name: 'Previous move' }))
+      expect(screen.getByTestId('current-move')).toHaveTextContent('e4')
+      act(() => touchSwipe(screen.getByTestId('training-status'), -120))
+      expect(screen.getByTestId('current-move')).toHaveTextContent('e5')
+    } finally {
+      restore()
+    }
   })
 
   it('board badge follows the history cursor', () => {

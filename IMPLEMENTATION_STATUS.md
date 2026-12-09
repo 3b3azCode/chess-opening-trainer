@@ -1285,3 +1285,35 @@ The design, colours, glow, rook transformation, eyes, duration (2.45s) and start
   - 1.6s: 0.8–1.7.
   - 1.95s: all 0, before the exit at 2.0s.
 - **Results**: `npm run check` passed (43 files, 609 tests, build OK).
+
+## Mobile study view: Opening Explorer and Learn (board-first)
+
+Below the `lg` breakpoint (`BELOW_LG_QUERY`, under 1024px) the Explorer and training screens use a distraction-free study layout. At lg and wider, the desktop layout is unchanged; it was checked at 1366×768.
+
+- **Sticky navigation**:
+  - `ChessWorkspace` renders `mobileControls` directly under the board, as a sticky bar (`data-testid="mobile-controls"`) pinned to the top of the scroll area while the panel below is read.
+  - It is rendered only below lg (by JS and CSS), so the panel's own navigation row is dropped there and no buttons are duplicated.
+  - The Explorer and every training mode use `BoardNavBar`: 44px buttons, plus flip.
+- **Explorer (compact)**, `ExplorerPanel` with `data-testid="explorer-compact"`:
+  - Visible by default: breadcrumb, title, the `StudyProgress` bar ("Move n of N", a native `progressbar`), the current move with only its main explanation, a tappable "Next move" card, and the line endpoint.
+  - Collapsed `Collapsible` sections: "Theory & details" (chips, description, threat / plan / warning / motifs, recorded engine check), "Other moves here" (continuations), "Lines & variations" (lines plus the variation tree) and "Move list".
+- **Learn / training (compact)**, `TrainingPanel` with `data-compact`:
+  - The header shows lesson progress as a bar.
+  - The status row shows a "current move" chip.
+  - `LearnCard variant="essential"` shows the recommended move, its explanation and the Show / Repeat actions.
+  - Collapsed sections: "Explanation & alternatives" (`LearnCard variant="details"` with the opponent's idea, plan, warning and alternatives, plus the move classification details; shown only when there is content), "Move list" and "Session" (the best-move toggle).
+  - Feedback, round-complete and summary cards stay visible as before.
+- **No page scroll on navigation**:
+  - The move list scrolls only itself (`scrollTop` math, unchanged).
+  - Measured in the browser at 375×812: the scroll position stayed identical (232, then 700) across first, previous, next and last clicks, in both the Explorer and Learn.
+- **Swipe** (`useSwipeNavigation`, opt-in through `ChessWorkspace swipeNavigation`, below lg only):
+  - Only touch pointers count. Swipe left = next, right = previous; the direction follows the LTR board in both languages.
+  - Thresholds: at least 56px, horizontal travel at least 1.6× the vertical, at most 700ms.
+  - Ignored on the board (`data-swipe-ignore`), on form fields, and on horizontally scrolling elements.
+  - The workspace uses `touch-action: pan-y pinch-zoom`, so vertical scrolling stays native.
+- **i18n**: `mobileStudy` strings were added in English and Arabic. Checked in the browser: Arabic RTL with the light theme, and English with the dark theme; no horizontal overflow at 375px.
+- **Tests**:
+  - `src/tests/mobile-study.test.tsx` covers the swipe hook (accepted and rejected gestures) and the compact Explorer (single navigation bar, progress, collapsed sections, swipes).
+  - `training-ui.test.tsx` adds a Learn-on-a-phone test.
+  - The `matchMedia` mock lives in `src/tests/mobileMedia.ts`.
+- **Results**: `npm run check` passed (44 files, 614 tests, build OK).

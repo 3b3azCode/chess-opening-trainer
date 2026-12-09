@@ -3,7 +3,10 @@ import { useStore } from 'zustand'
 import { useShallow } from 'zustand/react/shallow'
 import type { StoreApi } from 'zustand/vanilla'
 import { ShowBestMovesToggle } from '@/components/analysis/ShowBestMovesToggle'
+import { Collapsible } from '@/components/ui/Collapsible'
+import { StudyProgress } from '@/components/ui/StudyProgress'
 import { MoveHistory } from '@/components/workspace/MoveHistory'
+import { BELOW_LG_QUERY, useMediaQuery } from '@/hooks/useMediaQuery'
 import { ControlButton } from '@/components/workspace/WorkspaceControls'
 import { focusedClassification, hidesBestMove, historyBadges } from '@/features/training/trainingView'
 import { useI18n } from '@/i18n'
@@ -48,25 +51,58 @@ export function TrainingPanel({ session, state, store, repertoire, summaryAction
   const focused = focusedClassification(state, snapshot.cursor)
   const lastRound = state.rounds[state.rounds.length - 1]
   const learn = config.mode === 'learn'
+  // Below lg: board-first study view. Move navigation is the sticky bar under the board
+  // (ChessWorkspace `mobileControls`); history, details and session settings collapse.
+  const compact = useMediaQuery(BELOW_LG_QUERY)
+  const lessonStep = learn && state.lesson !== null ? Math.min(state.lesson.step + (finished ? 0 : 1), state.lesson.total) : null
+  const lastMove = snapshot.cursor > 0 ? (snapshot.moves[snapshot.cursor - 1] ?? null) : null
+  const history = (className: string) => (
+    <MoveHistory
+      moves={snapshot.moves}
+      cursor={snapshot.cursor}
+      onSelect={(ply) => store.getState().goTo(ply)}
+      badges={historyBadges(state, m)}
+      className={className}
+    />
+  )
+  const decision = state.decision
+  const learnDetails =
+    learn && !finished && phase !== 'round-complete' && decision !== null &&
+    (decision.opponentNote !== null || decision.recommended.note?.plan !== undefined || decision.recommended.note?.warning !== undefined || decision.accepted.length > 1)
+  const showClassification = focused !== null && (config.showBadges || config.engineFeedback)
+  const classification = showClassification ? (
+    <ClassificationDetails move={focused} hideBestMove={hidesBestMove(state, focused)} engineOff={!config.engineFeedback} />
+  ) : null
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col lg:overflow-y-auto" role="region" aria-label={m.training.panel.region}>
-      <div className="flex justify-end border-b border-line px-4 py-1.5">
-        <ShowBestMovesToggle />
-      </div>
+    <div className="flex min-h-0 flex-1 flex-col lg:overflow-y-auto" role="region" aria-label={m.training.panel.region} data-compact={compact || undefined}>
+      {!compact && (
+        <div className="flex justify-end border-b border-line px-4 py-1.5">
+          <ShowBestMovesToggle />
+        </div>
+      )}
       <header className="flex items-start gap-2 border-b border-line px-4 py-3">
         <div className="min-w-0 flex-1">
           <h1 className="text-base font-bold">{m.training.modes[config.mode]}</h1>
           <p className="truncate text-sm text-fg-muted" data-testid="training-scope">
             {contextLabel(state, repertoire, content, m)}
           </p>
-          <p className="mt-0.5 text-xs text-fg-subtle">
-            {learn && state.lesson !== null
-              ? m.training.panel.lessonStep(Math.min(state.lesson.step + (finished ? 0 : 1), state.lesson.total), state.lesson.total)
-              : config.mode !== 'review'
-                ? m.training.panel.round(state.round, state.targetRounds)
-                : m.training.panel.round(state.round, config.reviewItems?.length ?? null)}
-          </p>
+          {compact && lessonStep !== null && state.lesson !== null ? (
+            <StudyProgress
+              current={lessonStep}
+              total={state.lesson.total}
+              label={m.mobileStudy.lessonProgressLabel}
+              text={m.training.panel.lessonStep(lessonStep, state.lesson.total)}
+            />
+          ) : (
+            <p className="mt-0.5 text-xs text-fg-subtle">
+              {lessonStep !== null && state.lesson !== null
+                ? m.training.panel.lessonStep(lessonStep, state.lesson.total)
+                : config.mode !== 'review'
+                  ? m.training.panel.round(state.round, state.targetRounds)
+                  : m.training.panel.round(state.round, config.reviewItems?.length ?? null)}
+            </p>
+          )}
         </div>
         <div className="flex shrink-0 gap-1">
           {!finished && (
@@ -82,7 +118,7 @@ export function TrainingPanel({ session, state, store, repertoire, summaryAction
         </div>
       </header>
 
-      <PhaseStatus state={state} isLive={snapshot.isLive} m={m} />
+      <PhaseStatus state={state} isLive={snapshot.isLive} m={m} lastMove={compact ? (lastMove?.san ?? null) : null} />
 
       {phase === 'round-complete' && lastRound !== undefined && (
         <div className="mx-4 my-3 flex flex-col gap-2 rounded-md border border-accent/40 bg-accent/10 px-3 py-2.5 text-sm" data-testid="round-complete">
@@ -128,6 +164,7 @@ export function TrainingPanel({ session, state, store, repertoire, summaryAction
           canRepeat={snapshot.moves.slice(state.prefixPlies).some((move) => move.color === config.side)}
           onDemonstrate={() => session.demonstrate()}
           onRepeat={() => session.repeatDecision()}
+          variant={compact ? 'essential' : 'full'}
         />
       )}
       {!finished && !learn && state.decision !== null && (
@@ -141,25 +178,47 @@ export function TrainingPanel({ session, state, store, repertoire, summaryAction
         />
       )}
 
-      {focused !== null && (config.showBadges || config.engineFeedback) && (
-        <ClassificationDetails move={focused} hideBestMove={hidesBestMove(state, focused)} engineOff={!config.engineFeedback} />
+      {compact ? (
+        <div className="flex flex-col gap-2 px-3 py-3">
+          {learnDetails || classification !== null ? (
+            <Collapsible title={m.mobileStudy.explanation} icon="📖" level={3}>
+              <div className="space-y-3">
+                {learnDetails && (
+                  <LearnCard
+                    repertoire={repertoire}
+                    decision={state.decision}
+                    canAct={canAct}
+                    canRepeat={false}
+                    onDemonstrate={() => session.demonstrate()}
+                    onRepeat={() => session.repeatDecision()}
+                    variant="details"
+                  />
+                )}
+                {classification !== null && <div className="-mx-4">{classification}</div>}
+              </div>
+            </Collapsible>
+          ) : null}
+          <Collapsible title={m.mobileStudy.moveList} icon="♟" hint={snapshot.moves.length > 0 ? String(snapshot.moves.length) : undefined} level={3}>
+            {history('-mx-4 max-h-56')}
+          </Collapsible>
+          <Collapsible title={m.mobileStudy.session} icon="⚙" level={3}>
+            <ShowBestMovesToggle />
+          </Collapsible>
+        </div>
+      ) : (
+        <>
+          {classification}
+          {history('max-h-64 min-h-20 lg:max-h-none lg:min-h-28 lg:flex-1')}
+        </>
       )}
 
-      <MoveHistory
-        moves={snapshot.moves}
-        cursor={snapshot.cursor}
-        onSelect={(ply) => store.getState().goTo(ply)}
-        badges={historyBadges(state, m)}
-        className="max-h-64 min-h-20 lg:max-h-none lg:min-h-28 lg:flex-1"
-      />
-
-      <div role="group" aria-label={m.controls.moveNavigation} className="flex gap-1.5 border-t border-line px-4 py-2.5">
+      {!compact && <div role="group" aria-label={m.controls.moveNavigation} className="flex gap-1.5 border-t border-line px-4 py-2.5">
         <ControlButton label={m.controls.first} shortcut="Home" icon={ChevronFirst} onClick={() => store.getState().goToStart()} disabled={snapshot.cursor === 0} />
         <ControlButton label={m.controls.previous} shortcut="ArrowLeft" icon={ChevronLeft} onClick={() => store.getState().goToPrevious()} disabled={snapshot.cursor === 0} />
         <ControlButton label={m.controls.next} shortcut="ArrowRight" icon={ChevronRight} onClick={() => store.getState().goToNext()} disabled={snapshot.isLive} />
         <ControlButton label={m.controls.last} shortcut="End" icon={ChevronLast} onClick={() => store.getState().goToLive()} disabled={snapshot.isLive} />
         <ControlButton label={m.controls.flip} shortcut="F" icon={RefreshCcw} onClick={() => store.getState().flipBoard()} />
-      </div>
+      </div>}
 
       {!finished && !learn && <SessionStatsView stats={stats} engineFeedback={config.engineFeedback} />}
     </div>
@@ -203,7 +262,7 @@ function contextLabel(state: TrainingState, repertoire: RepertoireService, conte
   }
 }
 
-function PhaseStatus({ state, isLive, m }: { state: TrainingState; isLive: boolean; m: Messages }) {
+function PhaseStatus({ state, isLive, m, lastMove = null }: { state: TrainingState; isLive: boolean; m: Messages; lastMove?: string | null }) {
   const t = m.training.panel
   let text: string | null = null
   switch (state.phase) {
@@ -232,14 +291,22 @@ function PhaseStatus({ state, isLive, m }: { state: TrainingState; isLive: boole
       break
   }
   return (
-    <p
-      className={`border-b border-line px-4 py-2 text-sm font-semibold ${state.phase === 'error' ? 'text-danger' : 'text-fg'}`}
-      aria-live="polite"
-      data-testid="training-status"
-      data-phase={state.phase}
-    >
-      {text}
-    </p>
+    <div className="flex items-center gap-2 border-b border-line px-4 py-2">
+      <p
+        className={`min-w-0 flex-1 text-sm font-semibold ${state.phase === 'error' ? 'text-danger' : 'text-fg'}`}
+        aria-live="polite"
+        data-testid="training-status"
+        data-phase={state.phase}
+      >
+        {text}
+      </p>
+      {lastMove !== null && (
+        <span className="shrink-0 rounded-md bg-elevated px-2 py-0.5 font-mono text-sm font-bold" dir="ltr" title={m.explorer.currentMove} data-testid="current-move">
+          <span className="sr-only">{m.explorer.currentMove}: </span>
+          {lastMove}
+        </span>
+      )}
+    </div>
   )
 }
 

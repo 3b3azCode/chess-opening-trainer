@@ -10,7 +10,10 @@ import {
 import { useStore } from 'zustand'
 import { useShallow } from 'zustand/react/shallow'
 import type { StoreApi } from 'zustand/vanilla'
+import { Collapsible } from '@/components/ui/Collapsible'
+import { StudyProgress } from '@/components/ui/StudyProgress'
 import { MoveHistory } from '@/components/workspace/MoveHistory'
+import { BELOW_LG_QUERY, useMediaQuery } from '@/hooks/useMediaQuery'
 import { ControlButton } from '@/components/workspace/WorkspaceControls'
 import { useI18n } from '@/i18n'
 import type { Messages } from '@/i18n'
@@ -76,43 +79,220 @@ export function ExplorerPanel({
   const continuations = positionKey === null ? [] : repertoire.getContinuations(positionKey)
   const nextInLine = line?.plies[cursor] ?? null
   const check = line !== null && currentPly !== null ? findEngineCheck(opening.id, line.id, currentPly.label) : null
+  const compact = useMediaQuery(BELOW_LG_QUERY)
+
+  const linesList = (
+    <ul className="space-y-0.5">
+      {lines.map((candidate) => {
+        const selected = candidate.id === line?.id
+        return (
+          <li key={candidate.id}>
+            <button
+              type="button"
+              aria-pressed={selected}
+              title={m.labels.lineKinds[candidate.kind]}
+              onClick={() => onSelectLine(candidate.id, candidate.variationId)}
+              className={`flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-start text-sm transition-colors ${
+                selected ? 'bg-elevated font-semibold text-fg' : 'text-fg-muted hover:bg-elevated/60 hover:text-fg'
+              }`}
+            >
+              <span aria-hidden="true" className="w-5 shrink-0 text-center">{LINE_KIND_EMOJI[candidate.kind]}</span>
+              <span className="sr-only">{m.labels.lineKinds[candidate.kind]}: </span>
+              <span className="min-w-0 truncate">{content.lineName(candidate)}</span>
+            </button>
+          </li>
+        )
+      })}
+    </ul>
+  )
+
+  /** Current move: SAN, role and the note. `concise` keeps only the main explanation (mobile). */
+  const currentMoveCard = (concise: boolean) =>
+    currentPly === null ? (
+      <p className="text-sm text-fg-subtle">{m.explorer.pressToFollow}</p>
+    ) : (
+      <div key={`${line?.id}-${cursor}`} className={`animate-fade-in rounded-md border border-line border-s-4 ${ROLE_EDGE[currentPly.role]} bg-sidebar/50 p-3`}>
+        <p className="flex flex-wrap items-center gap-2">
+          <span className="font-mono text-base font-bold" dir="ltr">{currentPly.label}</span>
+          <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${ROLE_STYLES[currentPly.role]}`}>{m.labels.roles[currentPly.role]}</span>
+        </p>
+        {note === null ? (
+          <p className="mt-1 text-sm text-fg-subtle">{m.explorer.noNote}</p>
+        ) : concise ? (
+          <p className="mt-1.5 text-sm text-fg-muted">{content.note(note).text}</p>
+        ) : (
+          <NoteBody note={content.note(note)} m={m} />
+        )}
+      </div>
+    )
+
+  const endpointCard =
+    atEnd && line !== null ? (
+      <div className="animate-pop rounded-md border border-accent/40 bg-accent/10 p-3 text-sm" data-testid="line-endpoint">
+        <p className="text-xs font-semibold uppercase tracking-wide text-accent">
+          {ENDPOINT_EMOJI[line.endpoint.kind]} {m.labels.endpoints[line.endpoint.kind]}
+        </p>
+        <p className="mt-1 font-bold">{content.endpointTitle(line)}</p>
+        <p className="mt-1 text-fg-muted">{content.endpointSummary(line)}</p>
+        {line.endpoint.transposesTo !== undefined && (
+          <button
+            type="button"
+            onClick={() => onSelectVariation(line.endpoint.transposesTo!)}
+            className="mt-2 inline-flex items-center gap-1 text-sm font-semibold text-accent hover:underline"
+          >
+            {m.explorer.continueIn(nameOf(line.endpoint.transposesTo) ?? '')}
+          </button>
+        )}
+      </div>
+    ) : null
+
+  const continuationList =
+    continuations.length > 0 && line !== null ? (
+      <ul className="space-y-1">
+        {continuations.map((continuation) => {
+          const isNext = nextInLine?.edgeId === continuation.edge.id
+          const path = [...line.plies.slice(0, cursor).map((ply) => ply.uci), continuation.edge.uci]
+          const target = isNext ? line : repertoire.findLineForPath(path, line.variationId)
+          const names = continuation.variationIds.map(nameOf).filter((name): name is string => name !== undefined)
+          return (
+            <li key={continuation.edge.id}>
+              <button
+                type="button"
+                disabled={target === null}
+                onClick={() => target !== null && onSelectLine(target.id, target.variationId, cursor + 1)}
+                className={`flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-start text-sm transition-colors hover:bg-elevated/60 ${
+                  isNext ? 'bg-elevated ring-1 ring-accent/40' : ''
+                }`}
+              >
+                <span className="w-14 shrink-0 font-mono font-bold" dir="ltr">{continuation.edge.san}</span>
+                <span className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-semibold ${ROLE_STYLES[continuation.role]}`}>
+                  {m.labels.roles[continuation.role]}
+                </span>
+                <span className="min-w-0 truncate text-xs text-fg-subtle" title={names.join(', ')}>
+                  {isNext ? m.explorer.thisLine : names.join(', ')}
+                </span>
+              </button>
+            </li>
+          )
+        })}
+      </ul>
+    ) : null
+
+  const chips = (
+    <div className="flex flex-wrap items-center gap-1.5 text-xs">
+      {variation.eco !== undefined && <span className="rounded-sm bg-elevated px-1.5 py-0.5 font-mono text-fg-muted">{variation.eco}</span>}
+      <span className={`rounded-full px-2 py-0.5 font-semibold ${variation.track === 'aggressive' ? 'bg-rose-500/15 text-rose-300' : 'bg-accent/15 text-accent'}`}>
+        {m.labels.track[variation.track]}
+      </span>
+      <DifficultyDots difficulty={variation.difficulty} />
+      <span className="inline-flex items-center gap-1 rounded-full bg-elevated px-2 py-0.5 text-fg-subtle" title={m.explorer.viewOnlyTitle}>
+        <Eye className="size-3.5" aria-hidden="true" /> {m.explorer.viewOnly}
+      </span>
+    </div>
+  )
+
+  const ancestryLinks =
+    ancestry.length > 1 ? (
+      <p className="flex flex-wrap items-center gap-1 text-xs">
+        {ancestry.slice(0, -1).map((item) => (
+          <button key={item.id} type="button" onClick={() => onSelectVariation(item.id)} className="text-fg-subtle underline-offset-2 hover:text-fg hover:underline">
+            {content.variationName(item)} ›
+          </button>
+        ))}
+      </p>
+    ) : null
+
+  const title = (
+    <h1 className="mt-2 flex items-center gap-2 text-lg font-bold leading-tight">
+      {category !== undefined && (
+        <span className={`grid size-7 shrink-0 place-items-center rounded-md text-base ${TONES[category.tone].tile}`} aria-hidden="true">
+          {category.emoji}
+        </span>
+      )}
+      {content.variationName(variation)}
+    </h1>
+  )
+  const breadcrumbs = (
+    <Breadcrumbs
+      items={[
+        { label: m.detail.openings, to: '/openings' },
+        { label: content.openingName(opening.name), to: `/openings/${opening.id}` },
+      ]}
+    />
+  )
+  const moveHistory = (className: string) => (
+    <MoveHistory moves={snapshot.moves} cursor={cursor} onSelect={(ply) => store.getState().goTo(ply)} className={className} />
+  )
+
+  if (compact) {
+    // Mobile / tablet: board-first study view. By default only the current move, its main
+    // explanation, the next move and the progress; everything else lives in collapsible sections.
+    // Move navigation is the sticky bar under the board (ChessWorkspace `mobileControls`).
+    const total = line?.plies.length ?? 0
+    const currentNote = note === null ? null : content.note(note)
+    const hasTheory = currentNote !== null && (currentNote.threat !== undefined || currentNote.plan !== undefined || currentNote.warning !== undefined || (currentNote.motifs?.length ?? 0) > 0)
+    return (
+      <div className="flex flex-col" data-testid="explorer-compact">
+        <header className="px-4 pb-2 pt-3">
+          {breadcrumbs}
+          {title}
+          {line !== null && <StudyProgress current={cursor} total={total} label={m.mobileStudy.progressLabel} text={m.mobileStudy.progress(cursor, total)} />}
+        </header>
+
+        <section aria-live="polite" aria-label={m.explorer.currentMove} className="space-y-2.5 px-4 pb-3">
+          {currentMoveCard(true)}
+          {nextInLine !== null && (
+            <button
+              type="button"
+              onClick={() => store.getState().goToNext()}
+              aria-label={m.mobileStudy.playNext(nextInLine.label)}
+              className="flex w-full items-center gap-2.5 rounded-md border border-line bg-elevated/50 px-3 py-2 text-start text-sm transition-colors active:bg-elevated [touch-action:manipulation]"
+              data-testid="next-move"
+            >
+              <span className="text-xs font-semibold uppercase tracking-wide text-fg-subtle">{m.mobileStudy.nextMove}</span>
+              <span className="font-mono text-base font-bold" dir="ltr">{nextInLine.label}</span>
+              <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${ROLE_STYLES[nextInLine.role]}`}>{m.labels.roles[nextInLine.role]}</span>
+              <ChevronRight className="ms-auto size-4 shrink-0 text-fg-subtle rtl:rotate-180" aria-hidden="true" />
+            </button>
+          )}
+          {endpointCard}
+        </section>
+
+        <div className="flex flex-col gap-2 px-3 pb-3">
+          <Collapsible title={m.mobileStudy.theory} icon="📖" level={3}>
+            <div className="space-y-2.5 text-sm">
+              {chips}
+              {ancestryLinks}
+              <p className="text-fg-muted">{content.variationDescription(variation)}</p>
+              {hasTheory && currentNote !== null && <NoteBody note={{ ...currentNote, text: '' }} m={m} />}
+              {check !== null && <EngineCheckCard check={check} openingId={opening.id} m={m} content={content} />}
+            </div>
+          </Collapsible>
+          {continuationList !== null && (
+            <Collapsible title={m.mobileStudy.otherMoves} icon="🧩" hint={String(continuations.length)} level={3}>
+              {continuationList}
+            </Collapsible>
+          )}
+          <Collapsible title={m.mobileStudy.linesAndVariations} icon="📜" hint={String(lines.length)} level={3}>
+            {linesList}
+            <p className="mb-1 mt-3 text-xs font-semibold uppercase tracking-wide text-fg-subtle">{m.explorer.allVariations}</p>
+            <VariationTree repertoire={repertoire} selectedId={variation.id} onSelect={onSelectVariation} />
+          </Collapsible>
+          <Collapsible title={m.mobileStudy.moveList} icon="♟" hint={snapshot.moves.length > 0 ? String(snapshot.moves.length) : undefined} level={3}>
+            {moveHistory('-mx-4 max-h-56')}
+          </Collapsible>
+        </div>
+      </div>
+    )
+  }
 
   return (
     <div className="flex min-h-0 flex-1 flex-col lg:overflow-y-auto">
       <header className="border-b border-line px-4 py-3">
-        <Breadcrumbs
-          items={[
-            { label: m.detail.openings, to: '/openings' },
-            { label: content.openingName(opening.name), to: `/openings/${opening.id}` },
-          ]}
-        />
-        <h1 className="mt-2 flex items-center gap-2 text-lg font-bold leading-tight">
-          {category !== undefined && (
-            <span className={`grid size-7 shrink-0 place-items-center rounded-md text-base ${TONES[category.tone].tile}`} aria-hidden="true">
-              {category.emoji}
-            </span>
-          )}
-          {content.variationName(variation)}
-        </h1>
-        <div className="mt-2 flex flex-wrap items-center gap-1.5 text-xs">
-          {variation.eco !== undefined && <span className="rounded-sm bg-elevated px-1.5 py-0.5 font-mono text-fg-muted">{variation.eco}</span>}
-          <span className={`rounded-full px-2 py-0.5 font-semibold ${variation.track === 'aggressive' ? 'bg-rose-500/15 text-rose-300' : 'bg-accent/15 text-accent'}`}>
-            {m.labels.track[variation.track]}
-          </span>
-          <DifficultyDots difficulty={variation.difficulty} />
-          <span className="inline-flex items-center gap-1 rounded-full bg-elevated px-2 py-0.5 text-fg-subtle" title={m.explorer.viewOnlyTitle}>
-            <Eye className="size-3.5" aria-hidden="true" /> {m.explorer.viewOnly}
-          </span>
-        </div>
-        {ancestry.length > 1 && (
-          <p className="mt-2 flex flex-wrap items-center gap-1 text-xs">
-            {ancestry.slice(0, -1).map((item) => (
-              <button key={item.id} type="button" onClick={() => onSelectVariation(item.id)} className="text-fg-subtle underline-offset-2 hover:text-fg hover:underline">
-                {content.variationName(item)} ›
-              </button>
-            ))}
-          </p>
-        )}
+        {breadcrumbs}
+        {title}
+        <div className="mt-2">{chips}</div>
+        {ancestryLinks !== null && <div className="mt-2">{ancestryLinks}</div>}
         <details className="group mt-2">
           <summary className="flex cursor-pointer list-none items-center gap-1 text-xs font-semibold text-fg-muted hover:text-fg">
             {m.explorer.about}
@@ -132,36 +312,10 @@ export function ExplorerPanel({
 
       <section aria-labelledby="lines-heading" className="border-b border-line px-4 py-2">
         <h2 id="lines-heading" className="py-1 text-sm font-bold"><span aria-hidden="true">📜</span> {m.explorer.lines}</h2>
-        <ul className="space-y-0.5">
-          {lines.map((candidate) => {
-            const selected = candidate.id === line?.id
-            return (
-              <li key={candidate.id}>
-                <button
-                  type="button"
-                  aria-pressed={selected}
-                  title={m.labels.lineKinds[candidate.kind]}
-                  onClick={() => onSelectLine(candidate.id, candidate.variationId)}
-                  className={`flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-start text-sm transition-colors ${
-                    selected ? 'bg-elevated font-semibold text-fg' : 'text-fg-muted hover:bg-elevated/60 hover:text-fg'
-                  }`}
-                >
-                  <span aria-hidden="true" className="w-5 shrink-0 text-center">{LINE_KIND_EMOJI[candidate.kind]}</span>
-                  <span className="sr-only">{m.labels.lineKinds[candidate.kind]}: </span>
-                  <span className="min-w-0 truncate">{content.lineName(candidate)}</span>
-                </button>
-              </li>
-            )
-          })}
-        </ul>
+        {linesList}
       </section>
 
-      <MoveHistory
-        moves={snapshot.moves}
-        cursor={cursor}
-        onSelect={(ply) => store.getState().goTo(ply)}
-        className="max-h-48 min-h-20"
-      />
+      {moveHistory('max-h-48 min-h-20')}
       <div className="flex gap-1.5 border-y border-line px-4 py-2" role="group" aria-label={m.controls.lineNavigation} dir="ltr">
         <ControlButton label={m.controls.first} shortcut="Home" icon={ChevronFirst} onClick={() => store.getState().goToStart()} disabled={cursor === 0} />
         <ControlButton label={m.controls.previous} shortcut="ArrowLeft" icon={ChevronLeft} onClick={() => store.getState().goToPrevious()} disabled={cursor === 0} />
@@ -171,71 +325,15 @@ export function ExplorerPanel({
       </div>
 
       <section aria-live="polite" aria-label={m.explorer.currentMove} className="space-y-3 px-4 py-3">
-        {currentPly === null ? (
-          <p className="text-sm text-fg-subtle">{m.explorer.pressToFollow}</p>
-        ) : (
-          <div key={`${line?.id}-${cursor}`} className={`animate-fade-up rounded-md border border-line border-s-4 ${ROLE_EDGE[currentPly.role]} bg-sidebar/50 p-3`}>
-            <p className="flex flex-wrap items-center gap-2">
-              <span className="font-mono text-base font-bold" dir="ltr">{currentPly.label}</span>
-              <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${ROLE_STYLES[currentPly.role]}`}>{m.labels.roles[currentPly.role]}</span>
-            </p>
-            {note === null ? <p className="mt-1 text-sm text-fg-subtle">{m.explorer.noNote}</p> : <NoteBody note={content.note(note)} m={m} />}
-          </div>
-        )}
-
+        {currentMoveCard(false)}
         {check !== null && <EngineCheckCard check={check} openingId={opening.id} m={m} content={content} />}
-
-        {atEnd && line !== null && (
-          <div className="animate-pop rounded-md border border-accent/40 bg-accent/10 p-3 text-sm" data-testid="line-endpoint">
-            <p className="text-xs font-semibold uppercase tracking-wide text-accent">
-              {ENDPOINT_EMOJI[line.endpoint.kind]} {m.labels.endpoints[line.endpoint.kind]}
-            </p>
-            <p className="mt-1 font-bold">{content.endpointTitle(line)}</p>
-            <p className="mt-1 text-fg-muted">{content.endpointSummary(line)}</p>
-            {line.endpoint.transposesTo !== undefined && (
-              <button
-                type="button"
-                onClick={() => onSelectVariation(line.endpoint.transposesTo!)}
-                className="mt-2 inline-flex items-center gap-1 text-sm font-semibold text-accent hover:underline"
-              >
-                {m.explorer.continueIn(nameOf(line.endpoint.transposesTo) ?? '')}
-              </button>
-            )}
-          </div>
-        )}
+        {endpointCard}
       </section>
 
-      {continuations.length > 0 && line !== null && (
+      {continuationList !== null && (
         <section aria-labelledby="continuations-heading" className="border-t border-line px-4 py-3">
           <h2 id="continuations-heading" className="text-sm font-bold"><span aria-hidden="true">🧩</span> {m.explorer.nextMoves}</h2>
-          <ul className="mt-2 space-y-1">
-            {continuations.map((continuation) => {
-              const isNext = nextInLine?.edgeId === continuation.edge.id
-              const path = [...line.plies.slice(0, cursor).map((ply) => ply.uci), continuation.edge.uci]
-              const target = isNext ? line : repertoire.findLineForPath(path, line.variationId)
-              const names = continuation.variationIds.map(nameOf).filter((name): name is string => name !== undefined)
-              return (
-                <li key={continuation.edge.id}>
-                  <button
-                    type="button"
-                    disabled={target === null}
-                    onClick={() => target !== null && onSelectLine(target.id, target.variationId, cursor + 1)}
-                    className={`flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-start text-sm transition-colors hover:bg-elevated/60 ${
-                      isNext ? 'bg-elevated ring-1 ring-accent/40' : ''
-                    }`}
-                  >
-                    <span className="w-14 shrink-0 font-mono font-bold" dir="ltr">{continuation.edge.san}</span>
-                    <span className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-semibold ${ROLE_STYLES[continuation.role]}`}>
-                      {m.labels.roles[continuation.role]}
-                    </span>
-                    <span className="min-w-0 truncate text-xs text-fg-subtle" title={names.join(', ')}>
-                      {isNext ? m.explorer.thisLine : names.join(', ')}
-                    </span>
-                  </button>
-                </li>
-              )
-            })}
-          </ul>
+          <div className="mt-2">{continuationList}</div>
         </section>
       )}
     </div>
@@ -284,7 +382,7 @@ function EngineCheckCard({
 function NoteBody({ note, m }: { note: TranslatedNote; m: Messages }) {
   return (
     <div className="mt-1.5 space-y-1.5 text-sm">
-      <p className="text-fg-muted">{note.text}</p>
+      {note.text !== '' && <p className="text-fg-muted">{note.text}</p>}
       {note.threat !== undefined && <Callout emoji="⚔️" label={m.explorer.threat} text={note.threat} />}
       {note.plan !== undefined && <Callout emoji="💡" label={m.explorer.plan} text={note.plan} />}
       {note.warning !== undefined && <Callout emoji="⚠️" label={m.explorer.watchOut} text={note.warning} />}

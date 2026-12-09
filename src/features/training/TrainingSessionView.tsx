@@ -5,6 +5,7 @@ import { useShallow } from 'zustand/react/shallow'
 import { MoveClassificationOverlay } from '@/components/training/MoveClassificationOverlay'
 import type { SummaryActions } from '@/components/training/SessionSummary'
 import { TrainingPanel } from '@/components/training/TrainingPanel'
+import { BoardNavBar } from '@/components/workspace/BoardNavBar'
 import { ChessWorkspace } from '@/components/workspace/ChessWorkspace'
 import { useBoardShortcuts } from '@/hooks/useBoardShortcuts'
 import { useI18n } from '@/i18n'
@@ -98,6 +99,8 @@ export function TrainingScreen({ controller, callbacks }: { controller: Training
       store={store}
       engine={engineStore}
       boardInteractive={interactive}
+      mobileControls={<BoardNavBar store={store} />}
+      swipeNavigation
       boardOverlay={
         badge === null ? null : (
           <MoveClassificationOverlay square={badge.square} orientation={orientation} kind={badge.kind} label={badge.label} attempt={badge.attempt} />

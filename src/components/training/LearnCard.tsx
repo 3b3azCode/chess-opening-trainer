@@ -11,30 +11,46 @@ interface LearnCardProps {
   canRepeat: boolean
   onDemonstrate: () => void
   onRepeat: () => void
+  /**
+   * full (default): everything. essential: the recommended move, its main explanation and the
+   * actions (compact mobile view). details: the opponent's idea, plan, warnings and alternatives.
+   */
+  variant?: 'full' | 'essential' | 'details'
 }
 
 /**
  * Learn mode: the recommended move with its authored explanation, the opponent's idea, and the
  * other accepted moves (explained, never silently switched to).
  */
-export function LearnCard({ repertoire, decision, canAct, canRepeat, onDemonstrate, onRepeat }: LearnCardProps) {
+export function LearnCard({ repertoire, decision, canAct, canRepeat, onDemonstrate, onRepeat, variant = 'full' }: LearnCardProps) {
   const { m } = useI18n()
   const content = useContent(repertoire.opening.id)
   const t = m.training.learn
   const opponentNote = decision?.opponentNote === null || decision === null ? null : content.note(decision.opponentNote)
   const note = decision?.recommended.note === null || decision === null ? null : content.note(decision.recommended.note)
   const alternatives = decision === null ? [] : decision.accepted.slice(1)
+  const essential = variant !== 'details'
+  const details = variant !== 'essential'
+
+  if (variant === 'details' && decision === null) return null
 
   return (
-    <section className="flex flex-col gap-3 border-b border-line px-4 py-3 text-sm" aria-label={t.recommended} data-testid="learn-card">
-      {decision !== null && opponentNote !== null && (
+    <section
+      className={variant === 'details' ? 'flex flex-col gap-3 text-sm' : `flex flex-col gap-3 px-4 py-3 text-sm ${variant === 'full' ? 'border-b border-line' : ''}`}
+      aria-label={variant === 'details' ? m.mobileStudy.explanation : t.recommended}
+      data-testid={variant === 'details' ? 'learn-details' : 'learn-card'}
+    >
+      {essential && variant === 'essential' && decision !== null && decision.opponentSan !== null && (
+        <p className="text-xs font-semibold text-fg-subtle">{m.training.panel.opponentPlayed(decision.opponentSan)}</p>
+      )}
+      {details && decision !== null && opponentNote !== null && (
         <div className="rounded-md bg-sidebar/60 px-3 py-2">
           {decision.opponentSan !== null && <p className="text-xs font-semibold text-fg-subtle">{m.training.panel.opponentPlayed(decision.opponentSan)}</p>}
           <p className="text-fg-muted">{opponentNote.text}</p>
           {opponentNote.threat !== undefined && <p className="mt-1 text-warning">{m.training.hints.threat(opponentNote.threat)}</p>}
         </div>
       )}
-      {decision !== null && (
+      {essential && decision !== null && (
         <div>
           <p className="text-xs font-bold uppercase tracking-wide text-fg-subtle">{t.recommended}</p>
           <p className="mt-1 flex items-center gap-2 text-xl font-bold">
@@ -42,12 +58,14 @@ export function LearnCard({ repertoire, decision, canAct, canRepeat, onDemonstra
             <span dir="ltr" data-testid="recommended-move">{decision.recommended.san}</span>
           </p>
           <p className="mt-1.5 text-fg-muted">{note?.text ?? t.noExplanation}</p>
-          {note?.plan !== undefined && <p className="mt-1 text-fg-muted">{m.training.hints.plan(note.plan)}</p>}
-          {note?.warning !== undefined && <p className="mt-1 text-warning">{note.warning}</p>}
+          {variant === 'full' && note?.plan !== undefined && <p className="mt-1 text-fg-muted">{m.training.hints.plan(note.plan)}</p>}
+          {variant === 'full' && note?.warning !== undefined && <p className="mt-1 text-warning">{note.warning}</p>}
           <p className="mt-2 text-xs text-fg-subtle">{t.play}</p>
         </div>
       )}
-      {alternatives.length > 0 && (
+      {variant === 'details' && note?.plan !== undefined && <p className="text-fg-muted">{m.training.hints.plan(note.plan)}</p>}
+      {variant === 'details' && note?.warning !== undefined && <p className="text-warning">{note.warning}</p>}
+      {details && alternatives.length > 0 && (
         <div>
           <p className="text-xs font-bold uppercase tracking-wide text-fg-subtle">{t.alternatives}</p>
           <ul className="mt-1 flex flex-col gap-1">
@@ -69,7 +87,7 @@ export function LearnCard({ repertoire, decision, canAct, canRepeat, onDemonstra
           </ul>
         </div>
       )}
-      <div className="flex gap-2">
+      {essential && <div className="flex gap-2">
         <button type="button" onClick={onDemonstrate} disabled={!canAct || decision === null} className={BUTTON}>
           <Wand2 className="size-4" aria-hidden="true" />
           {t.demonstrate}
@@ -78,7 +96,7 @@ export function LearnCard({ repertoire, decision, canAct, canRepeat, onDemonstra
           <Repeat2 className="size-4" aria-hidden="true" />
           {t.repeat}
         </button>
-      </div>
+      </div>}
     </section>
   )
 }

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Navigate, useParams, useSearchParams } from 'react-router-dom'
 import { useStore } from 'zustand'
 import { ExplorerPanel } from '@/components/openings/ExplorerPanel'
+import { BoardNavBar } from '@/components/workspace/BoardNavBar'
 import { resolveLine } from '@/components/openings/opening-view.utils'
 import { ChessWorkspace } from '@/components/workspace/ChessWorkspace'
 import { isSquare } from '@/chess'
@@ -94,6 +95,8 @@ function Explorer({ repertoire }: { repertoire: RepertoireService }) {
     <ChessWorkspace
       store={store}
       boardInteractive={false}
+      mobileControls={<BoardNavBar store={store} />}
+      swipeNavigation
       panel={
         <ExplorerPanel
           repertoire={repertoire}

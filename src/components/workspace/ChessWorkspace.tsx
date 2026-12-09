@@ -1,4 +1,4 @@
-import { useRef } from 'react'
+import { useMemo, useRef } from 'react'
 import type { CSSProperties, ReactNode } from 'react'
 import { useStore } from 'zustand'
 import { useShallow } from 'zustand/react/shallow'
@@ -10,7 +10,8 @@ import { evalBarStateOf } from '@/components/analysis/evalBarState'
 import { ChessBoard } from '@/components/board/ChessBoard'
 import { useActivePieceTheme } from '@/hooks/useActiveThemes'
 import { useBoardSize } from '@/hooks/useBoardSize'
-import { PHONE_QUERY, useMediaQuery } from '@/hooks/useMediaQuery'
+import { BELOW_LG_QUERY, PHONE_QUERY, useMediaQuery } from '@/hooks/useMediaQuery'
+import { useSwipeNavigation } from '@/hooks/useSwipeNavigation'
 import { useMoveSounds } from '@/hooks/useMoveSounds'
 import { useI18n } from '@/i18n'
 import { chessStore } from '@/stores/chess.store'
@@ -42,9 +43,15 @@ interface ChessWorkspaceProps {
   panelClassName?: string
   /**
    * Touch controls shown directly below the board on narrow screens (below lg) only, e.g. move
-   * navigation. The panel should hide its own copy of them below lg so nothing is duplicated.
+   * navigation; pinned to the top while the panel below scrolls. Rendered only below lg, so the
+   * panel should drop its own copy of them there and nothing is duplicated.
    */
   mobileControls?: ReactNode
+  /**
+   * Below lg: horizontal touch swipes anywhere in the workspace except on the board step through
+   * the moves (left = next, right = previous). Default false.
+   */
+  swipeNavigation?: boolean
 }
 
 /**
@@ -65,11 +72,16 @@ export function ChessWorkspace({
   evalBarState,
   panelClassName = 'lg:w-80 xl:w-96',
   mobileControls,
+  swipeNavigation = false,
 }: ChessWorkspaceProps) {
   const pieceTheme = useActivePieceTheme()
   useMoveSounds(store)
   const { m } = useI18n()
   const stageRef = useRef<HTMLDivElement>(null)
+  const rootRef = useRef<HTMLDivElement>(null)
+  const belowLg = useMediaQuery(BELOW_LG_QUERY)
+  const swipe = useMemo(() => ({ onPrevious: () => store.getState().goToPrevious(), onNext: () => store.getState().goToNext() }), [store])
+  useSwipeNavigation(rootRef, swipe, swipeNavigation && belowLg)
   // Phones: the board gets nearly the full width. Tighter gaps, and the inactive evaluation bar
   // placeholder (no engine, no stored evaluations) is dropped instead of taking 26px.
   const phone = useMediaQuery(PHONE_QUERY)
@@ -109,7 +121,10 @@ export function ChessWorkspace({
 
   return (
     <div
-      className="flex min-h-full flex-col gap-3 px-1 py-2 sm:gap-4 sm:p-4 lg:h-full lg:min-h-0 lg:flex-row lg:justify-center lg:gap-5 lg:p-5 lg:[container-type:size]"
+      ref={rootRef}
+      className={`flex min-h-full flex-col gap-3 px-1 py-2 sm:gap-4 sm:p-4 lg:h-full lg:min-h-0 lg:flex-row lg:justify-center lg:gap-5 lg:p-5 lg:[container-type:size] ${
+        swipeNavigation ? 'max-lg:[touch-action:pan-y_pinch-zoom]' : ''
+      }`}
       style={{ '--stage-max': STAGE_MAX } as CSSProperties}
     >
       {/* Wide screens: the stage is never wider than the height-limited board, so the panel sits
@@ -131,19 +146,24 @@ export function ChessWorkspace({
             ) : (
               <EngineEvalBar engine={engine} height={boardSize} orientation={orientation} />
             )}
-            <div className="relative rounded-[3px] shadow-lg ring-1 ring-black/50" style={{ width: boardSize, height: boardSize }}>
+            <div className="relative rounded-[3px] shadow-lg ring-1 ring-black/50" style={{ width: boardSize, height: boardSize }} data-swipe-ignore>
               <ChessBoard store={store} interactive={boardInteractive} />
               {boardOverlay}
             </div>
           </div>
           <div style={{ paddingLeft: evalSpace }}>{playerBar(orientation)}</div>
-          {mobileControls !== undefined && (
-            <div className="lg:hidden" style={{ paddingLeft: evalSpace }}>
-              {mobileControls}
-            </div>
-          )}
         </div>
       </section>
+
+      {/* Below lg: the move controls sit right under the board and stay pinned to the top of the
+          scroll area while the explanations below are read (sticky inside the workspace column). */}
+      {mobileControls !== undefined && belowLg && (
+        <div className="sticky top-0 z-20 -mx-1 -mt-2 flex justify-center bg-app/90 px-1 py-1.5 backdrop-blur-md sm:-mx-4 sm:px-4 lg:hidden" data-testid="mobile-controls">
+          <div dir="ltr" style={{ width: boardSize + evalSpace, paddingLeft: evalSpace }}>
+            {mobileControls}
+          </div>
+        </div>
+      )}
 
       <aside
         aria-label={m.board.panel}
