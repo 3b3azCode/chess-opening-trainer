@@ -142,11 +142,13 @@ export function HomePage() {
         <h2 id="start-heading" className="text-sm font-semibold uppercase tracking-wider text-fg-subtle">
           {m.home.startHeading}
         </h2>
-        <ul className="stagger mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {items.map(({ path, image, tint }) => {
+        {/* Six-track grid on wide screens: three cards per row, and a short last row is
+            stretched (two halves or one full card) so no empty slot is left. */}
+        <ul className="stagger mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-6">
+          {items.map(({ path, image, tint }, index) => {
             const nav = m.nav[path]
             return (
-              <li key={path}>
+              <li key={path} className={quickActionSpan(index, items.length)}>
                 <Link
                   to={path}
                   style={{ '--tint': tint } as React.CSSProperties}
@@ -263,4 +265,13 @@ function relativeTime(timestamp: number, locale: string): string {
   const hours = Math.round(minutes / 60)
   if (Math.abs(hours) < 24) return format.format(hours, 'hour')
   return format.format(Math.round(hours / 24), 'day')
+}
+
+/** Grid span of a quick action card: 2 of 6 tracks (lg) normally; the short last row fills the width. */
+function quickActionSpan(index: number, count: number): string {
+  const lastRow = count % 3
+  const inLastRow = lastRow !== 0 && index >= count - lastRow
+  const lg = !inLastRow ? 'lg:col-span-2' : lastRow === 2 ? 'lg:col-span-3' : 'lg:col-span-6'
+  const sm = count % 2 === 1 && index === count - 1 ? 'sm:col-span-2' : ''
+  return `${sm} ${lg}`.trim()
 }
