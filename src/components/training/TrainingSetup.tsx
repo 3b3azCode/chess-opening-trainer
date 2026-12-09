@@ -42,7 +42,14 @@ export function TrainingSetup({ initial, modes, onStart }: TrainingSetupProps) {
   const update = (patch: Partial<TrainingConfig>): void => setConfig((current) => ({ ...current, ...patch }))
 
   return (
-    <div className="mx-auto grid max-w-5xl items-start gap-6 p-4 sm:p-6 lg:grid-cols-[minmax(0,1fr)_300px] lg:p-8">
+    <div className="mx-auto grid max-w-5xl items-start gap-x-6 gap-y-5 p-4 sm:p-6 lg:grid-cols-[minmax(0,1fr)_300px] lg:p-8">
+    <header className="flex animate-fade-up items-center gap-4 lg:col-span-2">
+      <img src={config.mode === 'learn' ? '/icons/nav/learn.svg' : '/icons/nav/practice.svg'} alt="" className="size-12 shrink-0" />
+      <div>
+        <h1 className="text-3xl font-extrabold">{m.training.modes[config.mode]}</h1>
+        <p className="mt-1 text-base text-fg-muted">{m.training.modeDescriptions[config.mode]}</p>
+      </div>
+    </header>
     <form
       className="stagger flex min-w-0 flex-col gap-5"
       onSubmit={(event) => {
@@ -50,13 +57,6 @@ export function TrainingSetup({ initial, modes, onStart }: TrainingSetupProps) {
         if (issues.length === 0) onStart(config)
       }}
     >
-      <header className="flex items-center gap-4">
-        <img src={config.mode === 'learn' ? '/icons/nav/learn.svg' : '/icons/nav/practice.svg'} alt="" className="size-12 shrink-0" />
-        <div>
-          <h1 className="text-3xl font-extrabold">{m.training.modes[config.mode]}</h1>
-          <p className="mt-1 text-base text-fg-muted">{m.training.modeDescriptions[config.mode]}</p>
-        </div>
-      </header>
 
       <div className="flex flex-col gap-5 rounded-xl border border-line bg-panel p-5 shadow-sm sm:p-6">
 
