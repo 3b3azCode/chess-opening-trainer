@@ -24,6 +24,7 @@ export function FreeAnalysisPage() {
       store={chessStore}
       engine={engineStore}
       mobileControls={<BoardNavBar store={chessStore} />}
+      swipeNavigation
       boardOverlay={
         badges.current === null ? null : (
           <MoveClassificationOverlay square={badges.current.square as Square} orientation={orientation} kind={badges.current.badge.kind} label={badges.current.badge.label} />

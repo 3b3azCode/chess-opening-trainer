@@ -1317,3 +1317,11 @@ Below the `lg` breakpoint (`BELOW_LG_QUERY`, under 1024px) the Explorer and trai
   - `training-ui.test.tsx` adds a Learn-on-a-phone test.
   - The `matchMedia` mock lives in `src/tests/mobileMedia.ts`.
 - **Results**: `npm run check` passed (44 files, 614 tests, build OK).
+
+## UI polish pass (Opening Library, training setup, Home, free board)
+
+- **Opening Library**: when there is only one opening, the list is a single wide row (`max-w-5xl`). The card turns horizontal by container query (`@[40rem]`: board 19rem / 22rem beside the details), with a larger title, the full description, bigger stats and four actions in one row (`@[52rem]`). With several openings, the auto-fill grid of ~17rem cards is unchanged.
+- **Learn / Practice setup**: the page header is its own row spanning both columns, so the form card and the line preview start on the same line on desktop.
+- **Home quick actions**: a six-track grid (lg). The short last row is stretched, so 5 cards fill 3 + 2 with no empty slot (`quickActionSpan`). On sm, an odd last card spans both columns.
+- **Free analysis board**: swipe navigation enabled (same hook as the Explorer and Learn). Checked in the browser at 375px: swipe right returns to the start, swipe left moves forward again.
+- **Results**: `npm run check` passed (44 files, 614 tests, build OK).
