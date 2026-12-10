@@ -22,6 +22,7 @@ _Last updated: 2026-12-06, end of Phase 5 (Learn, Practice, move classification)
 | 5     | Learn + Practice + move classification | Done 2026-12-06, awaiting approval         |
 | 6     | Analysis                               | Not started                                |
 | 7     | Progress + spaced repetition           | Done (7.1 to 7.4), awaiting approval       |
+| 7.5   | Accounts + cloud sync (Supabase)       | In progress (7.5.1 done)                   |
 | 8     | Settings + persistence                 | Not started                                |
 | 9     | Testing, performance, polish           | Not started                                |
 
@@ -1512,3 +1513,67 @@ Details, Learn and Practice, plus final docs (done).
 - `/progress` dashboard; indicators in Library, Details, Learn and Practice setup.
 - Still for later phases: reset / export / import of progress and its settings UI (Phase 8),
   Playwright e2e of the flows (Phase 9).
+
+## Phase 7.5: database, authentication and cloud sync (Supabase) (in progress)
+
+Decision 2026-12-10 (the user's Phase 7.5 prompt): the earlier "no backend, no auth, no external
+DB" rule is lifted for Supabase Auth + PostgreSQL only. Guest mode stays fully functional, and
+Stockfish stays in the browser. Setup steps: `docs/SUPABASE_SETUP.md`.
+
+Audit of local data (what accounts must carry):
+
+| Data                           | Where today                                     | Cloud table                         |
+| ------------------------------ | ----------------------------------------------- | ----------------------------------- |
+| Session results (history)      | localStorage `cot.training.results` (newest 20) | `training_sessions` (immutable)     |
+| SRS cards, line progress       | localStorage `cot.progress` v1                  | `position_cards`, `line_progress`   |
+| Session summaries, learned     | `cot.progress`                                  | derived from `training_sessions` / `line_progress` |
+| Game reviews (analysis cache)  | IndexedDB `cot-reviews` / `reviews`             | `game_reviews` (immutable, versioned key) |
+| Explored variations            | IndexedDB `cot-reviews` / `variations`          | `game_variations`                   |
+| Imported games                 | in memory (review store), current game in sessionStorage | `saved_games`              |
+| Chess.com / Lichess username   | localStorage `cot.review.source`                | `chess_accounts`                    |
+| Settings                       | `cot.theme`, `cot.locale`, `cot.sound`, `cot.backdrop`, `cot.ui` | `user_settings` (per-field merge) |
+
+Batches (each reported before the next):
+
+1. 7.5.1 foundation: client, env config, migrations, RLS tests (done).
+2. 7.5.2 auth UI: Login / Sign up / email verification / password recovery / persistent session,
+   profile (display name, chess usernames), logout; entry points on Home and mobile navigation;
+   en/ar, RTL, themes.
+3. 7.5.3 consent-based migration of local data into the account (idempotent ids, no duplication,
+   local data kept until the upload is confirmed).
+4. 7.5.4 sync engine: per-user local partitions (session isolation), offline outbox, pull / push,
+   conflict rules (sessions: union by id; cards: rebuilt from the session log when both sides
+   changed; lines: max of counters; settings: newest per field; variations: newest edit).
+5. 7.5.5 saved games, versioned analysis cache sync, final tests and docs.
+
+### Batch 7.5.1: foundation (2026-12-10)
+
+- Dependencies (exact versions, released at least two weeks earlier): `@supabase/supabase-js`
+  2.119.2 (MIT), dev `@electric-sql/pglite` 0.6.0 (Apache-2.0, PostgreSQL in WebAssembly for tests).
+- `src/cloud/cloud.config.ts`: reads `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`.
+  Missing config means guest mode. A secret key (`sb_secret_...` or a JWT whose role is not `anon`)
+  or a non-https URL (http only for localhost) is refused and also means guest mode.
+- `src/cloud/supabase.client.ts`: lazy singleton (`getSupabase()` is null in guest mode). PKCE
+  flow, persisted session under `cot.auth`, auto refresh. Nothing imports it yet, so the bundle is
+  unchanged.
+- `.env.example` (no values), `src/env.d.ts` (typed env).
+- `supabase/migrations/20261210120000_initial_schema.sql`:
+  - Tables: profiles, user_settings, chess_accounts, training_sessions, position_cards,
+    line_progress, saved_games, game_variations, game_reviews.
+  - Owner column defaults to `auth.uid()`. ON DELETE CASCADE from `auth.users`.
+  - RLS enabled and forced, owner-only policies with `(select auth.uid())`. All privileges
+    revoked from `anon`. Profiles: created by a SECURITY DEFINER trigger at sign-up, the client may
+    only update `display_name`.
+  - Immutable training sessions and game reviews. Revision / updated_at triggers. Check
+    constraints for sizes and values. `delete_my_data()` (SECURITY INVOKER).
+- Tests:
+  - `src/tests/database-rls.test.ts` (35 tests) on PGlite with `supabase/tests/auth-shim.sql`
+    (roles, `auth.users`, `auth.uid()` from JWT claims, Supabase's default grants). Covers RLS
+    forced on every table, profile creation, owner-only read / write per table, refused cross-user
+    insert / update / delete / reassignment, immutability, no anon access, idempotent uploads,
+    revisions, checks, `delete_my_data` and account deletion cascade.
+  - `src/tests/cloud-config.test.ts` (6 tests).
+- Results: `npm run check` passed (50 files, 703 tests, build OK).
+- Not verified: the migration on a real Supabase project (none exists yet; the user creates it,
+  see docs/SUPABASE_SETUP.md). PGlite is plain PostgreSQL, so the policies behave the same, but
+  Supabase-specific objects come from the shim.

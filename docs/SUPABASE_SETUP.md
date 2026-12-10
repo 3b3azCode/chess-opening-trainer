@@ -1,0 +1,62 @@
+# Supabase setup (accounts and cloud sync, Phase 7.5)
+
+The app works without any of this: with no configuration it runs in guest mode and keeps
+everything in the browser. These steps turn on accounts and sync.
+
+## 1. Create the project (you, in the browser)
+
+1. Sign in at https://supabase.com and create a new project (the free plan is enough).
+2. Keep the database password somewhere safe. The app never needs it.
+
+## 2. Apply the migrations
+
+Every file in `supabase/migrations/` is one versioned migration, applied in name (timestamp)
+order. Two ways to apply them:
+
+- **SQL editor (no tools):** in the dashboard open SQL Editor, paste the content of each migration
+  file in order, and run it.
+- **Supabase CLI:** sign in with `npx supabase login`, run `npx supabase link --project-ref <ref>`,
+  then `npx supabase db push`. The CLI asks for the database password. Type it yourself; never put it
+  in a file of this repo.
+
+Never edit a migration that was already applied. Add a new file with a newer timestamp instead.
+
+## 3. Configure Auth
+
+Dashboard > Authentication:
+
+- **Sign In / Providers > Email:** enabled, "Confirm email" ON (sign-up needs email verification).
+- **URL Configuration:**
+  - Site URL: the address you open the app at, for example `http://localhost:5173`.
+  - Redirect URLs: add `http://localhost:5173/**` and `http://localhost:4173/**`. A Cloudflare
+    quick tunnel gets a new random URL on every start. To use email links through it, add that URL
+    too (or `https://*.trycloudflare.com/**`, which accepts any tunnel URL: only do this while testing).
+- The built-in email sender has a low hourly limit. Configure your own SMTP before real users.
+
+## 4. Connect the app
+
+1. Copy `.env.example` to `.env.local` (gitignored).
+2. Fill in, from Project Settings > API keys:
+   - `VITE_SUPABASE_URL`: the project URL, `https://<ref>.supabase.co`.
+   - `VITE_SUPABASE_PUBLISHABLE_KEY`: the **publishable** key (`sb_publishable_...`) or the legacy
+     `anon` key.
+3. Restart `npm run dev`.
+
+**Never** put a secret key (`sb_secret_...`) or the `service_role` key in any `VITE_` variable:
+Vite bundles them into the public JavaScript. The app detects such a key and refuses it (guest
+mode). The data is protected by Row Level Security, not by hiding the publishable key.
+
+## Security model (summary)
+
+- Every table has RLS enabled and forced. The only policies say "owner only" for the
+  `authenticated` role. `anon` has no privilege on any table.
+- The owner column defaults to `auth.uid()` and the policies check it, so a client cannot write
+  rows for another user.
+- Training sessions and game reviews are immutable (insert / delete only).
+- `delete_my_data()` deletes the caller's data under the caller's own RLS. Deleting the auth
+  account itself needs the service role and is done in the dashboard.
+- Stockfish runs only in the browser. The database stores results, keyed by the full analysis
+  identity (engine build, settings, algorithm version).
+- The schema and every policy are tested on a real PostgreSQL in `src/tests/database-rls.test.ts`
+  (PGlite with a small Supabase auth shim, `supabase/tests/auth-shim.sql`), so `npm test` needs
+  no Docker and no network.

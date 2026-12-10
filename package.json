@@ -27,6 +27,7 @@
   "type": "module",
   "private": "true",
   "dependencies": {
+    "@supabase/supabase-js": "2.119.2",
     "chess.js": "^1.4.0",
     "lucide-react": "^1.88.0",
     "react": "^19.3.1",
@@ -38,6 +39,7 @@
     "zustand": "^5.1.0"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "0.6.0",
     "@eslint/js": "^9.39.5",
     "@playwright/test": "^1.65.2",
     "@tailwindcss/vite": "^4.3.5",

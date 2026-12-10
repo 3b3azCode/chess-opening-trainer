@@ -13,6 +13,11 @@
 - Do not implement features that belong to later phases. Do not restart or restructure Phase 1.
 - Do not downgrade/upgrade dependencies unless a verified compatibility problem requires it.
 - No backend, no auth, no paid API, no external DB. Everything must run locally.
+  AMENDED 2026-12-10 (my Phase 7.5 decision): Supabase Auth + PostgreSQL are allowed for accounts
+  and sync, nothing else. Guest mode must keep working with no configuration, Stockfish stays
+  client-side, only the publishable key may reach the frontend, and every table needs RLS plus a
+  test in src/tests/database-rls.test.ts. Read IMPLEMENTATION_STATUS.md "Phase 7.5" and
+  docs/SUPABASE_SETUP.md before touching src/cloud or supabase/.
 - A stray `npm install` may have been run in C:\Users\midit (react, zustand, chess.js, etc. appear in
   `npm ls` there). It does not affect this project. Do not touch it unless I ask.
 
