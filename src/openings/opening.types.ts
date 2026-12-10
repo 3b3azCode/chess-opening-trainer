@@ -158,9 +158,18 @@ export interface VariationDefinition {
   readonly lines: readonly LineDefinition[]
 }
 
+/**
+ * Country flag shown next to an opening's name, for openings named after a country
+ * (Italian Game, Spanish Game, ...). Each code needs an SVG in components/openings/OpeningFlag.tsx
+ * and a name under `flags` in both message catalogs.
+ */
+export type OpeningFlagCode = 'it'
+
 export interface OpeningDefinition {
   readonly id: string
   readonly name: string
+  /** Optional: only for openings whose name refers to a country. */
+  readonly flag?: OpeningFlagCode
   readonly description: string
   /** Start FEN of all lines (the standard position for normal openings). */
   readonly startFen: string

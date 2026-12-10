@@ -23,6 +23,7 @@ const wiki = (id: string, title: string) => ({
 export const italianGame: OpeningDefinition = {
   id: 'italian-game',
   name: 'Italian Game',
+  flag: 'it',
   description:
     'A classical 1.e4 opening. White develops the bishop to c4, aiming at f7, and prepares c3 and d4 or a slow build-up with d3. It teaches central control, quick development and king safety, and contains both quiet strategic systems and sharp gambits.',
   startFen: STANDARD_FEN,

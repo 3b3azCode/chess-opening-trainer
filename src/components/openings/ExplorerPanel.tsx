@@ -28,6 +28,7 @@ import { Breadcrumbs } from './Breadcrumbs'
 import { DifficultyDots } from './DifficultyDots'
 import { ENDPOINT_EMOJI, LINE_KIND_EMOJI, ROLE_STYLES } from './labels'
 import { TONES } from './tones'
+import { OpeningFlag } from '@/components/openings/OpeningFlag'
 import { VariationTree } from './VariationTree'
 
 interface ExplorerPanelProps {
@@ -216,7 +217,11 @@ export function ExplorerPanel({
     <Breadcrumbs
       items={[
         { label: m.detail.openings, to: '/openings' },
-        { label: content.openingName(opening.name), to: `/openings/${opening.id}` },
+        {
+          label: content.openingName(opening.name),
+          to: `/openings/${opening.id}`,
+          icon: opening.flag !== undefined ? <OpeningFlag code={opening.flag} className="h-3" /> : undefined,
+        },
       ]}
     />
   )

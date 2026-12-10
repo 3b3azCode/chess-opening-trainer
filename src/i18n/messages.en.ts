@@ -238,6 +238,9 @@ export const en = {
     difficulty: { beginner: 'Beginner', intermediate: 'Intermediate', advanced: 'Advanced' } as Record<Difficulty, string>,
     track: { main: '✅ Main', aggressive: '⚔️ Aggressive' } as Record<RepertoireTrack, string>,
   },
+  flags: {
+    it: 'Italy',
+  },
   library: {
     title: 'Opening Library',
     subtitle: 'Pick an opening to explore its variations, plans and traps.',

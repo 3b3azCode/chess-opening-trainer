@@ -45,6 +45,15 @@ describe('Opening Library', () => {
     )
   })
 
+  it('shows the Italian flag next to the opening name without changing its accessible name', () => {
+    renderRoutes('/openings')
+    const card = screen.getByTestId('opening-card')
+    const flag = within(card).getByTestId('flag-it')
+    expect(flag).toHaveAttribute('title', 'Italy')
+    expect(flag.querySelector('svg')).toHaveAttribute('aria-hidden', 'true')
+    expect(within(card).getByRole('heading', { name: 'Italian Game' })).toContainElement(flag)
+  })
+
   it('shows a compact card: name, starting moves, counts and actions only, with an LTR board', () => {
     renderRoutes('/openings')
     const card = screen.getByTestId('opening-card')

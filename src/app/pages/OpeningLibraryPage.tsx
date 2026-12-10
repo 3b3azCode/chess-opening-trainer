@@ -10,6 +10,7 @@ import { contentText } from '@/i18n/content'
 import { keyToFen } from '@/openings/position-key'
 import { getAllRepertoires } from '@/openings/repertoire.registry'
 import type { RepertoireService } from '@/openings/repertoire.service'
+import { OpeningFlag } from '@/components/openings/OpeningFlag'
 import { defaultTeachingLine } from '@/training/training.config'
 
 /** /openings: every curated opening with its real coverage numbers. */
@@ -87,8 +88,9 @@ function OpeningCard({ repertoire }: { repertoire: RepertoireService }) {
 
       <div className="flex min-w-0 flex-1 flex-col gap-2.5 p-3.5 @[40rem]:gap-4 @[40rem]:p-6">
         <div className="min-w-0">
-          <h2 className="truncate text-base font-extrabold leading-tight @[40rem]:text-2xl">
-            <Link to={`/openings/${opening.id}`} className="transition-colors hover:text-accent">
+          <h2 className="flex min-w-0 items-center gap-2 text-base font-extrabold leading-tight @[40rem]:gap-2.5 @[40rem]:text-2xl">
+            {opening.flag !== undefined && <OpeningFlag code={opening.flag} className="h-3.5 @[40rem]:h-5" />}
+            <Link to={`/openings/${opening.id}`} className="truncate transition-colors hover:text-accent">
               {name}
             </Link>
           </h2>

@@ -280,6 +280,9 @@ export const ar: Messages = {
     difficulty: { beginner: 'مبتدئ', intermediate: 'متوسط', advanced: 'متقدم' },
     track: { main: '✅ أساسي', aggressive: '⚔️ هجومي' },
   },
+  flags: {
+    it: 'إيطاليا',
+  },
   library: {
     title: 'مكتبة الافتتاحات',
     subtitle: 'اختر افتتاحًا لتستكشف تفريعاته وخططه وفخاخه.',

@@ -16,6 +16,7 @@ import { getEngineChecks } from '@/openings/engine-checks'
 import type { OpeningCategory } from '@/openings/opening.types'
 import { keyToFen } from '@/openings/position-key'
 import { getRepertoire } from '@/openings/repertoire.registry'
+import { OpeningFlag } from '@/components/openings/OpeningFlag'
 import type { RepertoireService } from '@/openings/repertoire.service'
 
 /** /openings/:openingId: hero, category tabs and variation cards, traps, stats and sources. */
@@ -58,7 +59,10 @@ function OpeningDetail({ repertoire }: { repertoire: RepertoireService }) {
         </Link>
         <div className="flex min-w-0 flex-col justify-center gap-4">
           <div className="min-w-0">
-            <h1 className="text-2xl font-extrabold leading-tight sm:text-3xl">{name}</h1>
+            <h1 className="flex items-center gap-2.5 text-2xl font-extrabold leading-tight sm:gap-3 sm:text-3xl">
+              {opening.flag !== undefined && <OpeningFlag code={opening.flag} className="h-5 sm:h-6" />}
+              <span className="min-w-0">{name}</span>
+            </h1>
             <p className="mt-1.5 flex flex-wrap items-center gap-2 text-sm">
               <span className="font-semibold text-fg-muted">
                 <bdi dir="ltr">{opening.rootMoves}</bdi>
