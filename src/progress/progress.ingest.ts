@@ -45,6 +45,7 @@ export function summarize(result: SessionResult): SessionSummary {
     id: result.id,
     openingId: result.openingId,
     mode: result.mode,
+    ...(result.reviewSource !== undefined ? { reviewSource: result.reviewSource } : {}),
     scope: result.scope,
     endedAt: result.endedAt,
     durationMs: Math.max(0, s.durationMs),

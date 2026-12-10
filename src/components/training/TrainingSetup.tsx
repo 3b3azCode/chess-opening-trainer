@@ -5,6 +5,8 @@ import type { ReactNode } from 'react'
 import { useI18n } from '@/i18n'
 import { useContent } from '@/i18n/content'
 import { LinePlayback } from '@/components/openings/LinePlayback'
+import type { QueueKind } from '@/features/training/reviewQueue'
+import { ReviewQueuePanel } from './ReviewQueuePanel'
 import { keyToFen } from '@/openings/position-key'
 import { getRepertoire, listOpenings } from '@/openings/repertoire.registry'
 import type { RepertoireService } from '@/openings/repertoire.service'
@@ -27,6 +29,8 @@ interface TrainingSetupProps {
   /** Modes offered by the page (Practice: guided and drill; Learn: learn). */
   modes: readonly TrainingMode[]
   onStart: (config: TrainingConfig) => void
+  /** Practice only: start a Smart Practice / Mistake Review session for the selected opening and scope. */
+  onStartQueue?: (kind: QueueKind, config: TrainingConfig) => void
 }
 
 /**
@@ -34,7 +38,7 @@ interface TrainingSetupProps {
  * categories of the registered opening, lesson lines are its repertoire lines. Invalid
  * combinations are reported and block the start button.
  */
-export function TrainingSetup({ initial, modes, onStart }: TrainingSetupProps) {
+export function TrainingSetup({ initial, modes, onStart, onStartQueue }: TrainingSetupProps) {
   const { m } = useI18n()
   const [config, setConfig] = useState<TrainingConfig>(initial)
   const repertoire = getRepertoire(config.openingId)
@@ -57,6 +61,9 @@ export function TrainingSetup({ initial, modes, onStart }: TrainingSetupProps) {
         if (issues.length === 0) onStart(config)
       }}
     >
+      {onStartQueue !== undefined && repertoire !== null && (
+        <ReviewQueuePanel repertoire={repertoire} scope={config.scope} onStart={(kind) => onStartQueue(kind, config)} />
+      )}
 
       <div className="flex flex-col gap-5 rounded-xl border border-line bg-panel p-5 shadow-sm sm:p-6">
 

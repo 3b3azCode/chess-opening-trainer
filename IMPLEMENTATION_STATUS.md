@@ -21,7 +21,7 @@ _Last updated: 2026-12-06, end of Phase 5 (Learn, Practice, move classification)
 | 4     | Italian Game repertoire + library      | Done, approved 2026-12-06                  |
 | 5     | Learn + Practice + move classification | Done 2026-12-06, awaiting approval         |
 | 6     | Analysis                               | Not started                                |
-| 7     | Progress + spaced repetition           | In progress (batch 7.1 domain done)        |
+| 7     | Progress + spaced repetition           | In progress (7.1 domain, 7.2 queues done)  |
 | 8     | Settings + persistence                 | Not started                                |
 | 9     | Testing, performance, polish           | Not started                                |
 
@@ -1329,7 +1329,7 @@ Below the `lg` breakpoint (`BELOW_LG_QUERY`, under 1024px) the Explorer and trai
 ## Phase 7: Progress tracking, mastery and spaced repetition (in progress)
 
 Planned batches (each reported before the next): 7.1 domain and persistence (done), 7.2 Smart
-Practice and Mistake Review modes, 7.3 My Progress dashboard, 7.4 progress indicators in Library,
+Practice and Mistake Review modes (done), 7.3 My Progress dashboard, 7.4 progress indicators in Library,
 Details, Learn and Practice, plus final docs.
 
 ### Batch 7.1: domain, storage, recording (2026-12-10)
@@ -1372,4 +1372,46 @@ Details, Learn and Practice, plus final docs.
   try, then a3 rejected, then Nf3, then End session. `cot.progress` held 2 cards (e4: grade 5, due
   in 1 day; Nf3: after-retry, grade 3) and 1 session summary. No console errors. The test data was
   removed afterwards.
+
+### Batch 7.2: Smart Practice and Mistake Review (2026-12-10)
+
+- Both run the existing `review` training mode. Their positions come from long-term progress
+  (`src/features/training/reviewQueue.ts`, pure and tested):
+  - `planQueue(kind, repertoire, scope, cards, now)` takes the cards of the selected opening.
+    For a scope other than "all", it keeps only that scope's decision positions. It validates
+    them against the current repertoire and caps the session at 10 positions
+    (`QUEUE_SESSION_SIZE`). It also returns how many are waiting, the counts per reason
+    (forgotten / due / weak), and the next due time when nothing is due.
+  - `queueConfig` builds the review configuration with hints on (a hint is graded as a miss).
+  - `TrainingConfig.reviewSource` (`session` | `smart` | `mistakes`) is copied into
+    `SessionResult` and the progress session summaries, all optional and still version 1.
+    `modeLabel` names Smart Practice sessions in the training panel and on Home.
+- Practice setup: a "Your review queue" panel (`ReviewQueuePanel`) sits above the form. It follows
+  the opening and scope chosen in the form and updates live from the progress store.
+  - Each queue shows how many positions are waiting, with a Start button that gives the next
+    session's size.
+  - A queue with nothing waiting says why ("Nothing to review right now. Next review tomorrow.")
+    instead of showing a disabled button.
+  - Without any progress yet, the panel explains that reviews are scheduled from real answers.
+- URL: `/practice?opening=…&scope=…&mode=smart|mistakes&run=1`. The queue is read once per URL and
+  start (`useMemo` on the params and run key), so it never changes under a running session.
+  Opening such a link with nothing waiting shows `QueueEmpty` (back to setup, or Learn). Home's
+  "recent sessions" links reopen the same queue.
+- The review of the session just played (existing "Review mistakes") is tagged `reviewSource: 'session'`.
+- Results: `npm run check` passed (46 files, 646 tests, build OK). New
+  `src/tests/review-queue.test.tsx` has 9 tests: planning, priorities, scope filter, cap, config,
+  labels, relative time, the setup panel with and without progress, starting Smart Practice,
+  opening Mistake Review by link, and the empty state. The progress test builders moved to
+  `src/tests/helpers/progress.ts`.
+- Browser (in-app Chromium, existing dev server):
+  - A real practice session was played: e4, then a3 rejected, then Nf3. The setup panel then
+    showed Smart Practice 1 (weak) and Mistake Review 1.
+  - Start Mistake Review opened `mode=mistakes&run=1` at the position after 1.e4 e5, titled
+    "Mistake review". Nf3 solved it on the first try.
+  - The progress then held a `review` / `mistakes` session summary. The Nf3 card had 2 reviews and
+    was still at a 1-day interval: an early pass keeps the schedule, as designed.
+  - Back on the setup, both queues showed their explained empty states ("… Next review tomorrow").
+    This was checked in Arabic RTL at 375px with no horizontal overflow.
+  - The only console errors came from a Vite hot reload during editing, not from a page load.
+    Test data was removed afterwards.
 

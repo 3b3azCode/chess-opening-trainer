@@ -42,7 +42,7 @@ export function trainingPath(
   page: 'learn' | 'practice',
   openingId: string,
   scope: string,
-  options: { mode?: 'guided' | 'drill'; length?: string; strategy?: string; run?: boolean } = {},
+  options: { mode?: 'guided' | 'drill' | 'smart' | 'mistakes'; length?: string; strategy?: string; run?: boolean } = {},
 ): string {
   const params = new URLSearchParams()
   params.set('opening', openingId)

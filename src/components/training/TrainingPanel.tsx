@@ -8,6 +8,7 @@ import { StudyProgress } from '@/components/ui/StudyProgress'
 import { MoveHistory } from '@/components/workspace/MoveHistory'
 import { BELOW_LG_QUERY, useMediaQuery } from '@/hooks/useMediaQuery'
 import { ControlButton } from '@/components/workspace/WorkspaceControls'
+import { modeLabel } from '@/features/training/reviewQueue'
 import { focusedClassification, hidesBestMove, historyBadges } from '@/features/training/trainingView'
 import { useI18n } from '@/i18n'
 import { useContent } from '@/i18n/content'
@@ -83,7 +84,7 @@ export function TrainingPanel({ session, state, store, repertoire, summaryAction
       )}
       <header className="flex items-start gap-2 border-b border-line px-4 py-3">
         <div className="min-w-0 flex-1">
-          <h1 className="text-base font-bold">{m.training.modes[config.mode]}</h1>
+          <h1 className="text-base font-bold">{modeLabel(m, config.mode, config.reviewSource)}</h1>
           <p className="truncate text-sm text-fg-muted" data-testid="training-scope">
             {contextLabel(state, repertoire, content, m)}
           </p>

@@ -3,7 +3,7 @@
  * (SessionResult); nothing here is estimated or simulated.
  */
 import type { OpeningPositionKey } from '@/openings/position-key'
-import type { PositionOutcome, ScopeSelection, TrainingMode } from '@/training/training.types'
+import type { PositionOutcome, ReviewSource, ScopeSelection, TrainingMode } from '@/training/training.types'
 import type { SrsState } from './srs'
 
 export const PROGRESS_VERSION = 1
@@ -43,6 +43,7 @@ export interface SessionSummary {
   readonly id: string
   readonly openingId: string
   readonly mode: TrainingMode
+  readonly reviewSource?: ReviewSource
   readonly scope: ScopeSelection
   readonly endedAt: number
   readonly durationMs: number

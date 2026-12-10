@@ -5,6 +5,7 @@ import { Link } from 'react-router-dom'
 import { NAV_ITEMS } from '@/app/navigation'
 import { LinePlayback } from '@/components/openings/LinePlayback'
 import { trainingPath } from '@/components/openings/labels'
+import { modeLabel } from '@/features/training/reviewQueue'
 import { Logo } from '@/components/ui/Logo'
 import { computeHomeStats } from '@/features/home/homeStats'
 import { useI18n } from '@/i18n'
@@ -25,6 +26,7 @@ type Messages = ReturnType<typeof useI18n>['m']
 function againPath(result: SessionResult): string {
   const scope = scopeToParam(result.scope)
   if (result.mode === 'learn') return trainingPath('learn', result.openingId, scope)
+  if (result.reviewSource === 'smart' || result.reviewSource === 'mistakes') return trainingPath('practice', result.openingId, scope, { mode: result.reviewSource })
   return trainingPath('practice', result.openingId, scope, { mode: result.mode === 'drill' ? 'drill' : 'guided' })
 }
 
@@ -242,7 +244,7 @@ function RecentItem({ result }: { result: SessionResult }) {
         <span className="min-w-0 flex-1">
           <span className="block truncate text-sm font-bold">{scopeName(result, m, locale)}</span>
           <span className="block truncate text-xs text-fg-muted">
-            {m.training.modes[result.mode]} · {m.home.positionsCount(result.stats.positions)} · {when}
+            {modeLabel(m, result.mode, result.reviewSource)} · {m.home.positionsCount(result.stats.positions)} · {when}
           </span>
         </span>
         {recall !== null && (

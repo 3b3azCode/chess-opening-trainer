@@ -34,6 +34,12 @@ export type SessionLength =
 
 export type StartPosition = 'standard' | 'variation-start'
 
+/**
+ * Where the positions of a review session came from: the mistakes of the session just played,
+ * the Smart Practice queue or the Mistake Review queue (both from long-term progress, Phase 7).
+ */
+export type ReviewSource = 'session' | 'smart' | 'mistakes'
+
 /** A position to replay in review mode: reconstructed from data, never from a mutated board. */
 export interface ReviewItem {
   readonly startFen: string
@@ -65,6 +71,8 @@ export interface TrainingConfig {
   readonly lineId?: string
   /** Review mode only. */
   readonly reviewItems?: readonly ReviewItem[]
+  /** Review mode only: origin of the review items (labels and progress records). */
+  readonly reviewSource?: ReviewSource
   /** Optional training weights by edge id (weighted strategy). Not popularity data. */
   readonly weights?: Readonly<Record<string, number>>
   /** Seed for reproducible random choices (tests). */

@@ -7,6 +7,10 @@ import { chessStore } from '@/stores/chess.store'
 import { sessionReviewItems } from '@/training/session-summary.service'
 import { configFromParams, configToParams, defaultConfig, validateConfig } from '@/training/training.config'
 import type { TrainingConfig } from '@/training/training.types'
+import { useProgressStore } from '@/stores/progress.store'
+import { isQueueKind, planQueue, queueConfig } from './reviewQueue'
+import type { QueueKind } from './reviewQueue'
+import { QueueEmpty } from './QueueEmpty'
 import { TrainingSessionView } from './TrainingSessionView'
 
 interface TrainingPageProps {
@@ -17,7 +21,9 @@ interface TrainingPageProps {
 /**
  * Training route. The URL holds the configuration (so Library buttons and reloads reproduce
  * a session); `run=1` starts it, otherwise the setup form is shown prefilled. A mistake review
- * cannot live in the URL (it carries positions), so it is kept in page state.
+ * of the session just played cannot live in the URL (it carries positions), so it is kept in page
+ * state. Smart Practice / Mistake Review (`mode=smart|mistakes`) are rebuilt from saved progress:
+ * the queue is read once per start, so the session does not change while it is being played.
  */
 export function TrainingPage({ page }: TrainingPageProps) {
   const { m } = useI18n()
@@ -34,8 +40,19 @@ export function TrainingPage({ page }: TrainingPageProps) {
 
   const repertoire = getRepertoire(fromUrl.openingId)
   const run = params.get('run') === '1'
+  const requestedMode = params.get('mode')
+  const queueKind: QueueKind | null = page === 'practice' && isQueueKind(requestedMode) ? requestedMode : null
+  const queueSession = useMemo(() => {
+    if (!run || queueKind === null) return null
+    const queueRepertoire = getRepertoire(fromUrl.openingId)
+    if (queueRepertoire === null) return null
+    const plan = planQueue(queueKind, queueRepertoire, fromUrl.scope, useProgressStore.getState().progress.cards, Date.now())
+    return plan.items.length === 0 ? null : queueConfig(fromUrl, queueKind, plan.items)
+    // Read once per URL (and start): the queue must not change under a running session.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [paramsKey, runKey])
   const urlIssues = validateConfig(fromUrl, repertoire)
-  const active = review ?? (run && urlIssues.length === 0 ? fromUrl : null)
+  const active = review ?? (queueKind !== null ? queueSession : run && urlIssues.length === 0 ? fromUrl : null)
 
   if (repertoire === null) {
     return (
@@ -55,11 +72,27 @@ export function TrainingPage({ page }: TrainingPageProps) {
     setParams(next)
     setRunKey((key) => key + 1)
   }
+  const startQueue = (kind: QueueKind, config: TrainingConfig): void => {
+    setReview(null)
+    const next = configToParams({ ...config, mode: 'guided' })
+    next.set('mode', kind)
+    next.delete('strategy')
+    next.delete('length')
+    next.delete('line')
+    next.set('run', '1')
+    setParams(next)
+    setRunKey((key) => key + 1)
+  }
   const showSetup = (): void => {
     setReview(null)
     const next = new URLSearchParams(paramsKey)
     next.delete('run')
+    if (queueKind !== null) next.delete('mode')
     setParams(next)
+  }
+
+  if (active === null && run && queueKind !== null) {
+    return <QueueEmpty kind={queueKind} openingId={fromUrl.openingId} onSetup={showSetup} />
   }
 
   if (active === null) {
@@ -69,6 +102,7 @@ export function TrainingPage({ page }: TrainingPageProps) {
         initial={fromUrl}
         modes={page === 'learn' ? ['learn'] : ['guided', 'drill']}
         onStart={start}
+        onStartQueue={page === 'practice' ? startQueue : undefined}
       />
     )
   }
@@ -90,6 +124,7 @@ export function TrainingPage({ page }: TrainingPageProps) {
                 opponentDelayMs: state.config.opponentDelayMs,
                 hintsEnabled: true,
                 reviewItems: sessionReviewItems(state),
+                reviewSource: 'session',
               })
               setRunKey((key) => key + 1)
             }

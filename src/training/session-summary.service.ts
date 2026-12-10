@@ -188,6 +188,8 @@ export interface SessionResult {
    * saved before Phase 7 stay valid (same version).
    */
   readonly completedLineIds?: readonly string[]
+  /** Review sessions: origin of the positions (Phase 7, optional). */
+  readonly reviewSource?: TrainingState['config']['reviewSource']
 }
 
 export const MAX_STORED_POSITIONS = 200
@@ -230,6 +232,7 @@ export function buildSessionResult(state: TrainingState, finalPgn: string, now: 
       }),
     })),
     finalPgn,
+    ...(state.config.reviewSource !== undefined ? { reviewSource: state.config.reviewSource } : {}),
     completedLineIds: [
       ...new Set(state.rounds.filter((round) => round.end === 'endpoint').flatMap((round) => round.endpointLineIds)),
     ],
