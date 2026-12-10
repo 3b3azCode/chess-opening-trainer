@@ -19,6 +19,7 @@ import type { Classifier } from '@/openings/classification/classifier'
 import { openingPositionKey } from '@/openings/position-key'
 import { getRepertoire } from '@/openings/repertoire.registry'
 import { saveSessionResult } from '@/storage/session-results'
+import { useProgressStore } from '@/stores/progress.store'
 import { createChessStore } from '@/stores/chess.store'
 import type { ChessStore } from '@/stores/chess.store'
 import { engineStore } from '@/stores/engine.store'
@@ -125,14 +126,26 @@ export function useTrainingController(config: TrainingConfig | null, runKey: num
 
     let savedSignature = ''
     let saved = false
+    let lessonRecorded = false
     const unsubscribe = connectSession(session, store, (state) => {
-      if (state.phase !== 'completed' || state.config.mode === 'learn') return
+      if (state.phase !== 'completed') return
+      if (state.config.mode === 'learn') {
+        // Learn shows the answers: it records the lines studied to the end, never a recall grade.
+        if (lessonRecorded) return
+        lessonRecorded = true
+        const lineIds = [...new Set(state.rounds.filter((round) => round.end === 'endpoint').flatMap((round) => round.endpointLineIds))]
+        useProgressStore.getState().recordLesson(state.config.openingId, lineIds)
+        return
+      }
       const signature = `${state.attempts.length}|${Object.values(state.attemptClassifications)
         .map((move) => move.engine.status)
         .join(',')}`
       if (signature === savedSignature) return
       savedSignature = signature
-      saved = saveSessionResult(buildSessionResult(state, session.chess.exportPgn())) || saved
+      const result = buildSessionResult(state, session.chess.exportPgn())
+      saved = saveSessionResult(result) || saved
+      // Long-term progress applies a session once (later re-saves only add engine classifications).
+      useProgressStore.getState().recordSession(result)
     })
     // Stockfish is always on: follow the session board. "Show Best Moves" is a presentation
     // setting; it defaults to hidden in Practice modes (guided, drill, review) and never affects the engine itself.

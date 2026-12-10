@@ -183,6 +183,11 @@ export interface SessionResult {
   readonly positions: readonly StoredPosition[]
   /** PGN of the last round's timeline (for "open in analysis"). */
   readonly finalPgn: string
+  /**
+   * Lines whose repertoire endpoint was reached in this session (Phase 7). Optional so results
+   * saved before Phase 7 stay valid (same version).
+   */
+  readonly completedLineIds?: readonly string[]
 }
 
 export const MAX_STORED_POSITIONS = 200
@@ -225,6 +230,9 @@ export function buildSessionResult(state: TrainingState, finalPgn: string, now: 
       }),
     })),
     finalPgn,
+    completedLineIds: [
+      ...new Set(state.rounds.filter((round) => round.end === 'endpoint').flatMap((round) => round.endpointLineIds)),
+    ],
   }
 }
 

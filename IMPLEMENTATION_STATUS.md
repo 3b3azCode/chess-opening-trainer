@@ -21,7 +21,7 @@ _Last updated: 2026-12-06, end of Phase 5 (Learn, Practice, move classification)
 | 4     | Italian Game repertoire + library      | Done, approved 2026-12-06                  |
 | 5     | Learn + Practice + move classification | Done 2026-12-06, awaiting approval         |
 | 6     | Analysis                               | Not started                                |
-| 7     | Progress + spaced repetition           | Not started                                |
+| 7     | Progress + spaced repetition           | In progress (batch 7.1 domain done)        |
 | 8     | Settings + persistence                 | Not started                                |
 | 9     | Testing, performance, polish           | Not started                                |
 
@@ -1325,3 +1325,51 @@ Below the `lg` breakpoint (`BELOW_LG_QUERY`, under 1024px) the Explorer and trai
 - **Home quick actions**: a six-track grid (lg). The short last row is stretched, so 5 cards fill 3 + 2 with no empty slot (`quickActionSpan`). On sm, an odd last card spans both columns.
 - **Free analysis board**: swipe navigation enabled (same hook as the Explorer and Learn). Checked in the browser at 375px: swipe right returns to the start, swipe left moves forward again.
 - **Results**: `npm run check` passed (44 files, 614 tests, build OK).
+
+## Phase 7: Progress tracking, mastery and spaced repetition (in progress)
+
+Planned batches (each reported before the next): 7.1 domain and persistence (done), 7.2 Smart
+Practice and Mistake Review modes, 7.3 My Progress dashboard, 7.4 progress indicators in Library,
+Details, Learn and Practice, plus final docs.
+
+### Batch 7.1: domain, storage, recording (2026-12-10)
+
+- `src/progress` (framework-free, pure):
+  - `srs.ts`: SM-2 variant graded by the REAL position outcome (no self-rating). first-try = 5,
+    after-retry = 3 (hard pass), hinted = 2 and revealed = 1 (failures), unresolved = not graded.
+    Passes: 1 day, then 3 days (2 when hard), then interval × ease (× 1.2 when hard, at least
+    +1 day), capped at 365 days. A failure lapses a learned card and makes it due again after
+    10 minutes. An early PASS (before the due time) keeps the schedule; an early failure counts.
+    Ease starts at 2.5 within [1.3, 3.0]: +0.10 on 5, −0.14 on 3, −0.20 on a failure.
+    `strength` = log(1 + interval) / log(22) (0 after a failure, 1 from 21 days); levels
+    new / learning / reviewing / mastered (interval ≥ 21 days). Project rules, not a probability.
+  - `progress.ingest.ts`: one card per opening position (`openingId|positionKey`, transpositions
+    share a card). One review per card per session, graded by the WORST answered visit. A session id
+    is applied once (re-saves with late engine classifications are ignored). Learn sessions never
+    schedule cards; finished Learn lines are recorded separately (`learned`).
+  - `mastery.ts`: positions of a scope = trainee decision positions of its teachable lines
+    (descendants included). Mastery = average strength over ALL of them, so unseen positions count
+    as 0. Line status `due` (forgotten) when a seen position is due or failed last time.
+  - `queues.ts`: Smart Practice order relearn → overdue (relative to interval) → weak (lapsed, low
+    ease or hard pass). Mistake Review: positions with a wrong attempt, hint or reveal whose last
+    outcome was not first-try (or lapsed with interval < 7 days), newest first. Review items are
+    built only when the current repertoire still has the position and one of its variations.
+  - `activity.ts`: daily buckets (local days), current / longest streak, totals, recall trend.
+- `SessionResult` gained optional `completedLineIds` (lines whose endpoint was reached). Same
+  version 1, so older stored results stay valid.
+- Storage: `localStorage` key `cot.progress`, `{ version: 1, cards, sessions, lines, learned, ingested }`.
+  Up to 500 session summaries and 300 ingested ids. Corrupt or unknown data is treated as missing.
+  When the key is missing, progress is rebuilt once from `cot.training.results`. Reset stores an
+  empty state, so the history is not migrated back in.
+- `src/stores/progress.store.ts` (Zustand): `recordSession`, `recordLesson`, `reload`, `reset`.
+  It syncs across tabs with the `storage` event. `useTrainingSession` records every saved
+  practice, drill or review session, and Learn lines studied to their endpoint.
+- No UI yet (7.2 to 7.4).
+- Results: `npm run check` passed (45 files, 637 tests, build OK). New `src/tests/progress.test.ts`
+  has 22 tests: scheduler, ingestion (including a real TrainingSession result), Learn endpoint
+  rounds, mastery, queues, activity, storage, migration and store.
+- Browser (in-app Chromium, existing dev server): a real practice session was played. e4 first
+  try, then a3 rejected, then Nf3, then End session. `cot.progress` held 2 cards (e4: grade 5, due
+  in 1 day; Nf3: after-retry, grade 3) and 1 session summary. No console errors. The test data was
+  removed afterwards.
+
