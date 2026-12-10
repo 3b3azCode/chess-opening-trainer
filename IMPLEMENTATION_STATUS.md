@@ -21,7 +21,7 @@ _Last updated: 2026-12-06, end of Phase 5 (Learn, Practice, move classification)
 | 4     | Italian Game repertoire + library      | Done, approved 2026-12-06                  |
 | 5     | Learn + Practice + move classification | Done 2026-12-06, awaiting approval         |
 | 6     | Analysis                               | Not started                                |
-| 7     | Progress + spaced repetition           | In progress (7.1 domain, 7.2 queues done)  |
+| 7     | Progress + spaced repetition           | In progress (7.1, 7.2, 7.3 done)           |
 | 8     | Settings + persistence                 | Not started                                |
 | 9     | Testing, performance, polish           | Not started                                |
 
@@ -1329,7 +1329,7 @@ Below the `lg` breakpoint (`BELOW_LG_QUERY`, under 1024px) the Explorer and trai
 ## Phase 7: Progress tracking, mastery and spaced repetition (in progress)
 
 Planned batches (each reported before the next): 7.1 domain and persistence (done), 7.2 Smart
-Practice and Mistake Review modes (done), 7.3 My Progress dashboard, 7.4 progress indicators in Library,
+Practice and Mistake Review modes (done), 7.3 My Progress dashboard (done), 7.4 progress indicators in Library,
 Details, Learn and Practice, plus final docs.
 
 ### Batch 7.1: domain, storage, recording (2026-12-10)
@@ -1414,4 +1414,63 @@ Details, Learn and Practice, plus final docs.
     This was checked in Arabic RTL at 375px with no horizontal overflow.
   - The only console errors came from a Vite hot reload during editing, not from a page load.
     Test data was removed afterwards.
+
+### Batch 7.3: My Progress dashboard (2026-12-10)
+
+- Route `/progress` (`src/features/progress/ProgressPage.tsx`) replaces the placeholder. Everything
+  on it comes from `computeDashboard(progress, repertoires, now)` (`dashboard.ts`, pure and tested).
+- Content:
+  - Stat tiles:
+    - Day streak, with the longest streak.
+    - First-try recall: first-try answers / answered positions over all sessions.
+    - Due for review: Smart Practice positions due now, plus how many weak ones remain.
+    - Positions mastered: out of every repertoire position.
+  - A totals line (sessions and training time).
+  - "Recommended next": at most 3 working links, in priority order:
+    1. A first lesson when nothing was practised yet.
+    2. Smart Practice when positions are due.
+    3. Mistake Review when mistakes are open.
+    4. Keep the streak when it is not extended today.
+    5. The weakest practised variation (mastery under 45%).
+    6. The first root variation never practised (Learn).
+  - Charts, plain HTML/SVG with no chart library:
+    - Positions answered per day over the last 30 local days: columns with 4px rounded data ends
+      from one baseline, a clean axis maximum (1/2/5 × 10ⁿ) and a hover/focus tooltip per column.
+    - First-try recall per session over the last 20 sessions with answered positions: a 2px
+      non-scaling line, 8px dots ringed in the surface color, the last value labelled, and a
+      tooltip per dot.
+    - Both are single series (no legend), have a "Show as table" view and stay `dir="ltr"` in Arabic.
+  - Opening mastery per opening:
+    - A hero percentage, a stacked level bar (mastered / reviewing / learning / not practised) with
+      a legend, and the mastery definition.
+    - Then every variation (indented by depth) with its own small bar, percentage, a due badge and
+      a Practice link.
+- Level colors are a one-hue sequential ramp from tokens (`color-mix` of the accent with the panel
+  surface), so the order holds in the dark and light themes. Text never uses the data color. The
+  darkest step is under 3:1 contrast on the panel (dataviz validator), so the counts are always
+  shown as text and in the bar's accessible label.
+- Mastery rule refined (`scopeDecisionKeys`): for a variation, category or selection, a decision
+  counts only when its answer leads into the scope's own positions (`specificKeys` of the
+  variation or a descendant).
+  - Why: before, the moves shared by every line (1.e4 2.Nf3 3.Bc4) made every variation look
+    practised after one session, so "start a new variation" could never be suggested.
+  - The move that defines a variation counts for it (4.d3 / 5.d3 for the Pianissimo). The position
+    after 3...Bc5 counts for the Giuoco Piano, the Pianissimo (via 4.d3) and the Evans (4.b4).
+  - The whole-opening figure still counts every position. Scoped Smart Practice / Mistake Review
+    queues follow the same rule.
+- An empty dashboard (no sessions and no Learn lines) explains what will appear, with Learn and
+  Practice links.
+- Results: `npm run check` passed (47 files, 656 tests, build OK). New
+  `src/tests/progress-dashboard.test.tsx` has 9 tests: model, shared-position rule, queue counts,
+  recommendation order, axis maxima, empty state, tiles / charts / table / mastery rows and links,
+  and Arabic. The App test now checks `/settings` as the remaining placeholder and `/progress` as
+  the dashboard. The progress and queue tests were updated to the refined rule.
+- Browser (in-app Chromium, existing dev server):
+  - The empty state rendered.
+  - Nine temporary sessions over 12 days were seeded through the app's own modules with real
+    repertoire positions. The dashboard then showed a streak of 5, recall 62% (39 of 63), 9 due,
+    3 recommendations, both charts (tooltip "9 positions · 1 session"), the Italian Game at 3%
+    and per-variation rows with due badges.
+  - Checked at 1440×900 and in Arabic RTL at 375px with no horizontal overflow and no new console
+    errors. The test data was removed afterwards.
 

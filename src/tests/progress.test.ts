@@ -171,7 +171,9 @@ describe('mastery', () => {
     const empty = scopeMastery(repertoire, scope, {}, NOW)
     expect(empty.total).toBeGreaterThan(0)
     expect(empty).toMatchObject({ seen: 0, mastery: 0, due: 0 })
-    const state = applySession(EMPTY_PROGRESS, result('s1', NOW, [position(0, 'first-try'), position(1, 'revealed')]))
+    // 4.d3 (the move that defines the Pianissimo) and 5.O-O; 1.e4 is shared by every line and does
+    // not count for the variation.
+    const state = applySession(EMPTY_PROGRESS, result('s1', NOW, [position(0, 'first-try'), position(4, 'first-try'), position(5, 'revealed')]))
     const after = scopeMastery(repertoire, scope, state.cards, NOW)
     expect(after.seen).toBe(2)
     expect(after.learning).toBe(2)

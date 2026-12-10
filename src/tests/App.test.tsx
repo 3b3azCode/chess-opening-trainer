@@ -31,6 +31,11 @@ describe('App shell', () => {
   })
 
   it('renders a placeholder for a section of a later phase', () => {
+    renderAt('/settings')
+    expect(screen.getByRole('heading', { name: 'Settings' })).toBeInTheDocument()
+  })
+
+  it('renders the progress dashboard on the progress route', () => {
     renderAt('/progress')
     expect(screen.getByRole('heading', { name: 'My Progress' })).toBeInTheDocument()
   })

@@ -3,7 +3,7 @@
  * trainee must know) and the SRS cards (how well each one is remembered). Pure.
  *
  * The positions of a scope are the trainee's decision positions in its teachable lines
- * (descendant variations included). Mastery = average card strength over ALL those positions,
+ * (descendant variations included; see scopeDecisionKeys for variation scopes). Mastery = average card strength over ALL those positions,
  * so unseen positions count as 0 and the figure only rises through real reviews.
  */
 import type { Color } from '@/chess'
@@ -35,9 +35,50 @@ export function lineDecisionKeys(line: LineRecord, side: Color): OpeningPosition
   return line.plies.filter((ply) => ply.color === side && ply.role !== 'mistake').map((ply) => ply.fromKey)
 }
 
+/** Variation ids of a scope with all their descendants. */
+function scopeVariationsWithDescendants(repertoire: RepertoireService, scope: ScopeSelection): Set<string> {
+  const roots =
+    scope.kind === 'variation'
+      ? [scope.variationId]
+      : scope.kind === 'variations'
+        ? scope.variationIds
+        : scope.kind === 'category'
+          ? repertoire.getVariationsByCategory(scope.categoryId).map((variation) => variation.id)
+          : repertoire.getRootVariations().map((variation) => variation.id)
+  const ids = new Set<string>()
+  const visit = (id: string): void => {
+    if (ids.has(id) || repertoire.getVariation(id) === null) return
+    ids.add(id)
+    for (const child of repertoire.getChildren(id)) visit(child.id)
+  }
+  roots.forEach(visit)
+  return ids
+}
+
+/**
+ * Decision positions of a scope. For the whole opening: every position. For a variation, category
+ * or selection: only decisions whose answer leads into the variation's own positions (or a
+ * descendant's), so the moves shared by every line (1.e4, 2.Nf3, 3.Bc4) do not make every
+ * variation look practised.
+ */
 export function scopeDecisionKeys(repertoire: RepertoireService, scope: ScopeSelection, side: Color): Set<OpeningPositionKey> {
+  const lines = teachableLines(repertoire, scope, side)
   const keys = new Set<OpeningPositionKey>()
-  for (const line of teachableLines(repertoire, scope, side)) for (const key of lineDecisionKeys(line, side)) keys.add(key)
+  if (scope.kind === 'all') {
+    for (const line of lines) for (const key of lineDecisionKeys(line, side)) keys.add(key)
+    return keys
+  }
+  // A decision belongs to the scope when its answer leads into one of the scope's own positions
+  // (so the move that defines a variation, e.g. 4.d3 in the Pianissimo, counts for it).
+  const specific = new Set<OpeningPositionKey>()
+  for (const id of scopeVariationsWithDescendants(repertoire, scope)) {
+    for (const key of repertoire.getVariation(id)?.specificKeys ?? []) specific.add(key)
+  }
+  for (const line of lines) {
+    for (const ply of line.plies) {
+      if (ply.color === side && ply.role !== 'mistake' && specific.has(ply.toKey)) keys.add(ply.fromKey)
+    }
+  }
   return keys
 }
 

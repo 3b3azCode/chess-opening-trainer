@@ -9,6 +9,7 @@ import { GameImportPage } from '@/app/pages/GameImportPage'
 import { LearnPage } from '@/app/pages/LearnPage'
 import { PlayPage } from '@/features/play/PlayPage'
 import { PracticePage } from '@/app/pages/PracticePage'
+import { ProgressPage } from '@/features/progress/ProgressPage'
 import { AppLayout } from '@/components/layout/AppLayout'
 import { PlaceholderPage } from '@/components/ui/PlaceholderPage'
 
@@ -18,6 +19,7 @@ const PAGES: Readonly<Record<string, () => React.JSX.Element>> = {
   '/practice': PracticePage,
   '/play': PlayPage,
   '/analysis': GameImportPage,
+  '/progress': ProgressPage,
 }
 
 export function App() {
