@@ -61,7 +61,10 @@ Key product rules to keep in mind:
    engine/tree/domain work, UI and exploration commits after it), awaiting my approval. /analysis = import +
    review, /analysis/free = free board. Read IMPLEMENTATION_STATUS.md "Phase 6" before touching src/review,
    src/games, src/engine/engine.scheduler.ts, the move tree in src/chess or src/components/review.
-7. Progress tracking + spaced repetition
+7. Progress tracking + spaced repetition: DONE 2026-12-10 (commits 5389d86 domain, 76b3a62 queues,
+   6a9af51 dashboard, 7.4 indicators + docs), awaiting my approval. Read IMPLEMENTATION_STATUS.md
+   "Phase 7" before touching src/progress, src/stores/progress.store.ts (key cot.progress v1),
+   src/components/progress or the review queues.
 8. Settings + persistence (also the theme picker UI)
 9. Testing, performance, visual polish (Playwright e2e run, README completion)
 
@@ -263,6 +266,5 @@ public/pieces/cburnett. Chessnut stays registered as "modern". Still: nothing fr
 
 1. STILL OPEN: create docs/SPEC.md and docs/PHASE2_SPEC.md from the two original prompts (I will
    paste them or point you to them) so the full requirements live in the repo.
-2. Next phase: Phase 7 (Progress + spaced repetition). Start from IMPLEMENTATION_STATUS.md
-   ("Phase 6 / 7 prerequisites") once I approve Phase 6 and send the Phase 7 prompt.
+2. Next phase: Phase 8 (Settings + persistence). Wait for my approval of Phase 7 and the Phase 8 prompt.
 3. Git commits need `git -c user.name=... -c user.email=...` (no identity configured; never change global config).

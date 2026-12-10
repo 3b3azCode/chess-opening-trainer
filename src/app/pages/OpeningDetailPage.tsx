@@ -17,6 +17,7 @@ import type { OpeningCategory } from '@/openings/opening.types'
 import { keyToFen } from '@/openings/position-key'
 import { getRepertoire } from '@/openings/repertoire.registry'
 import { OpeningFlag } from '@/components/openings/OpeningFlag'
+import { ScopeProgress } from '@/components/progress/ScopeProgress'
 import type { RepertoireService } from '@/openings/repertoire.service'
 
 /** /openings/:openingId: hero, category tabs and variation cards, traps, stats and sources. */
@@ -76,6 +77,7 @@ function OpeningDetail({ repertoire }: { repertoire: RepertoireService }) {
             <HeroStat icon={Swords} tint="#f87171" value={metrics.trapLines} label={m.detail.statTraps(metrics.trapLines)} />
             <HeroStat icon={Cpu} tint="#34d399" value={checks?.checks.length ?? 0} label={m.detail.statChecks(checks?.checks.length ?? 0)} />
           </dl>
+          <ScopeProgress repertoire={repertoire} scope={{ kind: 'all' }} name={name} variant="full" className="max-w-md" />
           <div className="flex flex-wrap gap-2">
             <Link to={explorerPath(opening.id)} className="play-start inline-flex h-10 items-center gap-2 rounded-lg bg-accent px-5 text-sm font-bold text-on-accent transition-colors hover:bg-accent-hover">
               <Play className="size-4 fill-current rtl:-scale-x-100" aria-hidden="true" /> {m.detail.explore}

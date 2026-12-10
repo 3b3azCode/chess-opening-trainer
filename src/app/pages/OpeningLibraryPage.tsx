@@ -11,6 +11,7 @@ import { keyToFen } from '@/openings/position-key'
 import { getAllRepertoires } from '@/openings/repertoire.registry'
 import type { RepertoireService } from '@/openings/repertoire.service'
 import { OpeningFlag } from '@/components/openings/OpeningFlag'
+import { ScopeProgress } from '@/components/progress/ScopeProgress'
 import { defaultTeachingLine } from '@/training/training.config'
 
 /** /openings: every curated opening with its real coverage numbers. */
@@ -108,6 +109,9 @@ function OpeningCard({ repertoire }: { repertoire: RepertoireService }) {
           <Stat icon={Swords} tint="#f87171" label={m.library.traps} value={metrics.trapLines} />
         </dl>
 
+        {/* Shown only once something was practised, so a fresh library stays uncluttered. */}
+        <ScopeProgress repertoire={repertoire} scope={ALL} name={name} />
+
         <div className="mt-auto grid grid-cols-2 gap-1.5 pt-1 @[40rem]:gap-2 @[52rem]:grid-cols-4">
           <Link to={`/openings/${opening.id}`} className="play-start inline-flex h-9 @[40rem]:h-10 items-center justify-center gap-1.5 rounded-lg bg-accent px-2 text-xs font-bold text-on-accent hover:bg-accent-hover">
             {m.library.explore}
@@ -144,6 +148,8 @@ function Stat({ icon: Icon, tint, label, value }: { icon: LucideIcon; tint: stri
     </div>
   )
 }
+
+const ALL = { kind: 'all' } as const
 
 const ACTION =
   'inline-flex h-9 @[40rem]:h-10 min-w-0 items-center justify-center gap-1 rounded-lg border border-line bg-elevated px-1.5 text-xs font-semibold text-fg-muted transition duration-200 hover:-translate-y-px hover:border-accent/40 hover:text-fg active:translate-y-0'

@@ -6,6 +6,7 @@ import { useContent } from '@/i18n/content'
 import type { VariationRecord } from '@/openings/opening.types'
 import { keyToFen } from '@/openings/position-key'
 import type { RepertoireService } from '@/openings/repertoire.service'
+import { ScopeProgress } from '@/components/progress/ScopeProgress'
 import { BoardPreview } from './BoardPreview'
 import { explorerPath, trainingPath } from './labels'
 import { definingMoves, variationCardId } from './opening-view.utils'
@@ -85,6 +86,7 @@ export function VariationCard({ repertoire, variation, subCount, open, onToggle 
             <bdi dir="ltr">{moves}</bdi>
           </p>
         )}
+        <ScopeProgress repertoire={repertoire} scope={{ kind: 'variation', variationId: variation.id }} name={name} className="pt-1" />
 
         {/* Bottom block: same position in every card, so the buttons line up across a row. */}
         <div className="mt-auto flex flex-col gap-1.5 pt-2">

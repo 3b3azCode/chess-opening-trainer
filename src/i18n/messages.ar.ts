@@ -71,6 +71,11 @@ export const ar: Messages = {
   },
   placeholder: { notImplemented: (phase) => `غير متاح بعد. مقرر في المرحلة ${phase}.` },
   progress: {
+    indicator: {
+      label: 'الإتقان',
+      none: 'لم تتدرّب عليه بعد',
+      linesLearned: (learned, total) => `تعلّمت ${learned} من ${count(total, 'خط', 'خطين', 'خطوط')}`,
+    },
     title: 'تقدّمي',
     subtitle: 'الإتقان والمراجعات وسجل التدريب، من جلساتك أنت في هذا المتصفح.',
     emptyTitle: 'لا يوجد تقدّم بعد',

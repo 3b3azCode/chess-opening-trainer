@@ -7,6 +7,7 @@ import { useContent } from '@/i18n/content'
 import { LinePlayback } from '@/components/openings/LinePlayback'
 import type { QueueKind } from '@/features/training/reviewQueue'
 import { ReviewQueuePanel } from './ReviewQueuePanel'
+import { ScopeProgress } from '@/components/progress/ScopeProgress'
 import { keyToFen } from '@/openings/position-key'
 import { getRepertoire, listOpenings } from '@/openings/repertoire.registry'
 import type { RepertoireService } from '@/openings/repertoire.service'
@@ -135,6 +136,8 @@ export function TrainingSetup({ initial, modes, onStart, onStartQueue }: Trainin
                 }))
               }
             />
+
+            <ScopeProgress repertoire={repertoire} scope={config.scope} name={m.training.setup.scope} variant="full" showLines={config.mode === 'learn'} className="-mt-1" />
 
             {config.mode === 'learn' && <LessonLineField repertoire={repertoire} config={config} onChange={(lineId) => update({ lineId })} />}
 

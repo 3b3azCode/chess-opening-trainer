@@ -47,6 +47,11 @@ export const en = {
   },
   placeholder: { notImplemented: (phase: number) => `Not implemented yet. Scheduled for Phase ${phase}.` },
   progress: {
+    indicator: {
+      label: 'Mastery',
+      none: 'Not practised yet',
+      linesLearned: (learned: number, total: number) => `${learned} of ${total} lines learned`,
+    },
     title: 'My Progress',
     subtitle: 'Mastery, reviews and practice history, from your own sessions in this browser.',
     emptyTitle: 'No progress yet',

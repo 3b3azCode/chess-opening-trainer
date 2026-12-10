@@ -21,7 +21,7 @@ _Last updated: 2026-12-06, end of Phase 5 (Learn, Practice, move classification)
 | 4     | Italian Game repertoire + library      | Done, approved 2026-12-06                  |
 | 5     | Learn + Practice + move classification | Done 2026-12-06, awaiting approval         |
 | 6     | Analysis                               | Not started                                |
-| 7     | Progress + spaced repetition           | In progress (7.1, 7.2, 7.3 done)           |
+| 7     | Progress + spaced repetition           | Done (7.1 to 7.4), awaiting approval       |
 | 8     | Settings + persistence                 | Not started                                |
 | 9     | Testing, performance, polish           | Not started                                |
 
@@ -1326,11 +1326,11 @@ Below the `lg` breakpoint (`BELOW_LG_QUERY`, under 1024px) the Explorer and trai
 - **Free analysis board**: swipe navigation enabled (same hook as the Explorer and Learn). Checked in the browser at 375px: swipe right returns to the start, swipe left moves forward again.
 - **Results**: `npm run check` passed (44 files, 614 tests, build OK).
 
-## Phase 7: Progress tracking, mastery and spaced repetition (in progress)
+## Phase 7: Progress tracking, mastery and spaced repetition (done, awaiting approval)
 
 Planned batches (each reported before the next): 7.1 domain and persistence (done), 7.2 Smart
 Practice and Mistake Review modes (done), 7.3 My Progress dashboard (done), 7.4 progress indicators in Library,
-Details, Learn and Practice, plus final docs.
+Details, Learn and Practice, plus final docs (done).
 
 ### Batch 7.1: domain, storage, recording (2026-12-10)
 
@@ -1474,3 +1474,41 @@ Details, Learn and Practice, plus final docs.
   - Checked at 1440×900 and in Arabic RTL at 375px with no horizontal overflow and no new console
     errors. The test data was removed afterwards.
 
+### Batch 7.4: progress indicators across the app (2026-12-10)
+
+- One shared indicator, `ScopeProgress` (`src/components/progress/ScopeProgress.tsx`), with the
+  hook `useScopeProgress` (`useScopeProgress.ts`). It reads `useProgressStore` and uses the same
+  `scopeMastery` rule as the dashboard, so every figure matches My Progress. It is keyed by the
+  scope's URL form and recomputed when cards or learned lines change (live after a session).
+  - `compact`: label, small level bar, percentage, due badge. Renders NOTHING until a position of
+    the scope was practised, so a fresh library and fresh variation cards stay as before.
+  - `full`: adds "N of M positions practised" (or "N of M lines learned" in Learn) and says
+    "Not practised yet" when empty.
+- Where it appears:
+  - Opening Library card: compact, under the coverage numbers (whole opening).
+  - Opening Details hero: full (whole opening). Variation cards: compact, per variation (the
+    variation rule: only decisions that lead into the variation count).
+  - Learn and Practice setup: full, for the selected opening and scope, under "What to train".
+    Practice shows the due count; Learn shows the studied lines instead.
+- Not added: indicators inside a running session (the session panel already shows the live
+  session numbers; long-term figures there would compete with the feedback).
+- New messages: `progress.indicator` (en/ar), Arabic plural forms through the existing helpers.
+- Results: `npm run check` passed (48 files, 662 tests, build OK; the existing chunk-size warning
+  remains). New `src/tests/progress-indicators.test.tsx` (6 tests): hidden on an empty library,
+  value / due / accessible name on the library card, "not practised yet" in the hero, only practised
+  variation cards marked, Practice and Learn setup texts, live update after a recorded session in
+  Arabic.
+- Browser (in-app Chromium, dev server in tunnel mode): with the temporary demo data the library
+  card showed "Mastery 2% · 6 due", the Fundamentals and Giuoco Piano cards their own figures
+  and due badges, other variation cards nothing; the Practice setup in Arabic RTL at 375px showed
+  the indicator with no horizontal overflow. No console errors except the expected HMR WebSocket
+  failures of tunnel mode on localhost.
+
+### Phase 7 summary
+
+- Progress lives in localStorage `cot.progress` v1 (migrated once from `cot.training.results`).
+- SM-2 variant graded by real outcomes; one card per opening position (transpositions share it).
+- Smart Practice and Mistake Review run on review mode from the saved cards.
+- `/progress` dashboard; indicators in Library, Details, Learn and Practice setup.
+- Still for later phases: reset / export / import of progress and its settings UI (Phase 8),
+  Playwright e2e of the flows (Phase 9).
