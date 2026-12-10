@@ -22,7 +22,7 @@ _Last updated: 2026-12-06, end of Phase 5 (Learn, Practice, move classification)
 | 5     | Learn + Practice + move classification | Done 2026-12-06, awaiting approval         |
 | 6     | Analysis                               | Not started                                |
 | 7     | Progress + spaced repetition           | Done (7.1 to 7.4), awaiting approval       |
-| 7.5   | Accounts + cloud sync (Supabase)       | In progress (7.5.1 done)                   |
+| 7.5   | Accounts + cloud sync (Supabase)       | In progress (7.5.1, 7.5.2 done)            |
 | 8     | Settings + persistence                 | Not started                                |
 | 9     | Testing, performance, polish           | Not started                                |
 
@@ -1536,7 +1536,7 @@ Audit of local data (what accounts must carry):
 Batches (each reported before the next):
 
 1. 7.5.1 foundation: client, env config, migrations, RLS tests (done).
-2. 7.5.2 auth UI: Login / Sign up / email verification / password recovery / persistent session,
+2. 7.5.2 (done) auth UI: Login / Sign up / email verification / password recovery / persistent session,
    profile (display name, chess usernames), logout; entry points on Home and mobile navigation;
    en/ar, RTL, themes.
 3. 7.5.3 consent-based migration of local data into the account (idempotent ids, no duplication,
@@ -1577,3 +1577,52 @@ Batches (each reported before the next):
 - Not verified: the migration on a real Supabase project (none exists yet; the user creates it,
   see docs/SUPABASE_SETUP.md). PGlite is plain PostgreSQL, so the policies behave the same, but
   Supabase-specific objects come from the shim.
+
+### Batch 7.5.2: accounts UI (2026-12-10)
+
+- Ports (`src/cloud/auth.port.ts`): `AuthPort` (session, events, sign up / in / out, resend,
+  password reset, password update) and `ProfilePort` (display name, chess usernames), plus shared
+  validation (email, 8-character passwords, display name ≤ 40, chess username pattern = the
+  database check) and `safeNextPath` (same-site paths only, no open redirects).
+- Supabase adapters (`supabase.adapters.ts`): errors mapped by their documented `code` (never by
+  message text). Sign-out is local (this device). Password reset reports only transport problems,
+  so it never reveals whether an address has an account. Sign-up answers the same for existing
+  addresses (Supabase behaviour with email confirmation on).
+- `cloud.runtime.ts`: the Supabase client and adapters are dynamic imports. The guest build never
+  downloads them (own chunks, about 56 kB gzip, loaded only with a valid configuration).
+- `stores/auth.store.ts`: status `disabled | loading | guest | signed-in`, user, profile, chess
+  accounts, recovery flag. Started once from `AppLayout`. A different account never inherits the
+  previous profile (tested on every intermediate state).
+- Pages (`src/features/account`), all inside the normal layout, en/ar, RTL, both themes:
+  - `/login`: email + password with show/hide, `?next=` return, "forgot password", resend
+    confirmation when the address is not confirmed, continue as guest.
+  - `/signup`: optional display name, password + confirmation, then a "check your email" screen
+    with a 60-second resend cooldown.
+  - `/forgot-password`: neutral answer.
+  - `/reset-password`: new password after the recovery link (PKCE: open it in the same browser).
+  - `/auth/callback`: landing page of the confirmation link.
+  - `/account`: email + verified badge, display name, Chess.com / Lichess usernames (saved to
+    `chess_accounts`), password change, sign out. Until 7.5.4 it says that training data is not
+    synced yet.
+  - In a guest-only installation the pages show "Accounts are not set up here".
+- Entry points (hidden in guest-only installations, so no control appears that cannot work):
+  sidebar row above Settings, mobile top-bar button and drawer row, Home invitation card (guest)
+  or "Signed in as" card.
+- Tests: `src/tests/auth-ui.test.tsx` (20 tests) with an in-memory fake backend
+  (`src/tests/helpers/cloud.ts`): helpers and error mapping, guest-only hiding, validation, sign-up
+  + resend + cooldown + confirmation, no enumeration (sign-up and reset), callback success and
+  failure, sign in with return path, wrong credentials, unconfirmed email, network error, guest
+  exit, recovery, account redirect, profile and username editing with validation, password change,
+  sign out and account switch isolation, Arabic.
+- Results: `npm run check` passed (51 files, 723 tests, build OK). Bug found by the tests: the
+  display name form remounted after saving and lost its "Saved." message (fixed).
+- Browser: a temporary second dev server (port 5175, gitignored `.env.uicheck.local` pointing to
+  the non-existent `https://ui-check.invalid`, removed afterwards).
+  - Entry points appeared.
+  - Sign-up validation messages showed.
+  - A sign-in attempt showed the translated "No connection to the server" message.
+  - Arabic RTL at 375px in the light theme had no horizontal overflow.
+  - The only console error was the expected DNS failure of the fake address.
+  - The tunnel dev server (no configuration) is unchanged: guest only.
+- Not verified: real Supabase email delivery, confirmation and recovery links (needs the user's
+  project).

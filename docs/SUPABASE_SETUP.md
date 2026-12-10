@@ -31,6 +31,9 @@ Dashboard > Authentication:
   - Redirect URLs: add `http://localhost:5173/**` and `http://localhost:4173/**`. A Cloudflare
     quick tunnel gets a new random URL on every start. To use email links through it, add that URL
     too (or `https://*.trycloudflare.com/**`, which accepts any tunnel URL: only do this while testing).
+- **Password requirements:** set the minimum length to 8 (the app asks for 8).
+- Email links use the PKCE flow: a confirmation or reset link must be opened in the same browser
+  that requested it.
 - The built-in email sender has a low hourly limit. Configure your own SMTP before real users.
 
 ## 4. Connect the app

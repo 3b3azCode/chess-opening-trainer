@@ -3,6 +3,7 @@ import type { LucideIcon } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { NAV_ITEMS } from '@/app/navigation'
+import { HomeAccountCard } from '@/components/layout/AccountEntry'
 import { LinePlayback } from '@/components/openings/LinePlayback'
 import { trainingPath } from '@/components/openings/labels'
 import { modeLabel } from '@/features/training/reviewQueue'
@@ -80,6 +81,7 @@ export function HomePage() {
   return (
     <div className="stagger mx-auto max-w-6xl space-y-8 p-4 sm:p-6 lg:p-10">
       <Hero continueTo={last === undefined ? null : againPath(last)} />
+      <HomeAccountCard />
 
       {failed.length > 0 && (
         <div role="alert" className="flex items-start gap-3 rounded-lg border border-warning/40 bg-warning/10 p-4 text-sm">

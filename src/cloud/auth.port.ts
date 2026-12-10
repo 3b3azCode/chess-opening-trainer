@@ -1,0 +1,99 @@
+/**
+ * What the app needs from an auth + profile backend. The Supabase adapter implements it
+ * (supabase.adapters.ts); tests use an in-memory fake. UI and stores depend on this only.
+ */
+export interface AuthUser {
+  readonly id: string
+  readonly email: string
+  readonly emailConfirmed: boolean
+}
+
+export type AuthEventKind = 'signed-in' | 'signed-out' | 'password-recovery' | 'user-updated'
+
+export type AuthErrorCode =
+  | 'invalid-credentials'
+  | 'email-not-confirmed'
+  | 'weak-password'
+  | 'same-password'
+  | 'reauthentication-needed'
+  | 'rate-limited'
+  | 'invalid-email'
+  | 'signup-disabled'
+  | 'link-expired'
+  | 'session-missing'
+  | 'network'
+  | 'unknown'
+
+export type AuthResult<T> = { readonly ok: true; readonly value: T } | { readonly ok: false; readonly error: AuthErrorCode }
+
+export const authOk = <T>(value: T): AuthResult<T> => ({ ok: true, value })
+export const authFail = <T = never>(error: AuthErrorCode): AuthResult<T> => ({ ok: false, error })
+
+export interface SignUpInput {
+  readonly email: string
+  readonly password: string
+  readonly displayName: string | null
+  /** Where the verification link returns (this site's /auth/callback). */
+  readonly redirectTo: string
+}
+
+export interface AuthPort {
+  /** Current user from the persisted session (after any code in the URL was exchanged). */
+  readonly getUser: () => Promise<AuthUser | null>
+  readonly onChange: (listener: (event: AuthEventKind, user: AuthUser | null) => void) => () => void
+  /**
+   * Sign-up never says whether the email already had an account (no account enumeration): an
+   * existing address gets the same "check your email" answer.
+   */
+  readonly signUp: (input: SignUpInput) => Promise<AuthResult<{ readonly needsConfirmation: boolean }>>
+  readonly signIn: (email: string, password: string) => Promise<AuthResult<AuthUser>>
+  /** Ends the session on this device only. */
+  readonly signOut: () => Promise<AuthResult<null>>
+  readonly resendConfirmation: (email: string, redirectTo: string) => Promise<AuthResult<null>>
+  /** Same answer whether or not the address has an account. */
+  readonly sendPasswordReset: (email: string, redirectTo: string) => Promise<AuthResult<null>>
+  readonly updatePassword: (password: string) => Promise<AuthResult<null>>
+}
+
+export type ChessProvider = 'chesscom' | 'lichess'
+
+export interface Profile {
+  readonly displayName: string | null
+}
+
+export type ChessAccounts = Readonly<Partial<Record<ChessProvider, string>>>
+
+export interface ProfilePort {
+  readonly getProfile: (userId: string) => Promise<AuthResult<Profile>>
+  readonly updateDisplayName: (userId: string, displayName: string | null) => Promise<AuthResult<Profile>>
+  readonly getChessAccounts: (userId: string) => Promise<AuthResult<ChessAccounts>>
+  readonly setChessAccount: (userId: string, provider: ChessProvider, username: string | null) => Promise<AuthResult<ChessAccounts>>
+}
+
+export interface CloudPorts {
+  readonly auth: AuthPort
+  readonly profile: ProfilePort
+}
+
+// ------------------------------------------------------------------------------------------------
+// Validation shared by the forms and the adapters (the database has the same checks).
+// ------------------------------------------------------------------------------------------------
+export const PASSWORD_MIN = 8
+export const DISPLAY_NAME_MAX = 40
+export const CHESS_USERNAME = /^[A-Za-z0-9_-]{2,50}$/
+
+export function isEmail(value: string): boolean {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value.trim())
+}
+
+export function normalizeDisplayName(value: string): string | null {
+  const trimmed = value.trim().replace(/\s+/g, ' ')
+  return trimmed === '' ? null : trimmed.slice(0, DISPLAY_NAME_MAX)
+}
+
+/** Only same-site paths may be used as a post-login destination (no open redirects). */
+export function safeNextPath(value: string | null): string {
+  if (value === null || !value.startsWith('/') || value.startsWith('//') || value.startsWith('/\\')) return '/'
+  if (/^\/(login|signup|forgot-password|reset-password|auth\/)/.test(value)) return '/'
+  return value
+}

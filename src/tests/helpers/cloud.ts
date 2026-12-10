@@ -1,0 +1,155 @@
+/**
+ * TEST ONLY: in-memory auth + profile backend with the behavior the app relies on from Supabase:
+ * email confirmation before sign-in, no account enumeration, per-user profile rows, recovery links.
+ */
+import type { AuthErrorCode, AuthEventKind, AuthUser, ChessAccounts, ChessProvider, CloudPorts, Profile } from '@/cloud/auth.port'
+import { authFail, authOk } from '@/cloud/auth.port'
+
+interface FakeAccount {
+  id: string
+  email: string
+  password: string
+  confirmed: boolean
+  profile: Profile
+  chess: Partial<Record<ChessProvider, string>>
+}
+
+export interface SentEmail {
+  readonly kind: 'confirm' | 'reset'
+  readonly to: string
+  readonly redirectTo: string
+}
+
+export class FakeCloud {
+  readonly accounts = new Map<string, FakeAccount>()
+  readonly emails: SentEmail[] = []
+  current: AuthUser | null = null
+  /** Next call of these operations fails with the code (once). */
+  failNext: Partial<Record<'signIn' | 'signUp' | 'reset' | 'update' | 'profile', AuthErrorCode>> = {}
+  private listeners = new Set<(event: AuthEventKind, user: AuthUser | null) => void>()
+  private seq = 0
+
+  addAccount(email: string, password: string, options: { confirmed?: boolean; displayName?: string } = {}): string {
+    this.seq += 1
+    const id = `user-${this.seq}`
+    this.accounts.set(email.toLowerCase(), { id, email, password, confirmed: options.confirmed ?? true, profile: { displayName: options.displayName ?? null }, chess: {} })
+    return id
+  }
+
+  private byId(id: string): FakeAccount | undefined {
+    return [...this.accounts.values()].find((account) => account.id === id)
+  }
+
+  private userOf(account: FakeAccount): AuthUser {
+    return { id: account.id, email: account.email, emailConfirmed: account.confirmed }
+  }
+
+  private emit(event: AuthEventKind, user: AuthUser | null): void {
+    for (const listener of this.listeners) listener(event, user)
+  }
+
+  /** Simulates opening the confirmation link: the address is confirmed and the browser signed in. */
+  openConfirmationLink(email: string): void {
+    const account = this.accounts.get(email.toLowerCase())
+    if (account === undefined) throw new Error('no account')
+    account.confirmed = true
+    this.current = this.userOf(account)
+    this.emit('signed-in', this.current)
+  }
+
+  /** Simulates opening the recovery link: a recovery session starts. */
+  openRecoveryLink(email: string): void {
+    const account = this.accounts.get(email.toLowerCase())
+    if (account === undefined) throw new Error('no account')
+    this.current = this.userOf(account)
+    this.emit('password-recovery', this.current)
+    this.emit('signed-in', this.current)
+  }
+
+  private takeFailure(op: keyof FakeCloud['failNext']): AuthErrorCode | undefined {
+    const code = this.failNext[op]
+    delete this.failNext[op]
+    return code
+  }
+
+  ports(): CloudPorts {
+    return {
+      auth: {
+        getUser: async () => this.current,
+        onChange: (listener) => {
+          this.listeners.add(listener)
+          return () => this.listeners.delete(listener)
+        },
+        signUp: async ({ email, password, displayName, redirectTo }) => {
+          const failure = this.takeFailure('signUp')
+          if (failure !== undefined) return authFail(failure)
+          if (!this.accounts.has(email.toLowerCase())) this.addAccount(email, password, { confirmed: false, displayName: displayName ?? undefined })
+          // Same answer for an existing address (no enumeration); the email is only sent to new ones.
+          else return authOk({ needsConfirmation: true })
+          this.emails.push({ kind: 'confirm', to: email, redirectTo })
+          return authOk({ needsConfirmation: true })
+        },
+        signIn: async (email, password) => {
+          const failure = this.takeFailure('signIn')
+          if (failure !== undefined) return authFail(failure)
+          const account = this.accounts.get(email.trim().toLowerCase())
+          if (account === undefined || account.password !== password) return authFail('invalid-credentials')
+          if (!account.confirmed) return authFail('email-not-confirmed')
+          this.current = this.userOf(account)
+          this.emit('signed-in', this.current)
+          return authOk(this.current)
+        },
+        signOut: async () => {
+          this.current = null
+          this.emit('signed-out', null)
+          return authOk(null)
+        },
+        resendConfirmation: async (email, redirectTo) => {
+          this.emails.push({ kind: 'confirm', to: email, redirectTo })
+          return authOk(null)
+        },
+        sendPasswordReset: async (email, redirectTo) => {
+          const failure = this.takeFailure('reset')
+          if (failure !== undefined) return authFail(failure)
+          if (this.accounts.has(email.toLowerCase())) this.emails.push({ kind: 'reset', to: email, redirectTo })
+          return authOk(null)
+        },
+        updatePassword: async (password) => {
+          const failure = this.takeFailure('update')
+          if (failure !== undefined) return authFail(failure)
+          const account = this.current === null ? undefined : this.byId(this.current.id)
+          if (account === undefined) return authFail('session-missing')
+          if (account.password === password) return authFail('same-password')
+          account.password = password
+          return authOk(null)
+        },
+      },
+      profile: {
+        getProfile: async (userId) => {
+          const account = this.byId(userId)
+          return account === undefined ? authFail('unknown') : authOk(account.profile)
+        },
+        updateDisplayName: async (userId, displayName) => {
+          const failure = this.takeFailure('profile')
+          if (failure !== undefined) return authFail(failure)
+          // Like RLS: only the signed-in user's own row.
+          const account = this.current?.id === userId ? this.byId(userId) : undefined
+          if (account === undefined) return authFail('unknown')
+          account.profile = { displayName }
+          return authOk(account.profile)
+        },
+        getChessAccounts: async (userId) => {
+          const account = this.byId(userId)
+          return account === undefined ? authFail('unknown') : authOk({ ...account.chess } as ChessAccounts)
+        },
+        setChessAccount: async (userId, provider, username) => {
+          const account = this.current?.id === userId ? this.byId(userId) : undefined
+          if (account === undefined) return authFail('unknown')
+          if (username === null) delete account.chess[provider]
+          else account.chess[provider] = username
+          return authOk({ ...account.chess } as ChessAccounts)
+        },
+      },
+    }
+  }
+}

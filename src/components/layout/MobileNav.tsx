@@ -4,6 +4,7 @@ import { Languages, Moon, Search, Sun, Volume2, VolumeX } from 'lucide-react'
 import { NavLink, useLocation } from 'react-router-dom'
 import { NAV_GROUPS, NAV_ITEMS } from '@/app/navigation'
 import type { NavItem } from '@/app/navigation'
+import { DrawerAccount, MobileAccountButton } from '@/components/layout/AccountEntry'
 import { Logo } from '@/components/ui/Logo'
 import { useI18n, useLocaleStore } from '@/i18n'
 import { useSoundStore } from '@/stores/sound.store'
@@ -93,6 +94,7 @@ export function MobileNav() {
         >
           <Search className="size-[18px]" aria-hidden="true" />
         </button>
+        <MobileAccountButton />
       </header>
 
       <div className={`fixed inset-0 z-40 overflow-hidden md:hidden ${open ? '' : 'pointer-events-none'}`} aria-hidden={!open}>
@@ -164,7 +166,10 @@ function DrawerLinks() {
           </div>
         </div>
       ))}
-      <div className="mt-auto pt-4">{settings !== undefined && link(settings)}</div>
+      <div className="mt-auto flex flex-col gap-0.5 pt-4">
+        <DrawerAccount />
+        {settings !== undefined && link(settings)}
+      </div>
     </nav>
   )
 }
