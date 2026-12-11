@@ -1833,12 +1833,12 @@ Batches (each reported before the next):
   - Realtime push between open devices is not implemented; sync runs on changes, focus, coming
     online and every 5 minutes.
 
-## Public landing page and onboarding (L1 to L6, done 2026-12-11, awaiting approval)
+## Public landing page and onboarding (L1 to L6, done and approved 2026-12-11)
 
 Built from the user's "Public Landing Page & User Onboarding Experience" prompt, in six batches:
 L1 da35084 (shells and gate), L2 815452d (nav and hero), L3 121702a (feature sections), L4 19c3d2c
-(how it works, final CTA, footer, metadata), L5 bb033ad (sign-in and sign-up redesign), L6 (code
-splitting, viewport sweep, these docs).
+(how it works, final CTA, footer, metadata), L5 bb033ad (sign-in and sign-up redesign), L6 e01ba24 (code
+splitting, viewport sweep, these docs). Approved by the user on 2026-12-11.
 
 ### Access rule (the user's decision for L1)
 
