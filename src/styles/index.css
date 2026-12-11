@@ -768,3 +768,81 @@
 
 .land-menu:not([hidden]) { animation: land-menu 280ms cubic-bezier(0.16, 1, 0.3, 1) both; }
 @keyframes land-menu { from { opacity: 0; transform: translateY(-8px); } }
+
+/* Landing feature sections ------------------------------------------------------------------- */
+.land-heading {
+  font-weight: 800;
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+:root[dir="rtl"] .land-heading { line-height: 1.25; letter-spacing: 0; }
+.land-index {
+  display: inline-grid;
+  place-items: center;
+  width: 2.1rem;
+  height: 2.1rem;
+  border-radius: 9999px;
+  border: 1px solid color-mix(in srgb, var(--color-accent) 45%, transparent);
+  font-weight: 700;
+}
+.land-panel {
+  background: linear-gradient(160deg, color-mix(in srgb, var(--color-panel) 88%, transparent), color-mix(in srgb, var(--color-panel) 60%, transparent));
+  border: 1px solid color-mix(in srgb, var(--color-line) 80%, transparent);
+  box-shadow: 0 40px 100px -40px rgb(0 0 0 / 0.6), inset 0 1px 0 rgb(255 255 255 / 0.04);
+  backdrop-filter: blur(18px) saturate(140%);
+}
+:root[data-theme="light"] .land-panel { box-shadow: 0 30px 80px -40px rgb(20 40 30 / 0.3); }
+.land-feature-alt::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--color-panel) 45%, transparent) 18%, color-mix(in srgb, var(--color-panel) 45%, transparent) 82%, transparent);
+}
+
+[data-reveal] {
+  opacity: 0;
+  transform: translateY(32px);
+  transition: opacity 900ms cubic-bezier(0.16, 1, 0.3, 1), transform 900ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+[data-reveal][data-in] { opacity: 1; transform: none; }
+
+.land-card { will-change: transform; }
+.land-card:active { transform: scale(0.99); }
+
+.land-quiz.is-shake { animation: land-shake 420ms ease-in-out 380ms; }
+@keyframes land-shake {
+  20%, 60% { transform: translateX(-5px); }
+  40%, 80% { transform: translateX(5px); }
+}
+.land-badge-pop { animation: land-pop 520ms cubic-bezier(0.2, 0.9, 0.3, 1.4) 450ms both; }
+@keyframes land-pop { from { opacity: 0; scale: 0.3; } }
+
+.land-ring { stroke-dashoffset: var(--ring-full); transition: stroke-dashoffset 1400ms cubic-bezier(0.16, 1, 0.3, 1); }
+[data-in] .land-ring { stroke-dashoffset: var(--ring-off); }
+.land-graph-area { clip-path: inset(0 100% 0 0); transition: clip-path 1600ms cubic-bezier(0.65, 0, 0.25, 1); }
+.land-graph.is-drawn .land-graph-area { clip-path: inset(0 0 0 0); }
+
+.land-grow { transform: scaleX(0); transition: transform 1100ms cubic-bezier(0.16, 1, 0.3, 1); }
+.land-bar { transform: scaleY(0); transform-origin: bottom; transition: transform 900ms cubic-bezier(0.16, 1, 0.3, 1); }
+.is-seen .land-grow { transform: none; }
+.is-seen .land-bar { transform: none; }
+.land-fan { rotate: var(--fan); transition: rotate 400ms ease, translate 400ms ease; }
+.land-fan:nth-child(2) { top: 0.5rem; }
+.land-panel:hover .land-fan { translate: 0 -6px; }
+
+.land-device { transform: translateZ(0); }
+.land-sync::before {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: inherit;
+  border: 1px solid var(--color-accent);
+  opacity: 0;
+  animation: land-ripple 2.6s ease-out infinite;
+}
+@keyframes land-ripple {
+  0% { opacity: 0.6; transform: scale(0.9); }
+  100% { opacity: 0; transform: scale(1.25); }
+}

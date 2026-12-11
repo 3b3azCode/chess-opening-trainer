@@ -9,7 +9,7 @@ import { pieceAssetUrl } from '@/themes'
 import type { DemoPiece } from './demo-line'
 import { squareXY } from './demo-line'
 
-export type DemoTone = 'move' | 'good' | 'bad' | 'focus' | 'hint'
+export type DemoTone = 'move' | 'good' | 'bad' | 'warn' | 'focus' | 'hint'
 
 export interface DemoHighlight {
   readonly square: Square
@@ -26,6 +26,7 @@ const TONE: Readonly<Record<DemoTone, string>> = {
   move: 'rgb(255 214 74 / 0.42)',
   good: 'rgb(76 208 138 / 0.55)',
   bad: 'rgb(240 112 106 / 0.6)',
+  warn: 'rgb(240 176 74 / 0.6)',
   focus: 'rgb(99 162 255 / 0.5)',
   hint: 'rgb(76 208 138 / 0.85)',
 }
