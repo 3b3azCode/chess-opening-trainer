@@ -1,4 +1,4 @@
-import type { MigrationPlan, RemoteData } from './migration'
+import type { MigrationPlan, RemoteData, SyncedSettings } from './migration'
 
 /**
  * What the app needs from an auth + profile backend. The Supabase adapter implements it
@@ -78,6 +78,8 @@ export interface DataPort {
   readonly fetchRemote: (userId: string) => Promise<AuthResult<RemoteData>>
   /** Uploads a plan in bounded batches; safe to repeat (idempotent, never moves data backwards). */
   readonly upload: (userId: string, plan: MigrationPlan) => Promise<AuthResult<null>>
+  /** Writes setting fields whose stamp is newer than the account's (newest change per field wins). */
+  readonly pushSettings: (userId: string, values: SyncedSettings, stamps: Readonly<Record<string, number>>) => Promise<AuthResult<null>>
 }
 
 export interface CloudPorts {

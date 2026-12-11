@@ -15,6 +15,7 @@ import { keyToFen } from '@/openings/position-key'
 import { getAllRepertoires, getRepertoire } from '@/openings/repertoire.registry'
 import { createDefaultStorage } from '@/review/review.storage'
 import { loadSessionResults } from '@/storage/session-results'
+import { useStorageScope } from '@/storage/storage-scope'
 import { defaultTeachingLine, scopeToParam } from '@/training/training.config'
 import type { SessionResult } from '@/training/session-summary.service'
 
@@ -67,7 +68,8 @@ function useReviewCount(): number | null {
 
 export function HomePage() {
   const { m } = useI18n()
-  const stats = useMemo(() => computeHomeStats(loadSessionResults()), [])
+  const scope = useStorageScope()
+  const stats = useMemo(() => computeHomeStats(loadSessionResults(scope)), [scope])
   const reviews = useReviewCount()
   const failed = [
     { label: m.home.checkIsolated, ok: window.crossOriginIsolated === true },

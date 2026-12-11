@@ -5,11 +5,13 @@
  * Unknown versions or corrupt data are treated as missing, never thrown.
  * Migration: when the key is missing, progress is rebuilt once from the stored session results
  * ("cot.training.results", newest 20 sessions), so training done before Phase 7 counts.
+ * Partitioned (storage-scope.ts): a signed-in account uses "cot.progress@<userId>".
  */
 import { applySessions } from '@/progress/progress.ingest'
 import type { ProgressState } from '@/progress/progress.types'
 import { EMPTY_PROGRESS, PROGRESS_VERSION } from '@/progress/progress.types'
 import { loadSessionResults } from './session-results'
+import { scopedKey, storageScope } from './storage-scope'
 
 export const PROGRESS_KEY = 'cot.progress'
 
@@ -42,31 +44,31 @@ function parse(raw: string): ProgressState | null {
 }
 
 /** Loads progress; migrates from the session history when nothing is stored yet. */
-export function loadProgress(): ProgressState {
+export function loadProgress(scope: string | null = storageScope()): ProgressState {
   const store = storage()
   if (store === null) return EMPTY_PROGRESS
-  const raw = store.getItem(PROGRESS_KEY)
+  const raw = store.getItem(scopedKey(PROGRESS_KEY, scope))
   if (raw !== null) {
     const parsed = parse(raw)
     if (parsed !== null) return parsed
   }
-  const migrated = applySessions(EMPTY_PROGRESS, loadSessionResults())
-  if (migrated.ingested.length > 0) saveProgress(migrated)
+  const migrated = applySessions(EMPTY_PROGRESS, loadSessionResults(scope))
+  if (migrated.ingested.length > 0) saveProgress(migrated, scope)
   return migrated
 }
 
 /** Returns false when storage is unavailable or full. */
-export function saveProgress(state: ProgressState): boolean {
+export function saveProgress(state: ProgressState, scope: string | null = storageScope()): boolean {
   const store = storage()
   if (store === null) return false
   try {
-    store.setItem(PROGRESS_KEY, JSON.stringify(state))
+    store.setItem(scopedKey(PROGRESS_KEY, scope), JSON.stringify(state))
     return true
   } catch {
     return false
   }
 }
 
-export function clearProgress(): void {
-  storage()?.removeItem(PROGRESS_KEY)
+export function clearProgress(scope: string | null = storageScope()): void {
+  storage()?.removeItem(scopedKey(PROGRESS_KEY, scope))
 }

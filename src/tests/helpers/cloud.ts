@@ -15,7 +15,7 @@ interface FakeAccount {
   confirmed: boolean
   profile: Profile
   chess: Partial<Record<ChessProvider, string>>
-  data: { sessions: Map<string, SessionSummary>; cards: Map<string, PositionCard>; lines: Map<string, RemoteLine>; settings: SyncedSettings }
+  data: { sessions: Map<string, SessionSummary>; cards: Map<string, PositionCard>; lines: Map<string, RemoteLine>; settings: SyncedSettings; settingsStamps: Record<string, number> }
 }
 
 export interface SentEmail {
@@ -38,7 +38,7 @@ export class FakeCloud {
   addAccount(email: string, password: string, options: { confirmed?: boolean; displayName?: string } = {}): string {
     this.seq += 1
     const id = `user-${this.seq}`
-    this.accounts.set(email.toLowerCase(), { id, email, password, confirmed: options.confirmed ?? true, profile: { displayName: options.displayName ?? null }, chess: {}, data: { sessions: new Map(), cards: new Map(), lines: new Map(), settings: {} } })
+    this.accounts.set(email.toLowerCase(), { id, email, password, confirmed: options.confirmed ?? true, profile: { displayName: options.displayName ?? null }, chess: {}, data: { sessions: new Map(), cards: new Map(), lines: new Map(), settings: {}, settingsStamps: {} } })
     return id
   }
 
@@ -94,6 +94,8 @@ export class FakeCloud {
           if (account === undefined) return authFail('session-missing')
           return authOk({
             sessionIds: new Set(account.data.sessions.keys()),
+            sessions: [...account.data.sessions.values()],
+            settingsStamps: { ...account.data.settingsStamps },
             cards: Object.fromEntries(account.data.cards),
             lines: Object.fromEntries(account.data.lines),
             settings: { ...account.data.settings },
@@ -109,8 +111,26 @@ export class FakeCloud {
           for (const summary of plan.sessions) if (!account.data.sessions.has(summary.id)) account.data.sessions.set(summary.id, summary)
           for (const card of plan.cards) account.data.cards.set(card.id, mergeCard(card, account.data.cards.get(card.id)))
           for (const { key, line } of plan.lines) account.data.lines.set(key, mergeLine(line, account.data.lines.get(key)))
-          if (plan.settings !== null) account.data.settings = { ...plan.settings, ...account.data.settings }
+          if (plan.settings !== null) {
+            for (const key of Object.keys(plan.settings)) if (!(key in account.data.settings)) account.data.settingsStamps[key] = Date.now()
+            account.data.settings = { ...plan.settings, ...account.data.settings }
+          }
           for (const { provider, username } of plan.chess) account.chess[provider] ??= username
+          return authOk(null)
+        },
+        pushSettings: async (userId, values, stamps) => {
+          const failure = this.takeFailure('upload')
+          if (failure !== undefined) return authFail(failure)
+          const account = own(userId)
+          if (account === undefined) return authFail('session-missing')
+          this.uploads += 1
+          for (const [key, value] of Object.entries(values)) {
+            const stamp = stamps[key] ?? 0
+            if (stamp > (account.data.settingsStamps[key] ?? -1)) {
+              account.data.settings = { ...account.data.settings, [key]: value }
+              account.data.settingsStamps[key] = stamp
+            }
+          }
           return authOk(null)
         },
       },

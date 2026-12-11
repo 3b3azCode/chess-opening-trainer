@@ -4,6 +4,7 @@
  * is owned by the Supabase client (localStorage "cot.auth"); this store only mirrors it.
  */
 import { create } from 'zustand'
+import { setStorageScope } from '@/storage/storage-scope'
 import type { AuthErrorCode, AuthResult, AuthUser, ChessAccounts, ChessProvider, CloudPorts, DataPort, Profile } from '@/cloud/auth.port'
 import { authFail, authOk, normalizeDisplayName } from '@/cloud/auth.port'
 import { cloudConfig } from '@/cloud/cloud.config'
@@ -63,6 +64,8 @@ export const useAuthStore = create<AuthStore>()((set, get) => {
 
   const applyUser = (user: AuthUser | null): void => {
     const previous = get().user
+    // Local data partition follows the account (session isolation, Phase 7.5.4).
+    setStorageScope(user?.id ?? null)
     if (user === null) {
       set({ status: 'guest', user: null, profile: null, chessAccounts: {}, recovery: false })
       return
@@ -146,6 +149,7 @@ export function resetAuthForTests(): void {
   unsubscribe = null
   started = null
   ports = null
+  setStorageScope(null)
   useAuthStore.setState({ ...initial(), status: 'loading' })
 }
 

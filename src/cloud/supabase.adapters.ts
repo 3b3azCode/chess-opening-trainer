@@ -5,9 +5,9 @@
 import type { SupabaseClient, User } from '@supabase/supabase-js'
 import { isAuthError, isAuthRetryableFetchError } from '@supabase/supabase-js'
 import type { AuthErrorCode, AuthEventKind, AuthPort, AuthResult, AuthUser, ChessAccounts, ChessProvider, CloudPorts, DataPort, ProfilePort } from './auth.port'
-import { cardFromRow, cardRow, chessFromRows, lineFromRow, lineRow, sessionRow, settingsFromRow } from './cloud.rows'
+import { cardFromRow, cardRow, chessFromRows, lineFromRow, lineRow, sessionRow, settingsFromRow, settingsStampsFromRow, summaryFromRow } from './cloud.rows'
 import type { RemoteLine } from './migration'
-import type { PositionCard } from '@/progress/progress.types'
+import type { PositionCard, SessionSummary } from '@/progress/progress.types'
 import { authFail, authOk } from './auth.port'
 
 const CODES: Readonly<Record<string, AuthErrorCode>> = {
@@ -215,10 +215,10 @@ export function supabaseData(client: SupabaseClient): DataPort {
     fetchRemote: async (userId) => {
       try {
         const [sessions, cardRows, lineRows, settingsRows, chessRows] = await Promise.all([
-          selectAll<{ id: string }>('training_sessions', 'id', userId),
+          selectAll<{ id: string; payload_version: number; payload: unknown }>('training_sessions', 'id, payload_version, payload', userId),
           selectAll<{ card_id: string; card_version: number; card: unknown }>('position_cards', 'card_id, card_version, card', userId),
           selectAll<{ line_key: string; completions: number; last_completed_at: string | null; learned_at: string | null }>('line_progress', 'line_key, completions, last_completed_at, learned_at', userId),
-          selectAll<{ settings: unknown }>('user_settings', 'settings', userId),
+          selectAll<{ settings: unknown; field_updated_at: unknown }>('user_settings', 'settings, field_updated_at', userId),
           selectAll<{ provider: string; username: string }>('chess_accounts', 'provider, username', userId),
         ])
         const cards: Record<string, PositionCard> = {}
@@ -231,8 +231,15 @@ export function supabaseData(client: SupabaseClient): DataPort {
           const line = lineFromRow(row)
           if (line !== null) lines[row.line_key] = line
         }
+        const summaries: SessionSummary[] = []
+        for (const row of sessions) {
+          const summary = summaryFromRow(row)
+          if (summary !== null && summary.id === row.id) summaries.push(summary)
+        }
         return authOk({
           sessionIds: new Set(sessions.map((row) => row.id)),
+          sessions: summaries,
+          settingsStamps: settingsStampsFromRow(settingsRows[0] ?? null),
           cards,
           lines,
           settings: settingsFromRow(settingsRows[0] ?? null),
@@ -254,6 +261,14 @@ export function supabaseData(client: SupabaseClient): DataPort {
         if (plan.chess.length > 0) {
           check(await client.from('chess_accounts').upsert(plan.chess.map((entry) => ({ user_id: userId, ...entry })), { onConflict: 'user_id,provider', ignoreDuplicates: true }))
         }
+        return authOk(null)
+      } catch (error) {
+        return authFail(error instanceof DataError ? error.code : dataError(error))
+      }
+    },
+    pushSettings: async (_userId, values, stamps) => {
+      try {
+        check(await client.rpc('merge_user_settings', { changes: values, stamps }))
         return authOk(null)
       } catch (error) {
         return authFail(error instanceof DataError ? error.code : dataError(error))

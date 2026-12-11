@@ -22,7 +22,7 @@ _Last updated: 2026-12-06, end of Phase 5 (Learn, Practice, move classification)
 | 5     | Learn + Practice + move classification | Done 2026-12-06, awaiting approval         |
 | 6     | Analysis                               | Not started                                |
 | 7     | Progress + spaced repetition           | Done (7.1 to 7.4), awaiting approval       |
-| 7.5   | Accounts + cloud sync (Supabase)       | In progress (7.5.1 to 7.5.3 done)          |
+| 7.5   | Accounts + cloud sync (Supabase)       | In progress (7.5.1 to 7.5.4 done)          |
 | 8     | Settings + persistence                 | Not started                                |
 | 9     | Testing, performance, polish           | Not started                                |
 
@@ -1541,7 +1541,7 @@ Batches (each reported before the next):
    en/ar, RTL, themes.
 3. 7.5.3 (done) consent-based migration of local data into the account (idempotent ids, no duplication,
    local data kept until the upload is confirmed).
-4. 7.5.4 sync engine: per-user local partitions (session isolation), offline outbox, pull / push,
+4. 7.5.4 (done) sync engine: per-user local partitions (session isolation), offline outbox, pull / push,
    conflict rules (sessions: union by id; cards: rebuilt from the session log when both sides
    changed; lines: max of counters; settings: newest per field; variations: newest edit).
 5. 7.5.5 saved games, versioned analysis cache sync, final tests and docs.
@@ -1687,3 +1687,76 @@ Batches (each reported before the next):
   - The temporary data was removed afterwards.
 - Not verified: the import against a real Supabase project (needs the user's project; the same
   rows and functions run in the PGlite tests).
+
+### Batch 7.5.4: sync engine and session isolation (2026-12-11)
+
+- Session isolation (`src/storage/storage-scope.ts`):
+  - Guest data keeps the plain keys `cot.progress` and `cot.training.results`.
+  - A signed-in account uses `<key>@<userId>`.
+  - The auth store switches the partition on sign-in, sign-out and account switch. The progress
+    store and the Home stats reload, so an account never sees or writes the guest's or another
+    account's training.
+  - The 7.5.3 import reads the guest partition explicitly.
+  - Device preferences (theme, language, sound, background, layout) are not partitioned.
+- Migration `20261211150000_settings_sync.sql` (schema v3): `merge_user_settings(changes, stamps)`.
+  - Newest change per field: a field is written only when its client stamp is newer than the
+    stored one.
+  - Every changed field needs a numeric stamp. SECURITY INVOKER, authenticated only.
+- Pure rules, `src/cloud/sync.ts`:
+  - `pullProgress` merges the account into this device's copy: sessions union (newest 500 kept
+    locally), strictly further-along cards, line and lesson maxima. It returns the same object
+    when nothing changed.
+  - `pushPlan` is the import planner without settings.
+  - `mergeSettings` applies the newest per field, and never uploads a field this device never
+    changed.
+  - Deviation from the plan: cards are not "rebuilt from the session log" when both sides
+    changed. Summaries do not carry per-position outcomes, so the copy with more reviews (then
+    the later review) wins, here and in the database.
+- Settings stamps (`src/stores/settings-stamps.ts`, key `cot.settings.stamps`):
+  - Every local change of theme, language, sound or background is stamped.
+  - Values that come from the account are applied without being stamped as local changes.
+- Sync store (`src/stores/sync.store.ts`, started once in AppLayout, only while signed in):
+  - A round is: fetch the account, pull and merge into the local partition, push the
+    difference, then settings.
+  - Offline first: training is always written locally first.
+  - The outbox `cot.sync.outbox@<userId>` (pending session ids, change revision, last sync)
+    survives reloads. Only what was pending when a round started is confirmed, so a change made
+    during a round is not lost. Because pushes are computed from state, an incomplete outbox
+    still cannot lose data.
+  - Triggers: sign-in, local changes (1.5 s debounce), the `online` event, returning to the tab
+    (more than 30 s since the last sync), every 5 minutes, and Sync now.
+  - Retries after 5 s, 30 s, 2 min, then 5 min. One round at a time.
+  - Results are dropped if the account changed meanwhile.
+- Account page:
+  - The Sync section shows: up to date / syncing / N sessions waiting / offline (changes kept
+    on this device) / failed (retrying), the last sync time, and Sync now.
+  - Above Sign out, a note says when unsynced changes stay on this device.
+  - The "sync arrives in the next update" notice was removed.
+- Device-local by design:
+  - Full session results (the results screen and Home "recent" figures) stay on the device
+    where the session was played. Their summaries, mastery, review schedule and lines sync.
+  - An account's local copy stays in this browser after sign-out (offline cache). Only that
+    account's sign-in shows it.
+  - Resetting progress while signed in also needs a server delete (`delete_my_data`). There is
+    no reset control yet; Phase 8 has to handle it.
+- Tests:
+  - `sync.test.ts` (7): pull into an empty device, no-op identity, two histories merged both
+    ways, card precedence, settings per field, never uploading untouched settings.
+  - `sync-database.test.ts` (6) on PGlite with RLS:
+    - Two devices converge.
+    - Offline work from both devices is kept (no last-writer-wins loss); the further-along
+      card wins on both devices and on the server.
+    - Settings follow the newest change per field.
+    - An in-sync round is a no-op.
+    - Accounts never mix, and anon or bad input is refused.
+  - `sync-ui.test.tsx` (8): partitions and the guest restore on sign-out, upload, pull without
+    echo upload, offline outbox and recovery on `online`, failed upload with the pending note
+    and Sync now, account settings applied and local ones uploaded, no sync for guests, Arabic.
+- Bug found by the tests: on a full tie the pull replaced cards with identical copies every
+  round. Fixed: only a strictly further-along copy replaces.
+- Results: `npm run check` passed (57 files, 767 tests, build OK).
+- Browser (existing dev server, no configuration): guest mode unchanged. Sync is off, Supabase
+  is not loaded, there are no external requests and no console errors, and no new keys are
+  written.
+- Not verified: sync against a real Supabase project, and the Account page sync section in a
+  configured build. Both need the user's project; the same logic runs in the tests.

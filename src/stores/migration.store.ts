@@ -12,11 +12,9 @@ import { create } from 'zustand'
 import type { AuthErrorCode, ChessAccounts, DataPort } from '@/cloud/auth.port'
 import type { LocalData, LocalSummary, MigrationPlan } from '@/cloud/migration'
 import { hasLocalProgress, localFingerprint, planIsEmpty, planMigration, summarizeLocal, verifyMigration } from '@/cloud/migration'
-import { useLocaleStore } from '@/i18n/locale.store'
-import { backdropStore } from '@/stores/backdrop.store'
-import { useProgressStore } from '@/stores/progress.store'
-import { useSoundStore } from '@/stores/sound.store'
-import { themeStore } from '@/stores/theme.store'
+import { loadProgress } from '@/storage/progress-storage'
+import { readSettings } from '@/stores/settings-stamps'
+import { syncNow } from '@/stores/sync.store'
 
 export const MIGRATION_KEY = 'cot.migration'
 const SOURCE_KEY = 'cot.review.source'
@@ -71,16 +69,11 @@ function readChess(): ChessAccounts {
   return {}
 }
 
-/** This browser's guest data, read from the existing stores (nothing is copied or changed). */
+/** This browser's guest data (the guest partition, whoever is signed in; nothing is changed). */
 export function readLocalData(): LocalData {
   return {
-    progress: useProgressStore.getState().progress,
-    settings: {
-      theme: themeStore.getState().theme,
-      locale: useLocaleStore.getState().locale,
-      sound: useSoundStore.getState().enabled,
-      backdrop: backdropStore.getState().enabled,
-    },
+    progress: loadProgress(null),
+    settings: readSettings(),
     chess: readChess(),
   }
 }
@@ -166,6 +159,8 @@ export const useMigrationStore = create<MigrationState & MigrationActions>()((se
     if (get().userId !== userId) return
     writeDecision(userId, { state: 'imported', fingerprint, at: Date.now() })
     set({ phase: 'done', decision: 'imported', report: reportOf(plan), error: null })
+    // Bring the imported data into this device's copy of the account.
+    void syncNow()
   },
   decline: () => {
     const { userId } = get()

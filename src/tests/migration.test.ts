@@ -24,7 +24,7 @@ const local = (overrides: Partial<LocalData> = {}): LocalData => ({
   ...overrides,
 })
 
-const EMPTY_REMOTE: RemoteData = { sessionIds: new Set(), cards: {}, lines: {}, settings: {}, chess: {} }
+const EMPTY_REMOTE: RemoteData = { sessionIds: new Set(), sessions: [], cards: {}, lines: {}, settings: {}, settingsStamps: {}, chess: {} }
 
 /** The account after applying a plan with the same rules as the database functions. */
 function apply(remote: RemoteData, plan: ReturnType<typeof planMigration>): RemoteData {
@@ -35,6 +35,7 @@ function apply(remote: RemoteData, plan: ReturnType<typeof planMigration>): Remo
   const chess = { ...remote.chess }
   for (const { provider, username } of plan.chess) chess[provider] ??= username
   return {
+    ...remote,
     sessionIds: new Set([...remote.sessionIds, ...plan.sessions.map((session) => session.id)]),
     cards,
     lines,

@@ -1,6 +1,6 @@
 /** /account: profile (display name), connected chess usernames, password change and sign out. */
 import { BadgeCheck, CircleAlert, LogOut } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { FormEvent, ReactNode } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { CHESS_USERNAME, DISPLAY_NAME_MAX, PASSWORD_MIN } from '@/cloud/auth.port'
@@ -8,6 +8,8 @@ import type { AuthErrorCode, ChessProvider } from '@/cloud/auth.port'
 import { useI18n } from '@/i18n'
 import { useAuthStore } from '@/stores/auth.store'
 import { useMigrationStore } from '@/stores/migration.store'
+import { syncNow, useSyncStore } from '@/stores/sync.store'
+import { relativeTime } from '@/i18n/relative-time'
 import { CloudGate, Field, Notice, PasswordField } from './AuthUi'
 
 export function AccountPage() {
@@ -59,7 +61,7 @@ function Account() {
       </header>
 
       {justReset && <Notice tone="success">{m.auth.resetDone}</Notice>}
-      <Notice tone="info">{p.syncNote}</Notice>
+      <SyncSection />
 
       <Section title={p.profileHeading}>
         <DisplayNameForm saved={profile?.displayName ?? ''} />
@@ -79,10 +81,56 @@ function Account() {
       <LocalDataSection />
 
       <Section title={p.sessionHeading} hint={p.sessionBody}>
+        <PendingNote />
         <SignOutButton />
       </Section>
     </div>
   )
+}
+
+/** Sync status of the account on this device, with a manual Sync now. */
+function SyncSection() {
+  const { m, locale } = useI18n()
+  const t = m.auth.sync
+  const { status, lastSyncedAt, pendingSessions, error } = useSyncStore()
+  const [now, setNow] = useState(() => Date.now())
+  useEffect(() => {
+    const id = setInterval(() => setNow(Date.now()), 30_000)
+    return () => clearInterval(id)
+  }, [])
+  const label =
+    status === 'syncing'
+      ? t.syncing
+      : status === 'offline'
+        ? t.offline
+        : status === 'error'
+          ? t.error(error === null ? '' : m.auth.errors[error])
+          : status === 'pending'
+            ? t.pending(pendingSessions)
+            : status === 'synced'
+              ? t.synced
+              : t.off
+  const tone = status === 'error' ? 'text-danger' : status === 'offline' || status === 'pending' ? 'text-warning' : status === 'synced' ? 'text-success' : 'text-fg-muted'
+  return (
+    <Section title={t.heading} hint={t.hint}>
+      <div className="flex flex-wrap items-center justify-between gap-3" data-testid="sync-status" data-status={status}>
+        <p className="text-sm" role="status">
+          <span className={`font-semibold ${tone}`}>{label}</span>
+          {lastSyncedAt !== null && <span className="block text-xs text-fg-subtle">{t.last(relativeTime(locale, Math.min(lastSyncedAt, now), now))}</span>}
+        </p>
+        <button type="button" onClick={() => void syncNow()} disabled={status === 'syncing' || status === 'off'} className={`${SMALL_BUTTON} border border-line bg-elevated hover:border-accent/40`}>
+          {t.now}
+        </button>
+      </div>
+    </Section>
+  )
+}
+
+/** Unsynced changes stay on this device after signing out; says so before the button. */
+function PendingNote() {
+  const { m } = useI18n()
+  const pending = useSyncStore((state) => state.status === 'pending' || state.status === 'offline' || state.status === 'error')
+  return pending ? <p className="mb-3 text-xs text-warning">{m.auth.sync.signOutPending}</p> : null
 }
 
 /** Status of this browser's guest data for the account, with a manual import. */

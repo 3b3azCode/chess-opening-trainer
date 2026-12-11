@@ -7,6 +7,7 @@ import { Sidebar } from '@/components/layout/Sidebar'
 import { useDocumentLocale } from '@/i18n'
 import { MigrationPrompt } from '@/features/account/MigrationDialog'
 import { useAuthStore } from '@/stores/auth.store'
+import { initSync } from '@/stores/sync.store'
 
 export function AppLayout() {
   // Keyed by path (not query), so a section change fades in but explorer URL updates do not.
@@ -16,6 +17,7 @@ export function AppLayout() {
   useEffect(() => {
     void useAuthStore.getState().start()
   }, [])
+  useEffect(() => initSync(), [])
   return (
     <div className="flex h-full flex-col md:flex-row">
       <MobileNav />

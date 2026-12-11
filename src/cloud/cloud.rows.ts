@@ -104,6 +104,13 @@ export function settingsFromRow(row: { settings?: unknown } | null): SyncedSetti
   return settings
 }
 
+export function settingsStampsFromRow(row: { field_updated_at?: unknown } | null): Record<string, number> {
+  const raw = (row?.field_updated_at ?? {}) as Record<string, unknown>
+  const stamps: Record<string, number> = {}
+  for (const [key, value] of Object.entries(raw)) if (typeof value === 'number' && Number.isFinite(value)) stamps[key] = value
+  return stamps
+}
+
 /** Adds the missing fields to the stored settings row, stamping only those fields. */
 export function mergeSettingsRow(current: { settings?: unknown; field_updated_at?: unknown } | null, additions: SyncedSettings, now: number): SettingsRow {
   const settings = { ...settingsFromRow(current), ...additions }

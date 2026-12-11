@@ -7,6 +7,7 @@ import { applySession, recordLessonLine } from '@/progress/progress.ingest'
 import type { ProgressState } from '@/progress/progress.types'
 import { EMPTY_PROGRESS } from '@/progress/progress.types'
 import { PROGRESS_KEY, loadProgress, saveProgress } from '@/storage/progress-storage'
+import { onStorageScopeChange, scopedKey } from '@/storage/storage-scope'
 import type { SessionResult } from '@/training/session-summary.service'
 
 export interface ProgressStore {
@@ -16,6 +17,8 @@ export interface ProgressStore {
   /** Marks Learn lines studied to their end. */
   readonly recordLesson: (openingId: string, lineIds: readonly string[], now?: number) => void
   readonly reload: () => void
+  /** Replaces the state with merged account data from the sync engine (not a local change). */
+  readonly applyRemote: (next: ProgressState) => void
   /**
    * Deletes all long-term progress. An empty state is stored (not removed) so the session
    * history is not migrated back in on the next load.
@@ -37,6 +40,7 @@ export const useProgressStore = create<ProgressStore>()((set, get) => {
       commit(lineIds.reduce((state, lineId) => recordLessonLine(state, openingId, lineId, now), get().progress))
     },
     reload: () => set({ progress: loadProgress() }),
+    applyRemote: (next) => commit(next),
     reset: () => {
       saveProgress(EMPTY_PROGRESS)
       set({ progress: EMPTY_PROGRESS })
@@ -46,6 +50,8 @@ export const useProgressStore = create<ProgressStore>()((set, get) => {
 
 if (typeof window !== 'undefined') {
   window.addEventListener('storage', (event) => {
-    if (event.key === PROGRESS_KEY) useProgressStore.getState().reload()
+    if (event.key === scopedKey(PROGRESS_KEY)) useProgressStore.getState().reload()
   })
+  // Sign-in / sign-out / account switch: show that account's partition.
+  onStorageScopeChange(() => useProgressStore.getState().reload())
 }

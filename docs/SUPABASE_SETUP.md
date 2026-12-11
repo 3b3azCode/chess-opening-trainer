@@ -19,9 +19,13 @@ order. Two ways to apply them:
   then `npx supabase db push`. The CLI asks for the database password. Type it yourself; never put it
   in a file of this repo.
 
-Current files, in order: `20261210120000_initial_schema.sql` (tables, RLS, profile trigger) and
-`20261211090000_merge_functions.sql` (merge-safe write functions used by the import). If you
-already applied the first one, apply only the second.
+Current files, in order:
+
+1. `20261210120000_initial_schema.sql`: tables, RLS, profile trigger.
+2. `20261211090000_merge_functions.sql`: merge-safe write functions used by the import and sync.
+3. `20261211150000_settings_sync.sql`: newest-change-per-field settings sync.
+
+Apply only the ones you have not applied yet, in this order.
 
 Never edit a migration that was already applied. Add a new file with a newer timestamp instead.
 

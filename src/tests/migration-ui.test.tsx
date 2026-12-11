@@ -92,15 +92,15 @@ describe('import offer', () => {
     expect(within(offer).getByTestId('migration-summary')).toHaveTextContent(t.positions(2))
     expect(cloud.uploads).toBe(0)
 
-    const before = JSON.stringify(useProgressStore.getState().progress)
+    const before = localStorage.getItem('cot.progress')
     fireEvent.click(within(offer).getByRole('button', { name: t.import }))
     expect(await screen.findByText(t.doneTitle)).toBeInTheDocument()
     const account = cloud.dataOf('ana@example.test')
     expect([...account.sessions.keys()].sort()).toEqual(['g1', 'g2'])
     expect(account.cards.size).toBe(2)
     expect(account.settings).toMatchObject({ theme: 'dark', locale: 'en' })
-    // Nothing local was changed or deleted.
-    expect(JSON.stringify(useProgressStore.getState().progress)).toBe(before)
+    // The guest data in this browser was not changed or deleted.
+    expect(localStorage.getItem('cot.progress')).toBe(before)
 
     fireEvent.click(screen.getByRole('button', { name: t.close }))
     expect(dialog()).not.toBeInTheDocument()

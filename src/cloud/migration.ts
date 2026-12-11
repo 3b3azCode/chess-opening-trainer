@@ -45,9 +45,13 @@ export interface RemoteLine {
 
 export interface RemoteData {
   readonly sessionIds: ReadonlySet<string>
+  /** Session summaries of the account (used by sync to pull other devices' sessions). */
+  readonly sessions: readonly SessionSummary[]
   readonly cards: Readonly<Record<string, PositionCard>>
   readonly lines: Readonly<Record<string, RemoteLine>>
   readonly settings: SyncedSettings
+  /** Client time (ms) of the last change of each setting field. */
+  readonly settingsStamps: Readonly<Record<string, number>>
   readonly chess: ChessAccounts
 }
 
