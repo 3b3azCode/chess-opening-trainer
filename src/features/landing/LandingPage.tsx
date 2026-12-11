@@ -1,43 +1,40 @@
-/** Public landing page (signed-out visitors). Batch L1: shell and entry points; sections follow. */
-import { Link } from 'react-router-dom'
-import { Logo } from '@/components/ui/Logo'
+/** Public landing page for signed-out visitors. Sections are added in batches (L2: nav + hero). */
+import { useEffect, useRef, useState } from 'react'
+import { ChessBackdrop } from '@/components/layout/ChessBackdrop'
 import { useDocumentLocale, useI18n } from '@/i18n'
-import { PublicControls } from './PublicControls'
+import { LandingHero } from './LandingHero'
+import { LandingNav } from './LandingNav'
 
 export function LandingPage() {
   const { m } = useI18n()
   useDocumentLocale()
-  const nav = m.landing.nav
-  const hero = m.landing.hero
+  const scrollRef = useRef<HTMLDivElement>(null)
+  const [scrolled, setScrolled] = useState(false)
+
+  useEffect(() => {
+    const element = scrollRef.current
+    if (element === null) return
+    const onScroll = (): void => setScrolled(element.scrollTop > 12)
+    onScroll()
+    element.addEventListener('scroll', onScroll, { passive: true })
+    return () => element.removeEventListener('scroll', onScroll)
+  }, [])
+
   return (
-    <div className="h-full overflow-y-auto bg-app" data-testid="landing">
-      <header className="sticky top-0 z-30 flex items-center justify-between gap-3 px-4 py-3 sm:px-8">
-        <Link to="/" className="flex items-center gap-2.5 rounded-lg font-semibold" aria-label={nav.home}>
-          <Logo size={32} />
-          <span className="tracking-tight">Opening Trainer</span>
-        </Link>
-        <div className="flex items-center gap-2">
-          <PublicControls className="hidden sm:flex" />
-          <Link to="/login" className="inline-flex h-10 items-center rounded-full px-4 text-sm font-semibold text-fg-muted hover:text-fg">
-            {nav.signIn}
-          </Link>
-          <Link to="/signup" className="inline-flex h-10 items-center rounded-full bg-accent px-5 text-sm font-semibold text-on-accent hover:bg-accent-hover">
-            {nav.getStarted}
-          </Link>
-        </div>
-      </header>
-      <main>
-        <section className="mx-auto flex max-w-5xl flex-col items-start gap-6 px-4 py-24 sm:px-8">
-          <h1 className="text-5xl font-bold tracking-tight sm:text-7xl">
-            <span className="block">{hero.titleTop}</span>
-            <span className="block text-accent">{hero.titleBottom}</span>
-          </h1>
-          <p className="max-w-xl text-lg text-fg-muted">{hero.body}</p>
-          <Link to="/signup" className="inline-flex h-12 items-center rounded-full bg-accent px-6 font-semibold text-on-accent hover:bg-accent-hover">
-            {hero.primary}
-          </Link>
-        </section>
-      </main>
+    <div ref={scrollRef} className="landing relative h-full overflow-x-hidden overflow-y-auto bg-app" data-testid="landing">
+      {/* Floating 3D pieces and light pools, fixed behind every section. */}
+      <div className="pointer-events-none fixed inset-0 z-0" aria-hidden="true">
+        <ChessBackdrop />
+      </div>
+      <a href="#main" className="sr-only z-50 rounded-full bg-accent px-4 py-2 font-semibold text-on-accent focus:not-sr-only focus:fixed focus:top-3 focus:start-3">
+        {m.landing.nav.skip}
+      </a>
+      <div className="relative z-10">
+        <LandingNav scrolled={scrolled} />
+        <main id="main" tabIndex={-1} className="outline-none">
+          <LandingHero />
+        </main>
+      </div>
     </div>
   )
 }

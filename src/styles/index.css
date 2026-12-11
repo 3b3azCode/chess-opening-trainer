@@ -625,3 +625,146 @@
   transform-origin: top;
   animation: dropdown-in 160ms cubic-bezier(0.2, 0.8, 0.3, 1) both;
 }
+
+/* ------------------------------------------------------------------------------------------------
+ * Public landing page. Motion is short, meaningful and off for prefers-reduced-motion (the global
+ * rule above collapses every animation and transition).
+ * ---------------------------------------------------------------------------------------------- */
+.land-display {
+  font-weight: 800;
+  line-height: 0.98;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+:root[dir="rtl"] .land-display {
+  /* Arabic script needs room for its ascenders and no negative tracking. */
+  line-height: 1.18;
+  letter-spacing: 0;
+}
+.land-gradient-text {
+  background: linear-gradient(100deg, var(--color-accent) 10%, #b7f5d0 48%, var(--color-accent) 85%);
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: land-sheen 9s ease-in-out infinite;
+}
+:root[data-theme="light"] .land-gradient-text {
+  background-image: linear-gradient(100deg, var(--color-accent) 10%, #0d5c37 50%, var(--color-accent) 85%);
+}
+@keyframes land-sheen {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+.land-rise {
+  animation: land-rise 900ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: var(--d, 0ms);
+}
+@keyframes land-rise {
+  from { opacity: 0; transform: translateY(22px); filter: blur(6px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+
+.land-pulse { box-shadow: 0 0 0 0 rgb(76 208 138 / 0.6); animation: land-pulse 2.4s ease-out infinite; }
+@keyframes land-pulse {
+  70% { box-shadow: 0 0 0 7px rgb(76 208 138 / 0); }
+  100% { box-shadow: 0 0 0 0 rgb(76 208 138 / 0); }
+}
+
+/* Pointer-following light over the hero (falls back to a fixed pool). */
+.land-hero { --mx: 70%; --my: 40%; }
+.land-hero-light {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(600px circle at var(--mx) var(--my), rgb(76 208 138 / 0.13), transparent 60%),
+    radial-gradient(900px circle at 85% 30%, rgb(99 102 241 / 0.08), transparent 65%);
+  transition: background 120ms linear;
+}
+:root[data-theme="light"] .land-hero-light {
+  background:
+    radial-gradient(600px circle at var(--mx) var(--my), rgb(26 154 95 / 0.12), transparent 60%),
+    radial-gradient(900px circle at 85% 30%, rgb(99 102 241 / 0.07), transparent 65%);
+}
+
+/* The board stage: a gentle 3D tilt that leans toward the pointer. */
+.land-stage { perspective: 1600px; }
+.land-stage-inner {
+  transform: rotateX(calc(9deg + var(--tilt-x, 0deg))) rotateY(calc(-11deg + var(--tilt-y, 0deg)));
+  transform-style: preserve-3d;
+  transition: transform 600ms cubic-bezier(0.16, 1, 0.3, 1);
+  animation: land-stage-in 1300ms cubic-bezier(0.16, 1, 0.3, 1) 150ms both;
+}
+:root[dir="rtl"] .land-stage-inner {
+  transform: rotateX(calc(9deg + var(--tilt-x, 0deg))) rotateY(calc(11deg + var(--tilt-y, 0deg)));
+}
+@keyframes land-stage-in {
+  from { opacity: 0; transform: rotateX(24deg) rotateY(-18deg) translateY(40px) scale(0.94); }
+}
+@media (max-width: 1023.98px) {
+  .land-stage-inner, :root[dir="rtl"] .land-stage-inner { transform: rotateX(8deg); }
+}
+.land-board-frame {
+  box-shadow:
+    0 50px 120px -30px rgb(0 0 0 / 0.7),
+    0 0 0 1px rgb(255 255 255 / 0.04) inset;
+}
+:root[data-theme="light"] .land-board-frame {
+  border-color: rgb(20 25 34 / 0.1);
+  background: linear-gradient(to bottom, #ffffff, #e9edf3);
+  box-shadow: 0 40px 90px -30px rgb(20 40 30 / 0.35);
+}
+.land-board-glow {
+  position: absolute;
+  inset: 8% 6% -6%;
+  border-radius: 40px;
+  background: radial-gradient(closest-side, rgb(76 208 138 / 0.35), transparent);
+  filter: blur(50px);
+  transform: translateZ(-60px);
+}
+.land-float-a { transform: translateZ(50px); animation: land-float 7s ease-in-out infinite; }
+.land-float-b { transform: translateZ(80px); animation: land-float 8s ease-in-out -2s infinite; }
+@keyframes land-float {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -8px; }
+}
+.land-card-swap { animation: land-swap 500ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+@keyframes land-swap {
+  from { opacity: 0; transform: translateY(8px); }
+}
+
+/* Demo boards: pieces slide, highlights and arrows fade. */
+.demo-piece {
+  transition: transform 620ms cubic-bezier(0.65, 0, 0.25, 1);
+  will-change: transform;
+  filter: drop-shadow(0 3px 3px rgb(0 0 0 / 0.25));
+}
+.demo-highlight { animation: land-fade 400ms ease-out both; }
+.demo-arrow { animation: land-fade 500ms ease-out 700ms both; }
+@keyframes land-fade { from { opacity: 0; } }
+
+/* Primary CTA: soft glow on hover, the arrow nudges toward the reading direction. */
+.land-cta { box-shadow: 0 10px 30px -10px rgb(76 208 138 / 0.55); }
+.land-cta:hover { box-shadow: 0 14px 40px -10px rgb(76 208 138 / 0.75); }
+.land-cta-arrow { transition: translate 220ms ease-out; }
+.land-cta:hover .land-cta-arrow { translate: 3px 0; }
+:root[dir="rtl"] .land-cta:hover .land-cta-arrow { translate: -3px 0; }
+
+.land-navlink::after {
+  content: "";
+  position: absolute;
+  inset-inline: 1rem;
+  bottom: 6px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--color-accent);
+  transform: scaleX(0);
+  transition: transform 260ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.land-navlink:hover::after { transform: scaleX(1); }
+
+.land-menu:not([hidden]) { animation: land-menu 280ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+@keyframes land-menu { from { opacity: 0; transform: translateY(-8px); } }
