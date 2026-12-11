@@ -317,3 +317,34 @@ describe('Arabic', () => {
     expect(document.documentElement.dir).toBe('rtl')
   })
 })
+
+describe('sign-in and sign-up layout (landing L5)', () => {
+  const rule = (label: string) => screen.getByText(label).closest('li')!
+
+  it('shows a live password checklist on sign up', async () => {
+    await renderAt('/signup')
+    const length = a.passwordRules.length(8)
+    expect(within(rule(length)).getByText(`: ${a.passwordRules.unmet}`)).toBeInTheDocument()
+    type(a.password, 'long-enough-1')
+    expect(within(rule(length)).getByText(`: ${a.passwordRules.met}`)).toBeInTheDocument()
+    expect(within(rule(a.passwordRules.match)).getByText(`: ${a.passwordRules.unmet}`)).toBeInTheDocument()
+    type(a.confirmPassword, 'long-enough-1')
+    expect(within(rule(a.passwordRules.match)).getByText(`: ${a.passwordRules.met}`)).toBeInTheDocument()
+  })
+
+  it('pairs each form with its own showcase headline, below the form title', async () => {
+    const view = await renderAt('/login')
+    const showcase = screen.getByRole('complementary', { name: en.landing.auth.showcaseLabel })
+    expect(within(showcase).getByRole('heading', { level: 2 })).toHaveTextContent(en.landing.auth.login.title)
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(a.loginTitle)
+    view.unmount()
+    await renderAt('/signup')
+    expect(within(screen.getByRole('complementary')).getByRole('heading', { level: 2 })).toHaveTextContent(en.landing.auth.signup.title)
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(a.signupTitle)
+  })
+
+  it('Arabic has the same new keys', () => {
+    expect(ar.auth.passwordRules.length(8)).toContain('8')
+    expect(ar.landing.auth.signup.title.length).toBeGreaterThan(0)
+  })
+})

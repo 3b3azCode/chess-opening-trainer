@@ -870,3 +870,17 @@
   background-size: 64px 64px;
   mask-image: radial-gradient(70% 70% at 50% 50%, transparent 30%, #000 100%);
 }
+
+/* Sign-in / sign-up showcase panel (AuthShowcase.tsx) --------------------------------------- */
+.auth-showcase {
+  border-inline-start: 1px solid color-mix(in srgb, var(--color-line) 70%, transparent);
+  background:
+    radial-gradient(80% 60% at 70% 20%, color-mix(in srgb, var(--color-accent) 16%, transparent), transparent 70%),
+    linear-gradient(180deg, var(--color-sidebar), var(--color-app));
+}
+.auth-card {
+  background: color-mix(in srgb, var(--color-panel) 88%, transparent);
+  box-shadow: 0 40px 90px -45px rgb(0 0 0 / 0.65), inset 0 1px 0 rgb(255 255 255 / 0.04);
+  backdrop-filter: blur(16px);
+}
+:root[data-theme="light"] .auth-card { box-shadow: 0 30px 70px -40px rgb(20 40 30 / 0.28); }

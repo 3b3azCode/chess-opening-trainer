@@ -87,6 +87,13 @@ export const ar: Messages = {
     showPassword: 'إظهار كلمة المرور',
     hidePassword: 'إخفاء كلمة المرور',
     passwordHint: (min) => `${min} أحرف على الأقل.`,
+    passwordRules: {
+      label: 'متطلبات كلمة المرور',
+      length: (min: number) => `${min} أحرف على الأقل`,
+      match: 'كلمتا المرور متطابقتان',
+      met: 'مُستوفى',
+      unmet: 'غير مُستوفى بعد',
+    },
     working: 'لحظة من فضلك…',
     loginTitle: 'مرحبًا بعودتك',
     loginSubtitle: 'سجّل الدخول ليبقى تقدّمك معك على كل أجهزتك.',

@@ -11,7 +11,7 @@ import { PASSWORD_MIN, isEmail, safeNextPath } from '@/cloud/auth.port'
 import type { AuthErrorCode } from '@/cloud/auth.port'
 import { useI18n } from '@/i18n'
 import { useAuthStore } from '@/stores/auth.store'
-import { AuthCard, CloudGate, Field, Notice, PasswordField, SubmitButton, TextLink } from './AuthUi'
+import { AuthCard, CloudGate, Field, Notice, PasswordField, PasswordRules, SubmitButton, TextLink } from './AuthUi'
 import { useCooldown } from './useCooldown'
 
 const RESEND_SECONDS = 60
@@ -201,10 +201,15 @@ function SignupForm() {
           autoComplete="new-password"
           value={password}
           onChange={(event) => setPassword(event.target.value)}
-          hint={m.auth.passwordHint(PASSWORD_MIN)}
           error={invalid.password}
         />
         <PasswordField label={m.auth.confirmPassword} autoComplete="new-password" value={confirm} onChange={(event) => setConfirm(event.target.value)} error={invalid.confirm} />
+        <PasswordRules
+          rules={[
+            { label: m.auth.passwordRules.length(PASSWORD_MIN), met: password.length >= PASSWORD_MIN },
+            { label: m.auth.passwordRules.match, met: password !== '' && confirm === password },
+          ]}
+        />
         {error !== null && <Notice tone="error">{m.auth.errors[error]}</Notice>}
         <SubmitButton busy={busy}>{m.auth.signUp}</SubmitButton>
         <p className="text-xs leading-relaxed text-fg-subtle">{m.auth.guestNote}</p>

@@ -1,4 +1,4 @@
-import { CircleAlert, CircleCheck, Eye, EyeOff, Loader2 } from 'lucide-react'
+import { Circle, CircleAlert, CircleCheck, Eye, EyeOff, Loader2 } from 'lucide-react'
 import { useId, useState } from 'react'
 import type { InputHTMLAttributes, ReactNode } from 'react'
 import { Link } from 'react-router-dom'
@@ -9,12 +9,12 @@ import { useAuthStore } from '@/stores/auth.store'
 /** Centered card used by every auth screen. */
 export function AuthCard({ title, subtitle, children, footer, testId }: { title: string; subtitle?: string; children: ReactNode; footer?: ReactNode; testId?: string }) {
   return (
-    <div className="flex min-h-full items-start justify-center px-4 py-8 sm:items-center sm:py-12">
-      <section data-testid={testId} aria-labelledby="auth-title" className="animate-fade-up w-full max-w-[26rem] rounded-2xl border border-line bg-panel p-6 shadow-xl sm:p-8">
-        <div className="mb-6 flex flex-col items-center gap-3 text-center">
-          <Logo size={44} />
+    <div className="flex min-h-full items-start justify-center px-4 py-8 sm:items-center sm:py-12 lg:px-12">
+      <section data-testid={testId} aria-labelledby="auth-title" className="auth-card animate-fade-up w-full max-w-[27rem] rounded-[28px] border border-line/80 p-6 sm:p-9">
+        <div className="mb-7 flex flex-col items-center gap-4 text-center">
+          <Logo size={48} />
           <div>
-            <h1 id="auth-title" className="text-2xl font-extrabold tracking-tight">
+            <h1 id="auth-title" className="text-[1.75rem] leading-tight font-extrabold tracking-tight">
               {title}
             </h1>
             {subtitle !== undefined && <p className="mt-1.5 text-sm leading-relaxed text-fg-muted">{subtitle}</p>}
@@ -47,7 +47,7 @@ export function Field({ label, hint, error, trailing, ...input }: FieldProps) {
           id={id}
           aria-invalid={error ? true : undefined}
           aria-describedby={describedBy}
-          className={`h-11 w-full rounded-lg border bg-app/60 px-3 text-base text-fg outline-none transition-colors placeholder:text-fg-subtle focus:border-accent focus:ring-2 focus:ring-accent/25 ${
+          className={`h-12 w-full rounded-xl border bg-app/60 px-3.5 text-base text-fg outline-none transition-colors placeholder:text-fg-subtle focus:border-accent focus:ring-2 focus:ring-accent/25 ${
             error ? 'border-danger' : 'border-line'
           } ${trailing === undefined ? '' : 'pe-11'}`}
           {...input}
@@ -82,7 +82,7 @@ export function PasswordField(props: Omit<FieldProps, 'type' | 'trailing'>) {
           onClick={() => setVisible((value) => !value)}
           aria-label={visible ? m.auth.hidePassword : m.auth.showPassword}
           aria-pressed={visible}
-          className="grid size-9 place-items-center rounded-md text-fg-subtle transition-colors hover:bg-elevated hover:text-fg"
+          className="grid size-10 place-items-center rounded-lg text-fg-subtle transition-colors hover:bg-elevated hover:text-fg"
         >
           <Icon className="size-4" aria-hidden="true" />
         </button>
@@ -98,7 +98,7 @@ export function SubmitButton({ busy, children, disabled }: { busy: boolean; chil
       type="submit"
       disabled={busy || disabled}
       aria-busy={busy || undefined}
-      className="play-start inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-accent px-4 text-sm font-bold text-on-accent transition-colors hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-60"
+      className="land-cta inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-accent px-4 text-[15px] font-bold text-on-accent transition-[background-color,transform] hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
     >
       {busy ? (
         <>
@@ -156,4 +156,23 @@ export function CloudGate({ children }: { children: ReactNode }) {
     )
   }
   return <>{children}</>
+}
+
+/** Live password checklist: each rule shows whether it is met, for sighted and screen reader users. */
+export function PasswordRules({ rules }: { rules: readonly { label: string; met: boolean }[] }) {
+  const { m } = useI18n()
+  return (
+    <ul aria-label={m.auth.passwordRules.label} className="-mt-1 flex flex-col gap-1.5">
+      {rules.map(({ label, met }) => {
+        const Icon = met ? CircleCheck : Circle
+        return (
+          <li key={label} className={`flex items-center gap-2 text-xs transition-colors ${met ? 'text-success' : 'text-fg-subtle'}`}>
+            <Icon className="size-3.5 shrink-0" aria-hidden="true" />
+            {label}
+            <span className="sr-only">: {met ? m.auth.passwordRules.met : m.auth.passwordRules.unmet}</span>
+          </li>
+        )
+      })}
+    </ul>
+  )
 }

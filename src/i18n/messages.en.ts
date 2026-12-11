@@ -63,6 +63,13 @@ export const en = {
     showPassword: 'Show password',
     hidePassword: 'Hide password',
     passwordHint: (min: number) => `At least ${min} characters.`,
+    passwordRules: {
+      label: 'Password requirements',
+      length: (min: number) => `At least ${min} characters`,
+      match: 'Both passwords match',
+      met: 'met',
+      unmet: 'not met yet',
+    },
     working: 'Please wait…',
     loginTitle: 'Welcome back',
     loginSubtitle: 'Sign in to keep your progress on every device.',

@@ -181,6 +181,11 @@ export const landingAr: LandingMessages = {
     pieces: 'قطع ⁦Cburnett (GPLv2+)⁩.',
     rights: (year: number) => `© ${year} Opening Trainer`,
   },
+  auth: {
+    showcaseLabel: 'عن مدرّب الافتتاحيات',
+    login: { title: 'مخزونك في انتظارك.', body: 'تابع من حيث توقفت: خطوطك ومراجعاتك المستحقة ومبارياتك المحلّلة.' },
+    signup: { title: 'ابدأ بناء مخزون افتتاحياتك.', body: 'تعلّم الافتتاحية الإيطالية خطًا بخط، ودرّبها من ذاكرتك، وحلّل مبارياتك أنت.' },
+  },
   meta: {
     title: 'Opening Trainer: أتقن افتتاحيات الشطرنج',
     description: 'ابنِ مخزون افتتاحياتك، ودرّبه بالتكرار المتباعد، والعب ضد Stockfish بكامل قوته داخل متصفحك، وحلّل مبارياتك نقلةً بنقلة.',

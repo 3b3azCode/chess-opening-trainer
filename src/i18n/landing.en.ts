@@ -180,6 +180,11 @@ export const landingEn = {
     pieces: 'Cburnett pieces (GPLv2+).',
     rights: (year: number) => `© ${year} Opening Trainer`,
   },
+  auth: {
+    showcaseLabel: 'About Opening Trainer',
+    login: { title: 'Your repertoire is waiting.', body: 'Pick up where you left off: your lines, your due reviews and your analysed games.' },
+    signup: { title: 'Start building your repertoire.', body: 'Learn the Italian Game line by line, train it from memory and review your own games.' },
+  },
   meta: {
     title: 'Opening Trainer: master your chess openings',
     description: 'Build your opening repertoire, train it with spaced repetition, play against full-strength Stockfish in your browser and review your games move by move.',
