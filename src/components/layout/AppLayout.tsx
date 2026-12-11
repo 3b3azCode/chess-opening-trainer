@@ -5,6 +5,7 @@ import { CommandPalette } from '@/components/layout/CommandPalette'
 import { MobileNav } from '@/components/layout/MobileNav'
 import { Sidebar } from '@/components/layout/Sidebar'
 import { useDocumentLocale } from '@/i18n'
+import { MigrationPrompt } from '@/features/account/MigrationDialog'
 import { useAuthStore } from '@/stores/auth.store'
 
 export function AppLayout() {
@@ -20,6 +21,7 @@ export function AppLayout() {
       <MobileNav />
       <Sidebar />
       <CommandPalette />
+      <MigrationPrompt />
       <div className="relative min-h-0 min-w-0 flex-1 bg-app">
         <ChessBackdrop />
         <main className="relative h-full overflow-x-hidden overflow-y-auto">

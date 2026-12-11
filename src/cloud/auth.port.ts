@@ -1,3 +1,5 @@
+import type { MigrationPlan, RemoteData } from './migration'
+
 /**
  * What the app needs from an auth + profile backend. The Supabase adapter implements it
  * (supabase.adapters.ts); tests use an in-memory fake. UI and stores depend on this only.
@@ -70,9 +72,18 @@ export interface ProfilePort {
   readonly setChessAccount: (userId: string, provider: ChessProvider, username: string | null) => Promise<AuthResult<ChessAccounts>>
 }
 
+/** Account data reads and merge-safe writes (the database enforces the merge rules). */
+export interface DataPort {
+  /** Everything the import compares against: session ids, cards, lines, settings, usernames. */
+  readonly fetchRemote: (userId: string) => Promise<AuthResult<RemoteData>>
+  /** Uploads a plan in bounded batches; safe to repeat (idempotent, never moves data backwards). */
+  readonly upload: (userId: string, plan: MigrationPlan) => Promise<AuthResult<null>>
+}
+
 export interface CloudPorts {
   readonly auth: AuthPort
   readonly profile: ProfilePort
+  readonly data: DataPort
 }
 
 // ------------------------------------------------------------------------------------------------

@@ -7,6 +7,7 @@ import { CHESS_USERNAME, DISPLAY_NAME_MAX, PASSWORD_MIN } from '@/cloud/auth.por
 import type { AuthErrorCode, ChessProvider } from '@/cloud/auth.port'
 import { useI18n } from '@/i18n'
 import { useAuthStore } from '@/stores/auth.store'
+import { useMigrationStore } from '@/stores/migration.store'
 import { CloudGate, Field, Notice, PasswordField } from './AuthUi'
 
 export function AccountPage() {
@@ -75,10 +76,37 @@ function Account() {
         <PasswordForm />
       </Section>
 
+      <LocalDataSection />
+
       <Section title={p.sessionHeading} hint={p.sessionBody}>
         <SignOutButton />
       </Section>
     </div>
+  )
+}
+
+/** Status of this browser's guest data for the account, with a manual import. */
+function LocalDataSection() {
+  const { m } = useI18n()
+  const t = m.auth.migration
+  const local = useMigrationStore((state) => state.local)
+  const decision = useMigrationStore((state) => state.decision)
+  const reopen = useMigrationStore((state) => state.reopen)
+  const empty = local === null || local.sessions + local.positions + local.lines === 0
+  return (
+    <Section title={t.sectionTitle}>
+      <div className="flex flex-wrap items-center justify-between gap-3" data-testid="local-data">
+        <p className="text-sm text-fg-muted">
+          {empty ? t.sectionEmpty : decision === 'imported' ? t.sectionImported : decision === 'declined' ? t.sectionDeclined : t.sectionPending}
+          {!empty && local !== null && <span className="block text-xs text-fg-subtle">{[t.sessions(local.sessions), t.positions(local.positions)].join(' · ')}</span>}
+        </p>
+        {!empty && decision !== 'imported' && (
+          <button type="button" onClick={reopen} className={`${SMALL_BUTTON} border border-line bg-elevated hover:border-accent/40`}>
+            {t.importNow}
+          </button>
+        )}
+      </div>
+    </Section>
   )
 }
 

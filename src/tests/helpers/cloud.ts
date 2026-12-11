@@ -4,6 +4,9 @@
  */
 import type { AuthErrorCode, AuthEventKind, AuthUser, ChessAccounts, ChessProvider, CloudPorts, Profile } from '@/cloud/auth.port'
 import { authFail, authOk } from '@/cloud/auth.port'
+import type { RemoteLine, SyncedSettings } from '@/cloud/migration'
+import { mergeCard, mergeLine } from '@/cloud/migration'
+import type { PositionCard, SessionSummary } from '@/progress/progress.types'
 
 interface FakeAccount {
   id: string
@@ -12,6 +15,7 @@ interface FakeAccount {
   confirmed: boolean
   profile: Profile
   chess: Partial<Record<ChessProvider, string>>
+  data: { sessions: Map<string, SessionSummary>; cards: Map<string, PositionCard>; lines: Map<string, RemoteLine>; settings: SyncedSettings }
 }
 
 export interface SentEmail {
@@ -25,15 +29,22 @@ export class FakeCloud {
   readonly emails: SentEmail[] = []
   current: AuthUser | null = null
   /** Next call of these operations fails with the code (once). */
-  failNext: Partial<Record<'signIn' | 'signUp' | 'reset' | 'update' | 'profile', AuthErrorCode>> = {}
+  failNext: Partial<Record<'signIn' | 'signUp' | 'reset' | 'update' | 'profile' | 'fetch' | 'upload', AuthErrorCode>> = {}
+  /** Uploads seen by the data port (to prove what was or was not sent). */
+  uploads = 0
   private listeners = new Set<(event: AuthEventKind, user: AuthUser | null) => void>()
   private seq = 0
 
   addAccount(email: string, password: string, options: { confirmed?: boolean; displayName?: string } = {}): string {
     this.seq += 1
     const id = `user-${this.seq}`
-    this.accounts.set(email.toLowerCase(), { id, email, password, confirmed: options.confirmed ?? true, profile: { displayName: options.displayName ?? null }, chess: {} })
+    this.accounts.set(email.toLowerCase(), { id, email, password, confirmed: options.confirmed ?? true, profile: { displayName: options.displayName ?? null }, chess: {}, data: { sessions: new Map(), cards: new Map(), lines: new Map(), settings: {} } })
     return id
+  }
+
+  /** Account data of a user (tests read and seed it directly). */
+  dataOf(email: string): FakeAccount['data'] {
+    return this.accounts.get(email.toLowerCase())!.data
   }
 
   private byId(id: string): FakeAccount | undefined {
@@ -73,7 +84,36 @@ export class FakeCloud {
   }
 
   ports(): CloudPorts {
+    const own = (userId: string): FakeAccount | undefined => (this.current?.id === userId ? this.byId(userId) : undefined)
     return {
+      data: {
+        fetchRemote: async (userId) => {
+          const failure = this.takeFailure('fetch')
+          if (failure !== undefined) return authFail(failure)
+          const account = own(userId)
+          if (account === undefined) return authFail('session-missing')
+          return authOk({
+            sessionIds: new Set(account.data.sessions.keys()),
+            cards: Object.fromEntries(account.data.cards),
+            lines: Object.fromEntries(account.data.lines),
+            settings: { ...account.data.settings },
+            chess: { ...account.chess },
+          })
+        },
+        upload: async (userId, plan) => {
+          const failure = this.takeFailure('upload')
+          if (failure !== undefined) return authFail(failure)
+          const account = own(userId)
+          if (account === undefined) return authFail('session-missing')
+          this.uploads += 1
+          for (const summary of plan.sessions) if (!account.data.sessions.has(summary.id)) account.data.sessions.set(summary.id, summary)
+          for (const card of plan.cards) account.data.cards.set(card.id, mergeCard(card, account.data.cards.get(card.id)))
+          for (const { key, line } of plan.lines) account.data.lines.set(key, mergeLine(line, account.data.lines.get(key)))
+          if (plan.settings !== null) account.data.settings = { ...plan.settings, ...account.data.settings }
+          for (const { provider, username } of plan.chess) account.chess[provider] ??= username
+          return authOk(null)
+        },
+      },
       auth: {
         getUser: async () => this.current,
         onChange: (listener) => {

@@ -4,7 +4,7 @@
  * is owned by the Supabase client (localStorage "cot.auth"); this store only mirrors it.
  */
 import { create } from 'zustand'
-import type { AuthErrorCode, AuthResult, AuthUser, ChessAccounts, ChessProvider, CloudPorts, Profile } from '@/cloud/auth.port'
+import type { AuthErrorCode, AuthResult, AuthUser, ChessAccounts, ChessProvider, CloudPorts, DataPort, Profile } from '@/cloud/auth.port'
 import { authFail, authOk, normalizeDisplayName } from '@/cloud/auth.port'
 import { cloudConfig } from '@/cloud/cloud.config'
 import { loadCloudPorts } from '@/cloud/cloud.runtime'
@@ -134,6 +134,11 @@ export const useAuthStore = create<AuthStore>()((set, get) => {
     },
   }
 })
+
+/** Data port of the started cloud session (null in guest-only installations or before start). */
+export function cloudData(): DataPort | null {
+  return ports?.data ?? null
+}
 
 /** TEST ONLY: forget the started session so the next start() resolves the (test) ports again. */
 export function resetAuthForTests(): void {

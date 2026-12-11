@@ -22,7 +22,7 @@ _Last updated: 2026-12-06, end of Phase 5 (Learn, Practice, move classification)
 | 5     | Learn + Practice + move classification | Done 2026-12-06, awaiting approval         |
 | 6     | Analysis                               | Not started                                |
 | 7     | Progress + spaced repetition           | Done (7.1 to 7.4), awaiting approval       |
-| 7.5   | Accounts + cloud sync (Supabase)       | In progress (7.5.1, 7.5.2 done)            |
+| 7.5   | Accounts + cloud sync (Supabase)       | In progress (7.5.1 to 7.5.3 done)          |
 | 8     | Settings + persistence                 | Not started                                |
 | 9     | Testing, performance, polish           | Not started                                |
 
@@ -1539,7 +1539,7 @@ Batches (each reported before the next):
 2. 7.5.2 (done) auth UI: Login / Sign up / email verification / password recovery / persistent session,
    profile (display name, chess usernames), logout; entry points on Home and mobile navigation;
    en/ar, RTL, themes.
-3. 7.5.3 consent-based migration of local data into the account (idempotent ids, no duplication,
+3. 7.5.3 (done) consent-based migration of local data into the account (idempotent ids, no duplication,
    local data kept until the upload is confirmed).
 4. 7.5.4 sync engine: per-user local partitions (session isolation), offline outbox, pull / push,
    conflict rules (sessions: union by id; cards: rebuilt from the session log when both sides
@@ -1603,7 +1603,7 @@ Batches (each reported before the next):
   - `/auth/callback`: landing page of the confirmation link.
   - `/account`: email + verified badge, display name, Chess.com / Lichess usernames (saved to
     `chess_accounts`), password change, sign out. Until 7.5.4 it says that training data is not
-    synced yet.
+    synced yet (7.5.3 adds a one-time import, not ongoing sync).
   - In a guest-only installation the pages show "Accounts are not set up here".
 - Entry points (hidden in guest-only installations, so no control appears that cannot work):
   sidebar row above Settings, mobile top-bar button and drawer row, Home invitation card (guest)
@@ -1626,3 +1626,64 @@ Batches (each reported before the next):
   - The tunnel dev server (no configuration) is unchanged: guest only.
 - Not verified: real Supabase email delivery, confirmation and recovery links (needs the user's
   project).
+
+### Batch 7.5.3: consent-based import of guest data (2026-12-11)
+
+- Migration `20261211090000_merge_functions.sql` (schema v2): `merge_position_cards(jsonb)`,
+  `merge_line_progress(jsonb)`, `fill_user_settings(jsonb, bigint)`.
+  - All are SECURITY INVOKER (RLS applies, owner = `auth.uid()`), executable by `authenticated`
+    only, with batches capped at 500 rows.
+  - The database itself refuses to move data backwards, so two devices importing at once cannot
+    lose reviews:
+    - A card is replaced only by one with more reviews, or the same reviews and a later review.
+    - Line counters and times only grow.
+    - Settings fill missing fields only.
+- `src/cloud/migration.ts` (pure planner):
+  - `planMigration(local, remote)` uploads only what the account lacks or what is strictly further
+    along.
+  - Sessions are a union by id (immutable).
+  - Cards: more reviews win, then the later review; on a full tie the account's copy stays.
+  - Lines: max of completions / times, and `learned` is folded into `learned_at`.
+  - Settings (theme, locale, sound, backdrop; not the device-only sidebar width) and Chess.com /
+    Lichess usernames are added only where the account has none.
+  - `verifyMigration` re-reads the account and counts missing records.
+  - `localFingerprint` identifies the imported data, so later guest progress is offered again.
+- `src/cloud/cloud.rows.ts`: local record <-> row mapping (payload / card format versions);
+  malformed rows read back are skipped.
+- `DataPort` (`fetchRemote`, `upload`) in `auth.port.ts`.
+  - Supabase adapter: paged selects (1000 rows), batches of 200.
+  - Sessions use upsert with `ignoreDuplicates`; cards, lines and settings go through the RPCs;
+    usernames are insert-if-absent.
+- `src/stores/migration.store.ts` + `MigrationDialog.tsx` (mounted once in AppLayout):
+  - After sign-in, when this browser has guest training (settings alone are not asked about), a
+    dialog shows the real counts with Import / Not now / Keep separate.
+  - Nothing is ever imported without the click.
+  - The decision is stored per account and local-data fingerprint in `cot.migration`:
+    - Not now asks again next time.
+    - Keep separate does not, until new guest progress appears.
+    - Every account is asked separately.
+  - Import fetches, plans, uploads, re-reads and verifies; only then is it marked imported. On
+    failure the error and Try again are shown and nothing is marked.
+  - Local data is never changed or deleted.
+- Account page: "This browser's guest data" section with the status (not imported / imported /
+  kept separate) and Import now.
+- Tests:
+  - `migration.test.ts` (8): merge rules, idempotency, settings / username gaps, fingerprint,
+    verification.
+  - `migration-database.test.ts` (6) on PGlite with every migration and RLS: full import passes
+    every constraint and verifies, importing twice changes no row count, a second device merges
+    without loss or duplicates, the database refuses a stale card sent directly, accounts stay
+    apart, anon cannot run the functions and oversized batches are refused.
+  - `migration-ui.test.tsx` (9): offer only for signed-in users with progress, consent before any
+    upload, local data untouched, no repeat after import, Not now vs Keep separate, per-account
+    offer, re-offer for new progress (only the new session uploaded), failure + retry, already
+    complete account, Account page section, Arabic.
+- Results: `npm run check` passed (54 files, 746 tests, build OK; Supabase still in its own
+  chunks).
+- Browser (existing dev server, no configuration):
+  - Guest mode unchanged.
+  - The dialog was shown by setting a signed-in state in memory with temporary progress: English
+    desktop, Arabic RTL at 375px with no overflow, no console errors.
+  - The temporary data was removed afterwards.
+- Not verified: the import against a real Supabase project (needs the user's project; the same
+  rows and functions run in the PGlite tests).

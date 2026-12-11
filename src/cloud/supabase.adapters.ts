@@ -4,7 +4,10 @@
  */
 import type { SupabaseClient, User } from '@supabase/supabase-js'
 import { isAuthError, isAuthRetryableFetchError } from '@supabase/supabase-js'
-import type { AuthErrorCode, AuthEventKind, AuthPort, AuthResult, AuthUser, ChessAccounts, ChessProvider, CloudPorts, ProfilePort } from './auth.port'
+import type { AuthErrorCode, AuthEventKind, AuthPort, AuthResult, AuthUser, ChessAccounts, ChessProvider, CloudPorts, DataPort, ProfilePort } from './auth.port'
+import { cardFromRow, cardRow, chessFromRows, lineFromRow, lineRow, sessionRow, settingsFromRow } from './cloud.rows'
+import type { RemoteLine } from './migration'
+import type { PositionCard } from '@/progress/progress.types'
 import { authFail, authOk } from './auth.port'
 
 const CODES: Readonly<Record<string, AuthErrorCode>> = {
@@ -178,6 +181,87 @@ export function supabaseProfile(client: SupabaseClient): ProfilePort {
   }
 }
 
+const PAGE = 1000
+const BATCH = 200
+
+class DataError extends Error {
+  constructor(readonly code: AuthErrorCode) {
+    super(code)
+  }
+}
+
+function check<T>(result: { data: T; error: unknown }): T {
+  if (result.error !== null && result.error !== undefined) throw new DataError(dataError(result.error))
+  return result.data
+}
+
+function chunks<T>(items: readonly T[], size: number): T[][] {
+  const out: T[][] = []
+  for (let index = 0; index < items.length; index += size) out.push(items.slice(index, index + size))
+  return out
+}
+
+export function supabaseData(client: SupabaseClient): DataPort {
+  /** Reads every row of the user's table, a page at a time (PostgREST caps one response). */
+  const selectAll = async <T>(table: string, columns: string, userId: string): Promise<T[]> => {
+    const rows: T[] = []
+    for (let from = 0; ; from += PAGE) {
+      const page = check(await client.from(table).select(columns).eq('user_id', userId).range(from, from + PAGE - 1)) as T[] | null
+      rows.push(...(page ?? []))
+      if ((page?.length ?? 0) < PAGE) return rows
+    }
+  }
+  return {
+    fetchRemote: async (userId) => {
+      try {
+        const [sessions, cardRows, lineRows, settingsRows, chessRows] = await Promise.all([
+          selectAll<{ id: string }>('training_sessions', 'id', userId),
+          selectAll<{ card_id: string; card_version: number; card: unknown }>('position_cards', 'card_id, card_version, card', userId),
+          selectAll<{ line_key: string; completions: number; last_completed_at: string | null; learned_at: string | null }>('line_progress', 'line_key, completions, last_completed_at, learned_at', userId),
+          selectAll<{ settings: unknown }>('user_settings', 'settings', userId),
+          selectAll<{ provider: string; username: string }>('chess_accounts', 'provider, username', userId),
+        ])
+        const cards: Record<string, PositionCard> = {}
+        for (const row of cardRows) {
+          const card = cardFromRow(row)
+          if (card !== null) cards[card.id] = card
+        }
+        const lines: Record<string, RemoteLine> = {}
+        for (const row of lineRows) {
+          const line = lineFromRow(row)
+          if (line !== null) lines[row.line_key] = line
+        }
+        return authOk({
+          sessionIds: new Set(sessions.map((row) => row.id)),
+          cards,
+          lines,
+          settings: settingsFromRow(settingsRows[0] ?? null),
+          chess: chessFromRows(chessRows),
+        })
+      } catch (error) {
+        return authFail(error instanceof DataError ? error.code : dataError(error))
+      }
+    },
+    upload: async (userId, plan) => {
+      try {
+        // Immutable summaries: insert-if-absent.
+        for (const batch of chunks(plan.sessions, BATCH)) {
+          check(await client.from('training_sessions').upsert(batch.map((summary) => ({ user_id: userId, ...sessionRow(summary) })), { onConflict: 'user_id,id', ignoreDuplicates: true }))
+        }
+        for (const batch of chunks(plan.cards, BATCH)) check(await client.rpc('merge_position_cards', { cards: batch.map(cardRow) }))
+        for (const batch of chunks(plan.lines, BATCH)) check(await client.rpc('merge_line_progress', { lines: batch.map(({ key, line }) => lineRow(key, line)) }))
+        if (plan.settings !== null) check(await client.rpc('fill_user_settings', { additions: plan.settings, stamp: Date.now() }))
+        if (plan.chess.length > 0) {
+          check(await client.from('chess_accounts').upsert(plan.chess.map((entry) => ({ user_id: userId, ...entry })), { onConflict: 'user_id,provider', ignoreDuplicates: true }))
+        }
+        return authOk(null)
+      } catch (error) {
+        return authFail(error instanceof DataError ? error.code : dataError(error))
+      }
+    },
+  }
+}
+
 export function supabasePorts(client: SupabaseClient): CloudPorts {
-  return { auth: supabaseAuth(client), profile: supabaseProfile(client) }
+  return { auth: supabaseAuth(client), profile: supabaseProfile(client), data: supabaseData(client) }
 }
