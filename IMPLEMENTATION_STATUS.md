@@ -22,7 +22,7 @@ _Last updated: 2026-12-06, end of Phase 5 (Learn, Practice, move classification)
 | 5     | Learn + Practice + move classification | Done 2026-12-06, awaiting approval         |
 | 6     | Analysis                               | Not started                                |
 | 7     | Progress + spaced repetition           | Done (7.1 to 7.4), awaiting approval       |
-| 7.5   | Accounts + cloud sync (Supabase)       | Done 2026-12-11, awaiting approval         |
+| 7.5   | Accounts + cloud sync (Supabase)       | Done, approved 2026-12-11                  |
 | 8     | Settings + persistence                 | Not started                                |
 | 9     | Testing, performance, polish           | Not started                                |
 
@@ -1514,7 +1514,7 @@ Details, Learn and Practice, plus final docs (done).
 - Still for later phases: reset / export / import of progress and its settings UI (Phase 8),
   Playwright e2e of the flows (Phase 9).
 
-## Phase 7.5: database, authentication and cloud sync (Supabase) (done, awaiting approval)
+## Phase 7.5: database, authentication and cloud sync (Supabase) (done, approved 2026-12-11)
 
 Decision 2026-12-10 (the user's Phase 7.5 prompt): the earlier "no backend, no auth, no external
 DB" rule is lifted for Supabase Auth + PostgreSQL only. Guest mode stays fully functional, and

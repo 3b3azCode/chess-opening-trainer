@@ -71,7 +71,7 @@ Key product rules to keep in mind:
    "Phase 7" before touching src/progress, src/stores/progress.store.ts (key cot.progress v1),
    src/components/progress or the review queues.
 7.5 Accounts + cloud sync (Supabase): DONE 2026-12-11 (7.5.1 9c7a3a8, 7.5.2 ec74092, 7.5.3 3de75a2,
-   7.5.4 18533a4, 7.5.5), awaiting my approval. Read IMPLEMENTATION_STATUS.md "Phase 7.5" and
+   7.5.4 18533a4, 7.5.5 7613879). Phase 7.5 APPROVED 2026-12-11. Read IMPLEMENTATION_STATUS.md "Phase 7.5" and
    docs/SUPABASE_SETUP.md before touching src/cloud, supabase/, src/storage/storage-scope.ts,
    src/stores/{auth,migration,sync}.store.ts or the review storage partitions.
 8. Settings + persistence (also the theme picker UI). Note: a progress reset while signed in must
@@ -276,5 +276,5 @@ public/pieces/cburnett. Chessnut stays registered as "modern". Still: nothing fr
 
 1. STILL OPEN: create docs/SPEC.md and docs/PHASE2_SPEC.md from the two original prompts (I will
    paste them or point you to them) so the full requirements live in the repo.
-2. Next phase: Phase 8 (Settings + persistence). Wait for my approval of Phases 7 and 7.5 and the Phase 8 prompt.
+2. Next phase: Phase 8 (Settings + persistence). Phase 7.5 is approved; wait for my approval of Phase 7 and the Phase 8 prompt.
 3. Git commits need `git -c user.name=... -c user.email=...` (no identity configured; never change global config).
