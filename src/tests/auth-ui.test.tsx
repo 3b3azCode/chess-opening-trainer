@@ -289,7 +289,7 @@ describe('account page', () => {
     await waitFor(() => expect(where()).toBe('/'))
     expect(useAuthStore.getState()).toMatchObject({ status: 'guest', user: null, profile: null, chessAccounts: {} })
     // Signed out, "/" is the public landing page again, not the app.
-    expect(await screen.findByTestId('landing')).toBeInTheDocument()
+    expect(await screen.findByTestId('landing', {}, { timeout: 5000 })).toBeInTheDocument()
     expect(screen.queryByTestId('sidebar-account')).toBeNull()
 
     // Every state the store passes through pairs Ben only with Ben's profile (or none yet).

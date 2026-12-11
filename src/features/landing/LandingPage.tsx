@@ -1,14 +1,19 @@
-/** Public landing page for signed-out visitors. Sections are added in batches (L3: features). */
+/** Public landing page for signed-out visitors. Sections are added in batches (L4: how it works, final CTA, footer). */
 import { useEffect, useRef, useState } from 'react'
 import { ChessBackdrop } from '@/components/layout/ChessBackdrop'
 import { useDocumentLocale, useI18n } from '@/i18n'
 import { LandingHero } from './LandingHero'
+import { LandingFooter } from './LandingFooter'
 import { LandingNav } from './LandingNav'
+import { FinalCtaSection } from './sections/FinalCtaSection'
+import { HowItWorksSection } from './sections/HowItWorksSection'
 import { FeaturesSection } from './sections/FeaturesSection'
+import { useLandingMeta } from './useLandingMeta'
 
 export function LandingPage() {
   const { m } = useI18n()
   useDocumentLocale()
+  useLandingMeta()
   const scrollRef = useRef<HTMLDivElement>(null)
   const [scrolled, setScrolled] = useState(false)
 
@@ -35,7 +40,10 @@ export function LandingPage() {
         <main id="main" tabIndex={-1} className="outline-none">
           <LandingHero />
           <FeaturesSection />
+          <HowItWorksSection />
+          <FinalCtaSection />
         </main>
+        <LandingFooter />
       </div>
     </div>
   )

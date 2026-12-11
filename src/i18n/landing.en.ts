@@ -153,6 +153,37 @@ export const landingEn = {
       mobile: 'Phone preview',
     },
   },
+  howItWorks: {
+    kicker: 'How it works',
+    title: 'Four steps from your first line to a game you understand',
+    steps: [
+      { title: 'Create your account', body: 'Sign up with your email. Your training is saved to your account and follows you to every device.' },
+      { title: 'Learn your lines', body: 'Start with the Italian Game. Study each variation move by move, with the idea behind every move.' },
+      { title: 'Practise until it sticks', body: 'Play the moves from memory. Spaced repetition brings each position back before you forget it.' },
+      { title: 'Play and review', body: 'Test your repertoire against Stockfish, then import your games and review them move by move.' },
+    ],
+  },
+  finalCta: {
+    title: 'Your next game starts with the opening.',
+    body: 'Create your account and start with the Italian Game today.',
+    primary: 'Create your account',
+    secondary: 'Sign in',
+  },
+  footer: {
+    tagline: 'Opening repertoire, training and analysis in one place.',
+    product: 'Product',
+    account: 'Account',
+    createAccount: 'Create account',
+    credits: 'Credits',
+    engine: 'Analysis by Stockfish 19 (GPLv3), running in your browser.',
+    openings: 'Opening names and ECO codes from lichess-org/chess-openings (CC0).',
+    pieces: 'Cburnett pieces (GPLv2+).',
+    rights: (year: number) => `© ${year} Opening Trainer`,
+  },
+  meta: {
+    title: 'Opening Trainer: master your chess openings',
+    description: 'Build your opening repertoire, train it with spaced repetition, play against full-strength Stockfish in your browser and review your games move by move.',
+  },
 }
 
 export type LandingMessages = typeof landingEn

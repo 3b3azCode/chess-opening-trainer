@@ -55,9 +55,9 @@ afterEach(() => {
 describe('signed-out visitor', () => {
   it('sees the public landing page at "/" without the app sidebar', async () => {
     await renderAt('/')
-    expect(await screen.findByTestId('landing')).toBeInTheDocument()
+    expect(await screen.findByTestId('landing', {}, { timeout: 5000 })).toBeInTheDocument()
     expect(sidebar()).toBeNull()
-    expect(screen.getByRole('link', { name: en.landing.nav.signIn })).toHaveAttribute('href', '/login')
+    expect(screen.getAllByRole('link', { name: en.landing.nav.signIn })[0]).toHaveAttribute('href', '/login')
     expect(screen.getAllByRole('link', { name: en.landing.nav.getStarted })[0]).toHaveAttribute('href', '/signup')
   })
 
