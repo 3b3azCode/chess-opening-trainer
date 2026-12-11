@@ -1,7 +1,8 @@
 /** Accounts (Phase 7.5.2): sign up, email confirmation, sign in, recovery, profile, sign out, entry points. */
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { MemoryRouter, useLocation } from 'react-router-dom'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { preloadAppRoutes } from '@/app/routing/lazy-pages'
 import { App } from '@/app/App'
 import { isEmail, normalizeDisplayName, safeNextPath } from '@/cloud/auth.port'
 import { setCloudPortsForTests } from '@/cloud/cloud.runtime'
@@ -11,6 +12,9 @@ import { ar } from '@/i18n/messages.ar'
 import { en } from '@/i18n/messages.en'
 import { resetAuthForTests, useAuthStore } from '@/stores/auth.store'
 import { FakeCloud } from './helpers/cloud'
+
+// App routes are code-split; load them up front so pages render synchronously.
+beforeAll(preloadAppRoutes)
 
 const a = en.auth
 

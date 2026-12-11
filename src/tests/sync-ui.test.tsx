@@ -1,7 +1,8 @@
 /** Sync engine in the app (Phase 7.5.4): partitions, upload, pull, offline outbox, settings, UI. */
 import { act, render, screen, waitFor, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { preloadAppRoutes } from '@/app/routing/lazy-pages'
 import { App } from '@/app/App'
 import { setCloudPortsForTests } from '@/cloud/cloud.runtime'
 import { useLocaleStore } from '@/i18n'
@@ -19,6 +20,9 @@ import { FakeCloud } from './helpers/cloud'
 import { NOW, position, result } from './helpers/progress'
 import { savedGame, storedReview } from './helpers/reviews'
 import { reviewStorage } from '@/review/review.store'
+
+// App routes are code-split; load them up front so pages render synchronously.
+beforeAll(preloadAppRoutes)
 
 const t = en.auth.sync
 let cloud: FakeCloud

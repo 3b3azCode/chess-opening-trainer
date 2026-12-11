@@ -8,9 +8,9 @@
 import { Loader2 } from 'lucide-react'
 import { lazy, Suspense } from 'react'
 import { Navigate, useLocation } from 'react-router-dom'
-import { AppLayout } from '@/components/layout/AppLayout'
 import { useI18n } from '@/i18n'
 import { useAuthStore } from '@/stores/auth.store'
+import { AppLayout } from './lazy-pages'
 import { loginRedirect } from './redirects'
 
 const LandingPage = lazy(() => import('@/features/landing/LandingPage').then((module) => ({ default: module.LandingPage })))
@@ -39,5 +39,9 @@ export function AppGate() {
     return <Navigate to={loginRedirect(pathname, search, hash)} replace />
   }
   // 'signed-in', or 'disabled' (guest-only installation): the app itself.
-  return <AppLayout />
+  return (
+    <Suspense fallback={<GateLoader />}>
+      <AppLayout />
+    </Suspense>
+  )
 }

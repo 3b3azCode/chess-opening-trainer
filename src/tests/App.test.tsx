@@ -1,7 +1,11 @@
 import { render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
-import { describe, expect, it } from 'vitest'
+import { beforeAll, describe, expect, it } from 'vitest'
+import { preloadAppRoutes } from '@/app/routing/lazy-pages'
 import { App } from '@/app/App'
+
+// App routes are code-split; load them up front so pages render synchronously.
+beforeAll(preloadAppRoutes)
 
 function renderAt(path: string) {
   return render(

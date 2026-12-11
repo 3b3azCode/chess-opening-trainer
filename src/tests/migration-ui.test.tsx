@@ -1,7 +1,8 @@
 /** Consent-based import UI (Phase 7.5.3): offer, import, not now, keep separate, errors, accounts. */
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { preloadAppRoutes } from '@/app/routing/lazy-pages'
 import { App } from '@/app/App'
 import { setCloudPortsForTests } from '@/cloud/cloud.runtime'
 import { useLocaleStore } from '@/i18n'
@@ -17,6 +18,9 @@ import { savedGame, storedReview } from './helpers/reviews'
 import { reviewStorage } from '@/review/review.store'
 import { syncNow } from '@/stores/sync.store'
 import { NOW, position, result } from './helpers/progress'
+
+// App routes are code-split; load them up front so pages render synchronously.
+beforeAll(preloadAppRoutes)
 
 const t = en.auth.migration
 

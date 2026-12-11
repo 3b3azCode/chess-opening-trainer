@@ -1,27 +1,30 @@
 import { useEffect } from 'react'
+import type { ComponentType } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { NAV_ITEMS } from '@/app/navigation'
-import { HomePage } from '@/app/pages/HomePage'
-import { OpeningDetailPage } from '@/app/pages/OpeningDetailPage'
-import { OpeningExplorerPage } from '@/app/pages/OpeningExplorerPage'
-import { OpeningLibraryPage } from '@/app/pages/OpeningLibraryPage'
-import { FreeAnalysisPage } from '@/app/pages/FreeAnalysisPage'
-import { GameImportPage } from '@/app/pages/GameImportPage'
-import { LearnPage } from '@/app/pages/LearnPage'
-import { PlayPage } from '@/features/play/PlayPage'
-import { PracticePage } from '@/app/pages/PracticePage'
-import { ProgressPage } from '@/features/progress/ProgressPage'
 import { AppGate } from '@/app/routing/AppGate'
+import {
+  AccountPage,
+  FreeAnalysisPage,
+  GameImportPage,
+  HomePage,
+  LearnPage,
+  OpeningDetailPage,
+  OpeningExplorerPage,
+  OpeningLibraryPage,
+  PlayPage,
+  PracticePage,
+  ProgressPage,
+} from '@/app/routing/lazy-pages'
 import { AuthLayout } from '@/app/routing/AuthLayout'
 import { useMigrationWatcher } from '@/features/account/useMigrationWatcher'
 import { useAuthStore } from '@/stores/auth.store'
 import { initSync } from '@/stores/sync.store'
-import { AccountPage } from '@/features/account/AccountPage'
 import { AuthCallbackPage, ForgotPasswordPage, LoginPage, ResetPasswordPage, SignupPage } from '@/features/account/AuthPages'
 import { PlaceholderPage } from '@/components/ui/PlaceholderPage'
 
 /** Sections that are already functional (the rest show their scheduled phase). */
-const PAGES: Readonly<Record<string, () => React.JSX.Element>> = {
+const PAGES: Readonly<Record<string, ComponentType>> = {
   '/learn': LearnPage,
   '/practice': PracticePage,
   '/play': PlayPage,

@@ -1,7 +1,8 @@
 /** Smart Practice and Mistake Review (Phase 7.2): queue planning and the Practice page flow. */
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { preloadAppRoutes } from '@/app/routing/lazy-pages'
 import { App } from '@/app/App'
 import { modeLabel, planQueue, queueConfig, QUEUE_SESSION_SIZE } from '@/features/training/reviewQueue'
 import { useLocaleStore } from '@/i18n'
@@ -14,6 +15,9 @@ import { useProgressStore } from '@/stores/progress.store'
 import { defaultConfig } from '@/training/training.config'
 import { NOW, PIANISSIMO, position, result, whitePlies } from './helpers/progress'
 import { repertoire } from './helpers/training'
+
+// App routes are code-split; load them up front so pages render synchronously.
+beforeAll(preloadAppRoutes)
 
 /** e4 first try, Nf3 revealed, Bc4 after two wrong attempts. */
 const progress = () => applySessions(EMPTY_PROGRESS, [result('s1', NOW, [position(0, 'first-try'), position(1, 'revealed'), position(2, 'after-retry', 2)])])

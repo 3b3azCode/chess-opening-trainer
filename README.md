@@ -21,6 +21,14 @@ npm run dev
 Open http://localhost:5173. The dev server sends COOP/COEP headers so
 `window.crossOriginIsolated` is `true` (needed for multithreaded Stockfish).
 
+## Landing page and accounts
+
+With Supabase configured, signed-out visitors get a public landing page at `/` (features, a live
+demo board, a recorded Stockfish review of the Opera Game, how it works) and must sign in to use
+the app; any app link sends them to `/login` and back afterwards. Without configuration the app
+opens directly in guest mode. English and Arabic, light and dark. Details: IMPLEMENTATION_STATUS.md
+("Public landing page and onboarding").
+
 ## What works today (Phase 6)
 
 - **Analysis / Game Review** (`/analysis`): import your last 40 games from Chess.com or Lichess (public

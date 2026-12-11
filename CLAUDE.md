@@ -74,6 +74,11 @@ Key product rules to keep in mind:
    7.5.4 18533a4, 7.5.5 7613879). Phase 7.5 APPROVED 2026-12-11. Read IMPLEMENTATION_STATUS.md "Phase 7.5" and
    docs/SUPABASE_SETUP.md before touching src/cloud, supabase/, src/storage/storage-scope.ts,
    src/stores/{auth,migration,sync}.store.ts or the review storage partitions.
+7.6 Public landing page + onboarding: DONE 2026-12-11 (L1 da35084 to L6), awaiting my approval. Members-only
+   app when Supabase is configured, guest app when not. Read IMPLEMENTATION_STATUS.md "Public landing page
+   and onboarding" before touching src/features/landing, src/app/routing or the auth pages. Demo data must
+   stay real (repertoire paths, recorded review) or be labelled as demonstration data. App routes are
+   lazy (src/app/routing/lazy-pages.ts); tests rendering <App /> need beforeAll(preloadAppRoutes).
 8. Settings + persistence (also the theme picker UI). Note: a progress reset while signed in must
    also delete on the server (delete_my_data), or sync brings the data back.
 9. Testing, performance, visual polish (Playwright e2e run, README completion)

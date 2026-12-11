@@ -1,10 +1,22 @@
+import { Loader2 } from 'lucide-react'
+import { Suspense } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
 import { ChessBackdrop } from '@/components/layout/ChessBackdrop'
 import { CommandPalette } from '@/components/layout/CommandPalette'
 import { MobileNav } from '@/components/layout/MobileNav'
 import { Sidebar } from '@/components/layout/Sidebar'
-import { useDocumentLocale } from '@/i18n'
+import { useDocumentLocale, useI18n } from '@/i18n'
 import { MigrationPrompt } from '@/features/account/MigrationDialog'
+
+/** Shown while a code-split section downloads (normally a fraction of a second). */
+function PageLoader() {
+  const { m } = useI18n()
+  return (
+    <div className="grid h-full place-items-center" role="status" aria-label={m.landing.gate.loadingPage}>
+      <Loader2 className="size-6 animate-spin text-fg-subtle" aria-hidden="true" />
+    </div>
+  )
+}
 
 export function AppLayout() {
   // Keyed by path (not query), so a section change fades in but explorer URL updates do not.
@@ -20,7 +32,9 @@ export function AppLayout() {
         <ChessBackdrop />
         <main className="relative h-full overflow-x-hidden overflow-y-auto">
           <div key={pathname} className="page-enter h-full">
-            <Outlet />
+            <Suspense fallback={<PageLoader />}>
+              <Outlet />
+            </Suspense>
           </div>
         </main>
       </div>

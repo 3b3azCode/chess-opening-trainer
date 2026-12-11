@@ -1,7 +1,8 @@
 /** My Progress dashboard (Phase 7.3): the pure model, recommendations and the page. */
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { preloadAppRoutes } from '@/app/routing/lazy-pages'
 import { App } from '@/app/App'
 import { niceMax } from '@/components/progress/chart.utils'
 import { ACTIVITY_DAYS, computeDashboard, openingMastery, recommend } from '@/features/progress/dashboard'
@@ -12,6 +13,9 @@ import { saveProgress } from '@/storage/progress-storage'
 import { useProgressStore } from '@/stores/progress.store'
 import { NOW, PIANISSIMO, line, position, result } from './helpers/progress'
 import { repertoire } from './helpers/training'
+
+// App routes are code-split; load them up front so pages render synchronously.
+beforeAll(preloadAppRoutes)
 
 /** Day 1: e4 first try, Nf3 revealed, Bc4 after a retry. Day 2: e4 and c3 first try. */
 const progress = () =>

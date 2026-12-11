@@ -1832,3 +1832,84 @@ Batches (each reported before the next):
   - Full session results stay on the device where they were played.
   - Realtime push between open devices is not implemented; sync runs on changes, focus, coming
     online and every 5 minutes.
+
+## Public landing page and onboarding (L1 to L6, done 2026-12-11, awaiting approval)
+
+Built from the user's "Public Landing Page & User Onboarding Experience" prompt, in six batches:
+L1 da35084 (shells and gate), L2 815452d (nav and hero), L3 121702a (feature sections), L4 19c3d2c
+(how it works, final CTA, footer, metadata), L5 bb033ad (sign-in and sign-up redesign), L6 (code
+splitting, viewport sweep, these docs).
+
+### Access rule (the user's decision for L1)
+
+"Login required, unless unconfigured". With Supabase configured, `/` shows the landing page to
+signed-out visitors and every other app URL redirects to `/login?next=<full path, query and hash>`
+(`src/app/routing/redirects.ts`, `safeNextPath` blocks open redirects). Without configuration the
+auth status is `disabled` and the app opens directly as a local guest, exactly as before (CLAUDE.md
+guest rule). `AppGate` (`src/app/routing/AppGate.tsx`) decides per auth status; the account forms
+have their own `AuthLayout` without the app sidebar. Session start, `initSync` and the migration
+watcher live in `App.tsx`, above the shells, so switching shells never resets them.
+
+### Structure
+
+- `src/features/landing/`: `LandingPage` (scroll container, fixed `ChessBackdrop`, skip link),
+  `LandingNav` (sticky, glass when scrolled, mobile menu with Escape and focus return),
+  `LandingHero`, `sections/` (Features with seven compositions, HowItWorks, FinalCta),
+  `LandingFooter`, `AuthShowcase` (side panel of the auth pages), `PublicControls` (language and
+  theme), `Reveal`/`useSeen` (IntersectionObserver reveal), `useLandingMeta` (localised title,
+  description and OG text, restored on unmount), `scroll.ts` (`#features`, `#how-it-works`).
+- `demo/`: `demo-line.ts` replays SAN lines with chess.js into frames (stable piece ids so pieces
+  slide), `DemoBoard` (SVG board, always `dir="ltr"`, uses the active piece and board theme),
+  `DemoEvalBar`, `useDemoPlayer` / `useAutoCycle` (run only while visible and the tab is shown,
+  stop after a manual choice, never auto-advance under `prefers-reduced-motion`), `lines.ts`,
+  `opera-review.ts`.
+- Copy: `src/i18n/landing.en.ts` / `landing.ar.ts` (wired as `m.landing`), plus
+  `m.auth.passwordRules`. Existing app strings are reused for modes, levels, categories and mastery.
+
+### Honesty rules applied (CLAUDE.md "no fake evaluations, no invented claims")
+
+- Every demo line is a real repertoire path: `landing-features.test.tsx` looks each one up with
+  `findLineForPath`. The practice "wrong try" (4.h3) is legal and shown as "playable, not the line
+  move", never as a mistake.
+- The review demo is a real recorded review of the Opera Game made with the app's own pipeline in
+  the browser (Stockfish 19, 6 threads, 128 MB, depth 16, checks at 20, algorithm v2, 2026-12-11):
+  verdicts, best moves, evaluations and accuracy (96.0 / 78.2) in `demo/opera-review.ts`. The test
+  replays it with chess.js (legal best moves, final checkmate). The temporary review data was
+  removed from the browser afterwards.
+- The Coach demo uses that same recorded data (6.Bc4 inaccuracy, best Qb3).
+- Play levels and rating labels come from `PLAY_LEVELS` and the existing play strings.
+- Progress numbers are demonstration data and the panel says so ("Demonstration data").
+- Footer credits match `THIRD_PARTY_NOTICES.md`. No og:image yet: it needs an absolute URL on the
+  production domain.
+
+### Performance (L6)
+
+All app routes and `AppLayout` are code-split (`src/app/routing/lazy-pages.ts`; each page has
+`preload()`, and `preloadAppRoutes()` loads them all). The landing and auth pages download none of
+the app pages; Stockfish's worker and WASM are never requested there. Production build: main chunk
+1,168 kB -> 567 kB (gzip 350 -> 185 kB); `LandingPage` chunk 50 kB (gzip 13 kB). Sections show a
+loader (`m.landing.gate.loadingPage`) while their chunk downloads. Tests that render the whole app
+call `beforeAll(preloadAppRoutes)`; `lazy-routes.test.tsx` checks the real lazy path without it.
+
+Known follow-ups (not done, to keep Phase 7.5 code untouched):
+- `sync.store` -> `review.store` -> `review.analyzer` statically imports `engine.service.ts` (the
+  class only; no worker is created), so it is in the main chunk.
+- Both message catalogs (en and ar) are in the main chunk.
+
+### Real results
+
+- `npm run check` after L6: typecheck, lint (0 warnings) and build pass; tests listed in the L6
+  commit message.
+- Browser (dev server, real Supabase project): `/` shows the landing page signed out; deep links
+  redirect to sign in with the destination kept. No horizontal overflow at 1920x1080, 1366x768,
+  1280x720, 1024x768, 768x1024 and 390x844 on the landing and sign-in pages; checked in English
+  and Arabic, light and dark. No external requests.
+- Fixed during the checks: mobile overflow in the feature grids (`grid-cols-1`), clipped hero coach
+  card at 1280 px, bidi order of the Arabic credits (Unicode isolates), oversized showcase board.
+
+### Limitations
+
+- The in-app browser pane used for checks was hidden, which freezes CSS animations and scroll
+  events, so reveal and motion timing were verified by tests and code, not by eye.
+- Playwright e2e is still not run (Phase 9).
+- The real sign-up email confirmation must be tried by the user on the Supabase project.

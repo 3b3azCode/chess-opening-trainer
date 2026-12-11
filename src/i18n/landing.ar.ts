@@ -21,6 +21,7 @@ export const landingAr: LandingMessages = {
   },
   gate: {
     loading: 'جارٍ تحميل حسابك',
+    loadingPage: 'جارٍ تحميل الصفحة',
   },
   hero: {
     eyebrow: 'مخزون الافتتاحيات · التدريب · التحليل',

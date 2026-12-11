@@ -120,7 +120,7 @@ export function LandingHero() {
               {hero.demo.line}
             </div>
 
-            <div className="land-float-b relative mt-5 w-full rounded-2xl border border-line/80 bg-panel/85 p-4 shadow-2xl backdrop-blur-xl lg:absolute lg:-bottom-16 lg:-end-6 lg:mt-0 lg:w-[310px] xl:-end-12" aria-live="off">
+            <div className="land-float-b relative mt-5 w-full rounded-2xl border border-line/80 bg-panel/85 p-4 shadow-2xl backdrop-blur-xl lg:absolute lg:-bottom-16 lg:-end-6 lg:mt-0 lg:w-[310px] min-[1360px]:-end-12" aria-live="off">
               <div key={frame.ply} className="land-card-swap">
                 <div className="flex items-center justify-between gap-3">
                   <bdi dir="ltr" className="font-notation text-lg font-bold tracking-tight">

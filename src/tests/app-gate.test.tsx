@@ -1,7 +1,8 @@
 /** Public / auth / app shells and the members-only gate (landing batch L1). */
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter, useLocation } from 'react-router-dom'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { preloadAppRoutes } from '@/app/routing/lazy-pages'
 import { App } from '@/app/App'
 import { loginRedirect } from '@/app/routing/redirects'
 import { setCloudPortsForTests } from '@/cloud/cloud.runtime'
@@ -9,6 +10,9 @@ import { useLocaleStore } from '@/i18n'
 import { en } from '@/i18n/messages.en'
 import { resetAuthForTests, useAuthStore } from '@/stores/auth.store'
 import { FakeCloud } from './helpers/cloud'
+
+// App routes are code-split; load them up front so pages render synchronously.
+beforeAll(preloadAppRoutes)
 
 function Where() {
   const location = useLocation()

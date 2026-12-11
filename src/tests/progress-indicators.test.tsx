@@ -1,7 +1,8 @@
 /** Progress indicators in the Opening Library, Opening Details and the Learn / Practice setup (Phase 7.4). */
 import { act, render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { preloadAppRoutes } from '@/app/routing/lazy-pages'
 import { App } from '@/app/App'
 import { variationCardId } from '@/components/openings/opening-view.utils'
 import { useLocaleStore } from '@/i18n'
@@ -12,6 +13,9 @@ import { saveProgress } from '@/storage/progress-storage'
 import { useProgressStore } from '@/stores/progress.store'
 import { NOW, line, position, result } from './helpers/progress'
 import { repertoire } from './helpers/training'
+
+// App routes are code-split; load them up front so pages render synchronously.
+beforeAll(preloadAppRoutes)
 
 /** e4 first try and c3 (Giuoco Piano) revealed, one day ago: both are due again now (1-day interval, 10-minute relearn). */
 const seeded = () =>

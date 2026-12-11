@@ -20,6 +20,7 @@ export const landingEn = {
   },
   gate: {
     loading: 'Loading your account',
+    loadingPage: 'Loading the page',
   },
   hero: {
     eyebrow: 'Opening repertoire · Training · Analysis',

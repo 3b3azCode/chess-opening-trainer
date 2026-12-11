@@ -5,7 +5,8 @@
  */
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { preloadAppRoutes } from '@/app/routing/lazy-pages'
 import { badgeAnchor } from '@/components/board/board.mapping'
 import { MoveClassificationOverlay } from '@/components/training/MoveClassificationOverlay'
 import { MoveHistory } from '@/components/workspace/MoveHistory'
@@ -24,6 +25,9 @@ import type { ClassificationCallback, ClassificationJob, MoveClassifierPort } fr
 import type { EngineClassification } from '@/training/move-classification.types'
 import type { TrainingConfig } from '@/training/training.types'
 import { harness } from './helpers/training'
+
+// App routes are code-split; load them up front so pages render synchronously.
+beforeAll(preloadAppRoutes)
 
 const PIANISSIMO = { kind: 'variation', variationId: 'italian.giuoco-piano.pianissimo' } as const
 
