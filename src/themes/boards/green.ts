@@ -15,12 +15,6 @@ export const greenBoardTheme: BoardTheme = {
   check: 'rgba(224, 93, 85, 0.85)',
   legalMoveDot: 'rgba(0, 0, 0, 0.14)',
   legalCaptureRing: 'rgba(0, 0, 0, 0.14)',
-  annotationColors: {
-    green: 'rgba(21, 120, 27, 0.8)',
-    red: 'rgba(224, 93, 85, 0.8)',
-    orange: 'rgba(230, 162, 60, 0.8)',
-    blue: 'rgba(52, 120, 200, 0.8)',
-  },
   squareMarkColors: {
     green: 'rgba(21, 120, 27, 0.5)',
     red: 'rgba(224, 93, 85, 0.6)',

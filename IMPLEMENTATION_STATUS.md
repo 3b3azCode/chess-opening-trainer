@@ -1913,3 +1913,28 @@ Known follow-ups (not done, to keep Phase 7.5 code untouched):
   events, so reveal and motion timing were verified by tests and code, not by eye.
 - Playwright e2e is still not run (Phase 9).
 - The real sign-up email confirmation must be tried by the user on the Supabase project.
+
+## Board annotations: Lichess-style arrows and circles (2026-12-11)
+
+Applies to every board (all workspaces render `src/components/board/ChessBoard.tsx`).
+
+- Right-click a square: an outlined circle (any square, empty or occupied) instead of a filled
+  square. Right-drag: an arrow with a round-capped shaft and a proportional head. Colors: plain
+  green, Shift red, Ctrl orange, Alt blue. Drawing the same shape in the same color removes it,
+  another color replaces it; a left click clears the user's drawings only.
+- Drawn by `BoardAnnotations.tsx`, an SVG overlay (viewBox 0 0 8 8, pointer-transparent) above
+  the pieces; geometry in `annotation.shapes.ts` (pure, tested). One group per owner, bottom to
+  top engine, hint, training, user, each with the style's opacity, so overlapping shapes never
+  darken and the app's layers never touch the user's. A preview (circle, then arrow) follows
+  the pointer while the right button is held.
+- Independent of everything else: last-move, selection, check and legal-move markers stay square
+  overlays; app square marks (training hints, explorer marks) stay square fills
+  (`board.mapping.ts`, `squareMarkColors`); classification badges and the promotion dialog stay
+  above the overlay. react-chessboard's own arrows are no longer used.
+- Prepared for Phase 8 (no UI yet): `src/themes/annotation-style.ts` (`AnnotationStyle`: colors,
+  opacity, arrow and circle widths, head proportions; `mergeAnnotationStyle` clamps settings
+  input) and `src/stores/annotation-style.store.ts` (`setStyle`, `resetStyle`, not persisted).
+  `BoardTheme.annotationColors` was removed (arrow colors now come from the style).
+- Checked: `npm run check` (66 files, 832 tests); in the browser on a guest-mode build, real
+  right-click events drew, replaced and removed arrows and circles, the engine arrow stayed when
+  the user's identical arrow was removed, and shapes followed a board flip.

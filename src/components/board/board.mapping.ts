@@ -3,17 +3,10 @@
  * No React state, no chess rules: easy to unit test.
  */
 import type { CSSProperties } from 'react'
-import type { Arrow } from 'react-chessboard'
 import type { Color, LegalMove, Square } from '@/chess'
 import { resolveSquareHighlights } from '@/themes'
 import type { BoardTheme, HighlightInput, SquareHighlight } from '@/themes'
-import type {
-  Annotation,
-  AnnotationColor,
-  AnnotationOwner,
-  ArrowAnnotation,
-  SquareAnnotation,
-} from '@/types/annotation.types'
+import type { Annotation, AnnotationColor, AnnotationOwner, SquareAnnotation } from '@/types/annotation.types'
 
 export type BoardOrientation = 'white' | 'black'
 
@@ -38,39 +31,8 @@ export function annotationColorFor(modifiers: ArrowModifiers): AnnotationColor {
   return 'green'
 }
 
-/** Drawing order: earlier owners win when two arrows share the same path. */
-const OWNER_PRIORITY: readonly AnnotationOwner[] = ['user', 'training', 'hint', 'engine']
-
-export interface ArrowPreview {
-  readonly from: Square
-  readonly to: Square
-  readonly color: AnnotationColor
-}
-
-/**
- * Converts annotations (plus an arrow being drawn) to react-chessboard arrows.
- * react-chessboard keys arrows by start/end square, so one arrow per path is kept.
- */
-export function toBoardArrows(
-  annotations: readonly Annotation[],
-  theme: BoardTheme,
-  preview: ArrowPreview | null = null,
-): Arrow[] {
-  const arrows = annotations
-    .filter((annotation): annotation is ArrowAnnotation => annotation.kind === 'arrow')
-    .slice()
-    .sort((a, b) => OWNER_PRIORITY.indexOf(a.owner) - OWNER_PRIORITY.indexOf(b.owner))
-
-  const byPath = new Map<string, Arrow>()
-  const add = (from: Square, to: Square, color: AnnotationColor): void => {
-    const key = `${from}-${to}`
-    if (from === to || byPath.has(key)) return
-    byPath.set(key, { startSquare: from, endSquare: to, color: theme.annotationColors[color] })
-  }
-  if (preview !== null) add(preview.from, preview.to, preview.color)
-  for (const arrow of arrows) add(arrow.from, arrow.to, arrow.color)
-  return [...byPath.values()]
-}
+/** App-owned square fills: when two owners mark one square, the earlier owner wins. */
+const OWNER_PRIORITY: readonly AnnotationOwner[] = ['training', 'hint', 'engine']
 
 export interface SquareStyleInput {
   readonly selectedSquare: Square | null
@@ -84,7 +46,8 @@ export interface SquareStyleInput {
  * Per-square overlay styles. They are applied by react-chessboard to a
  * full-size layer on top of the base square color, so overlays are
  * translucent and composed as background layers (top layer first):
- *   legal marker > user/hint/engine square mark > fill (check > selected > lastMove)
+ *   legal marker > app square mark (training/hint/engine) > fill (check > selected > lastMove)
+ * The user's own marks are circles in the annotation overlay (annotation.shapes.ts), not fills.
  */
 export function buildSquareStyles(
   input: SquareStyleInput,
@@ -103,7 +66,7 @@ export function buildSquareStyles(
 
   const marks = new Map<Square, AnnotationColor>()
   const squareMarks = input.annotations
-    .filter((annotation): annotation is SquareAnnotation => annotation.kind === 'square')
+    .filter((annotation): annotation is SquareAnnotation => annotation.kind === 'square' && annotation.owner !== 'user')
     .slice()
     .sort((a, b) => OWNER_PRIORITY.indexOf(b.owner) - OWNER_PRIORITY.indexOf(a.owner))
   // Lower priority first so higher priority owners overwrite them.

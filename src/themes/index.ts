@@ -57,6 +57,8 @@ export function pieceAssetUrl(theme: PieceTheme, code: PieceCode): string {
   return `${import.meta.env.BASE_URL}${theme.assetBasePath}/${theme.pieces[code]}`
 }
 
+export { ANNOTATION_COLORS, DEFAULT_ANNOTATION_STYLE, mergeAnnotationStyle } from './annotation-style'
+export type { AnnotationStyle } from './annotation-style'
 export { fillColor, HIGHLIGHT_PRECEDENCE, resolveSquareHighlights } from './highlight'
 export type { HighlightFill, HighlightInput, LegalMarker, SquareHighlight } from './highlight'
 export type {

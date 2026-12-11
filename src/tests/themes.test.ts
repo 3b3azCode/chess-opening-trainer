@@ -114,7 +114,7 @@ describe('board themes', () => {
   it('defines every highlight and annotation color', () => {
     const theme = getBoardTheme()
     for (const fill of HIGHLIGHT_PRECEDENCE) expect(fillColor(theme, fill).length).toBeGreaterThan(0)
-    expect(Object.keys(theme.annotationColors).sort()).toEqual(['blue', 'green', 'orange', 'red'])
+    expect(Object.keys(theme.squareMarkColors).sort()).toEqual(['blue', 'green', 'orange', 'red'])
   })
 })
 

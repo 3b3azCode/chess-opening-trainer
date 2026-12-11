@@ -4,11 +4,9 @@ import {
   annotationColorFor,
   buildSquareStyles,
   promotionPlacement,
-  toBoardArrows,
   toBoardOrientation,
 } from '@/components/board/board.mapping'
 import { getBoardTheme } from '@/themes'
-import type { Annotation } from '@/types/annotation.types'
 
 const theme = getBoardTheme()
 const NO_MODS = { shiftKey: false, ctrlKey: false, altKey: false }
@@ -39,34 +37,6 @@ describe('annotationColorFor', () => {
     expect(annotationColorFor({ ...NO_MODS, shiftKey: true })).toBe('red')
     expect(annotationColorFor({ ...NO_MODS, ctrlKey: true })).toBe('orange')
     expect(annotationColorFor({ ...NO_MODS, altKey: true })).toBe('blue')
-  })
-})
-
-describe('toBoardArrows', () => {
-  it('converts arrow annotations with theme colors and ignores square marks', () => {
-    const annotations: Annotation[] = [
-      { kind: 'arrow', owner: 'user', from: 'e2', to: 'e4', color: 'red' },
-      { kind: 'square', owner: 'user', square: 'd4', color: 'blue' },
-    ]
-    expect(toBoardArrows(annotations, theme)).toEqual([
-      { startSquare: 'e2', endSquare: 'e4', color: theme.annotationColors.red },
-    ])
-  })
-
-  it('keeps one arrow per path, preferring user over hint over engine', () => {
-    const annotations: Annotation[] = [
-      { kind: 'arrow', owner: 'engine', from: 'g1', to: 'f3', color: 'blue' },
-      { kind: 'arrow', owner: 'hint', from: 'g1', to: 'f3', color: 'orange' },
-      { kind: 'arrow', owner: 'user', from: 'g1', to: 'f3', color: 'green' },
-    ]
-    const arrows = toBoardArrows(annotations, theme)
-    expect(arrows).toHaveLength(1)
-    expect(arrows[0]?.color).toBe(theme.annotationColors.green)
-  })
-
-  it('adds the arrow being drawn and skips zero-length previews', () => {
-    expect(toBoardArrows([], theme, { from: 'a2', to: 'a4', color: 'blue' })).toHaveLength(1)
-    expect(toBoardArrows([], theme, { from: 'a2', to: 'a2', color: 'blue' })).toHaveLength(0)
   })
 })
 
@@ -116,19 +86,22 @@ describe('buildSquareStyles', () => {
     expect(d5.indexOf('transparent 79%')).toBeLessThan(d5.indexOf(theme.lastMove))
   })
 
-  it('shows square marks, user marks winning over other owners', () => {
+  it('fills app square marks (earlier owner wins) but never the user\'s marks', () => {
     const styles = buildSquareStyles(
       {
         ...empty,
         annotations: [
           { kind: 'square', owner: 'engine', square: 'c4', color: 'blue' },
-          { kind: 'square', owner: 'user', square: 'c4', color: 'red' },
+          { kind: 'square', owner: 'hint', square: 'c4', color: 'red' },
+          { kind: 'square', owner: 'user', square: 'f6', color: 'green' },
         ],
       },
       theme,
     )
     expect(styles.c4?.backgroundImage).toContain(theme.squareMarkColors.red)
     expect(styles.c4?.backgroundImage).not.toContain(theme.squareMarkColors.blue)
+    // User marks are circles in the annotation overlay, not square backgrounds.
+    expect(styles.f6).toBeUndefined()
   })
 })
 

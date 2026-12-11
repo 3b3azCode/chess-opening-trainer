@@ -8,15 +8,17 @@ import type { StoreApi } from 'zustand/vanilla'
 import { isSquare } from '@/chess'
 import type { Square } from '@/chess'
 import { useActiveBoardTheme, useActivePieceTheme } from '@/hooks/useActiveThemes'
+import { useAnnotationStyle } from '@/stores/annotation-style.store'
 import { chessStore } from '@/stores/chess.store'
 import type { ChessStore } from '@/stores/chess.store'
 import type { AnnotationColor } from '@/types/annotation.types'
 import {
   annotationColorFor,
   buildSquareStyles,
-  toBoardArrows,
   toBoardOrientation,
 } from './board.mapping'
+import { buildAnnotationLayers } from './annotation.shapes'
+import { BoardAnnotations } from './BoardAnnotations'
 import { createPieceRenderer } from './pieceRenderer'
 import { PromotionDialog } from './PromotionDialog'
 
@@ -41,9 +43,10 @@ interface DrawingState {
  * Interactive board. It only renders store state and forwards user intent;
  * ChessService (behind the store) decides legality. Rejected drops snap back.
  *
- * Arrows are owned by the store: react-chessboard's internal arrow drawing is
- * disabled and right-drag is handled here, so user, hint and engine arrows
- * share one source of truth.
+ * Annotations are owned by the store: react-chessboard's internal arrow drawing is
+ * disabled and right-drag is handled here. Arrows and the user's circles are drawn by
+ * BoardAnnotations (one layer per owner, Lichess-style shapes); app square marks stay
+ * square fills. Drawing the same shape again removes it, another color replaces it.
  */
 export function ChessBoard({ store = chessStore, id = 'chess-board', interactive = true }: ChessBoardProps) {
   const pieceTheme = useActivePieceTheme()
@@ -99,16 +102,16 @@ export function ChessBoard({ store = chessStore, id = 'chess-board', interactive
     [selectedSquare, lastMove, checkSquare, legalTargets, annotations, boardTheme],
   )
 
-  const arrows = useMemo(
+  const annotationStyle = useAnnotationStyle()
+  const annotationLayers = useMemo(
     () =>
-      toBoardArrows(
+      buildAnnotationLayers(
         annotations,
-        boardTheme,
-        drawing !== null && drawing.over !== drawing.from
-          ? { from: drawing.from, to: drawing.over, color: drawing.color }
-          : null,
+        orientation,
+        annotationStyle,
+        drawing === null ? null : { from: drawing.from, to: drawing.over, color: drawing.color },
       ),
-    [annotations, boardTheme, drawing],
+    [annotations, orientation, annotationStyle, drawing],
   )
 
   const options: ChessboardOptions = {
@@ -117,7 +120,7 @@ export function ChessBoard({ store = chessStore, id = 'chess-board', interactive
     boardOrientation: toBoardOrientation(orientation),
     pieces,
     squareStyles,
-    arrows,
+    arrows: [],
     allowDrawingArrows: false,
     showNotation: true,
     showAnimations: true,
@@ -190,6 +193,7 @@ export function ChessBoard({ store = chessStore, id = 'chess-board', interactive
       onContextMenu={(event: MouseEvent) => event.preventDefault()}
     >
       <Chessboard options={options} />
+      <BoardAnnotations layers={annotationLayers} style={annotationStyle} />
       {pendingPromotion !== null && (
         <PromotionDialog
           key={`${pendingPromotion.from}-${pendingPromotion.to}`}
