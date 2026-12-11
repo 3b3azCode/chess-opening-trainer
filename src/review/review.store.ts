@@ -25,8 +25,9 @@ import type { ReviewEngineAdapter } from './review.engine'
 import { matchingMoves } from './review.metrics'
 import { PositionEvalCache } from './review.analyzer'
 import { loadReviewGame, resolveReviewSettings, ReviewError, runReview } from './review.pipeline'
-import { createDefaultStorage, reviewCacheKey } from './review.storage'
-import type { ReviewedGameInfo, ReviewStorage } from './review.storage'
+import { createScopedReviewStorage, reviewCacheKey } from './review.storage'
+import type { ReviewedGameInfo, ReviewStorage, SavedGame } from './review.storage'
+import { onStorageScopeChange, storageScope } from '@/storage/storage-scope'
 import { CLASSIFICATION_ALGORITHM_VERSION } from './review.types'
 import type { ReviewCategory, ReviewedMove, ReviewProgress, ReviewResult } from './review.types'
 
@@ -56,6 +57,8 @@ export interface ReviewState {
   readonly filter: GameFilter
   /** Games with a saved review (game key -> newest review's accuracies), for the games list. */
   readonly reviewed: ReadonlyMap<string, ReviewedGameInfo>
+  /** Reviewed games (newest first), to reopen a review; synced with the account. */
+  readonly saved: readonly SavedGame[]
 
   readonly game: ImportedGame | null
   /** Colour of the reviewed player (the searched user, else White). */
@@ -80,6 +83,8 @@ export interface ReviewActions {
   cancelLoadGames: () => void
   /** Reloads the saved-review indicators from storage (storage errors leave them unchanged). */
   refreshReviewed: () => Promise<void>
+  /** Reloads the reviewed-games list and the indicators (after sync or an account switch). */
+  refreshSaved: () => Promise<void>
   openGame: (game: ImportedGame, username?: string) => Promise<void>
   cancelReview: () => void
   retryReview: () => Promise<void>
@@ -175,6 +180,20 @@ export function createReviewStore(deps: ReviewDeps): StoreApi<ReviewStore> {
     let unsubscribeVariations: (() => void) | null = null
     let variationTimer: ReturnType<typeof setTimeout> | null = null
     let book: ((fen: string) => boolean) | null | undefined
+    /** Username the open game was opened for (its side), kept with the saved game. */
+    let openedAs = ''
+
+    /** Keeps the game of a finished review, so it can be reopened here and on other devices. */
+    const saveGame = async (game: ImportedGame, onlyIfMissing: boolean): Promise<void> => {
+      try {
+        const gameKey = gameKeyOf(game)
+        if (onlyIfMissing && (await deps.storage.listGames()).some((saved) => saved.gameKey === gameKey)) return
+        await deps.storage.putGame({ gameKey, game, username: openedAs, savedAt: Date.now() })
+        await get().refreshSaved()
+      } catch {
+        // Optional: the review itself is unaffected.
+      }
+    }
 
     const loadBookOnce = async (): Promise<((fen: string) => boolean) | null> => {
       if (book !== undefined) return book
@@ -244,6 +263,7 @@ export function createReviewStore(deps: ReviewDeps): StoreApi<ReviewStore> {
           if (!current()) return
           if (cached !== null) {
             set({ result: cached, phase: 'ready', fromCache: true, view: 'summary', partial: cached.moves })
+            void saveGame(game, true)
             return
           }
         }
@@ -274,7 +294,10 @@ export function createReviewStore(deps: ReviewDeps): StoreApi<ReviewStore> {
         if (!current()) return
         const frozen = Object.freeze({ ...result, moves: Object.freeze([...result.moves]) }) as ReviewResult
         set({ result: frozen, phase: 'ready', view: 'summary', partial: frozen.moves, progress: null })
-        void deps.storage.putReview(cacheKey, frozen).catch(() => undefined)
+        void deps.storage
+          .putReview(cacheKey, frozen)
+          .then(() => saveGame(game, false))
+          .catch(() => undefined)
       } catch (error) {
         if (!current()) {
           if (token === runToken && abort.signal.aborted) set({ phase: 'cancelled' })
@@ -299,6 +322,7 @@ export function createReviewStore(deps: ReviewDeps): StoreApi<ReviewStore> {
       searched: null,
       filter: { outcome: 'all', category: 'all' },
       reviewed: new Map(),
+      saved: [],
       game: null,
       perspective: 'w',
       phase: 'idle',
@@ -319,6 +343,14 @@ export function createReviewStore(deps: ReviewDeps): StoreApi<ReviewStore> {
           set({ reviewed: await deps.storage.listReviewed() })
         } catch {
           // The list simply shows no indicators.
+        }
+      },
+      refreshSaved: async () => {
+        try {
+          const [saved, reviewed] = await Promise.all([deps.storage.listGames(), deps.storage.listReviewed()])
+          set({ saved, reviewed })
+        } catch {
+          // The list simply stays as it was.
         }
       },
 
@@ -364,6 +396,7 @@ export function createReviewStore(deps: ReviewDeps): StoreApi<ReviewStore> {
       },
 
       openGame: async (game, username) => {
+        openedAs = username ?? ''
         reviewAbort?.abort()
         stopVariationSync()
         const chess = createChessStore(createBranchingService())
@@ -502,14 +535,20 @@ function browserStorage<K extends 'localStorage' | 'sessionStorage'>(name: K): S
   }
 }
 
+/** Review storage of the current account partition (guest or signed-in account). */
+export const reviewStorage = createScopedReviewStorage(storageScope)
+
 export const reviewStore = createReviewStore({
   engine: createStoreEngineAdapter(),
-  storage: createDefaultStorage(),
+  storage: reviewStorage,
   loadBook: loadBookLookup,
   fetchGames: fetchRecentGames,
   sessionStorage: browserStorage('sessionStorage'),
   localStorage: browserStorage('localStorage'),
 })
+
+// Account switch: show that account's reviews.
+onStorageScopeChange(() => void reviewStore.getState().refreshSaved())
 
 export function useReviewStore<T>(selector: (state: ReviewStore) => T): T {
   return useStore(reviewStore, selector)

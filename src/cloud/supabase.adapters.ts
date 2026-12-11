@@ -7,6 +7,8 @@ import { isAuthError, isAuthRetryableFetchError } from '@supabase/supabase-js'
 import type { AuthErrorCode, AuthEventKind, AuthPort, AuthResult, AuthUser, ChessAccounts, ChessProvider, CloudPorts, DataPort, ProfilePort } from './auth.port'
 import { cardFromRow, cardRow, chessFromRows, lineFromRow, lineRow, sessionRow, settingsFromRow, settingsStampsFromRow, summaryFromRow } from './cloud.rows'
 import type { RemoteLine } from './migration'
+import { reviewFromRow, reviewRow, savedGameFromRow, savedGameRow, timeOf, variationFromRow, variationRow } from './games-sync'
+import type { SavedGame, StoredReview, StoredVariations } from '@/review/review.storage'
 import type { PositionCard, SessionSummary } from '@/progress/progress.types'
 import { authFail, authOk } from './auth.port'
 
@@ -261,6 +263,71 @@ export function supabaseData(client: SupabaseClient): DataPort {
         if (plan.chess.length > 0) {
           check(await client.from('chess_accounts').upsert(plan.chess.map((entry) => ({ user_id: userId, ...entry })), { onConflict: 'user_id,provider', ignoreDuplicates: true }))
         }
+        return authOk(null)
+      } catch (error) {
+        return authFail(error instanceof DataError ? error.code : dataError(error))
+      }
+    },
+    fetchGameIndex: async (userId) => {
+      try {
+        const [games, reviews, variations] = await Promise.all([
+          selectAll<{ game_key: string; saved_at: unknown }>('saved_games', 'game_key, saved_at:metadata->savedAt', userId),
+          selectAll<{ cache_key: string; saved_at: string }>('game_reviews', 'cache_key, saved_at', userId),
+          selectAll<{ game_key: string; client_updated_at: string }>('game_variations', 'game_key, client_updated_at', userId),
+        ])
+        const index = <T>(rows: T[], key: (row: T) => string, at: (row: T) => unknown): Record<string, number> => {
+          const out: Record<string, number> = {}
+          for (const row of rows) out[key(row)] = timeOf(at(row)) ?? 0
+          return out
+        }
+        return authOk({
+          games: index(games, (row) => row.game_key, (row) => row.saved_at),
+          reviews: index(reviews, (row) => row.cache_key, (row) => row.saved_at),
+          variations: index(variations, (row) => row.game_key, (row) => row.client_updated_at),
+        })
+      } catch (error) {
+        return authFail(error instanceof DataError ? error.code : dataError(error))
+      }
+    },
+    fetchGameRecords: async (userId, keys) => {
+      try {
+        const games: SavedGame[] = []
+        const reviews: StoredReview[] = []
+        const variations: StoredVariations[] = []
+        for (const batch of chunks(keys.games, 50)) {
+          const rows = check(await client.from('saved_games').select('game_key, pgn, metadata').eq('user_id', userId).in('game_key', batch)) as unknown[] | null
+          for (const row of rows ?? []) {
+            const saved = savedGameFromRow(row as Parameters<typeof savedGameFromRow>[0])
+            if (saved !== null) games.push(saved)
+          }
+        }
+        // Reviews can be large: a few per request.
+        for (const batch of chunks(keys.reviews, 5)) {
+          const rows = check(await client.from('game_reviews').select('cache_key, game_key, result, saved_at').eq('user_id', userId).in('cache_key', batch)) as unknown[] | null
+          for (const row of rows ?? []) {
+            const stored = reviewFromRow(row as Parameters<typeof reviewFromRow>[0])
+            if (stored !== null) reviews.push(stored)
+          }
+        }
+        for (const batch of chunks(keys.variations, 50)) {
+          const rows = check(await client.from('game_variations').select('game_key, content_hash, pgn, client_updated_at').eq('user_id', userId).in('game_key', batch)) as unknown[] | null
+          for (const row of rows ?? []) {
+            const value = variationFromRow(row as Parameters<typeof variationFromRow>[0])
+            if (value !== null) variations.push(value)
+          }
+        }
+        return authOk({ games, reviews, variations })
+      } catch (error) {
+        return authFail(error instanceof DataError ? error.code : dataError(error))
+      }
+    },
+    pushGameRecords: async (userId, records) => {
+      try {
+        for (const batch of chunks(records.games, 20)) {
+          check(await client.from('saved_games').upsert(batch.map((saved) => ({ user_id: userId, ...savedGameRow(saved) })), { onConflict: 'user_id,game_key', ignoreDuplicates: true }))
+        }
+        for (const batch of chunks(records.reviews, 3)) check(await client.rpc('put_game_reviews', { rows: batch.map(reviewRow) }))
+        for (const batch of chunks(records.variations, 20)) check(await client.rpc('merge_game_variations', { rows: batch.map(variationRow) }))
         return authOk(null)
       } catch (error) {
         return authFail(error instanceof DataError ? error.code : dataError(error))

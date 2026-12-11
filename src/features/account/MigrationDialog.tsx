@@ -26,7 +26,7 @@ function MigrationDialog() {
   const { m } = useI18n()
   const t = m.auth.migration
   const email = useAuthStore((state) => state.user?.email ?? '')
-  const { phase, local, report, error, run, decline, dismiss } = useMigrationStore()
+  const { phase, local, guestGames, report, error, run, decline, dismiss } = useMigrationStore()
   const primary = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
@@ -57,7 +57,10 @@ function MigrationDialog() {
 
         {phase === 'done' && report !== null ? (
           <div className="mt-4 flex flex-col gap-4">
-            <Notice tone="success">{t.doneBody(report.sessions, report.positions, report.lines)}</Notice>
+            <Notice tone="success">
+              {t.doneBody(report.sessions, report.positions, report.lines)}
+              {report.games > 0 && ` ${t.gamesDone(report.games)}`}
+            </Notice>
             <button ref={primary} type="button" onClick={dismiss} className={`${BUTTON} bg-accent text-on-accent hover:bg-accent-hover`}>
               {t.close}
             </button>
@@ -72,6 +75,7 @@ function MigrationDialog() {
                 {local.sessions > 0 && <li>{t.sessions(local.sessions)}</li>}
                 {local.positions > 0 && <li>{t.positions(local.positions)}</li>}
                 {local.lines > 0 && <li>{t.lines(local.lines)}</li>}
+                {guestGames > 0 && <li>{t.games(guestGames)}</li>}
               </ul>
             )}
             <p className="flex items-start gap-2 text-xs leading-relaxed text-fg-subtle">

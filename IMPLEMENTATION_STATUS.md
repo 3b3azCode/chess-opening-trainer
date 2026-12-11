@@ -22,7 +22,7 @@ _Last updated: 2026-12-06, end of Phase 5 (Learn, Practice, move classification)
 | 5     | Learn + Practice + move classification | Done 2026-12-06, awaiting approval         |
 | 6     | Analysis                               | Not started                                |
 | 7     | Progress + spaced repetition           | Done (7.1 to 7.4), awaiting approval       |
-| 7.5   | Accounts + cloud sync (Supabase)       | In progress (7.5.1 to 7.5.4 done)          |
+| 7.5   | Accounts + cloud sync (Supabase)       | Done 2026-12-11, awaiting approval         |
 | 8     | Settings + persistence                 | Not started                                |
 | 9     | Testing, performance, polish           | Not started                                |
 
@@ -1514,7 +1514,7 @@ Details, Learn and Practice, plus final docs (done).
 - Still for later phases: reset / export / import of progress and its settings UI (Phase 8),
   Playwright e2e of the flows (Phase 9).
 
-## Phase 7.5: database, authentication and cloud sync (Supabase) (in progress)
+## Phase 7.5: database, authentication and cloud sync (Supabase) (done, awaiting approval)
 
 Decision 2026-12-10 (the user's Phase 7.5 prompt): the earlier "no backend, no auth, no external
 DB" rule is lifted for Supabase Auth + PostgreSQL only. Guest mode stays fully functional, and
@@ -1544,7 +1544,7 @@ Batches (each reported before the next):
 4. 7.5.4 (done) sync engine: per-user local partitions (session isolation), offline outbox, pull / push,
    conflict rules (sessions: union by id; cards: rebuilt from the session log when both sides
    changed; lines: max of counters; settings: newest per field; variations: newest edit).
-5. 7.5.5 saved games, versioned analysis cache sync, final tests and docs.
+5. 7.5.5 (done) saved games, versioned analysis cache sync, final tests and docs.
 
 ### Batch 7.5.1: foundation (2026-12-10)
 
@@ -1760,3 +1760,75 @@ Batches (each reported before the next):
   written.
 - Not verified: sync against a real Supabase project, and the Account page sync section in a
   configured build. Both need the user's project; the same logic runs in the tests.
+
+### Batch 7.5.5: reviewed games, versioned analysis cache and variations sync (2026-12-11)
+
+- Local review storage (`src/review/review.storage.ts`):
+  - IndexedDB `cot-reviews` v2 adds a `games` store: the reviewed game itself (PGN + metadata +
+    the side it was opened for), at most 200 games, so a review can be reopened.
+  - The v1 to v2 upgrade keeps existing reviews. Checked in a real browser: a v1 database with a
+    review upgraded and kept it.
+  - `exportRecords` / `importRecords` validate every record.
+  - `createScopedReviewStorage` partitions it per account (`cot-reviews@<userId>`). Local writes
+    are reported to sync; imports from sync are not.
+- Review store:
+  - A finished review (or a cached one opened for the first time) saves its game.
+  - New `saved` list and `refreshSaved`, reloaded on an account switch.
+- Analysis page: a "Reviewed games" section (newest first, 5 shown, Show all). It is synced, and
+  saved reviews open instantly from the cache.
+- Migration `20261211180000_games_sync.sql` (schema v4), SECURITY INVOKER, authenticated only,
+  bounded batches:
+  - `merge_game_variations(rows)`: the newest edit wins.
+  - `put_game_reviews(rows)`: game reviews stay immutable rows. A newer analysis with the same
+    identity (Reanalyze) replaces the older one with a delete + insert in one call; an older
+    copy is refused.
+- Pure rules and rows, `src/cloud/games-sync.ts`:
+  - Games are a union by game key.
+  - Reviews go by cache key = the full analysis identity (provider, game, content hash, engine
+    name + build, search settings, classification algorithm version). Newer copies win, and
+    results of an algorithm version this app does not know are refused on read.
+  - Variations: the newest edit wins.
+  - Only the newest 50 reviews and 200 games are pulled (the local bounds), so rounds stay
+    stable. Everything local is pushed.
+- DataPort: `fetchGameIndex` (keys and times only, no payloads), `fetchGameRecords` (reviews 5
+  per request), `pushGameRecords`. Sync runs the games step after progress and settings.
+- The consent import (7.5.3) also copies the guest's reviewed games, reviews and variations into
+  the account. The dialog shows their count and the result. The guest copy is kept. A browser
+  with only reviewed games and no training is not offered the import; documented limitation.
+- Tests:
+  - `games-sync.test.ts` (8): plan rules, stable bounds, variations only for known games, row
+    round trips, unknown algorithm versions refused, partitions and write reporting.
+  - `games-sync-database.test.ts` (4) on PGlite with RLS: a game, review and variations move to
+    a second device and a second round is a no-op; Reanalyze replaces only with a newer review
+    and the database refuses an older one; the newest variation wins; accounts stay apart, anon
+    is refused and oversized batches are refused.
+  - `sync-ui.test.tsx` (+2): a game reviewed on another device appears in the Analysis list
+    after sign-in and disappears on sign-out; a game reviewed here is uploaded.
+  - `migration-ui.test.tsx` (+1): guest reviewed games are listed, copied, uploaded and kept.
+- Results: `npm run check` passed (59 files, 782 tests, build OK).
+- Browser (existing dev server, no configuration):
+  - A real Stockfish review of the sample game saved the game.
+  - The Reviewed games list showed it with its accuracies (97.6% / 79.2%), and reopening it came
+    from the cache in 133 ms.
+  - The v1 to v2 IndexedDB upgrade check passed.
+  - No console errors. The test data and the temporary database were removed.
+- Not verified: games sync against a real Supabase project.
+
+### Phase 7.5 summary
+
+- Accounts are optional. With no configuration the app is guest-only and loads nothing from
+  Supabase.
+- Four versioned migrations: schema, merge functions, settings sync, games sync. Every table
+  has forced RLS, owner-only policies and tests on a real PostgreSQL (PGlite).
+- Only the publishable key reaches the frontend, and secret keys are refused at startup.
+- Stockfish stays in the browser; the server only stores results under their full analysis
+  identity.
+- Guest data moves into an account only with consent, without duplication, and is never
+  deleted.
+- Each account has its own local partition. Sync is offline-first, with conflict rules
+  enforced by the database.
+- Open for later phases:
+  - A progress reset while signed in must also delete on the server (Phase 8).
+  - Full session results stay on the device where they were played.
+  - Realtime push between open devices is not implemented; sync runs on changes, focus, coming
+    online and every 5 minutes.

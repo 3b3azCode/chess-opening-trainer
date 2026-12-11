@@ -35,12 +35,15 @@ export function GameImportPage() {
   return <Landing />
 }
 
+const SAVED_PREVIEW = 5
+
 function Landing() {
   const { m } = useI18n()
   const t = m.review.landing
-  const { provider, username, games, gamesStatus, gamesError, skipped, searched, filter, reviewed } = useReviewStore(
-    useShallow((s) => ({ provider: s.provider, username: s.username, games: s.games, gamesStatus: s.gamesStatus, gamesError: s.gamesError, skipped: s.skipped, searched: s.searched, filter: s.filter, reviewed: s.reviewed })),
+  const { provider, username, games, gamesStatus, gamesError, skipped, searched, filter, reviewed, saved } = useReviewStore(
+    useShallow((s) => ({ provider: s.provider, username: s.username, games: s.games, gamesStatus: s.gamesStatus, gamesError: s.gamesError, skipped: s.skipped, searched: s.searched, filter: s.filter, reviewed: s.reviewed, saved: s.saved })),
   )
+  const [showAllSaved, setShowAllSaved] = useState(false)
   const actions = reviewStore.getState()
   const [pgnOpen, setPgnOpen] = useState(false)
   const [pgn, setPgn] = useState('')
@@ -50,7 +53,7 @@ function Landing() {
 
   // Saved-review indicators: refreshed whenever the landing is shown (e.g. after closing a review).
   useEffect(() => {
-    void reviewStore.getState().refreshReviewed()
+    void reviewStore.getState().refreshSaved()
   }, [])
 
   const preview = useMemo(() => {
@@ -233,6 +236,26 @@ function Landing() {
                 <GameRowCard key={`${item.provider}:${item.id}`} game={item} username={name} reviewed={reviewed.get(gameKeyOf(item))} onOpen={() => review(item)} />
               ))}
             </ul>
+          )}
+        </section>
+      )}
+
+      {/* Reviewed games (saved with their review; synced with the account when signed in). */}
+      {saved.length > 0 && (
+        <section aria-label={t.savedTitle} className="flex w-full flex-col gap-4 border-t border-line pt-8 lg:pt-10" data-testid="saved-games">
+          <div>
+            <h2 className="text-xl font-bold tracking-tight">{t.savedTitle}</h2>
+            <p className="mt-1 text-xs text-fg-subtle">{t.savedHint}</p>
+          </div>
+          <ul className="@container flex flex-col gap-2.5">
+            {(showAllSaved ? saved : saved.slice(0, SAVED_PREVIEW)).map((item) => (
+              <GameRowCard key={item.gameKey} game={item.game} username={item.username} reviewed={reviewed.get(item.gameKey)} onOpen={() => void actions.openGame(item.game, item.username)} />
+            ))}
+          </ul>
+          {!showAllSaved && saved.length > SAVED_PREVIEW && (
+            <button type="button" onClick={() => setShowAllSaved(true)} className="self-start rounded-md bg-elevated px-3 py-1.5 text-sm font-semibold hover:bg-line">
+              {t.savedMore(saved.length)}
+            </button>
           )}
         </section>
       )}

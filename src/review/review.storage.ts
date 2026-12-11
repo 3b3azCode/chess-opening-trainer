@@ -9,14 +9,20 @@
  * - Bounded: at most MAX_REVIEWS reviews; the oldest are evicted.
  * - Corrupted records are deleted on read. Storage errors never block reviewing (the caller
  *   continues without a cache).
+ * - `games` (v2, Phase 7.5.5): the reviewed games themselves (PGN + metadata), so a review can be
+ *   reopened from the list and on other devices of the account.
+ * - Partitioned per account (Phase 7.5.4 isolation): guest "cot-reviews", account
+ *   "cot-reviews@<userId>" (see createScopedReviewStorage).
  * Training progress lives elsewhere (localStorage "cot.training.results"); nothing is shared.
  */
+import type { ImportedGame } from '@/games/game.types'
 import { CLASSIFICATION_ALGORITHM_VERSION } from './review.types'
 import type { ReviewResult, ReviewSettings } from './review.types'
 
 export const DB_NAME = 'cot-reviews'
-export const DB_VERSION = 1
+export const DB_VERSION = 2
 export const MAX_REVIEWS = 50
+export const MAX_GAMES = 200
 
 export interface ReviewIdentity {
   readonly provider: string
@@ -57,6 +63,44 @@ export interface StoredVariations {
   readonly updatedAt: number
 }
 
+/** A reviewed game, kept so it can be reopened (and synced). */
+export interface SavedGame {
+  readonly gameKey: string
+  readonly game: ImportedGame
+  /** Whose side the review was opened from ('' when unknown). */
+  readonly username: string
+  readonly savedAt: number
+}
+
+/** Everything a partition holds, for sync and the guest import. */
+export interface ReviewRecords {
+  readonly games: readonly SavedGame[]
+  readonly reviews: readonly StoredReview[]
+  readonly variations: readonly StoredVariations[]
+}
+
+export function isValidSavedGame(value: unknown): value is SavedGame {
+  const saved = value as Partial<SavedGame> | null
+  const game = saved?.game as Partial<ImportedGame> | undefined
+  return (
+    typeof saved === 'object' &&
+    saved !== null &&
+    typeof saved.gameKey === 'string' &&
+    typeof saved.savedAt === 'number' &&
+    typeof saved.username === 'string' &&
+    typeof game === 'object' &&
+    game !== null &&
+    typeof game.pgn === 'string' &&
+    typeof game.id === 'string' &&
+    saved.gameKey === `${game.provider}:${game.id}`
+  )
+}
+
+export function isValidStoredReview(value: unknown): value is StoredReview {
+  const stored = value as Partial<StoredReview> | null
+  return typeof stored === 'object' && stored !== null && typeof stored.cacheKey === 'string' && typeof stored.savedAt === 'number' && isValidReview(stored.result) && stored.gameKey === stored.result.gameKey
+}
+
 /** What the games list shows for a game with a saved review: its newest review's accuracies. */
 export interface ReviewedGameInfo {
   readonly gameKey: string
@@ -87,6 +131,13 @@ export interface ReviewStorage {
   count(): Promise<number>
   /** Saved-review indicators for the games list (bounded by MAX_REVIEWS records). */
   listReviewed(): Promise<Map<string, ReviewedGameInfo>>
+  putGame(saved: SavedGame): Promise<void>
+  /** Reviewed games, newest first. */
+  listGames(): Promise<readonly SavedGame[]>
+  /** Every valid record (corrupted or obsolete ones are skipped). */
+  exportRecords(): Promise<ReviewRecords>
+  /** Writes records as they are (keeping their times); invalid ones are ignored. */
+  importRecords(records: ReviewRecords): Promise<void>
 }
 
 /** Structural check of a stored review; anything else is treated as corrupted. */
@@ -106,8 +157,44 @@ export function isValidReview(value: unknown): value is ReviewResult {
 export function createMemoryStorage(): ReviewStorage & { readonly raw: Map<string, unknown> } {
   const reviews = new Map<string, unknown>()
   const variations = new Map<string, StoredVariations>()
+  const games = new Map<string, SavedGame>()
+  const evictReviews = (): void => {
+    while (reviews.size > MAX_REVIEWS) {
+      const oldest = [...reviews.entries()].sort((a, b) => (a[1] as StoredReview).savedAt - (b[1] as StoredReview).savedAt)[0]
+      if (oldest === undefined) break
+      reviews.delete(oldest[0])
+    }
+  }
+  const evictGames = (): void => {
+    while (games.size > MAX_GAMES) {
+      const oldest = [...games.values()].sort((a, b) => a.savedAt - b.savedAt)[0]
+      if (oldest === undefined) break
+      games.delete(oldest.gameKey)
+    }
+  }
   return {
     raw: reviews,
+    async putGame(saved) {
+      games.set(saved.gameKey, saved)
+      evictGames()
+    },
+    async listGames() {
+      return [...games.values()].sort((a, b) => b.savedAt - a.savedAt)
+    },
+    async exportRecords() {
+      return {
+        games: [...games.values()].filter(isValidSavedGame),
+        reviews: [...reviews.values()].filter(isValidStoredReview),
+        variations: [...variations.values()],
+      }
+    },
+    async importRecords(records) {
+      for (const saved of records.games) if (isValidSavedGame(saved)) games.set(saved.gameKey, saved)
+      for (const stored of records.reviews) if (isValidStoredReview(stored)) reviews.set(stored.cacheKey, stored)
+      for (const value of records.variations) if (typeof value.pgn === 'string') variations.set(value.gameKey, value)
+      evictReviews()
+      evictGames()
+    },
     async getReview(key) {
       const stored = reviews.get(key) as StoredReview | undefined
       if (stored === undefined) return null
@@ -119,11 +206,7 @@ export function createMemoryStorage(): ReviewStorage & { readonly raw: Map<strin
     },
     async putReview(key, result) {
       reviews.set(key, { cacheKey: key, gameKey: result.gameKey, savedAt: Date.now(), result } satisfies StoredReview)
-      while (reviews.size > MAX_REVIEWS) {
-        const oldest = [...reviews.entries()].sort((a, b) => (a[1] as StoredReview).savedAt - (b[1] as StoredReview).savedAt)[0]
-        if (oldest === undefined) break
-        reviews.delete(oldest[0])
-      }
+      evictReviews()
     },
     async deleteReviewsForGame(gameKey) {
       for (const [key, value] of [...reviews.entries()]) if ((value as StoredReview).gameKey === gameKey) reviews.delete(key)
@@ -168,13 +251,34 @@ export function upgradeSchema(db: IDBDatabase, oldVersion: number): void {
     reviews.createIndex('gameKey', 'gameKey')
     db.createObjectStore('variations', { keyPath: 'gameKey' })
   }
+  if (oldVersion < 2) {
+    const games = db.createObjectStore('games', { keyPath: 'gameKey' })
+    games.createIndex('savedAt', 'savedAt')
+  }
 }
 
-export function createIndexedDbStorage(factory: IDBFactory = indexedDB): ReviewStorage {
+/** Deletes the oldest records of a store beyond `max` (by its savedAt index). */
+async function evict(db: IDBDatabase, storeName: string, max: number): Promise<void> {
+  const total = await request(db.transaction(storeName).objectStore(storeName).count())
+  if (total <= max) return
+  const tx = db.transaction(storeName, 'readwrite')
+  const cursorReq = tx.objectStore(storeName).index('savedAt').openCursor()
+  let remaining = total - max
+  cursorReq.onsuccess = () => {
+    const cursor = cursorReq.result
+    if (cursor === null || remaining <= 0) return
+    cursor.delete()
+    remaining -= 1
+    cursor.continue()
+  }
+  await done(tx)
+}
+
+export function createIndexedDbStorage(factory: IDBFactory = indexedDB, name: string = DB_NAME): ReviewStorage {
   let opened: Promise<IDBDatabase> | null = null
   const open = (): Promise<IDBDatabase> => {
     opened ??= new Promise<IDBDatabase>((resolve, reject) => {
-      const req = factory.open(DB_NAME, DB_VERSION)
+      const req = factory.open(name, DB_VERSION)
       req.onupgradeneeded = (event) => upgradeSchema(req.result, event.oldVersion)
       req.onsuccess = () => resolve(req.result)
       req.onerror = () => {
@@ -204,21 +308,39 @@ export function createIndexedDbStorage(factory: IDBFactory = indexedDB): ReviewS
       const store = tx.objectStore('reviews')
       store.put({ cacheKey: key, gameKey: result.gameKey, savedAt: Date.now(), result } satisfies StoredReview)
       await done(tx)
-      // Evict the oldest reviews beyond the bound.
-      const total = await request(db.transaction('reviews').objectStore('reviews').count())
-      if (total > MAX_REVIEWS) {
-        const evict = db.transaction('reviews', 'readwrite')
-        const cursorReq = evict.objectStore('reviews').index('savedAt').openCursor()
-        let remaining = total - MAX_REVIEWS
-        cursorReq.onsuccess = () => {
-          const cursor = cursorReq.result
-          if (cursor === null || remaining <= 0) return
-          cursor.delete()
-          remaining -= 1
-          cursor.continue()
-        }
-        await done(evict)
-      }
+      await evict(db, 'reviews', MAX_REVIEWS)
+    },
+    async putGame(saved) {
+      const db = await open()
+      const tx = db.transaction('games', 'readwrite')
+      tx.objectStore('games').put(saved)
+      await done(tx)
+      await evict(db, 'games', MAX_GAMES)
+    },
+    async listGames() {
+      const db = await open()
+      const all = (await request(db.transaction('games').objectStore('games').getAll())) as unknown[]
+      return all.filter(isValidSavedGame).sort((a, b) => b.savedAt - a.savedAt)
+    },
+    async exportRecords() {
+      const db = await open()
+      const tx = db.transaction(['games', 'reviews', 'variations'])
+      const [games, reviews, variations] = await Promise.all([
+        request(tx.objectStore('games').getAll()) as Promise<unknown[]>,
+        request(tx.objectStore('reviews').getAll()) as Promise<unknown[]>,
+        request(tx.objectStore('variations').getAll()) as Promise<StoredVariations[]>,
+      ])
+      return { games: games.filter(isValidSavedGame), reviews: reviews.filter(isValidStoredReview), variations: variations.filter((value) => typeof value?.pgn === 'string') }
+    },
+    async importRecords(records) {
+      const db = await open()
+      const tx = db.transaction(['games', 'reviews', 'variations'], 'readwrite')
+      for (const saved of records.games) if (isValidSavedGame(saved)) tx.objectStore('games').put(saved)
+      for (const stored of records.reviews) if (isValidStoredReview(stored)) tx.objectStore('reviews').put(stored)
+      for (const value of records.variations) if (typeof value.pgn === 'string') tx.objectStore('variations').put(value)
+      await done(tx)
+      await evict(db, 'reviews', MAX_REVIEWS)
+      await evict(db, 'games', MAX_GAMES)
     },
     async deleteReviewsForGame(gameKey) {
       const db = await open()
@@ -256,6 +378,58 @@ export function createIndexedDbStorage(factory: IDBFactory = indexedDB): ReviewS
 }
 
 /** IndexedDB when available, otherwise a memory store (reviews then live only for the session). */
-export function createDefaultStorage(): ReviewStorage {
-  return typeof indexedDB === 'undefined' ? createMemoryStorage() : createIndexedDbStorage()
+export function createDefaultStorage(name: string = DB_NAME): ReviewStorage {
+  return typeof indexedDB === 'undefined' ? createMemoryStorage() : createIndexedDbStorage(indexedDB, name)
+}
+
+/**
+ * Review storage that follows the account partition: every call goes to the storage of the
+ * scope current at call time. `onWrite` is told about local writes (for sync).
+ */
+export function createScopedReviewStorage(
+  scope: () => string | null,
+  make: (scope: string | null) => ReviewStorage = (of) => createDefaultStorage(of === null ? DB_NAME : `${DB_NAME}@${of}`),
+): ReviewStorage & {
+  readonly of: (scope: string | null) => ReviewStorage
+  readonly onWrite: (listener: () => void) => () => void
+  /** TEST ONLY: forgets the opened storages (memory storages start empty again). */
+  readonly resetForTests: () => void
+} {
+  const byScope = new Map<string | null, ReviewStorage>()
+  const listeners = new Set<() => void>()
+  const of = (key: string | null): ReviewStorage => {
+    let storage = byScope.get(key)
+    if (storage === undefined) {
+      storage = make(key)
+      byScope.set(key, storage)
+    }
+    return storage
+  }
+  const wrote = <T>(promise: Promise<T>): Promise<T> =>
+    promise.then((value) => {
+      for (const listener of listeners) listener()
+      return value
+    })
+  return {
+    of,
+    resetForTests: () => byScope.clear(),
+    onWrite: (listener) => {
+      listeners.add(listener)
+      return () => {
+        listeners.delete(listener)
+      }
+    },
+    getReview: (key) => of(scope()).getReview(key),
+    putReview: (key, result) => wrote(of(scope()).putReview(key, result)),
+    deleteReviewsForGame: (gameKey) => wrote(of(scope()).deleteReviewsForGame(gameKey)),
+    getVariations: (gameKey) => of(scope()).getVariations(gameKey),
+    putVariations: (value) => wrote(of(scope()).putVariations(value)),
+    count: () => of(scope()).count(),
+    listReviewed: () => of(scope()).listReviewed(),
+    putGame: (saved) => wrote(of(scope()).putGame(saved)),
+    listGames: () => of(scope()).listGames(),
+    exportRecords: () => of(scope()).exportRecords(),
+    // Imports come from sync or the guest import: not local changes.
+    importRecords: (records) => of(scope()).importRecords(records),
+  }
 }

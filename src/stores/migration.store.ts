@@ -15,6 +15,8 @@ import { hasLocalProgress, localFingerprint, planIsEmpty, planMigration, summari
 import { loadProgress } from '@/storage/progress-storage'
 import { readSettings } from '@/stores/settings-stamps'
 import { syncNow } from '@/stores/sync.store'
+import { recordsEmpty } from '@/cloud/games-sync'
+import { reviewStorage } from '@/review/review.store'
 
 export const MIGRATION_KEY = 'cot.migration'
 const SOURCE_KEY = 'cot.review.source'
@@ -33,6 +35,8 @@ export interface MigrationReport {
   readonly lines: number
   readonly settings: number
   readonly chess: number
+  /** Reviewed games copied from the guest data into the account. */
+  readonly games: number
 }
 
 export type MigrationPhase = 'idle' | 'offer' | 'running' | 'done' | 'error'
@@ -42,6 +46,8 @@ export interface MigrationState {
   /** Account the current offer / result belongs to. */
   readonly userId: string | null
   readonly local: LocalSummary | null
+  /** Reviewed games in the guest data (counted asynchronously; 0 until known). */
+  readonly guestGames: number
   /** Stored decision for the current account and local data, if any. */
   readonly decision: MigrationDecision | null
   readonly report: MigrationReport | null
@@ -95,8 +101,9 @@ function writeDecision(userId: string, decision: StoredDecision): void {
   }
 }
 
-function reportOf(plan: MigrationPlan): MigrationReport {
+function reportOf(plan: MigrationPlan, games: number): MigrationReport {
   return {
+    games,
     sessions: plan.sessions.length,
     positions: plan.cards.length,
     lines: plan.lines.length,
@@ -105,7 +112,7 @@ function reportOf(plan: MigrationPlan): MigrationReport {
   }
 }
 
-const IDLE: MigrationState = { phase: 'idle', userId: null, local: null, decision: null, report: null, error: null, dialogOpen: false }
+const IDLE: MigrationState = { phase: 'idle', userId: null, local: null, guestGames: 0, decision: null, report: null, error: null, dialogOpen: false }
 
 export const useMigrationStore = create<MigrationState & MigrationActions>()((set, get) => ({
   ...IDLE,
@@ -126,6 +133,13 @@ export const useMigrationStore = create<MigrationState & MigrationActions>()((se
     // Same account and data as the open offer: keep whatever the user is looking at.
     if (get().userId === userId && get().phase !== 'idle' && decision === get().decision) return
     set({ ...IDLE, userId, local: summarizeLocal(local), decision, phase: decision === null ? 'offer' : 'idle', dialogOpen: decision === null })
+    void reviewStorage
+      .of(null)
+      .listGames()
+      .then((games) => {
+        if (get().userId === userId) set({ guestGames: games.length })
+      })
+      .catch(() => undefined)
   },
   run: async (data) => {
     const { userId } = get()
@@ -157,8 +171,17 @@ export const useMigrationStore = create<MigrationState & MigrationActions>()((se
     }
     // The account may have changed while uploading: the result belongs to the account it ran for.
     if (get().userId !== userId) return
+    // Reviewed games, reviews and variations: copied into the account's partition; sync uploads them.
+    let games = 0
+    try {
+      const guest = await reviewStorage.of(null).exportRecords()
+      if (!recordsEmpty(guest)) await reviewStorage.of(userId).importRecords(guest)
+      games = guest.games.length
+    } catch {
+      // No review storage: progress was still imported.
+    }
     writeDecision(userId, { state: 'imported', fingerprint, at: Date.now() })
-    set({ phase: 'done', decision: 'imported', report: reportOf(plan), error: null })
+    set({ phase: 'done', decision: 'imported', report: reportOf(plan, games), error: null })
     // Bring the imported data into this device's copy of the account.
     void syncNow()
   },

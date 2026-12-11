@@ -51,6 +51,9 @@ export const reviewAr: ReviewMessages = {
     outcome: { win: 'انتصار', loss: 'هزيمة', draw: 'تعادل' },
     playerResult: (outcome, termination) => (termination === null ? outcome : `${outcome} · ${termination}`),
     gamesList: 'المباريات الحديثة',
+    savedTitle: 'المباريات المُراجَعة',
+    savedHint: 'مباريات راجعتها على هذا الجهاز، أو على أي من أجهزتك عند تسجيل الدخول. المراجعات المحفوظة تُفتح فورًا.',
+    savedMore: (n) => `عرض الكل (${n})`,
     errorRetry: 'حاول مرة أخرى',
     errorHint: 'ما زال بإمكانك لصق PGN أو استيراد ملف PGN.',
     rateLimited: (seconds) =>

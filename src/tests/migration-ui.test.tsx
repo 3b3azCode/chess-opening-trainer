@@ -13,6 +13,9 @@ import { resetAuthForTests, useAuthStore } from '@/stores/auth.store'
 import { MIGRATION_KEY, resetMigrationForTests, useMigrationStore } from '@/stores/migration.store'
 import { useProgressStore } from '@/stores/progress.store'
 import { FakeCloud } from './helpers/cloud'
+import { savedGame, storedReview } from './helpers/reviews'
+import { reviewStorage } from '@/review/review.store'
+import { syncNow } from '@/stores/sync.store'
 import { NOW, position, result } from './helpers/progress'
 
 const t = en.auth.migration
@@ -62,6 +65,7 @@ beforeEach(() => {
   setCloudPortsForTests(cloud.ports())
   resetAuthForTests()
   resetMigrationForTests()
+  reviewStorage.resetForTests()
 })
 
 afterEach(() => {
@@ -182,6 +186,25 @@ describe('import offer', () => {
     fireEvent.click(within(screen.getByTestId('migration-dialog')).getByRole('button', { name: t.import }))
     expect(await screen.findByText(t.doneBody(0, 0, 0))).toBeInTheDocument()
     expect(cloud.uploads).toBe(1)
+  })
+})
+
+describe('reviewed games', () => {
+  it('lists and copies the guest’s reviewed games on import, keeping the guest copy', async () => {
+    await reviewStorage.of(null).putReview(storedReview('g1', NOW).cacheKey, storedReview('g1', NOW).result)
+    await reviewStorage.of(null).putGame(savedGame('g1', NOW))
+    await renderAt('/')
+    await signIn('ana@example.test')
+    const offer = await screen.findByTestId('migration-dialog')
+    await waitFor(() => expect(within(offer).getByTestId('migration-summary')).toHaveTextContent(t.games(1)))
+    fireEvent.click(within(offer).getByRole('button', { name: t.import }))
+    expect(await screen.findByText(t.gamesDone(1), { exact: false })).toBeInTheDocument()
+    await act(async () => {
+      await syncNow()
+    })
+    expect([...cloud.dataOf('ana@example.test').games.keys()]).toEqual(['lichess:g1'])
+    expect(cloud.dataOf('ana@example.test').reviews.size).toBe(1)
+    expect(await reviewStorage.of(null).listGames()).toHaveLength(1)
   })
 })
 

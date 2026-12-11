@@ -1,8 +1,10 @@
 # Chess Opening Trainer
 
-Frontend-only chess opening trainer (Italian Game first). Everything runs locally: no backend,
-no accounts, no remote assets. Work in progress; see `IMPLEMENTATION_STATUS.md` for the current
-phase, real test results and known limitations.
+Chess opening trainer (Italian Game first). Everything runs in the browser, Stockfish included,
+with no remote assets. Optional accounts (Supabase Auth + PostgreSQL, Phase 7.5) sync progress,
+settings and reviewed games across devices. Without configuration the app is guest-only and fully
+local (setup: `docs/SUPABASE_SETUP.md`). Work in progress; see `IMPLEMENTATION_STATUS.md` for the
+current phase, real test results and known limitations.
 
 ## Install
 

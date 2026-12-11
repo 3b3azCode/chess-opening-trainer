@@ -1,5 +1,6 @@
 /**
- * Cross-device sync of the signed-in account (Phase 7.5.4).
+ * Cross-device sync of the signed-in account (Phase 7.5.4; reviewed games, analysis cache and
+ * variations since 7.5.5).
  *
  * - Runs only while signed in, on the account's own local partition (storage-scope.ts).
  * - Offline first: training always writes locally first. The outbox ("cot.sync.outbox@<userId>")
@@ -9,7 +10,11 @@
  *   and every few minutes. Failures retry with a growing delay. One round at a time.
  */
 import { create } from 'zustand'
-import type { AuthErrorCode, DataPort } from '@/cloud/auth.port'
+import type { AuthErrorCode, AuthResult, DataPort } from '@/cloud/auth.port'
+import { authOk } from '@/cloud/auth.port'
+import { keysEmpty, planGamesSync, recordsEmpty } from '@/cloud/games-sync'
+import type { ReviewRecords } from '@/review/review.storage'
+import { reviewStorage, reviewStore } from '@/review/review.store'
 import { planIsEmpty } from '@/cloud/migration'
 import { hasKeys, mergeSettings, pullProgress, pushPlan } from '@/cloud/sync'
 import type { ProgressState } from '@/progress/progress.types'
@@ -102,6 +107,33 @@ function schedule(delay: number): void {
   }, delay)
 }
 
+/** Reviewed games, the versioned analysis cache and variations (games-sync.ts). */
+async function syncGames(userId: string, port: DataPort, active: () => boolean): Promise<AuthResult<null>> {
+  const storage = reviewStorage.of(userId)
+  let local: ReviewRecords
+  try {
+    local = await storage.exportRecords()
+  } catch {
+    // No local review storage (private mode): nothing to merge into.
+    return authOk(null)
+  }
+  const index = await port.fetchGameIndex(userId)
+  if (!index.ok) return index
+  const plan = planGamesSync(local, index.value)
+  if (!keysEmpty(plan.pull)) {
+    const fetched = await port.fetchGameRecords(userId, plan.pull)
+    if (!fetched.ok) return fetched
+    if (!active()) return authOk(null)
+    await storage.importRecords(fetched.value).catch(() => undefined)
+    void reviewStore.getState().refreshSaved()
+  }
+  if (!recordsEmpty(plan.push)) {
+    const pushed = await port.pushGameRecords(userId, plan.push)
+    if (!pushed.ok) return pushed
+  }
+  return authOk(null)
+}
+
 async function round(userId: string, port: DataPort): Promise<void> {
   const active = (): boolean => useSyncStore.getState().userId === userId && storageScope() === userId
   if (typeof navigator !== 'undefined' && navigator.onLine === false) {
@@ -150,6 +182,9 @@ async function round(userId: string, port: DataPort): Promise<void> {
     if (!pushed.ok) return fail(pushed.error)
   }
 
+  const games = await syncGames(userId, port, active)
+  if (!games.ok) return fail(games.error)
+
   failures = 0
   // Only what was in the outbox when the round started is confirmed; later changes stay pending.
   const now = readOutbox(userId)
@@ -193,7 +228,8 @@ function onProgressChange(next: ProgressState, previous: ProgressState): void {
   schedule(DEBOUNCE_MS)
 }
 
-function onSettingsChange(): void {
+/** Settings or review data changed locally. */
+function onLocalChange(): void {
   const userId = useSyncStore.getState().userId
   if (userId === null) return
   const outbox = readOutbox(userId)
@@ -230,7 +266,10 @@ export function initSync(): () => void {
   const stops = [
     useAuthStore.subscribe(follow),
     useProgressStore.subscribe((state, previous) => onProgressChange(state.progress, previous.progress)),
-    watchSettings(onSettingsChange),
+    watchSettings(onLocalChange),
+    reviewStorage.onWrite(() => {
+      if (storageScope() === useSyncStore.getState().userId) onLocalChange()
+    }),
   ]
   const onOnline = (): void => schedule(0)
   const onVisible = (): void => {

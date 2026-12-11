@@ -1,4 +1,6 @@
 import type { MigrationPlan, RemoteData, SyncedSettings } from './migration'
+import type { GameIndex, GameKeys } from './games-sync'
+import type { ReviewRecords } from '@/review/review.storage'
 
 /**
  * What the app needs from an auth + profile backend. The Supabase adapter implements it
@@ -80,6 +82,11 @@ export interface DataPort {
   readonly upload: (userId: string, plan: MigrationPlan) => Promise<AuthResult<null>>
   /** Writes setting fields whose stamp is newer than the account's (newest change per field wins). */
   readonly pushSettings: (userId: string, values: SyncedSettings, stamps: Readonly<Record<string, number>>) => Promise<AuthResult<null>>
+  /** Keys and times of the account's reviewed games, reviews and variations (no payloads). */
+  readonly fetchGameIndex: (userId: string) => Promise<AuthResult<GameIndex>>
+  readonly fetchGameRecords: (userId: string, keys: GameKeys) => Promise<AuthResult<ReviewRecords>>
+  /** Games insert-if-absent, reviews newer-wins per analysis identity, variations newest edit. */
+  readonly pushGameRecords: (userId: string, records: ReviewRecords) => Promise<AuthResult<null>>
 }
 
 export interface CloudPorts {

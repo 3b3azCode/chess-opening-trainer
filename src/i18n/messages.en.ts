@@ -152,6 +152,8 @@ export const en = {
       sessions: (n: number) => `${n} ${n === 1 ? 'session' : 'sessions'}`,
       positions: (n: number) => `${n} reviewed ${n === 1 ? 'position' : 'positions'}`,
       lines: (n: number) => `${n} ${n === 1 ? 'line' : 'lines'} completed or learned`,
+      games: (n: number) => `${n} reviewed ${n === 1 ? 'game' : 'games'}`,
+      gamesDone: (n: number) => `${n} reviewed ${n === 1 ? 'game was' : 'games were'} added to your account.`,
       safety: 'Nothing is deleted from this browser. What your account already has is kept; only newer data is added, and importing twice never creates duplicates.',
       settingsNote: 'Theme, language and sound are added only where your account has no choice yet.',
       import: 'Import',

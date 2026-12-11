@@ -7,6 +7,7 @@ import { authFail, authOk } from '@/cloud/auth.port'
 import type { RemoteLine, SyncedSettings } from '@/cloud/migration'
 import { mergeCard, mergeLine } from '@/cloud/migration'
 import type { PositionCard, SessionSummary } from '@/progress/progress.types'
+import type { SavedGame, StoredReview, StoredVariations } from '@/review/review.storage'
 
 interface FakeAccount {
   id: string
@@ -15,7 +16,8 @@ interface FakeAccount {
   confirmed: boolean
   profile: Profile
   chess: Partial<Record<ChessProvider, string>>
-  data: { sessions: Map<string, SessionSummary>; cards: Map<string, PositionCard>; lines: Map<string, RemoteLine>; settings: SyncedSettings; settingsStamps: Record<string, number> }
+  data: { sessions: Map<string, SessionSummary>; cards: Map<string, PositionCard>; lines: Map<string, RemoteLine>; settings: SyncedSettings; settingsStamps: Record<string, number>
+    games: Map<string, SavedGame>; reviews: Map<string, StoredReview>; variations: Map<string, StoredVariations> }
 }
 
 export interface SentEmail {
@@ -38,7 +40,7 @@ export class FakeCloud {
   addAccount(email: string, password: string, options: { confirmed?: boolean; displayName?: string } = {}): string {
     this.seq += 1
     const id = `user-${this.seq}`
-    this.accounts.set(email.toLowerCase(), { id, email, password, confirmed: options.confirmed ?? true, profile: { displayName: options.displayName ?? null }, chess: {}, data: { sessions: new Map(), cards: new Map(), lines: new Map(), settings: {}, settingsStamps: {} } })
+    this.accounts.set(email.toLowerCase(), { id, email, password, confirmed: options.confirmed ?? true, profile: { displayName: options.displayName ?? null }, chess: {}, data: { sessions: new Map(), cards: new Map(), lines: new Map(), settings: {}, settingsStamps: {}, games: new Map(), reviews: new Map(), variations: new Map() } })
     return id
   }
 
@@ -116,6 +118,35 @@ export class FakeCloud {
             account.data.settings = { ...plan.settings, ...account.data.settings }
           }
           for (const { provider, username } of plan.chess) account.chess[provider] ??= username
+          return authOk(null)
+        },
+        fetchGameIndex: async (userId) => {
+          const failure = this.takeFailure('fetch')
+          if (failure !== undefined) return authFail(failure)
+          const account = own(userId)
+          if (account === undefined) return authFail('session-missing')
+          const { games, reviews, variations } = account.data
+          return authOk({
+            games: Object.fromEntries([...games.values()].map((saved) => [saved.gameKey, saved.savedAt])),
+            reviews: Object.fromEntries([...reviews.values()].map((stored) => [stored.cacheKey, stored.savedAt])),
+            variations: Object.fromEntries([...variations.values()].map((value) => [value.gameKey, value.updatedAt])),
+          })
+        },
+        fetchGameRecords: async (userId, keys) => {
+          const account = own(userId)
+          if (account === undefined) return authFail('session-missing')
+          const pick = <T>(map: Map<string, T>, wanted: readonly string[]): T[] => wanted.flatMap((key) => (map.has(key) ? [map.get(key)!] : []))
+          return authOk({ games: pick(account.data.games, keys.games), reviews: pick(account.data.reviews, keys.reviews), variations: pick(account.data.variations, keys.variations) })
+        },
+        pushGameRecords: async (userId, records) => {
+          const failure = this.takeFailure('upload')
+          if (failure !== undefined) return authFail(failure)
+          const account = own(userId)
+          if (account === undefined) return authFail('session-missing')
+          this.uploads += 1
+          for (const saved of records.games) if (!account.data.games.has(saved.gameKey)) account.data.games.set(saved.gameKey, saved)
+          for (const stored of records.reviews) if (stored.savedAt > (account.data.reviews.get(stored.cacheKey)?.savedAt ?? -1)) account.data.reviews.set(stored.cacheKey, stored)
+          for (const value of records.variations) if (value.updatedAt > (account.data.variations.get(value.gameKey)?.updatedAt ?? -1)) account.data.variations.set(value.gameKey, value)
           return authOk(null)
         },
         pushSettings: async (userId, values, stamps) => {

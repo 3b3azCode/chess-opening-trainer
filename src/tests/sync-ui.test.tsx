@@ -1,5 +1,5 @@
 /** Sync engine in the app (Phase 7.5.4): partitions, upload, pull, offline outbox, settings, UI. */
-import { act, render, screen, within } from '@testing-library/react'
+import { act, render, screen, waitFor, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { App } from '@/app/App'
@@ -17,6 +17,8 @@ import { OUTBOX_KEY, resetSyncForTests, syncNow, useSyncStore } from '@/stores/s
 import { themeStore } from '@/stores/theme.store'
 import { FakeCloud } from './helpers/cloud'
 import { NOW, position, result } from './helpers/progress'
+import { savedGame, storedReview } from './helpers/reviews'
+import { reviewStorage } from '@/review/review.store'
 
 const t = en.auth.sync
 let cloud: FakeCloud
@@ -70,6 +72,7 @@ beforeEach(() => {
   resetAuthForTests()
   resetMigrationForTests()
   resetSyncForTests()
+  reviewStorage.resetForTests()
 })
 
 afterEach(() => {
@@ -189,5 +192,38 @@ describe('sync', () => {
     await renderAt('/account')
     await signIn('ana@example.test')
     expect(screen.getByTestId('sync-status')).toHaveTextContent(ar.auth.sync.synced)
+  })
+})
+
+describe('reviewed games', () => {
+  it('shows a game reviewed on another device in the Analysis list', async () => {
+    const account = cloud.dataOf('ana@example.test')
+    const game = savedGame('phone1', NOW - DAY_MS)
+    const review = storedReview('phone1', NOW - DAY_MS, 77)
+    account.games.set(game.gameKey, game)
+    account.reviews.set(review.cacheKey, review)
+    await renderAt('/analysis')
+    expect(screen.queryByTestId('saved-games')).not.toBeInTheDocument()
+    await signIn('ana@example.test')
+    const list = await screen.findByTestId('saved-games')
+    expect(list).toHaveTextContent('rival')
+    expect(list).toHaveTextContent('77')
+    // Signing out hides the account's games again.
+    await signOut()
+    await waitFor(() => expect(screen.queryByTestId('saved-games')).not.toBeInTheDocument())
+  })
+
+  it('uploads a game reviewed here', async () => {
+    await renderAt('/')
+    await signIn('ana@example.test')
+    await act(async () => {
+      await reviewStorage.putReview(storedReview('here1', NOW).cacheKey, storedReview('here1', NOW).result)
+      await reviewStorage.putGame(savedGame('here1', NOW))
+    })
+    expect(useSyncStore.getState().status).toBe('pending')
+    await settle()
+    const account = cloud.dataOf('ana@example.test')
+    expect([...account.games.keys()]).toEqual(['lichess:here1'])
+    expect(account.reviews.size).toBe(1)
   })
 })

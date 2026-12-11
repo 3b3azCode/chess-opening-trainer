@@ -24,6 +24,7 @@ Current files, in order:
 1. `20261210120000_initial_schema.sql`: tables, RLS, profile trigger.
 2. `20261211090000_merge_functions.sql`: merge-safe write functions used by the import and sync.
 3. `20261211150000_settings_sync.sql`: newest-change-per-field settings sync.
+4. `20261211180000_games_sync.sql`: reviewed games, analysis cache and variations sync.
 
 Apply only the ones you have not applied yet, in this order.
 

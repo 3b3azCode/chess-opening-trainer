@@ -47,6 +47,9 @@ export const reviewEn = {
     outcome: { win: 'Victory', loss: 'Defeat', draw: 'Draw' },
     playerResult: (outcome: string, termination: string | null) => (termination === null ? outcome : `${outcome} · ${termination}`),
     gamesList: 'Recent games',
+    savedTitle: 'Reviewed games',
+    savedHint: 'Games you reviewed on this device or, when signed in, on any of your devices. Saved reviews open instantly.',
+    savedMore: (n: number) => `Show all ${n}`,
     errorRetry: 'Try again',
     errorHint: 'You can still paste a PGN or import a PGN file.',
     rateLimited: (seconds: number | undefined) =>
