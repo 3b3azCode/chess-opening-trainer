@@ -2,6 +2,7 @@ import type { Color, PieceSymbol } from '@/chess'
 import { ltr } from './bidi'
 import { playAr } from './play.ar'
 import { reviewAr } from './review.ar'
+import { landingAr } from './landing.ar'
 import type { Messages } from './messages.en'
 
 const SIDE: Record<Color, string> = { w: 'الأبيض', b: 'الأسود' }
@@ -76,7 +77,7 @@ export const ar: Messages = {
     signOut: 'تسجيل الخروج',
     account: 'الحساب',
     guest: 'زائر',
-    continueGuest: 'المتابعة كزائر',
+    continueGuest: 'العودة للصفحة الرئيسية',
     email: 'البريد الإلكتروني',
     password: 'كلمة المرور',
     newPassword: 'كلمة المرور الجديدة',
@@ -876,4 +877,5 @@ export const ar: Messages = {
     },
   },  review: reviewAr,
   play: playAr,
+  landing: landingAr,
 }

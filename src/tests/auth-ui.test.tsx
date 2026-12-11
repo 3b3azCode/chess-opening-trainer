@@ -154,7 +154,8 @@ describe('sign in', () => {
   it('signs in, returns to the requested page and shows the account everywhere', async () => {
     cloud.addAccount('ana@example.test', 'password-1', { displayName: 'Ana' })
     await renderAt('/login?next=%2Fprogress')
-    expect(screen.getByTestId('sidebar-account')).toHaveAccessibleName(a.signIn)
+    // The account forms have their own shell: no app sidebar before signing in.
+    expect(screen.queryByTestId('sidebar-account')).toBeNull()
     type(a.email, 'ana@example.test')
     type(a.password, 'password-1')
     submit(a.signIn)
@@ -287,7 +288,9 @@ describe('account page', () => {
     fireEvent.click(await screen.findByRole('button', { name: a.signOut }))
     await waitFor(() => expect(where()).toBe('/'))
     expect(useAuthStore.getState()).toMatchObject({ status: 'guest', user: null, profile: null, chessAccounts: {} })
-    expect(screen.getByTestId('home-account')).toHaveTextContent(a.entry.homeTitle)
+    // Signed out, "/" is the public landing page again, not the app.
+    expect(await screen.findByTestId('landing')).toBeInTheDocument()
+    expect(screen.queryByTestId('sidebar-account')).toBeNull()
 
     // Every state the store passes through pairs Ben only with Ben's profile (or none yet).
     const seen: Array<string | null> = []
@@ -303,13 +306,14 @@ describe('account page', () => {
 })
 
 describe('Arabic', () => {
-  it('renders the sign-in screen and the home invitation in Arabic', async () => {
+  it('renders the sign-in screen and the landing page in Arabic', async () => {
     useLocaleStore.setState({ locale: 'ar' })
     const view = await renderAt('/login')
     expect(screen.getByRole('heading', { name: ar.auth.loginTitle })).toBeInTheDocument()
     expect(screen.getByLabelText(ar.auth.email)).toHaveAttribute('type', 'email')
     view.unmount()
     await renderAt('/')
-    expect(screen.getByTestId('home-account')).toHaveTextContent(ar.auth.entry.homeTitle)
+    expect(await screen.findByRole('heading', { level: 1 })).toHaveTextContent(ar.landing.hero.titleTop)
+    expect(document.documentElement.dir).toBe('rtl')
   })
 })

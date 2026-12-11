@@ -1,3 +1,4 @@
+import { landingEn } from './landing.en'
 import { playEn } from './play.en'
 import { reviewEn } from './review.en'
 import type { ChessErrorCode, Color, PieceSymbol } from '@/chess'
@@ -52,7 +53,7 @@ export const en = {
     signOut: 'Sign out',
     account: 'Account',
     guest: 'Guest',
-    continueGuest: 'Continue as guest',
+    continueGuest: 'Back to the home page',
     email: 'Email',
     password: 'Password',
     newPassword: 'New password',
@@ -837,6 +838,7 @@ export const en = {
   },
   review: reviewEn,
   play: playEn,
+  landing: landingEn,
 }
 
 export type Messages = typeof en

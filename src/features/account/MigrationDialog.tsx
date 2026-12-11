@@ -9,13 +9,8 @@ import { cloudData, useAuthStore } from '@/stores/auth.store'
 import { useMigrationStore } from '@/stores/migration.store'
 import { Notice } from './AuthUi'
 
-/** Re-evaluates the offer whenever the signed-in account changes. Mounted once in AppLayout. */
+/** The offer itself, shown inside the app layout. */
 export function MigrationPrompt() {
-  const userId = useAuthStore((state) => (state.status === 'signed-in' ? (state.user?.id ?? null) : null))
-  const evaluate = useMigrationStore((state) => state.evaluate)
-  useEffect(() => {
-    evaluate(userId)
-  }, [userId, evaluate])
   const open = useMigrationStore((state) => state.dialogOpen)
   return open ? <MigrationDialog /> : null
 }
