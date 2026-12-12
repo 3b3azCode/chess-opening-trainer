@@ -47,7 +47,12 @@ Dashboard > Authentication:
 - **The built-in email sender only writes to members of your Supabase organization, at most 2 emails per
   hour** (Supabase docs, read 2026-12-12). Anyone else cannot sign up until you configure your own SMTP. Turn
   off link tracking at that provider: it breaks the links.
-- **Email Templates:** paste the whole file into the message body (source view), set the subject and save.
+- **Custom SMTP** (Authentication > Emails > Set up SMTP). The dashboard does not allow editing the email
+  templates without it (seen 2026-12-12, Free plan). Without a domain, a separate Gmail account works for a
+  small site: host `smtp.gmail.com`, port `465`, username and sender = the full Gmail address, password = a
+  Google app password (needs 2-Step Verification). Type the password in the dashboard only, never in this
+  project. Change to a mail service with your own domain when the site grows.
+- **Email Templates** (after SMTP): paste the whole file into the message body (source view), set the subject and save.
 
   | Template | File | Subject |
   | --- | --- | --- |
