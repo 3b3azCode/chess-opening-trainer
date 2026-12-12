@@ -1,6 +1,7 @@
 # Chess Opening Trainer: Project Plan
 
-Local, frontend-only web app for learning, practicing and mastering chess openings.
+Web app for learning, practicing and mastering chess openings. Runs fully in the browser; optional
+accounts (Supabase) sync progress.
 First opening: the Italian Game (White's perspective). Full spec lives in the original
 project specification (keep a copy in the repo as `SPEC.md` if desired).
 
@@ -47,7 +48,11 @@ Lucide React · Vitest · Playwright · React Router.
 src/
   app/            App shell, routes, navigation, pages
   components/     board, workspace, layout, training, analysis, openings, progress, settings, ui
-  features/       learn, practice, analysis, progress (feature-level hooks/logic)
+  features/       account, landing, progress, review, settings, training
+  review/ games/  game review pipeline, Chess.com / Lichess import
+  progress/       mastery, spaced repetition, queues
+  cloud/          Supabase ports, sync, guest data import
+  play/ i18n/ audio/ backdrop/
   engine/         engine.service.ts, engine.transport.ts, uci.parser.ts, score.ts, engine.types.ts
   chess/          chess.service.ts, position.utils.ts, notation.utils.ts
   openings/       repertoire services/types, matcher, data/italian-game/
@@ -65,10 +70,12 @@ e2e/              Playwright tests
 3. Full-strength Stockfish integration (done)
 4. Italian Game repertoire and opening library (done)
 5. Learn and Practice modes, move classification (done)
-6. Game Review, always-on Stockfish, alternative variations (done 2026-12-06, awaiting approval; see IMPLEMENTATION_STATUS.md "Phase 6")
-7. Progress tracking and spaced repetition
-8. Settings and persistence
-9. Testing, performance, visual refinement
+6. Game Review, always-on Stockfish, alternative variations, Play vs Computer (done)
+7. Progress tracking and spaced repetition (done)
+   - 7.5 Accounts and cloud sync with Supabase (done; amends "no backend", see CLAUDE.md section 0)
+   - 7.6 Public landing page and onboarding (done)
+8. Settings and persistence (done)
+9. Testing, performance, visual refinement, documentation (done)
 
 ## Future roadmap (not scheduled, not implemented)
 

@@ -52,7 +52,8 @@ Dashboard > Authentication:
    - `VITE_SUPABASE_URL`: the project URL, `https://<ref>.supabase.co`.
    - `VITE_SUPABASE_PUBLISHABLE_KEY`: the **publishable** key (`sb_publishable_...`) or the legacy
      `anon` key.
-3. Restart `npm run dev`.
+3. Restart `npm run dev`. From now on the app is members-only: visitors see the landing page and
+   sign in to use it. Empty both values to go back to guest mode.
 
 **Never** put a secret key (`sb_secret_...`) or the `service_role` key in any `VITE_` variable:
 Vite bundles them into the public JavaScript. The app detects such a key and refuses it (guest

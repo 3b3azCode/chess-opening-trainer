@@ -87,7 +87,8 @@ files.
 
 Full-colour icons from Microsoft Fluent UI Emoji (https://github.com/microsoft/fluentui-emoji),
 "Color" variants of House, Books, Open book, Bullseye, Robot, Magnifying glass tilted left,
-Chart increasing and Gear. License: MIT, Copyright (c) Microsoft Corporation.
+Chart increasing and Gear. License: MIT, Copyright (c) Microsoft Corporation. Full text:
+`public/icons/nav/LICENSE.txt`.
 
 ## 3D chess pieces for the animated background (public/backdrop/chess-pieces.glb)
 
@@ -95,6 +96,12 @@ Chart increasing and Gear. License: MIT, Copyright (c) Microsoft Corporation.
 Ed Mackey (2022), from https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/ABeautifulGame.
 License: CC BY 4.0. Modified: geometry only (one mesh per piece type), simplified and quantized;
 board, materials and textures removed. Details in public/backdrop/LICENSE.txt.
+
+## npm packages in the built site
+
+React, React DOM, React Router, react-chessboard (with dnd-kit), Zustand, supabase-js and three.js
+(MIT), chess.js (BSD-2-Clause) and Lucide (ISC). `npm run build` writes the exact list with
+versions and full licence texts to `dist/THIRD_PARTY_LICENSES.md`.
 
 ## three.js
 

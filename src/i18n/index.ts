@@ -23,11 +23,6 @@ export function useI18n(): I18n {
   return { locale, dir: directionOf(locale), m: MESSAGES[locale] }
 }
 
-/** Messages outside React (store-independent helpers). */
-export function getMessages(): Messages {
-  return MESSAGES[useLocaleStore.getState().locale]
-}
-
 /** Keeps <html lang dir> in step with the locale (RTL layout for Arabic). */
 export function useDocumentLocale(): void {
   const locale = useLocaleStore((state) => state.locale)

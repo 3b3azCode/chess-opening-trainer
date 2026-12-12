@@ -13,7 +13,6 @@ import { defaultConfig } from '@/training/training.config'
 import type { ReviewItem, ReviewSource, ScopeSelection, TrainingConfig, TrainingMode } from '@/training/training.types'
 
 export type QueueKind = 'smart' | 'mistakes'
-export const QUEUE_KINDS: readonly QueueKind[] = ['smart', 'mistakes']
 /** Positions per queue session (a short, focused review). */
 export const QUEUE_SESSION_SIZE = 10
 

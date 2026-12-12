@@ -68,7 +68,3 @@ export function saveProgress(state: ProgressState, scope: string | null = storag
     return false
   }
 }
-
-export function clearProgress(scope: string | null = storageScope()): void {
-  storage()?.removeItem(scopedKey(PROGRESS_KEY, scope))
-}

@@ -1,134 +1,114 @@
 # Chess Opening Trainer
 
-Chess opening trainer (Italian Game first). Everything runs in the browser, Stockfish included,
-with no remote assets. Optional accounts (Supabase Auth + PostgreSQL, Phase 7.5) sync progress,
-settings and reviewed games across devices. Without configuration the app is guest-only and fully
-local (setup: `docs/SUPABASE_SETUP.md`). Work in progress; see `IMPLEMENTATION_STATUS.md` for the
-current phase, real test results and known limitations.
+Learn a chess opening line by line, practise it from memory, play it against Stockfish and review
+your own games. First opening: the Italian Game, from White's side. English and Arabic (right to
+left), dark and light, desktop and phone.
 
-## Install
+Everything runs in the browser, full-strength Stockfish 19 included. Accounts are optional: without
+configuration the app is a local guest app; with a Supabase project it syncs across devices.
+
+## Quick start
+
+Needs a current browser and Node.js 26 (tested); 22.22.2+ and 24.15+ satisfy the packages too.
 
 ```powershell
 npm install
 ```
 
-## Develop
-
 ```powershell
 npm run dev
 ```
 
-Open http://localhost:5173. The dev server sends COOP/COEP headers so
-`window.crossOriginIsolated` is `true` (needed for multithreaded Stockfish).
+Open http://localhost:5173. `npm install` also copies the engine files (about 200 MB, two builds) from
+the `stockfish` package into `public/engine/stockfish/` and checks their SHA-256 hashes.
 
-## Landing page and accounts
+## What you can do
 
-With Supabase configured, signed-out visitors get a public landing page at `/` (features, a live
-demo board, a recorded Stockfish review of the Opera Game, how it works) and must sign in to use
-the app; any app link sends them to `/login` and back afterwards. Without configuration the app
-opens directly in guest mode. English and Arabic, light and dark. Details: IMPLEMENTATION_STATUS.md
-("Public landing page and onboarding").
+| Section | Address | What it does |
+| --- | --- | --- |
+| Openings | `/openings` | Library: 14 Italian Game variations, 59 validated lines, with plans, traps and sources. The explorer shows each line move by move with notes and recorded engine checks. |
+| Learn | `/learn` | Guided lesson: the recommended move, why it is played, the opponent's idea and the alternatives. |
+| Practice | `/practice` | Find the moves yourself. Guided practice (hints, retry, reveal) or a drill without help; one variation, a group or everything mixed. Smart practice and mistake review use your saved progress. |
+| Play | `/play` | A full game against Stockfish at five strengths, with an optional coach, then a review. |
+| Analysis | `/analysis` | Import your last games from Chess.com or Lichess, paste a PGN or open a file. Stockfish reviews every move: accuracy, move quality, key moments, graph. |
+| Free board | `/analysis/free` | Any position, variations, live engine lines, FEN and PGN in and out. |
+| My Progress | `/progress` | Mastery, spaced-repetition reviews, streak, charts, what to train next. |
+| Settings | `/settings` | Board, pieces, arrows, language, theme, sound, engine, and export, import or deletion of your progress. |
 
-## Settings
+How moves are judged: whether a move is **correct** comes only from the repertoire. Engine quality
+(best, good, mistake...) is shown separately, so a legal move outside the repertoire is never called a
+mistake just for that. Evaluations always come from a real Stockfish run. Methods and sources:
+`IMPLEMENTATION_STATUS.md`, "Game Review overhaul".
 
-`/settings` applies and saves every change at once, with a live preview board:
+Keyboard: Left / Right (previous / next move), Home / End (first / last), F (flip), Ctrl+K (search).
+Right-click a square for a circle, right-drag for an arrow (Shift red, Ctrl orange, Alt blue).
 
-- Board colors, piece set, coordinates, legal-move dots, arrow and circle colors and widths, theme,
-  language, sound. Signed in, these follow the account.
-- Stockfish threads, hash, lines and depths. Stored on the device only.
-- Training progress: export to a file, import (only ever adds), delete. Deleting while signed in
-  also deletes it from the account and from the other devices. Games and settings stay.
+## Accounts and sync (optional)
 
-## What works today (Phase 6)
+Copy `.env.example` to `.env.local`, fill in the two public Supabase values and restart. The steps,
+including the database migrations, are in `docs/SUPABASE_SETUP.md`.
 
-- **Analysis / Game Review** (`/analysis`): import your last 40 games from Chess.com or Lichess (public
-  APIs, no account or key), paste a PGN, import a PGN file or try the bundled sample. Stockfish 19
-  analyzes every position in your browser (scan at depth 16, MultiPV 1, then deeper checks of critical moves) and shows a summary (accuracy,
-  move-classification table with Brilliant, Great, Book, Best, Excellent, Good, Inaccuracy, Mistake,
-  Miss, Blunder), an evaluation graph and a move-by-move review. Reviews are cached in IndexedDB.
-- **Alternative variations** everywhere (Free Analysis `/analysis/free`, Review, Explorer, and an
-  exploration mode that pauses Learn/Practice without scoring).
-- **Stockfish is always on.** Only "Show Best Moves" (what is displayed) can be turned off.
-- Accuracy uses Lichess's published method (validated against Lichess's own numbers); classifications use
-  Chess.com's published Expected Points bands on the Lichess win-probability curve. Details, sources and the
-  benchmark: IMPLEMENTATION_STATUS.md ("Game Review overhaul").
+- With accounts on, visitors see a landing page and must sign in. Without, the app opens directly.
+- Progress, settings, usernames and reviewed games are synced. Engine settings stay on the device.
+- Never put a secret key (`sb_secret_...`, `service_role`) in a `VITE_` variable: it would be public.
 
-(Phase 5 and earlier features follow.)
+## Where your data is
 
-- **Languages**: English and Arabic, switched from the sidebar. Arabic uses a right-to-left
-  layout. All UI text and all opening content are translated; chess notation stays in Latin
-  letters.
-- **Piece sounds**: original sounds generated in the browser (move, capture, castle, check, game
-  end). Toggle them in the sidebar.
+In this browser only (localStorage and IndexedDB), plus your own Supabase project when signed in.
+Clearing the site's data deletes guest progress; use Settings > Training progress > Export first.
+The only other services contacted are the public Chess.com and Lichess APIs, when you import games.
 
-- **Openings** (`/openings`): the opening library. The Italian Game repertoire for White has 14
-  variations and 59 validated lines (Giuoco Piano and Pianissimo, Evans Gambit, Two Knights with
-  4.d3 and 4.Ng5, Fried Liver, Hungarian, Blackburne Shilling, Paris, Rousseau, 3...h6).
-  - Detail page: objectives, plans, coverage counted from the data, traps, sources.
-  - Explorer: variation tree, read-only board, move notes with arrows, covered continuations,
-    line endpoints and recorded Stockfish checks (score, depth, engine version).
-- **Learn** (`/learn`): step through a repertoire line. You get the recommended move with an
-  arrow, its explanation, the opponent's idea and the other playable moves. "Show the move"
-  demonstrates the move and "Repeat this step" goes back one decision. Alternatives are explained
-  but the lesson never silently switches to them.
-- **Practice** (`/practice`): find the repertoire moves yourself.
-  - Modes: guided practice (four hint levels, retry, reveal) and repertoire drill (no hints, first
-    attempts recorded).
-  - Scope: one variation, a group, or everything mixed.
-  - Opponent replies come from the repertoire: main line, random, weighted, or "my weak spots".
-  - The end of a session shows a summary: recall accuracy, completion and engine move quality
-    are kept separate. From there you can review your mistakes, train again, or open the final
-    position in Analysis.
-  - Finished sessions are saved in the browser.
-  - A legal move outside the repertoire is never called a chess mistake.
-- **Move badges**: book move, best, excellent, good, inaccuracy, mistake, blunder and opening
-  mistake. Each badge appears on the move's square and in the move list. When enabled, Stockfish
-  classifies your moves in the background (original project thresholds, not Chess.com's). Whether
-  a move is correct always comes from the repertoire.
-- **Library buttons**: the Opening Library and the detail page start Learn, Practice, Drill, group
-  practice and mixed practice directly.
-- **Analysis** (`/analysis`): a free movement board (moved here from `/practice`). Moves are not
-  graded. The "Opening" section names the position (lichess dataset) and shows where it stands
-  in the repertoire. Game review and engine lines on the board arrive in Phase 6.
-  - Move by clicking (legal moves are shown) or by drag and drop. Illegal drops snap back.
-  - Promotion picker (mouse or keyboard: arrows, Enter, Q / R / B / N, Escape cancels).
-  - Right-drag to draw arrows (plain green, Shift red, Ctrl orange, Alt blue); right-click a square
-    to mark it; left click clears them.
-  - Move list, undo / redo, restart, new game, flip, FEN / PGN import and export.
-  - Keyboard: Left / Right (previous / next move), Home / End (first / last move), F (flip).
-  - **Engine analysis** (off by default, click "Enable analysis"): full-strength Stockfish 19 in a
-    Web Worker, evaluation bar, three candidate lines, best-move arrow, Standard (depth 16) or
-    Deep (depth 22). The first start downloads about 99 MB (cached afterwards).
-
-## Stockfish engine
-
-`npm install` copies the engine files from the `stockfish` package into `public/engine/stockfish/`
-and verifies their SHA-256 hashes (this also runs before `dev`, `build` and `preview`). To redo it
-by hand:
+## Build and host
 
 ```powershell
-npm run engine:prepare
+npm run build
 ```
 
-- Multi-threaded mode needs cross-origin isolation (COOP/COEP headers, set for `dev` and
-  `preview`). Without it the single-threaded full build is used and the engine panel says so.
-- Any host serving `dist/` must send the same COOP/COEP headers and serve `.wasm` as
-  `application/wasm`.
-- Troubleshooting: "Engine WASM ... is missing" means the files were not copied. Run
-  `npm run engine:prepare`, then click Retry. The board keeps working without the engine.
-- Defaults: up to 8 threads but never more than half the logical cores, 128 MB hash, 3 lines,
-  depth 16 (deep 22). Change them in Settings.
+```powershell
+npm run preview
+```
+
+The site is in `dist/` (preview: http://localhost:4173). Any static host works if it:
+
+1. sends these headers on every response, otherwise Stockfish falls back to one thread:
+   `Cross-Origin-Opener-Policy: same-origin` and `Cross-Origin-Embedder-Policy: require-corp`;
+2. uses HTTPS;
+3. answers unknown paths with `index.html` (the app does its own routing);
+4. serves `.wasm` as `application/wasm` and accepts files of about 99 MB (some free hosts do not).
+
+With accounts, also add the site's address to the Supabase redirect URLs.
+
+## Checks
+
+```powershell
+npm run check
+```
+
+Runs the type check, lint, unit tests and build. The database rules are tested on a real PostgreSQL
+(PGlite), without Docker or network. The browser tests need a one-time download:
+
+```powershell
+npx playwright install chromium --only-shell
+```
+
+```powershell
+npm run e2e
+```
+
+They use two builds of their own (ports 4174 and 4175), the real engine and mocked services. They never
+touch the dev server or `.env.local`.
 
 ## Opening content
 
-Opening data lives in `src/openings/data/`. See `docs/OPENINGS_GUIDE.md` for the model and for
-adding openings, variations, branches, endpoints and notes.
+Data lives in `src/openings/data/`; `docs/OPENINGS_GUIDE.md` explains how to add openings, variations
+and notes. Every line is replayed with chess.js, and evaluations in the notes come from recorded runs.
 
 ```powershell
-npm run validate:openings              # validate all opening data (Vitest)
-npm run openings:verify-engine         # re-run the recorded Stockfish checks (about 2 min)
-npm run openings:import-classification # re-import the lichess names / ECO dataset
+npm run validate:openings
 ```
+
+`npm run openings:verify-engine` repeats the recorded Stockfish checks (about 2 minutes) and rewrites
+their file. `npm run openings:import-classification` re-imports the Lichess names and ECO codes.
 
 ## Public dev access (Cloudflare quick tunnel)
 
@@ -153,51 +133,50 @@ every start.
   dev server.
 - Anyone with the URL can open the dev site while the script runs. Stop it when you are done.
 
-## Checks
+## Troubleshooting
 
-```powershell
-npm run typecheck
-npm run lint
-npm test
-npm run build
-npm run check   # all of the above
-```
+| Problem | What to do |
+| --- | --- |
+| "Port 5173 is already in use" | The dev server is already running in another terminal. Use it, or stop it there. |
+| "Engine WASM ... is missing" | Run `npm run engine:prepare`, then click Retry. The board works without the engine. |
+| The engine panel says single-threaded | The page is not cross-origin isolated: the two headers above are missing, or it is opened over plain HTTP from another machine. |
+| The first engine start is slow | It downloads about 99 MB once; the browser keeps it afterwards. |
+| The computer gets hot or slow | Lower threads or depth in Settings > Stockfish engine. |
+| `.env.local` has no effect | Restart `npm run dev`. A wrong or secret key is refused and the app stays in guest mode. |
+| The email link does not sign me in | Open it in the same browser that asked for it, and check the redirect URLs. |
+| Chess.com or Lichess import fails | Check the username; the services also limit requests, so wait a minute. Pasting a PGN always works. |
+| The opening animation does not show | It plays once per browser. Use a private window to see it again. |
 
-End-to-end tests (`e2e/`, Playwright) run the real app and the real Stockfish in a headless browser:
+## Known limits
 
-```powershell
-npx playwright install chromium --only-shell   # once
-npm run e2e
-```
-
-They build the app twice into `node_modules/.cache/e2e` (guest on port 4174, with accounts on 4175)
-and never use the dev server or `.env.local`. Supabase, Chess.com and Lichess are mocked, and a test
-fails if the app makes any other external request or logs an error.
+- Moving a piece by keyboard works but is slow: Tab to it, Enter, arrow keys (a small step each, about
+  three per square on a large board), Enter.
+- PGN import keeps the main line; comments and variations are dropped.
+- Automated browser tests cover Chromium only.
 
 ## Project layout
 
 ```
-src/chess        framework-free rules layer (ChessService, FEN / notation utilities)
-src/engine       Stockfish service, UCI parser, worker transport, scores (no React)
-src/openings     repertoire graph, service, recognition, classification, opening data (no React)
-src/stores       Zustand stores (chess interaction, engine, UI)
-src/themes       piece and board themes, highlight precedence
-src/components   board, workspace, layout, analysis, ui
-src/hooks        board sizing, keyboard shortcuts, active themes
-public/pieces    local piece images (see licenses below)
-public/engine    engine files (generated by scripts/prepare-engine.mjs, gitignored)
+src/chess        rules layer on chess.js, move tree (no React)
+src/engine       Stockfish service, scheduler, UCI parser (no React)
+src/openings     repertoire graph, recognition, opening data (no React)
+src/training     training sessions, hints, move classification
+src/review       game review pipeline; src/games: Chess.com and Lichess import
+src/progress     mastery, spaced repetition, queues
+src/cloud        accounts and sync (Supabase); supabase/: database migrations
+src/features     page-level features; src/components: shared UI; src/app: routes
+src/stores       Zustand stores; src/storage: local persistence
+src/i18n         English and Arabic texts
+e2e              browser tests
 ```
 
-## Third-party assets
+`PROJECT_PLAN.md` lists the design decisions, `IMPLEMENTATION_STATUS.md` the details, real test results
+and limits of every phase.
 
-Piece images: Cburnett by Colin M.L. Burnett (default, GPLv2+, from lichess-org/lila) and Chessnut
-by Alexis Luengas (Apache License 2.0), both unmodified. See
-`THIRD_PARTY_NOTICES.md` and `public/pieces/<theme>/LICENSE.txt`.
+## Third-party work
 
-Engine: Stockfish 19 (GPLv3) via stockfish.js 19.0.1, unmodified. The GPL text ships with the
-binaries as `Copying.txt`.
+Stockfish 19 (GPLv3), Cburnett pieces (GPLv2+), Chessnut pieces (Apache 2.0), Fluent emoji icons (MIT),
+"A Beautiful Game" 3D pieces (CC BY 4.0), opening names from lichess-org/chess-openings (CC0). Sources
+and terms: `THIRD_PARTY_NOTICES.md`; licence texts of bundled packages: `dist/THIRD_PARTY_LICENSES.md`.
 
-Opening names and ECO codes: lichess-org/chess-openings (CC0-1.0). Opening notes are original;
-Wikipedia articles were used only to cross-check facts.
-
-(The full troubleshooting guide will be completed in Phase 9.)
+This project has no licence of its own yet. Before publishing it, choose one that fits the GPL parts.

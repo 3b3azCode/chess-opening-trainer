@@ -1,7 +1,7 @@
 {
   "name": "chess-opening-trainer",
   "version": "0.1.0",
-  "description": "",
+  "description": "Chess opening trainer: learn, practise and review openings with Stockfish in the browser.",
   "scripts": {
     "engine:prepare": "node scripts/prepare-engine.mjs",
     "postinstall": "node scripts/prepare-engine.mjs",
@@ -25,7 +25,7 @@
   "author": "",
   "license": "ISC",
   "type": "module",
-  "private": "true",
+  "private": true,
   "dependencies": {
     "@supabase/supabase-js": "2.119.2",
     "chess.js": "^1.4.0",

@@ -67,6 +67,8 @@ export default defineConfig({
     strictPort: true,
     headers: crossOriginIsolationHeaders,
   },
+  // Copyright and licence texts of every bundled package, shipped with the site.
+  build: { license: { fileName: 'THIRD_PARTY_LICENSES.md' } },
   worker: { format: 'es' },
   test: {
     environment: 'jsdom',

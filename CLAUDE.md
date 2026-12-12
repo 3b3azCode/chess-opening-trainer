@@ -84,8 +84,8 @@ Key product rules to keep in mind:
    8.4 (final review, PlaceholderPage removed) DONE 2026-12-12. Read IMPLEMENTATION_STATUS.md "Phase 8" first. A progress reset
    goes through resetProgress() in sync.store.ts (server first, then here, other devices via progressResetAt),
    never delete_my_data, which also deletes games, usernames and settings.
-9. Testing, performance, visual polish: IN PROGRESS. 9.1 (Playwright e2e, 22 tests), 9.2
-   (performance) and 9.3 (visual polish) DONE 2026-12-12, 9.3 awaiting my approval. Next 9.4 README and final check. `npm run e2e` is separate
+9. Testing, performance, visual polish: DONE 2026-12-12 (9.1 Playwright e2e, 9.2 performance, 9.3 visual
+   polish, 9.4 README and final check), 9.4 awaiting my approval. No phase is left after it. `npm run e2e` is separate
    from `npm run check`. Read IMPLEMENTATION_STATUS.md "Phase 9" before touching e2e/ or playwright.config.ts.
 
 ## 3. Installed versions (npm ls --depth=0 in project root)
@@ -97,6 +97,7 @@ vitest 5.1.2, jsdom 31.0.1, @testing-library/react 16.3.3, @testing-library/dom 
 @testing-library/jest-dom 8.0.0, @playwright/test 1.65.2, eslint 9.39.5, @eslint/js 9.39.5,
 typescript-eslint 8.74.0, eslint-plugin-react-hooks 7.1.1, eslint-plugin-react-refresh 0.5.8,
 globals 17.15.0, @types/react 19.3.3, @types/react-dom 19.3.0, @types/node 26.6.11.
+Added later: three 0.187.0, @types/three, @supabase/supabase-js 2.119.2, @electric-sql/pglite 0.6.0.
 npm scripts: dev, preview, typecheck, build, lint, test, test:watch, e2e, check.
 
 IMPORTANT: react-chessboard is v5.x. Its API differs from v4 (it is configured through a single
@@ -286,5 +287,5 @@ public/pieces/cburnett. Chessnut stays registered as "modern". Still: nothing fr
 
 1. STILL OPEN: create docs/SPEC.md and docs/PHASE2_SPEC.md from the two original prompts (I will
    paste them or point you to them) so the full requirements live in the repo.
-2. Phase 9 is the last phase; see section 2 for its batches.
+2. STILL OPEN: choose the project's own licence (package.json says ISC by default; GPL parts are bundled).
 3. Git commits need `git -c user.name=... -c user.email=...` (no identity configured; never change global config).

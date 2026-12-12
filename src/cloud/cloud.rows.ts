@@ -7,7 +7,7 @@ import type { PositionCard, SessionSummary } from '@/progress/progress.types'
 import type { ChessAccounts, ChessProvider } from './auth.port'
 import { isBoardThemeId, isPieceThemeId, parseAnnotationStyle, serializeAnnotationStyle } from '@/themes'
 import type { RemoteLine, SyncedSettings } from './migration'
-import { CARD_FORMAT_VERSION, SESSION_PAYLOAD_VERSION, SETTINGS_SCHEMA_VERSION } from './migration'
+import { CARD_FORMAT_VERSION, SESSION_PAYLOAD_VERSION } from './migration'
 
 const iso = (ms: number | null): string | null => (ms === null ? null : new Date(ms).toISOString())
 const ms = (value: unknown): number | null => {
@@ -127,14 +127,6 @@ export function settingsStampsFromRow(row: { field_updated_at?: unknown } | null
   const stamps: Record<string, number> = {}
   for (const [key, value] of Object.entries(raw)) if (typeof value === 'number' && Number.isFinite(value)) stamps[key] = value
   return stamps
-}
-
-/** Adds the missing fields to the stored settings row, stamping only those fields. */
-export function mergeSettingsRow(current: { settings?: unknown; field_updated_at?: unknown } | null, additions: SyncedSettings, now: number): SettingsRow {
-  const settings = { ...settingsFromRow(current), ...additions }
-  const stamps = { ...((current?.field_updated_at ?? {}) as Record<string, number>) }
-  for (const key of Object.keys(additions)) stamps[key] = now
-  return { schema_version: SETTINGS_SCHEMA_VERSION, settings, field_updated_at: stamps }
 }
 
 export function chessFromRows(rows: ReadonlyArray<{ provider?: unknown; username?: unknown }>): ChessAccounts {

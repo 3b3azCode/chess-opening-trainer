@@ -56,11 +56,6 @@ export function expectedPoints(score: MoverScore): number {
   return winPercentFromCp(score.cp) / 100
 }
 
-/** Expected points lost by the played move compared with the best move (>= 0). */
-export function expectedPointsLoss(best: MoverScore, played: MoverScore): number {
-  return Math.max(0, expectedPoints(best) - expectedPoints(played))
-}
-
 // ------------------------------------------------------------------ White-view helpers
 // The review pipeline stores White-view scores (WhiteScore keeps the winner of a mate explicit,
 // so "mate in 0" can never lose its sign the way a negated mover score could).

@@ -19,14 +19,15 @@ _Last updated: 2026-12-06, end of Phase 5 (Learn, Practice, move classification)
 | 2     | Layout + functional chessboard         | Done (2.1 to 2.6)                          |
 | 3     | Stockfish integration                  | Done, approved                             |
 | 4     | Italian Game repertoire + library      | Done, approved 2026-12-06                  |
-| 5     | Learn + Practice + move classification | Done 2026-12-06, awaiting approval         |
-| 6     | Analysis                               | Not started                                |
-| 7     | Progress + spaced repetition           | Done (7.1 to 7.4), awaiting approval       |
+| 5     | Learn + Practice + move classification | Done 2026-12-06                            |
+| 6     | Game Review, variations, Play          | Done 2026-12-06                            |
+| 7     | Progress + spaced repetition           | Done 2026-12-10 (7.1 to 7.4)               |
 | 7.5   | Accounts + cloud sync (Supabase)       | Done, approved 2026-12-11                  |
-| 8     | Settings + persistence                 | Not started                                |
-| 9     | Testing, performance, polish           | Not started                                |
+| 7.6   | Public landing page and onboarding     | Done, approved 2026-12-11                  |
+| 8     | Settings + persistence                 | Done, approved 2026-12-12                  |
+| 9     | Testing, performance, polish, docs     | Done 2026-12-12 (9.1 to 9.4)               |
 
-Git history (branch `master`): `9e0c461` Phase 1 + 2.1 + 2.2, `5150b14` 2.3, `fd635f8` 2.4,
+Git history up to Phase 4 (branch `master`; `git log` has the rest): `9e0c461` Phase 1 + 2.1 + 2.2, `5150b14` 2.3, `fd635f8` 2.4,
 `03af9b5` 2.5, `1a86899` 2.6, `9008770` Cburnett pieces, `d5c3aef` engine core,
 `947451a` workspace engine integration, `693c72b` Phase 3 docs, `d083450` Phase 3 approval,
 `4d79464` opening domain layer, `547eead` Italian Game data, `a39c268` opening UI, then the
@@ -330,8 +331,9 @@ Production preview (`npm run build` + `npm run preview`, :4173):
 - With Import/Export open on short screens, the move list gets small (the panel scrolls).
 - PGN exports from a FEN start include chess.js default headers (`[Event "?"]`, `SetUp`, `FEN`).
 - PGN import keeps the main line only; comments and variations are dropped.
-- Piece wrappers from react-chessboard / dnd-kit are exposed as `button` elements; the board itself
-  is not fully keyboard-operable (pieces cannot be moved by keyboard). Revisit in Phase 9.
+- Moving a piece by keyboard works (checked 2026-12-12; earlier notes said it did not) but is slow:
+  focus, Enter, arrows in fixed 25 px steps from dnd-kit's sensor, Enter. A whole square per key press
+  would need a keyboard mode of our own. Left / Right also step through the game.
 - `docs/SPEC.md` and `docs/PHASE2_SPEC.md` do not exist yet (original prompts not in the repo).
 
 ## Open bugs
@@ -908,7 +910,7 @@ reviews (accuracy and counts) for specific games.
   - a retry from the cache searching exactly the missing positions.
 - `review.store.test.ts`: store flows, with Reanalyze bypassing both caches.
 
-## Phase 6 / 7 prerequisites
+## Phase 6 / 7 prerequisites (historical)
 
 - Analysis (Phase 6):
   - Reuse `classifyEngineMove` / `EngineMoveClassifier` for game review. Any new badge kind needs
@@ -920,6 +922,9 @@ reviews (accuracy and counts) for specific games.
   - `PositionRecord.outcome` and `reviewItemsFromResult` give the spaced-repetition input.
 
 ## Installed versions (`npm ls --depth=0`, 2026-12-06)
+
+Added later: three 0.187.0 and @types/three (background), @supabase/supabase-js 2.119.2 (Phase 7.5),
+@electric-sql/pglite 0.6.0 (database tests). Nothing was upgraded.
 
 ```
 @eslint/js@9.39.5            @playwright/test@1.65.2      @tailwindcss/vite@4.3.5
@@ -1979,7 +1984,7 @@ The flying 3D pieces show on Home and the public landing page only; every other 
 plain theme background, and the 3D scene is not loaded there. The Ctrl+K command that toggles them
 is offered on Home only.
 
-## Phase 8: Settings and persistence (in progress)
+## Phase 8: Settings and persistence (done, approved 2026-12-12)
 
 Batches: 8.1 page, board look, arrows, appearance, sound, sync (done 2026-12-12); 8.2 engine
 settings (done 2026-12-12); 8.3 progress export, import and reset (done 2026-12-12); 8.4 final review
@@ -2064,8 +2069,8 @@ database part, PostgreSQL (PGlite) with RLS, not with the real Supabase project.
 
 ## Phase 9: testing, performance, polish
 
-Batches: 9.1 end-to-end tests (done 2026-12-12); 9.2 performance (done 2026-12-12); 9.3 visual polish (done 2026-12-12); 9.3 visual polish; 9.4 README and
-final check.
+Batches: 9.1 end-to-end tests (done 2026-12-12); 9.2 performance (done 2026-12-12); 9.3 visual polish
+(done 2026-12-12); 9.4 README and final check (done 2026-12-12).
 
 ### 9.1 End-to-end tests
 
@@ -2147,3 +2152,21 @@ Fix after 9.3 (2026-12-12): on a first visit the rook of the startup splash stoo
 red, because creating the 3D background froze the page for about 1.2 s at the moment of the jump (also
 before 9.2). Work that blocks the page now waits with `afterSplash()` (`utils/splash.ts`). Frames drawn
 during the 620 ms jump, headless Chromium, 5 loads each: guest Home 15-21 → 59-67, landing page 5-7 → 33-34.
+
+### 9.4 README and final check
+
+- README rewritten for the finished app: start, sections, accounts, where data lives, hosting rules,
+  checks, troubleshooting, limits. `PROJECT_PLAN.md`, the phase table and `docs/SUPABASE_SETUP.md` updated.
+- Clean install from the files in git in an empty folder: `npm ci` (0 vulnerabilities, engine files prepared
+  and hash-checked), then `npm run check` passed: 70 files, 875 tests. `npm run e2e`: 22 of 22.
+- All 136 page captures audited again: no text under 4.5:1 outside the documented exceptions, no page errors.
+- `npm run openings:verify-engine`: the 17 recorded Stockfish checks gave identical results.
+- Git history searched for keys, tokens and project addresses: none. Addresses contacted by the app:
+  Chess.com and Lichess APIs on import, and the configured Supabase project.
+- Licences: the build now ships the texts of every bundled package
+  (`dist/THIRD_PARTY_LICENSES.md`); the Fluent icon licence text was missing and was added.
+- Removed: 24 `.gitkeep` files, two unused index files, seven unused functions and constants. No behaviour changed.
+- Open, the owner's decision: the project's own licence. `package.json` still says ISC (npm's default, never
+  chosen); the bundled GPL parts matter when the site is published.
+- Still not verified: sign-in and sync on the real Supabase project, real phones, Firefox and Safari.
+- Still missing: `docs/SPEC.md` and `docs/PHASE2_SPEC.md` (the original prompts are not in the repo).

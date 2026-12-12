@@ -3,8 +3,6 @@ import type { GameSnapshot, MoveRecord } from '@/chess'
 /** The sounds the board can play. All are synthesized in the browser (no audio assets). */
 export type SoundName = 'move' | 'capture' | 'castle' | 'check' | 'game-end'
 
-export const SOUND_NAMES: readonly SoundName[] = ['move', 'capture', 'castle', 'check', 'game-end']
-
 /** Sound for a move that was just played (or stepped forward to). Most important wins. */
 export function soundForMove(move: MoveRecord): SoundName {
   if (move.statusAfter.isGameOver) return 'game-end'
