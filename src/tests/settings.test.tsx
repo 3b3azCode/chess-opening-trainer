@@ -101,6 +101,27 @@ describe('settings sync fields', () => {
   })
 })
 
+describe('two open tabs', () => {
+  const otherTab = (key: string, value: string): void => {
+    window.localStorage.setItem(key, value)
+    act(() => {
+      window.dispatchEvent(new StorageEvent('storage', { key, newValue: value }))
+    })
+  }
+
+  it('takes over the other tab’s choice instead of overwriting it with the next change', () => {
+    otherTab(BOARD_PREFS_KEY, JSON.stringify({ ...DEFAULT_BOARD_PREFS, boardTheme: 'brown' }))
+    boardPrefsStore.getState().setPrefs({ coordinates: false })
+    expect(parseBoardPrefs(window.localStorage.getItem(BOARD_PREFS_KEY))).toEqual({ ...DEFAULT_BOARD_PREFS, boardTheme: 'brown', coordinates: false })
+
+    otherTab(ANNOTATIONS_KEY, serializeAnnotationStyle({ ...DEFAULT_ANNOTATION_STYLE, opacity: 0.3 }))
+    expect(useAnnotationStyleStore.getState().style.opacity).toBe(0.3)
+
+    otherTab(ENGINE_PREFS_KEY, JSON.stringify({ ...DEFAULT_ENGINE_PREFS, hashMb: 32 }))
+    expect(engineStore.getState().config.hashMb).toBe(32)
+  })
+})
+
 describe('Settings page', () => {
   it('changes the board colors and piece set, saves them and shows them on the preview', () => {
     openSettings()

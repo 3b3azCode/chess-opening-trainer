@@ -36,6 +36,8 @@ export function DataSection() {
   const picker = useRef<HTMLInputElement>(null)
   const resetButton = useRef<HTMLButtonElement>(null)
   const cancelButton = useRef<HTMLButtonElement>(null)
+  const importButton = useRef<HTMLButtonElement>(null)
+  const wasOpen = useRef(false)
 
   const sessions = progress.sessions.length
   const positions = Object.keys(progress.cards).length
@@ -43,6 +45,9 @@ export function DataSection() {
 
   useEffect(() => {
     if (step === 'confirm') cancelButton.current?.focus()
+    // Closed again: keep the keyboard focus in the section (Delete may be disabled now).
+    else if (step === 'idle' && wasOpen.current) (resetButton.current?.disabled === true ? importButton : resetButton).current?.focus()
+    wasOpen.current = step !== 'idle'
   }, [step])
 
   const exportFile = (): void => {
@@ -84,11 +89,6 @@ export function DataSection() {
     setMessage({ tone: 'success', text: parsed.skipped === 0 ? result : `${result} ${t.skipped(parsed.skipped)}` })
   }
 
-  const cancel = (): void => {
-    setStep('idle')
-    requestAnimationFrame(() => resetButton.current?.focus())
-  }
-
   const reset = async (): Promise<void> => {
     setStep('deleting')
     setMessage(null)
@@ -108,7 +108,7 @@ export function DataSection() {
             <Download className="size-4" aria-hidden="true" />
             {t.export}
           </button>
-          <button type="button" onClick={() => picker.current?.click()} className={BUTTON}>
+          <button ref={importButton} type="button" onClick={() => picker.current?.click()} className={BUTTON}>
             <Upload className="size-4" aria-hidden="true" />
             {t.import}
           </button>
@@ -123,12 +123,12 @@ export function DataSection() {
           {t.reset}
         </button>
       ) : (
-        <div role="group" aria-label={t.confirmTitle} className="rounded-xl border border-danger/50 bg-danger/10 p-4" onKeyDown={(event) => { if (event.key === 'Escape' && step === 'confirm') cancel() }}>
+        <div role="group" aria-label={t.confirmTitle} className="rounded-xl border border-danger/50 bg-danger/10 p-4" onKeyDown={(event) => { if (event.key === 'Escape' && step === 'confirm') setStep('idle') }}>
           <p className="font-bold">{t.confirmTitle}</p>
           <p className="mt-1 text-sm">{signedIn ? t.confirmAccount : t.confirmDevice}</p>
           <p className="mt-1 text-sm text-fg-muted">{t.confirmKept}</p>
           <div className="mt-4 flex flex-wrap gap-2.5">
-            <button ref={cancelButton} type="button" onClick={cancel} disabled={step === 'deleting'} className={BUTTON}>
+            <button ref={cancelButton} type="button" onClick={() => setStep('idle')} disabled={step === 'deleting'} className={BUTTON}>
               {t.cancel}
             </button>
             <button type="button" onClick={() => void reset()} disabled={step === 'deleting'} className="inline-flex min-h-11 items-center rounded-lg bg-[#b3261e] px-4 text-sm font-bold text-white transition-colors hover:bg-[#8f1d17] disabled:opacity-60">

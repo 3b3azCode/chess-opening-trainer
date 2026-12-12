@@ -158,6 +158,8 @@ describe('Training progress in Settings (guest)', () => {
     expect(await screen.findByText(t.resetDone)).toBeInTheDocument()
     expect(loadProgress()).toEqual(EMPTY_PROGRESS)
     expect(loadSessionResults()).toEqual([])
+    // Delete is disabled now, so the keyboard focus moves to the next useful button.
+    await waitFor(() => expect(screen.getByRole('button', { name: t.import })).toHaveFocus())
   })
 })
 

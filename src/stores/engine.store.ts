@@ -38,7 +38,7 @@ import type {
   SearchRequest,
 } from '@/engine'
 import type { ChessStore } from '@/stores/chess.store'
-import { readEnginePrefs, writeEnginePrefs } from '@/stores/engine-prefs'
+import { ENGINE_PREFS_KEY, readEnginePrefs, writeEnginePrefs } from '@/stores/engine-prefs'
 import type { EnginePrefs } from '@/stores/engine-prefs'
 
 /** Game-over positions are judged by the rules (ChessService), not by the engine. */
@@ -397,6 +397,13 @@ export const engineStore = createEngineStore({
   config: { ...DEFAULT_ENGINE_CONFIG, ...readEnginePrefs() },
   saveConfig: writeEnginePrefs,
 })
+
+// Another tab changed the engine settings: this tab's own engine follows.
+if (typeof window !== 'undefined') {
+  window.addEventListener('storage', (event) => {
+    if (event.key === ENGINE_PREFS_KEY) engineStore.getState().configure(readEnginePrefs())
+  })
+}
 
 export function useEngineStore<T>(selector: (state: EngineStore) => T): T {
   return useStore(engineStore, selector)

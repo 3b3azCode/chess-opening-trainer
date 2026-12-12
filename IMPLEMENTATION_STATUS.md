@@ -1983,7 +1983,7 @@ is offered on Home only.
 
 Batches: 8.1 page, board look, arrows, appearance, sound, sync (done 2026-12-12); 8.2 engine
 settings (done 2026-12-12); 8.3 progress export, import and reset (done 2026-12-12); 8.4 final review
-of the phase.
+of the phase (done 2026-12-12).
 
 ### 8.1 Settings page
 
@@ -2040,3 +2040,24 @@ of the phase.
   wrong sessions around the reset; a tab still running a build older than 8.3 ignores resets.
 - Tests: `progress-data.test.tsx`, and the reset against real PostgreSQL with RLS in
   `sync-database.test.ts`. Not tested against the real Supabase project.
+
+### 8.4 Final review
+
+Fixed:
+
+- Two open tabs: board, arrow and engine settings changed in one tab are taken over by the others
+  (`storage` events). Before, the next change in the second tab wrote its older values back.
+- A progress reset that waits for a running sync round checks that the same account is still signed
+  in before it deletes anything.
+- After the delete confirmation closes, keyboard focus stays in the section.
+- Removed `PlaceholderPage`, its texts and the `phase` field of the navigation items: every section
+  is functional. README: Settings section, correct engine defaults.
+
+Checked in the browser (guest build): text contrast of at least 4.5:1 on the Settings page in
+English and Arabic, light and dark; no horizontal overflow at 1440, 1280, 768 and 390 px; every
+control has a name; keyboard use with a visible focus ring; two tabs; all eight sections open; an
+unknown address goes to Home; no console errors. `npm run check`: 69 files, 870 tests passed.
+
+Open: theme, language, sound and the Home background do not follow live in a second tab (it picks
+them up on reload). Settings sync and the account reset are tested with fakes and, for the
+database part, PostgreSQL (PGlite) with RLS, not with the real Supabase project.

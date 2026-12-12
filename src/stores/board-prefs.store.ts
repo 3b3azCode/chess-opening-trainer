@@ -64,6 +64,13 @@ export const boardPrefsStore = createStore<BoardPrefsState>()((set, get) => ({
   },
 }))
 
+// Another tab changed them: take its values, so the next change here does not write old ones back.
+if (typeof window !== 'undefined') {
+  window.addEventListener('storage', (event) => {
+    if (event.key === BOARD_PREFS_KEY) boardPrefsStore.setState({ prefs: read() })
+  })
+}
+
 export function useBoardPrefs<T>(selector: (prefs: BoardPrefs) => T): T {
   return useStore(boardPrefsStore, (state) => selector(state.prefs))
 }

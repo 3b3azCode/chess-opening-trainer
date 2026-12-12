@@ -264,6 +264,8 @@ export async function resetProgress(): Promise<AuthResult<null>> {
   }
   // Never next to a sync round, which could upload the progress again.
   while (running !== null) await running
+  // The account may have changed while waiting: never reset another one.
+  if (useSyncStore.getState().userId !== userId) return authFail('session-missing')
   let outcome: AuthResult<null> = authFail('unknown')
   running = (async () => {
     try {

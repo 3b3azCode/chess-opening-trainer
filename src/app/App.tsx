@@ -1,7 +1,6 @@
 import { useEffect } from 'react'
 import type { ComponentType } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
-import { NAV_ITEMS } from '@/app/navigation'
 import { AppGate } from '@/app/routing/AppGate'
 import {
   AccountPage,
@@ -22,9 +21,8 @@ import { useMigrationWatcher } from '@/features/account/useMigrationWatcher'
 import { useAuthStore } from '@/stores/auth.store'
 import { initSync } from '@/stores/sync.store'
 import { AuthCallbackPage, ForgotPasswordPage, LoginPage, ResetPasswordPage, SignupPage } from '@/features/account/AuthPages'
-import { PlaceholderPage } from '@/components/ui/PlaceholderPage'
 
-/** Sections that are already functional (the rest show their scheduled phase). */
+/** Sidebar sections with a single page (Home and Openings have their own routes below). */
 const PAGES: Readonly<Record<string, ComponentType>> = {
   '/learn': LearnPage,
   '/practice': PracticePage,
@@ -62,19 +60,8 @@ export function App() {
         <Route path="/openings/:openingId/explore" element={<OpeningExplorerPage />} />
         <Route path="/analysis/free" element={<FreeAnalysisPage />} />
         <Route path="/account" element={<AccountPage />} />
-        {NAV_ITEMS.filter((item) => item.path !== '/' && item.path !== '/openings').map((item) => (
-          <Route
-            key={item.path}
-            path={item.path}
-            element={(() => {
-              const Page = PAGES[item.path]
-              return Page !== undefined ? (
-                <Page />
-              ) : (
-                <PlaceholderPage path={item.path} title={item.label} description={item.description} phase={item.phase} />
-              )
-            })()}
-          />
+        {Object.entries(PAGES).map(([path, Page]) => (
+          <Route key={path} path={path} element={<Page />} />
         ))}
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>

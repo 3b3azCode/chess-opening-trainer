@@ -37,4 +37,11 @@ export const useAnnotationStyleStore = create<AnnotationStyleState>()((set) => (
   resetStyle: () => set({ style: save(DEFAULT_ANNOTATION_STYLE) }),
 }))
 
+// Another tab changed it: take its style, so the next change here does not write the old one back.
+if (typeof window !== 'undefined') {
+  window.addEventListener('storage', (event) => {
+    if (event.key === ANNOTATIONS_KEY) useAnnotationStyleStore.setState({ style: read() })
+  })
+}
+
 export const useAnnotationStyle = (): AnnotationStyle => useAnnotationStyleStore((state) => state.style)

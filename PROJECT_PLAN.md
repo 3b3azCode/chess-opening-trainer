@@ -25,7 +25,7 @@ Lucide React · Vitest · Playwright · React Router.
 | 9   | Chess rules layer (`src/chess`) has no React imports                              | Keeps one authoritative game state, testable in isolation                        |
 | 10  | Engine behind `EngineService`; components never touch the Worker                  | Cancellation, stale-result protection, testability                               |
 | 11  | Chess store is an interaction bridge only; `ChessService` stays the rules authority | No duplicated rules, failed actions never change state                           |
-| 12  | Theme registry in `src/themes`; all piece images resolve through it              | One active piece theme everywhere; Phase 8 adds selection                        |
+| 12  | Theme registry in `src/themes`; all piece images resolve through it              | One active piece theme everywhere, chosen in Settings                            |
 | 13  | Board annotations are store-owned and tagged with an owner (user / hint / engine) | Future hint and engine arrows coexist with user drawings                         |
 | 14  | Board size computed in JS from the stage (ResizeObserver)                         | Square, large board without page scroll on wide screens                          |
 | 15  | Full Stockfish 19 (stockfish.js 19.0.1) copied from npm by a hash-checked script  | Reproducible and local, no binaries in git; never Lite or ASM                    |

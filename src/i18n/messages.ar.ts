@@ -71,7 +71,6 @@ export const ar: Messages = {
     language: 'اللغة',
     otherLanguage: 'English',
   },
-  placeholder: { notImplemented: (phase) => `غير متاح بعد. مقرر في المرحلة ${phase}.` },
   auth: {
     signIn: 'تسجيل الدخول',
     signUp: 'إنشاء حساب',

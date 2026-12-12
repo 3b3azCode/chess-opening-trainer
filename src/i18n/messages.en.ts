@@ -47,7 +47,6 @@ export const en = {
     /** Name of the OTHER language, shown on the switch. */
     otherLanguage: 'العربية',
   },
-  placeholder: { notImplemented: (phase: number) => `Not implemented yet. Scheduled for Phase ${phase}.` },
   auth: {
     signIn: 'Sign in',
     signUp: 'Create account',

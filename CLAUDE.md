@@ -79,9 +79,9 @@ Key product rules to keep in mind:
    and onboarding" before touching src/features/landing, src/app/routing or the auth pages. Demo data must
    stay real (repertoire paths, recorded review) or be labelled as demonstration data. App routes are
    lazy (src/app/routing/lazy-pages.ts); tests rendering <App /> need beforeAll(preloadAppRoutes).
-8. Settings + persistence: IN PROGRESS. 8.1 (Settings page, board/piece themes, arrow style, sync) DONE 2026-12-12,
-   8.2 (engine settings, device-only key cot.engine) and 8.3 (progress export/import/reset) DONE 2026-12-12,
-   awaiting my approval. Next 8.4 final review. Read IMPLEMENTATION_STATUS.md "Phase 8" first. A progress reset
+8. Settings + persistence: DONE 2026-12-12, awaiting my approval. 8.1 (Settings page, board/piece themes, arrow style, sync) DONE 2026-12-12,
+   8.2 (engine settings, device-only key cot.engine) 8.3 (progress export/import/reset) and
+   8.4 (final review, PlaceholderPage removed) DONE 2026-12-12. Read IMPLEMENTATION_STATUS.md "Phase 8" first. A progress reset
    goes through resetProgress() in sync.store.ts (server first, then here, other devices via progressResetAt),
    never delete_my_data, which also deletes games, usernames and settings.
 9. Testing, performance, visual polish (Playwright e2e run, README completion)
@@ -284,5 +284,5 @@ public/pieces/cburnett. Chessnut stays registered as "modern". Still: nothing fr
 
 1. STILL OPEN: create docs/SPEC.md and docs/PHASE2_SPEC.md from the two original prompts (I will
    paste them or point you to them) so the full requirements live in the repo.
-2. Next phase: Phase 8 (Settings + persistence). Phase 7.5 is approved; wait for my approval of Phase 7 and the Phase 8 prompt.
+2. Next phase: Phase 9 (testing, performance, polish). Wait for my approval of Phase 8 first.
 3. Git commits need `git -c user.name=... -c user.email=...` (no identity configured; never change global config).

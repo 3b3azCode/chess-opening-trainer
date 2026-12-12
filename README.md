@@ -29,6 +29,16 @@ the app; any app link sends them to `/login` and back afterwards. Without config
 opens directly in guest mode. English and Arabic, light and dark. Details: IMPLEMENTATION_STATUS.md
 ("Public landing page and onboarding").
 
+## Settings
+
+`/settings` applies and saves every change at once, with a live preview board:
+
+- Board colors, piece set, coordinates, legal-move dots, arrow and circle colors and widths, theme,
+  language, sound. Signed in, these follow the account.
+- Stockfish threads, hash, lines and depths. Stored on the device only.
+- Training progress: export to a file, import (only ever adds), delete. Deleting while signed in
+  also deletes it from the account and from the other devices. Games and settings stay.
+
 ## What works today (Phase 6)
 
 - **Analysis / Game Review** (`/analysis`): import your last 40 games from Chess.com or Lichess (public
@@ -106,7 +116,8 @@ npm run engine:prepare
   `application/wasm`.
 - Troubleshooting: "Engine WASM ... is missing" means the files were not copied. Run
   `npm run engine:prepare`, then click Retry. The board keeps working without the engine.
-- Defaults: 2 threads, 64 MB hash, MultiPV 3, depth 16 (deep 22).
+- Defaults: up to 8 threads but never more than half the logical cores, 128 MB hash, 3 lines,
+  depth 16 (deep 22). Change them in Settings.
 
 ## Opening content
 

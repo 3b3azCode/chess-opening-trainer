@@ -77,7 +77,7 @@ describe('layers', () => {
   })
 })
 
-describe('style (prepared for Phase 8 Settings)', () => {
+describe('style (edited in Settings)', () => {
   it('merges partial settings and clamps unusable values', () => {
     const merged = mergeAnnotationStyle(style, { colors: { green: '#00ff00' }, opacity: 5, arrowWidth: Number.NaN })
     expect(merged.colors.green).toBe('#00ff00')
