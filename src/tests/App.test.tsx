@@ -56,6 +56,17 @@ describe('App shell', () => {
     expect(screen.getByTestId('chess-board')).toBeInTheDocument()
   })
 
+  it('shows the flying pieces on Home only', () => {
+    const home = renderAt('/')
+    expect(screen.getByTestId('chess-backdrop')).toBeInTheDocument()
+    home.unmount()
+    for (const path of ['/openings', '/learn', '/practice', '/play', '/analysis', '/analysis/free', '/progress', '/settings']) {
+      const view = renderAt(path)
+      expect(screen.queryByTestId('chess-backdrop')).toBeNull()
+      view.unmount()
+    }
+  })
+
   it('redirects unknown routes to home', () => {
     renderAt('/does-not-exist')
     expect(screen.getByRole('heading', { name: 'Chess Opening Trainer' })).toBeInTheDocument()

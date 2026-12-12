@@ -29,7 +29,8 @@ export function AppLayout() {
       <CommandPalette />
       <MigrationPrompt />
       <div className="relative min-h-0 min-w-0 flex-1 bg-app">
-        <ChessBackdrop />
+        {/* The flying pieces belong to Home; every other page has a plain background. */}
+        {pathname === '/' && <ChessBackdrop />}
         <main className="relative h-full overflow-x-hidden overflow-y-auto">
           <div key={pathname} className="page-enter h-full">
             <Suspense fallback={<PageLoader />}>

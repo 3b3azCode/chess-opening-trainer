@@ -1972,3 +1972,9 @@ animation (`both`) still held `transform`/`filter` on the page wrapper, making i
 containing block, so the clamp was off by the sidebar's width (left side, LTR only; drops were
 always right). `page-enter` now fills `backwards` only (guard: `page-enter.test.ts`). Do not put a
 lasting transform, filter or `will-change: transform` on an ancestor of a board.
+
+## Plain background inside the app (2026-12-12)
+
+The flying 3D pieces show on Home and the public landing page only; every other app page uses the
+plain theme background, and the 3D scene is not loaded there. The Ctrl+K command that toggles them
+is offered on Home only.

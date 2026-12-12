@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { CornerDownLeft, Languages, Moon, Search, Sparkles, Sun, Volume2 } from 'lucide-react'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { NAV_ITEMS } from '@/app/navigation'
 import { useI18n, useLocaleStore } from '@/i18n'
 import { backdropStore } from '@/stores/backdrop.store'
@@ -50,6 +50,7 @@ export function CommandPalette() {
   const { m, locale } = useI18n()
   const t = TEXT[locale === 'ar' ? 'ar' : 'en']
   const navigate = useNavigate()
+  const onHome = useLocation().pathname === '/'
   const setLocale = useLocaleStore((s) => s.setLocale)
   const toggleSound = useSoundStore((s) => s.toggleSound)
   const theme = useThemeStore((s) => s.theme)
@@ -90,9 +91,10 @@ export function CommandPalette() {
       { id: 'theme', group: 'actions', label: t.theme, icon: theme === 'dark' ? Sun : Moon, run: () => themeStore.getState().toggle() },
       { id: 'language', group: 'actions', label: t.language, icon: Languages, run: () => setLocale(locale === 'ar' ? 'en' : 'ar') },
       { id: 'sound', group: 'actions', label: t.sound, icon: Volume2, run: () => toggleSound() },
-      { id: 'backdrop', group: 'actions', label: t.backdrop, icon: Sparkles, run: () => backdropStore.getState().toggle() },
+      // The flying pieces are only shown on Home.
+      ...(onHome ? [{ id: 'backdrop', group: 'actions' as const, label: t.backdrop, icon: Sparkles, run: () => backdropStore.getState().toggle() }] : []),
     ]
-  }, [m, t, theme, locale, navigate, setLocale, toggleSound])
+  }, [m, t, theme, locale, navigate, setLocale, toggleSound, onHome])
 
   const shown = useMemo(() => {
     const q = query.trim().toLowerCase()
