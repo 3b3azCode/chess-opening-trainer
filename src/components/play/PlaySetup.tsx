@@ -3,6 +3,7 @@ import type { LucideIcon } from 'lucide-react'
 import { PLAY_LEVELS } from '@/play/play.levels'
 import type { PlayLevel, PlayLevelId } from '@/play/play.levels'
 import { playStore, usePlayStore } from '@/play/play.store'
+import { PageHeader } from '@/components/ui/PageHeader'
 import { useI18n } from '@/i18n'
 
 const COLORS = ['w', 'b', 'random'] as const
@@ -39,10 +40,7 @@ export function PlaySetup() {
         playStore.getState().start()
       }}
     >
-      <header>
-        <h1 className="text-3xl font-extrabold">{t.title}</h1>
-        <p className="mt-2 text-base text-fg-muted">{t.subtitle}</p>
-      </header>
+      <PageHeader icon="play" title={t.title} subtitle={t.subtitle} />
 
       <div className="flex flex-col gap-6 rounded-xl border border-line bg-panel p-5 shadow-sm sm:p-6">
         <fieldset>

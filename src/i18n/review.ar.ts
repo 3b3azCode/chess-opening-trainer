@@ -1,3 +1,4 @@
+import { reviewReasonAr } from './review.reason.ar'
 import type { Color } from '@/chess'
 import { ltr } from './bidi'
 import type { reviewEn } from './review.en'
@@ -136,9 +137,9 @@ export const reviewAr: ReviewMessages = {
     coachLimited: (plies, depth, engine) => `تم تحليل ${plies} نصف نقلة بعمق ${depth} بواسطة ${engine}. الأدلة غير كافية لملاحظات أكثر تفصيلًا.`,
     coachIntro: (plies, depth, engine) => `تم تحليل ${plies} نصف نقلة بعمق ${depth} بواسطة ${engine}.`,
     coachBigSwing: (san, moveNumber, color: Color, swing) => `أكبر تحوّل: ${moveNumber}${color === 'w' ? '.' : '...'} ${ltr(san)} (${swing}).`,
-    coachBest: (player, count) => `${player} لعب ${count} ${noun(count, 'نقلة', 'نقلات')} من الأفضل.`,
-    coachErrors: (player, blunders, mistakes, misses) => `${player}: ${blunders} أخطاء فادحة، ${mistakes} أخطاء، ${misses} فرص ضائعة.`,
-    coachBook: (player, count) => `${player} اتّبع نظرية الافتتاح في ${count} ${noun(count, 'نقلة', 'نقلات')}.`,
+    coachBest: (player, count) => `${ltr(player)} لعب ${count} ${noun(count, 'نقلة', 'نقلات')} من الأفضل.`,
+    coachErrors: (player, blunders, mistakes, misses) => `${ltr(player)}: ${blunders} أخطاء فادحة، ${mistakes} أخطاء، ${misses} فرص ضائعة.`,
+    coachBook: (player, count) => `${ltr(player)} اتّبع نظرية الافتتاح في ${count} ${noun(count, 'نقلة', 'نقلات')}.`,
     resultLine: (result, termination) => (termination === null ? `النتيجة: ${result}.` : `النتيجة: ${result} (${termination}).`),
   },
   moves: {
@@ -151,6 +152,7 @@ export const reviewAr: ReviewMessages = {
     evalBefore: 'قبل',
     evalAfter: 'بعد',
     delta: 'التغيّر',
+    reason: reviewReasonAr,
     bestWas: (san) => `الأفضل كانت ${ltr(san)}`,
     line: 'خط المحرك',
     linesHidden: 'أفضل النقلات مخفية. فعّل إظهار أفضل النقلات لرؤية الأفضل وخط المحرك.',
@@ -159,7 +161,7 @@ export const reviewAr: ReviewMessages = {
     nextCritical: 'الخطأ الحرج التالي',
     noMoreCritical: 'لا توجد أخطاء حرجة أخرى في هذا الاتجاه.',
     jump: 'اذهب إلى نقلة',
-    jumpPlaceholder: 'اذهب إلى نقلة، مثل Nf3',
+    jumpPlaceholder: 'اذهب إلى نقلة، مثل ⁦Nf3⁩',
     jumpNotFound: 'لم يتم العثور على هذه النقلة في المباراة.',
     flip: 'اقلب الرقعة',
     liveEval: 'تقييم Stockfish لهذا الوضع',

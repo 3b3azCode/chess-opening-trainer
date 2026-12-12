@@ -1,4 +1,5 @@
 /** /settings (Phase 8): board, arrows, engine, appearance, sound and data. Every control applies and saves at once. */
+import { PageHeader } from '@/components/ui/PageHeader'
 import { useI18n, useLocaleStore } from '@/i18n'
 import { useAnnotationStyleStore } from '@/stores/annotation-style.store'
 import { useAuthStore } from '@/stores/auth.store'
@@ -139,15 +140,7 @@ export function SettingsPage() {
   const signedIn = useAuthStore((state) => state.status === 'signed-in')
   return (
     <div className="mx-auto flex max-w-6xl flex-col gap-6 p-4 sm:p-6 lg:p-8">
-      <header className="flex items-center gap-4">
-        <img src="/icons/nav/settings.svg" alt="" className="size-12 shrink-0" />
-        <div>
-          <h1 className="text-3xl font-extrabold">{t.title}</h1>
-          <p className="mt-1 text-base text-fg-muted">
-            {t.subtitle} {signedIn ? t.savedAccount : t.savedDevice}
-          </p>
-        </div>
-      </header>
+      <PageHeader icon="settings" title={t.title} subtitle={`${t.subtitle} ${signedIn ? t.savedAccount : t.savedDevice}`} />
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)]">
         <div className="order-2 flex min-w-0 flex-col gap-6 lg:order-1">
           <BoardSection />

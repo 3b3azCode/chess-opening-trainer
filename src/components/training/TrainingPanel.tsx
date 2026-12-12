@@ -85,7 +85,7 @@ export function TrainingPanel({ session, state, store, repertoire, summaryAction
       <header className="flex items-start gap-2 border-b border-line px-4 py-3">
         <div className="min-w-0 flex-1">
           <h1 className="text-base font-bold">{modeLabel(m, config.mode, config.reviewSource)}</h1>
-          <p className="truncate text-sm text-fg-muted" data-testid="training-scope">
+          <p className="line-clamp-2 text-sm text-fg-muted" data-testid="training-scope">
             {contextLabel(state, repertoire, content, m)}
           </p>
           {compact && lessonStep !== null && state.lesson !== null ? (
@@ -213,7 +213,7 @@ export function TrainingPanel({ session, state, store, repertoire, summaryAction
         </>
       )}
 
-      {!compact && <div role="group" aria-label={m.controls.moveNavigation} className="flex gap-1.5 border-t border-line px-4 py-2.5">
+      {!compact && <div role="group" aria-label={m.controls.moveNavigation} dir="ltr" className="flex gap-1.5 border-t border-line px-4 py-2.5">
         <ControlButton label={m.controls.first} shortcut="Home" icon={ChevronFirst} onClick={() => store.getState().goToStart()} disabled={snapshot.cursor === 0} />
         <ControlButton label={m.controls.previous} shortcut="ArrowLeft" icon={ChevronLeft} onClick={() => store.getState().goToPrevious()} disabled={snapshot.cursor === 0} />
         <ControlButton label={m.controls.next} shortcut="ArrowRight" icon={ChevronRight} onClick={() => store.getState().goToNext()} disabled={snapshot.isLive} />

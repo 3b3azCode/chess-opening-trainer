@@ -65,7 +65,7 @@ export function MoveHistory({ moves, cursor, onSelect, className, badges }: Move
         aria-current={isCurrent ? 'step' : undefined}
         aria-label={badge === null ? label : `${label} — ${badge.label}`}
         title={badge === null ? undefined : `${number}${color === 'w' ? '.' : '...'} ${data.san} — ${badge.label}`}
-        className={`flex min-w-0 items-center gap-1.5 truncate rounded-sm px-2 py-1 text-start font-semibold transition-colors ${
+        className={`flex min-w-0 items-center gap-1.5 truncate rounded-sm px-2 py-1 max-lg:py-2 text-start font-semibold transition-colors ${
           isCurrent ? 'bg-elevated text-fg' : 'text-fg-muted hover:bg-elevated/60 hover:text-fg'
         }`}
       >

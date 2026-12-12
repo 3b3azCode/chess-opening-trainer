@@ -295,7 +295,7 @@ export const ar: Messages = {
     duration: (hours, minutes) => (hours > 0 ? `${hours} س ${minutes} د` : `${minutes} د`),
     recentHeading: 'آخر النشاطات',
     trainAgain: 'تدرّب مجددًا',
-    positionsCount: (count) => `${count} موقف`,
+    positionsCount: (n) => count(n, 'موقف', 'موقفان', 'مواقف'),
     emptyTitle: 'سيظهر تقدّمك هنا',
     emptyBody: 'أنهِ جلسة تعلّم أو تدريب وستظهر هنا جلساتك ودقة تذكّرك وأيامك المتتالية.',
     emptyCta: 'ابدأ بدرس',
@@ -601,7 +601,7 @@ export const ar: Messages = {
   analysis: {
     title: 'رقعة التحليل',
     subtitle: 'لعب حر · تحليل Stockfish',
-    future: 'العب أي خط، وتفرّع إلى متغيّرات، وشاهد Stockfish يقيّم كل نقلة تلعبها.',
+    future: 'العب أي خط، وتفرّع إلى تفريعات، وشاهد Stockfish يقيّم كل نقلة تلعبها.',
   },
   training: {
     modes: { learn: 'تعلّم', guided: 'تدريب موجّه', drill: 'اختبار الذخيرة', review: 'مراجعة الأخطاء' },
@@ -643,7 +643,7 @@ export const ar: Messages = {
       heading: 'إعداد الجلسة',
       previewTitle: 'معاينة الخط',
       previewLabel: (line) => `رقعة تعرض نقلات الخط: ${line}`,
-      previewMoves: (count) => `${count} نقلة`,
+      previewMoves: (n) => countF(n, 'نقلة', 'نقلتان', 'نقلات'),
       opening: 'الافتتاح',
       scope: 'ماذا تتدرب عليه',
       scopeAll: 'كل التفريعات (مختلط)',

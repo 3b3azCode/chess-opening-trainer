@@ -5,6 +5,7 @@ import { Link } from 'react-router-dom'
 import { BoardPreview } from '@/components/openings/BoardPreview'
 import { LinePlayback } from '@/components/openings/LinePlayback'
 import { trainingPath } from '@/components/openings/labels'
+import { PageHeader } from '@/components/ui/PageHeader'
 import { useI18n } from '@/i18n'
 import { contentText } from '@/i18n/content'
 import { keyToFen } from '@/openings/position-key'
@@ -20,15 +21,7 @@ export function OpeningLibraryPage() {
   const repertoires = getAllRepertoires()
   return (
     <div className="stagger mx-auto max-w-6xl p-4 sm:p-6 lg:p-8">
-      <header className="flex items-center gap-4">
-        <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-[color-mix(in_srgb,#16a34a_14%,transparent)]" aria-hidden="true">
-          <img src="/icons/nav/openings.svg" alt="" className="size-8" />
-        </span>
-        <div>
-          <h1 className="text-2xl font-extrabold sm:text-3xl">{m.library.title}</h1>
-          <p className="mt-1 text-sm text-fg-muted">{m.library.subtitle}</p>
-        </div>
-      </header>
+      <PageHeader icon="openings" title={m.library.title} subtitle={m.library.subtitle} />
       {/* Responsive grid: as many ~17rem cards per row as fit, so new openings just add cards.
           A lone opening gets one wide row instead (the card turns horizontal by container query). */}
       <ul

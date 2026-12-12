@@ -20,7 +20,7 @@
   /* Text */
   --color-fg: #f4f6f9;
   --color-fg-muted: #aab2bf;
-  --color-fg-subtle: #7f8898;
+  --color-fg-subtle: #8e97a7;
 
   /* Status */
   --color-success: #4cd08a;
@@ -96,17 +96,26 @@
   --color-elevated: #eceff4;
   --color-line: #dbe0e8;
 
-  --color-accent: #1a9a5f;
-  --color-accent-hover: #138551;
+  /* Dark enough to be read as small text on white, on tinted chips, and under white labels. */
+  --color-accent: #0e6f42;
+  --color-accent-hover: #0a5934;
   --color-on-accent: #ffffff;
 
   --color-fg: #141922;
   --color-fg-muted: #4a5464;
-  --color-fg-subtle: #6a7383;
+  --color-fg-subtle: #5a6372;
 
-  --color-success: #1a9a5f;
-  --color-warning: #b97309;
-  --color-danger: #d1403a;
+  --color-success: #0e6f42;
+  --color-warning: #855200;
+  --color-danger: #ad2a25;
+
+  /* Chip text: the pale 300 steps only work on dark surfaces. */
+  --color-emerald-300: #065f46;
+  --color-sky-300: #075985;
+  --color-amber-300: #854d0e;
+  --color-rose-300: #9f1239;
+  --color-orange-300: #9a3412;
+  --color-violet-300: #5b21b6;
 
   --shadow-sm: 0 1px 2px rgb(20 30 50 / 0.08);
   --shadow-md: 0 4px 14px -4px rgb(20 30 50 / 0.14), 0 1px 3px rgb(20 30 50 / 0.08);
@@ -138,6 +147,18 @@
   h2,
   h3 {
     letter-spacing: -0.02em;
+  }
+
+  /* One arrow for every select, away from the rounded edge and on the correct side in Arabic. */
+  select {
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237f8898' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-position: right 0.75rem center;
+    background-repeat: no-repeat;
+    background-size: 1rem;
+  }
+  [dir="rtl"] select {
+    background-position: left 0.75rem center;
   }
 
   ::selection {
@@ -257,11 +278,11 @@
 .lvl-club { --lvl: #a78bfa; }
 .lvl-strong { --lvl: #fb923c; }
 .lvl-maximum { --lvl: #f87171; }
-:root[data-theme="light"] .lvl-beginner { --lvl: #16a34a; }
-:root[data-theme="light"] .lvl-casual { --lvl: #2563eb; }
-:root[data-theme="light"] .lvl-club { --lvl: #7c3aed; }
-:root[data-theme="light"] .lvl-strong { --lvl: #ea580c; }
-:root[data-theme="light"] .lvl-maximum { --lvl: #dc2626; }
+:root[data-theme="light"] .lvl-beginner { --lvl: #146c34; }
+:root[data-theme="light"] .lvl-casual { --lvl: #1d4ed8; }
+:root[data-theme="light"] .lvl-club { --lvl: #6d28d9; }
+:root[data-theme="light"] .lvl-strong { --lvl: #a83a08; }
+:root[data-theme="light"] .lvl-maximum { --lvl: #b01a1a; }
 
 .level-card {
   border-color: var(--color-line);
@@ -1028,3 +1049,7 @@
 .settings-color::-webkit-color-swatch-wrapper { padding: 0; }
 .settings-color::-webkit-color-swatch { border: 0; }
 .settings-color::-moz-color-swatch { border: 0; }
+
+/* Move-quality names in the colour of their badge; those colours are too pale to read on white. */
+.badge-text { color: color-mix(in srgb, var(--badge) 75%, var(--color-fg)); }
+:root[data-theme="light"] .badge-text { color: color-mix(in srgb, var(--badge) 55%, var(--color-fg)); }

@@ -40,7 +40,7 @@ function TreeItem({
       <button
         type="button"
         onClick={() => onSelect(variation.id)}
-        className={`flex w-full items-baseline justify-between gap-2 rounded-md px-2 py-1 text-start text-sm transition-colors ${
+        className={`flex w-full items-baseline justify-between gap-2 rounded-md px-2 py-1 max-lg:py-2 text-start text-sm transition-colors ${
           selected ? 'bg-elevated font-semibold text-fg' : 'text-fg-muted hover:bg-elevated/60 hover:text-fg'
         }`}
       >

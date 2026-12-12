@@ -18,7 +18,7 @@ export function ChartCard({ title, subtitle, table, children }: { title: string;
           type="button"
           aria-expanded={showTable}
           onClick={() => setShowTable((value) => !value)}
-          className="shrink-0 rounded-md px-2 py-1 text-xs font-semibold text-fg-muted transition hover:bg-elevated hover:text-fg"
+          className="shrink-0 rounded-md px-2 py-1 text-xs max-lg:min-h-9 font-semibold text-fg-muted transition hover:bg-elevated hover:text-fg"
         >
           {showTable ? m.progress.hideTable : m.progress.showTable}
         </button>

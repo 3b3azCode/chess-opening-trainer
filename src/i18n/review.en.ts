@@ -152,6 +152,8 @@ export const reviewEn = {
     evalBefore: 'Before',
     evalAfter: 'After',
     delta: 'Change',
+    /** The stored explanation sentence (English) in the interface language. */
+    reason: (text: string): string => text,
     bestWas: (san: string) => `Best was ${san}`,
     line: 'Engine line',
     linesHidden: 'Best moves are hidden. Turn on Show Best Moves to see the best move and engine line.',

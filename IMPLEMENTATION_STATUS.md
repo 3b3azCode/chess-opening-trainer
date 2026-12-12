@@ -2064,7 +2064,7 @@ database part, PostgreSQL (PGlite) with RLS, not with the real Supabase project.
 
 ## Phase 9: testing, performance, polish
 
-Batches: 9.1 end-to-end tests (done 2026-12-12); 9.2 performance (done 2026-12-12); 9.3 visual polish; 9.4 README and
+Batches: 9.1 end-to-end tests (done 2026-12-12); 9.2 performance (done 2026-12-12); 9.3 visual polish (done 2026-12-12); 9.3 visual polish; 9.4 README and
 final check.
 
 ### 9.1 End-to-end tests
@@ -2119,3 +2119,26 @@ First paint was and is about 0.6 s; layout shift about 0.
 - LCP is not in the table: it reported the sidebar title on some loads and page content on others,
   so before and after were not the same element.
 - Not measured: real phones, and Stockfish's first download (about 99 MB, then cached).
+
+### 9.3 Visual polish
+
+Method: 17 screens (guest and visitor builds) captured at 1440x900 and 390x844, English and Arabic,
+dark and light (136 screenshots), each with a script measuring text contrast, cut text, small touch
+targets and unnamed buttons; then the same for a finished game review with the real engine.
+
+- Light theme: accent, success, warning, danger, subtle text, chip and level colours are darker, so
+  small text reaches 4.5:1. Dark theme: only the subtle text is slightly lighter. Review category
+  names use `badge-text` (the badge colour mixed with the text colour; the badges themselves are unchanged).
+- `components/ui/PageHeader.tsx` is the one header of section pages (Openings, Learn, Practice, Play,
+  Analysis, My Progress, Settings). Use it for new sections.
+- Arabic: playback buttons in training and review keep chess order (left = back), like everywhere
+  else; the username field's icon no longer covers the text; counts use correct plurals.
+- Arabic wording: the landing and sign-in pages now use the app's own terms (افتتاح, ذخيرة, تفريعة) and
+  the Arabic product name.
+- Preview boards colour their coordinates from the board theme. Selects share one arrow style. Long
+  lesson names wrap to two lines. Engine, explorer and move-list buttons are taller below 1024 px.
+- The explanation of a reviewed move was English in Arabic mode. It is stored in English in saved
+  reviews and translated when shown (`review.reason.ar.ts`); a new sentence in
+  `review.classification.ts` needs a rule there (`review-reason.test.ts` fails otherwise).
+- Exempt from the contrast check: board coordinates, disabled controls, text over gradients (not
+  measurable by the script, checked by eye).

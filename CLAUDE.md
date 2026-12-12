@@ -84,8 +84,8 @@ Key product rules to keep in mind:
    8.4 (final review, PlaceholderPage removed) DONE 2026-12-12. Read IMPLEMENTATION_STATUS.md "Phase 8" first. A progress reset
    goes through resetProgress() in sync.store.ts (server first, then here, other devices via progressResetAt),
    never delete_my_data, which also deletes games, usernames and settings.
-9. Testing, performance, visual polish: IN PROGRESS. 9.1 (Playwright e2e, 22 tests) and 9.2
-   (performance) DONE 2026-12-12, awaiting my approval. Next 9.3 visual polish, 9.4 README and final check. `npm run e2e` is separate
+9. Testing, performance, visual polish: IN PROGRESS. 9.1 (Playwright e2e, 22 tests), 9.2
+   (performance) and 9.3 (visual polish) DONE 2026-12-12, 9.3 awaiting my approval. Next 9.4 README and final check. `npm run e2e` is separate
    from `npm run check`. Read IMPLEMENTATION_STATUS.md "Phase 9" before touching e2e/ or playwright.config.ts.
 
 ## 3. Installed versions (npm ls --depth=0 in project root)

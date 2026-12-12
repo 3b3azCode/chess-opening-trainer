@@ -68,7 +68,7 @@ export function OpeningMasteryPanel({ mastery }: { mastery: OpeningMastery }) {
                 <Link
                   to={trainingPath('practice', mastery.openingId, `variation:${id}`, { mode: 'guided' })}
                   aria-label={p.practiceLabel(variationName)}
-                  className="shrink-0 rounded-md border border-line px-2.5 py-1 text-xs font-semibold text-fg-muted transition hover:border-accent/50 hover:text-accent"
+                  className="shrink-0 rounded-md border border-line px-2.5 py-1 text-xs max-lg:min-h-9 max-lg:content-center font-semibold text-fg-muted transition hover:border-accent/50 hover:text-accent"
                 >
                   {p.practice}
                 </Link>

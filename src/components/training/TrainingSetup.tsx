@@ -2,6 +2,7 @@ import { Brain, ChevronDown, Lightbulb, Play } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { useId, useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
+import { PageHeader } from '@/components/ui/PageHeader'
 import { useI18n } from '@/i18n'
 import { useContent } from '@/i18n/content'
 import { LinePlayback } from '@/components/openings/LinePlayback'
@@ -48,13 +49,13 @@ export function TrainingSetup({ initial, modes, onStart, onStartQueue }: Trainin
 
   return (
     <div className="mx-auto grid max-w-5xl items-start gap-x-6 gap-y-5 p-4 sm:p-6 lg:grid-cols-[minmax(0,1fr)_300px] lg:p-8">
-    <header className="flex animate-fade-up items-center gap-4 lg:col-span-2">
-      <img src={config.mode === 'learn' ? '/icons/nav/learn.svg' : '/icons/nav/practice.svg'} alt="" className="size-12 shrink-0" />
-      <div>
-        <h1 className="text-3xl font-extrabold">{m.training.modes[config.mode]}</h1>
-        <p className="mt-1 text-base text-fg-muted">{m.training.modeDescriptions[config.mode]}</p>
-      </div>
-    </header>
+    <div className="lg:col-span-2">
+      <PageHeader
+        icon={config.mode === 'learn' ? 'learn' : 'practice'}
+        title={m.training.modes[config.mode]}
+        subtitle={m.training.modeDescriptions[config.mode]}
+      />
+    </div>
     <form
       className="stagger flex min-w-0 flex-col gap-5"
       onSubmit={(event) => {
@@ -311,7 +312,7 @@ const MODE_ICONS: Readonly<Record<TrainingMode, LucideIcon>> = {
 }
 
 const SELECT =
-  'h-10 w-full rounded-md border border-line bg-elevated px-3 text-sm text-fg focus:border-accent focus:outline-none disabled:cursor-not-allowed disabled:opacity-50'
+  'h-10 w-full rounded-md border border-line bg-elevated ps-3 pe-9 text-sm text-fg focus:border-accent focus:outline-none disabled:cursor-not-allowed disabled:opacity-50'
 
 function Field({ label, hint, children }: { label: string; hint?: string; children: (id: string) => ReactNode }) {
   const id = useId()

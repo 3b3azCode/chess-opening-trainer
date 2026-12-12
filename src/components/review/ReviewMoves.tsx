@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react'
 import { ChevronsLeft, ChevronsRight, ChevronLeft, ChevronRight, FlipVertical2, RotateCcw, TriangleAlert, Undo2 } from 'lucide-react'
 import { useState } from 'react'
 import type { FormEvent } from 'react'
@@ -65,11 +66,11 @@ export function ReviewMoves({ chess, badgeFor }: ReviewMovesProps) {
             <div data-testid="move-card" className="space-y-1">
               <div className="flex items-center gap-2">
                 <MoveClassificationBadge kind={kind} label={label} size={22} />
-                <p className="text-sm font-bold" style={{ color: categoryColor(category) }} dir="ltr">
+                <p className="badge-text text-sm font-bold" style={{ '--badge': categoryColor(category) } as CSSProperties} dir="ltr">
                   {m.review.moves.playedLabel(move.san, label)}
                 </p>
               </div>
-              <p className="text-xs text-fg-muted">{move.reason}</p>
+              <p className="text-xs text-fg-muted">{m.review.moves.reason(move.reason)}</p>
               {move.forced && <p className="text-xs text-fg-subtle">{m.review.moves.forcedMove}</p>}
               <dl className="flex gap-4 text-xs text-fg-muted" dir="ltr">
                 <div>
@@ -89,9 +90,9 @@ export function ReviewMoves({ chess, badgeFor }: ReviewMovesProps) {
               </dl>
               {showBestMoves ? (
                 move.bestSan !== null && move.bestSan !== move.san && (
-                  <p className="text-xs font-semibold" dir="ltr">
+                  <p className="text-xs font-semibold">
                     {m.review.moves.bestWas(move.bestSan)}
-                    {move.bestLineSan.length > 1 && <span className="ms-2 font-normal text-fg-subtle">{move.bestLineSan.slice(0, 6).join(' ')}</span>}
+                    {move.bestLineSan.length > 1 && <bdi dir="ltr" className="mx-2 font-normal text-fg-subtle">{move.bestLineSan.slice(0, 6).join(' ')}</bdi>}
                   </p>
                 )
               ) : (
@@ -132,24 +133,25 @@ export function ReviewMoves({ chess, badgeFor }: ReviewMovesProps) {
 
       {/* Below lg these buttons live under the board (ReviewNavBar); only the toggle stays here. */}
       <div className={`flex flex-wrap items-center gap-1.5 border-b border-line p-3 ${position.onMain ? '' : 'max-lg:hidden'}`}>
-        <div className="contents max-lg:hidden">
+        {/* Chess order (left = back) in every language, as under the board. */}
+        <div dir="ltr" className="flex flex-wrap gap-1.5 max-lg:hidden">
           <IconButton label={m.review.moves.first} onClick={() => chessActions.goToStart()} disabled={atStart}>
-            <ChevronsLeft className="size-4 rtl:rotate-180" aria-hidden="true" />
+            <ChevronsLeft className="size-4" aria-hidden="true" />
           </IconButton>
           <IconButton label={m.review.moves.previous} onClick={() => chessActions.goToPrevious()} disabled={atStart}>
-            <ChevronLeft className="size-4 rtl:rotate-180" aria-hidden="true" />
+            <ChevronLeft className="size-4" aria-hidden="true" />
           </IconButton>
           <IconButton label={m.review.moves.next} onClick={() => chessActions.goToNext()} disabled={atEnd}>
-            <ChevronRight className="size-4 rtl:rotate-180" aria-hidden="true" />
+            <ChevronRight className="size-4" aria-hidden="true" />
           </IconButton>
           <IconButton label={m.review.moves.last} onClick={() => chessActions.goToLive()} disabled={atEnd}>
-            <ChevronsRight className="size-4 rtl:rotate-180" aria-hidden="true" />
+            <ChevronsRight className="size-4" aria-hidden="true" />
           </IconButton>
           <IconButton label={m.review.moves.previousCritical} onClick={() => critical(-1)}>
-            <span aria-hidden="true" className="flex items-center"><ChevronLeft className="size-3 rtl:rotate-180" /><TriangleAlert className="size-3.5" /></span>
+            <span aria-hidden="true" className="flex items-center"><ChevronLeft className="size-3" /><TriangleAlert className="size-3.5" /></span>
           </IconButton>
           <IconButton label={m.review.moves.nextCritical} onClick={() => critical(1)}>
-            <span aria-hidden="true" className="flex items-center"><TriangleAlert className="size-3.5" /><ChevronRight className="size-3 rtl:rotate-180" /></span>
+            <span aria-hidden="true" className="flex items-center"><TriangleAlert className="size-3.5" /><ChevronRight className="size-3" /></span>
           </IconButton>
           <IconButton label={m.review.moves.flip} onClick={() => chessActions.flipBoard()}>
             <FlipVertical2 className="size-4" aria-hidden="true" />
@@ -171,7 +173,7 @@ export function ReviewMoves({ chess, badgeFor }: ReviewMovesProps) {
           value={jump}
           onChange={(event) => setJump(event.target.value)}
           placeholder={m.review.moves.jumpPlaceholder}
-          dir="ltr"
+          dir={jump === '' ? undefined : 'ltr'}
           className="min-w-0 flex-1 rounded-md border border-line bg-elevated px-2 py-1 text-sm"
         />
         <button type="submit" className="rounded-md bg-elevated px-2 py-1 text-xs font-semibold hover:bg-line">

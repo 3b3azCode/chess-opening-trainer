@@ -87,6 +87,8 @@ export function LinePlayback({ id, startFen, plies, orientation, label, stepMs =
             showNotation,
             alphaNotationStyle: NOTATION_STYLE,
             numericNotationStyle: NOTATION_STYLE,
+            lightSquareNotationStyle: { color: boardTheme.dark },
+            darkSquareNotationStyle: { color: boardTheme.light },
             showAnimations: !still,
             animationDurationInMs: 320,
             squareStyles,

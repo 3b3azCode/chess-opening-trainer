@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react'
 import { useEffect, useState } from 'react'
 import type { Color } from '@/chess'
 import type { ImportedPlayer } from '@/games/game.types'
@@ -80,7 +81,7 @@ export function ClassificationTable({ summary, reviewed, opponent, selection, on
         const color = CLASSIFICATION_BADGES[kind].background
         return (
           <div key={category} role="row" data-testid={`row-${category}`} className={`${TABLE_GRID} h-9 rounded-md transition-colors hover:bg-fg/[0.03]`}>
-            <span role="rowheader" className="truncate ps-2 text-[13px] font-semibold" style={{ color }}>
+            <span role="rowheader" className="truncate ps-2 badge-text text-[13px] font-semibold" style={{ '--badge': color } as CSSProperties}>
               {label}
             </span>
             <Count summary={summary} selection={selection} onSelect={onSelect} category={category} column={reviewed} index={0} />

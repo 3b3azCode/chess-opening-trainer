@@ -120,7 +120,7 @@ export function GameRowCard({ game, username, reviewed, onOpen }: GameRowCardPro
               data-testid="reviewed-indicator"
             >
               <CircleCheck className="size-3.5 shrink-0 text-accent" aria-hidden="true" />
-              {myAccuracy !== null ? <span style={{ color: accuracyColor(myAccuracy) }}>{fmt(myAccuracy)}%</span> : <span className="truncate">{t.reviewed}</span>}
+              {myAccuracy !== null ? <span className="badge-text" style={{ '--badge': accuracyColor(myAccuracy) } as CSSProperties}>{fmt(myAccuracy)}%</span> : <span className="truncate">{t.reviewed}</span>}
             </span>
           ) : (
             <span className="hidden @[52rem]:block" aria-hidden="true" />

@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react'
 import { useI18n } from '@/i18n'
 import { CLASSIFICATION_BADGES } from '@/themes/classification'
 import { primaryBadge } from '@/training/move-classification.service'
@@ -47,7 +48,7 @@ export function ClassificationDetails({ move, hideBestMove, engineOff }: Classif
           ) : engine.status === 'unclassified' ? (
             <span className="text-fg-muted">{t.unclassified(engine.reason === null ? '' : t.reasons[engine.reason])}</span>
           ) : quality !== null ? (
-            <span className="font-semibold" style={{ color: CLASSIFICATION_BADGES[quality].background }}>
+            <span className="badge-text font-semibold" style={{ '--badge': CLASSIFICATION_BADGES[quality].background } as CSSProperties}>
               {m.training.badges[quality]}
             </span>
           ) : null}

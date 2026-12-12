@@ -64,7 +64,7 @@ export function EnginePanel({ engine }: EnginePanelProps) {
             status === 'error'
               ? 'bg-danger/20 text-danger'
               : busy
-                ? 'bg-accent/20 text-accent'
+                ? 'bg-accent/12 text-accent'
                 : 'bg-elevated text-fg-muted'
           }`}
         >
@@ -110,7 +110,7 @@ export function EnginePanel({ engine }: EnginePanelProps) {
           type="button"
           onClick={() => actions.stop()}
           disabled={!busy}
-          className="inline-flex items-center gap-1 rounded-sm bg-elevated px-2 py-1 text-xs font-semibold text-fg hover:bg-line disabled:cursor-not-allowed disabled:opacity-40"
+          className="inline-flex items-center gap-1 rounded-sm bg-elevated px-2 py-1 text-xs font-semibold max-lg:min-h-9 max-lg:px-3 text-fg hover:bg-line disabled:cursor-not-allowed disabled:opacity-40"
         >
           <StopIcon className="size-3.5" aria-hidden="true" />
           {m.engine.stop}
@@ -119,14 +119,14 @@ export function EnginePanel({ engine }: EnginePanelProps) {
           type="button"
           onClick={() => actions.restart()}
           disabled={state.terminal !== null || status === 'error' || status === 'loading'}
-          className="inline-flex items-center gap-1 rounded-sm bg-elevated px-2 py-1 text-xs font-semibold text-fg hover:bg-line disabled:cursor-not-allowed disabled:opacity-40"
+          className="inline-flex items-center gap-1 rounded-sm bg-elevated px-2 py-1 text-xs font-semibold max-lg:min-h-9 max-lg:px-3 text-fg hover:bg-line disabled:cursor-not-allowed disabled:opacity-40"
         >
           <RotateCcw className="size-3.5" aria-hidden="true" />
           {m.engine.restart}
         </button>
       </div>
 
-      <div className="mt-2 flex items-center gap-3">
+      <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5">
         <div role="radiogroup" aria-label={m.engine.depthGroup} className="inline-flex overflow-hidden rounded-sm border border-line">
           {(['standard', 'deep'] as const).map((mode) => (
             <button
@@ -135,7 +135,7 @@ export function EnginePanel({ engine }: EnginePanelProps) {
               role="radio"
               aria-checked={config.mode === mode}
               onClick={() => actions.setMode(mode)}
-              className={`px-2 py-0.5 text-xs font-semibold ${
+              className={`px-2 py-0.5 text-xs font-semibold max-lg:min-h-9 max-lg:px-3 ${
                 config.mode === mode ? 'bg-accent text-on-accent' : 'bg-elevated text-fg-muted hover:text-fg'
               }`}
             >
@@ -143,7 +143,7 @@ export function EnginePanel({ engine }: EnginePanelProps) {
             </button>
           ))}
         </div>
-        <label className="flex items-center gap-1.5 text-xs text-fg-muted">
+        <label className="flex items-center gap-1.5 text-xs text-fg-muted max-lg:min-h-9">
           <input
             type="checkbox"
             checked={showBestMoves}

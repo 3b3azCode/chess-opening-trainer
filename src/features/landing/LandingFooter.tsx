@@ -23,7 +23,7 @@ export function LandingFooter() {
         <div>
           <Link to="/" className="inline-flex items-center gap-2.5 rounded-lg focus-visible:outline-2 focus-visible:outline-accent" aria-label={nav.home}>
             <Logo size={30} />
-            <span className="font-bold tracking-tight">Opening Trainer</span>
+            <span className="font-bold tracking-tight">{m.app.name}</span>
           </Link>
           <p className="mt-4 max-w-xs text-sm text-fg-muted">{t.tagline}</p>
           <div className="mt-5 -ms-2">

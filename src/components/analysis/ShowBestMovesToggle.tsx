@@ -16,8 +16,8 @@ export function ShowBestMovesToggle() {
       type="button"
       aria-pressed={show}
       onClick={() => engineStore.getState().setShowBestMoves(!show)}
-      className={`flex items-center gap-1.5 rounded-md px-2 py-1 text-xs font-semibold transition-colors ${
-        show ? 'bg-accent/20 text-accent' : 'bg-elevated text-fg-muted hover:bg-line hover:text-fg'
+      className={`flex items-center gap-1.5 rounded-md px-2 py-1 text-xs font-semibold max-lg:min-h-9 max-lg:px-3 transition-colors ${
+        show ? 'bg-accent/12 text-accent' : 'bg-elevated text-fg-muted hover:bg-line hover:text-fg'
       }`}
     >
       <Icon className="size-4" aria-hidden="true" />

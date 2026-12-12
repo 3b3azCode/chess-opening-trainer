@@ -55,7 +55,7 @@ export function LandingNav({ scrolled }: { scrolled: boolean }) {
       <nav aria-label={nav.label} className="mx-auto flex h-16 max-w-7xl items-center gap-3 px-4 sm:px-8 lg:h-[72px]">
         <Link to="/" className="flex shrink-0 items-center gap-2.5 rounded-lg focus-visible:outline-2 focus-visible:outline-accent" aria-label={nav.home}>
           <Logo size={34} />
-          <span className="text-[15px] font-bold tracking-tight">Opening Trainer</span>
+          <span className="text-[15px] font-bold tracking-tight">{m.app.name}</span>
         </Link>
 
         <ul className="ms-8 hidden items-center gap-1 lg:flex">

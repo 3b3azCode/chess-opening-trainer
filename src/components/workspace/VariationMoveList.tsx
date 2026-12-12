@@ -68,7 +68,7 @@ export function VariationMoveList({ store, badgeFor, className, variationKind = 
           aria-current={current ? 'step' : undefined}
           aria-label={badge === null ? label : `${label} — ${badge.label}`}
           title={badge?.label}
-          className={`${cell ? 'flex w-full' : 'inline-flex'} items-center gap-1.5 rounded-sm px-2 py-1 font-semibold transition-colors ${
+          className={`${cell ? 'flex w-full' : 'inline-flex'} items-center gap-1.5 rounded-sm px-2 py-1 max-lg:py-2 font-semibold transition-colors ${
             current ? 'bg-accent/15 text-fg ring-1 ring-inset ring-accent/30' : 'text-fg-muted hover:bg-fg/5 hover:text-fg'
           }`}
         >

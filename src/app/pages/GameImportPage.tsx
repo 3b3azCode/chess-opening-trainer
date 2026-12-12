@@ -13,6 +13,7 @@ import type { DropdownOption } from '@/components/ui/Dropdown'
 import { filterGames, gameFromPgn } from '@/games/game-import.service'
 import type { GameCategory, ImportedGame } from '@/games/game.types'
 import { SAMPLE_GAME_PGN } from '@/games/sample-game'
+import { PageHeader } from '@/components/ui/PageHeader'
 import { useI18n } from '@/i18n'
 import { gameKeyOf, restoreCurrentGame, reviewStore, useReviewStore } from '@/review/review.store'
 import { createBranchingService, createChessStore } from '@/stores/chess.store'
@@ -100,15 +101,7 @@ function Landing() {
       {/* Hero: 65 / 35 grid (form column / board preview), stacked below lg. */}
       <div className="stagger grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,65fr)_minmax(0,35fr)] lg:items-center lg:gap-10">
         <section className="flex min-w-0 flex-col gap-6">
-          <header className="flex items-start gap-4">
-            <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-[color-mix(in_srgb,#60a5fa_14%,transparent)]" aria-hidden="true">
-              <img src="/icons/nav/analysis.svg" alt="" className="size-9" />
-            </span>
-            <div className="min-w-0">
-              <h1 className="text-2xl font-extrabold leading-tight tracking-tight sm:text-3xl">{t.title}</h1>
-              <p className="mt-2 max-w-xl text-[15px] leading-relaxed text-fg-muted">{t.subtitle}</p>
-            </div>
-          </header>
+          <PageHeader icon="analysis" title={t.title} subtitle={t.subtitle} />
 
           <form
             className="flex flex-col gap-5 rounded-2xl border border-line bg-panel p-5 shadow-sm sm:p-6"
@@ -142,7 +135,7 @@ function Landing() {
                     autoComplete="off"
                     spellCheck={false}
                     dir="ltr"
-                    className="h-11 w-full rounded-xl border border-line bg-app/60 ps-10 pe-3 text-sm text-fg transition placeholder:text-fg-subtle hover:border-fg-subtle/40 focus:border-accent/60 focus:outline-none focus:ring-4 focus:ring-accent/15 rtl:text-right"
+                    className="h-11 w-full rounded-xl border border-line bg-app/60 pl-10 pr-3 text-sm text-fg transition placeholder:text-fg-subtle hover:border-fg-subtle/40 focus:border-accent/60 focus:outline-none focus:ring-4 focus:ring-accent/15 rtl:pl-3 rtl:pr-10 rtl:text-right"
                   />
                 </span>
               </label>

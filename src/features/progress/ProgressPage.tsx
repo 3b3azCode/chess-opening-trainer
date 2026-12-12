@@ -8,6 +8,7 @@ import { OpeningMasteryPanel } from '@/components/progress/OpeningMasteryPanel'
 import { RecallTrendChart } from '@/components/progress/RecallTrendChart'
 import { Recommendations } from '@/components/progress/Recommendations'
 import { percent } from '@/components/progress/chart.utils'
+import { PageHeader } from '@/components/ui/PageHeader'
 import { useI18n } from '@/i18n'
 import { getRepertoire, listOpenings } from '@/openings/repertoire.registry'
 import type { RepertoireService } from '@/openings/repertoire.service'
@@ -43,13 +44,7 @@ export function ProgressPage() {
   const firstOpening = repertoires[0]?.opening.id ?? ''
 
   const header = (
-    <header className="flex animate-fade-up items-center gap-4">
-      <img src="/icons/nav/progress.svg" alt="" className="size-12 shrink-0" />
-      <div>
-        <h1 className="text-3xl font-extrabold">{p.title}</h1>
-        <p className="mt-1 text-base text-fg-muted">{p.subtitle}</p>
-      </div>
-    </header>
+    <PageHeader icon="progress" title={p.title} subtitle={p.subtitle} />
   )
 
   if (!dashboard.hasActivity) {

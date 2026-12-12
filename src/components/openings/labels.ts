@@ -3,12 +3,12 @@ import type { Difficulty, EndpointKind, LineKind, MoveRole } from '@/openings/op
 
 /** Tailwind classes per role (badge background / text). */
 export const ROLE_STYLES: Readonly<Record<MoveRole, string>> = {
-  primary: 'bg-accent/20 text-accent',
+  primary: 'bg-accent/12 text-accent',
   alternative: 'bg-sky-500/15 text-sky-300',
   opponent: 'bg-elevated text-fg-muted',
   illustrative: 'bg-elevated text-fg-subtle',
-  mistake: 'bg-danger/20 text-danger',
-  refutation: 'bg-warning/20 text-warning',
+  mistake: 'bg-danger/12 text-danger',
+  refutation: 'bg-warning/12 text-warning',
 }
 
 export const LINE_KIND_EMOJI: Readonly<Record<LineKind, string>> = {

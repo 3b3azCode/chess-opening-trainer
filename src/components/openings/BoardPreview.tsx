@@ -37,6 +37,8 @@ export function BoardPreview({ fen, label, id, orientation = 'w', showNotation =
           showNotation,
           alphaNotationStyle: NOTATION_STYLE,
           numericNotationStyle: NOTATION_STYLE,
+          lightSquareNotationStyle: { color: boardTheme.dark },
+          darkSquareNotationStyle: { color: boardTheme.light },
           showAnimations: false,
           lightSquareStyle: { backgroundColor: boardTheme.light },
           darkSquareStyle: { backgroundColor: boardTheme.dark },
