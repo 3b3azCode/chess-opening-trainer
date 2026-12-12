@@ -165,8 +165,8 @@ export const landingEn = {
     ],
   },
   finalCta: {
-    title: 'Your next game starts with the opening.',
-    body: 'Create your account and start with the Italian Game today.',
+    title: 'Your move.',
+    body: 'Create your account and start with the Italian Game.',
     primary: 'Create your account',
     secondary: 'Sign in',
   },

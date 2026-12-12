@@ -1,5 +1,5 @@
 /** Landing page L4: how it works, final call to action, footer and page metadata. */
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { LandingPage } from '@/features/landing/LandingPage'
@@ -57,6 +57,30 @@ describe('final call to action and footer', () => {
     const cta = screen.getByRole('heading', { level: 2, name: l.finalCta.title }).closest('section')!
     expect(within(cta).getByRole('link', { name: l.finalCta.primary })).toHaveAttribute('href', '/signup')
     expect(within(cta).getByRole('link', { name: l.finalCta.secondary })).toHaveAttribute('href', '/login')
+  })
+
+  it('plays the Italian Game once on the closing board and stops', () => {
+    vi.useFakeTimers()
+    try {
+      renderLanding()
+      const stage = screen.getByTestId('final-cta-board')
+      expect(stage).toHaveAttribute('data-ply', '0')
+      for (let i = 0; i < 12; i++) act(() => vi.advanceTimersByTime(1100))
+      expect(stage).toHaveAttribute('data-ply', '5')
+      expect(stage.querySelectorAll('.persp-piece')).toHaveLength(32)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('shows the finished position at once with reduced motion', () => {
+    vi.stubGlobal('matchMedia', (query: string) => ({ matches: query.includes('reduce'), media: query, addEventListener: vi.fn(), removeEventListener: vi.fn() }))
+    try {
+      renderLanding()
+      expect(screen.getByTestId('final-cta-board')).toHaveAttribute('data-ply', '5')
+    } finally {
+      vi.unstubAllGlobals()
+    }
   })
 
   it('has product and account navigation plus real credits', () => {

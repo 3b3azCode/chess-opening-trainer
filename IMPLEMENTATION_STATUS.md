@@ -1938,3 +1938,12 @@ Applies to every board (all workspaces render `src/components/board/ChessBoard.t
 - Checked: `npm run check` (66 files, 832 tests); in the browser on a guest-mode build, real
   right-click events drew, replaced and removed arrows and circles, the engine arrow stayed when
   the user's identical arrow was removed, and shapes followed a board flip.
+
+## Landing closing section redesign (2026-12-12)
+
+The checkered call-to-action card was replaced by a full-width scene: "Your move." above a board
+in perspective, seen from White's side. `demo/PerspectiveBoard.tsx` is CSS 3D (no WebGL) with the
+active board and piece themes; it is decorative and hidden from assistive technology. When it
+scrolls into view, 1.e4 e5 2.Nf3 Nc6 3.Bc4 (from `HERO_LINE`) is played once and stays; reduced
+motion shows the final position immediately. The board is capped by width and height so the copy
+and board fit one screen. Large Arabic headings now use weight 700, because 800 fell back to Arial.
