@@ -983,3 +983,48 @@
   45% { transform: translateX(5px); }
   70% { transform: translateX(-3px); }
 }
+
+/* Settings page controls (features/settings/controls.tsx) ------------------------------------ */
+.settings-switch {
+  appearance: none;
+  position: relative;
+  flex-shrink: 0;
+  width: 2.75rem;
+  height: 1.625rem;
+  border-radius: 999px;
+  background: var(--color-line);
+  cursor: pointer;
+  transition: background-color 160ms ease-out;
+}
+.settings-switch::before {
+  content: "";
+  position: absolute;
+  top: 0.1875rem;
+  inset-inline-start: 0.1875rem;
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.35);
+  transition: translate 160ms ease-out;
+}
+.settings-switch:checked { background: var(--color-accent); }
+.settings-switch:checked::before { translate: 1.125rem 0; }
+:root[dir="rtl"] .settings-switch:checked::before { translate: -1.125rem 0; }
+.settings-switch:focus-visible,
+.settings-color:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+.settings-color {
+  appearance: none;
+  flex-shrink: 0;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 2px solid var(--color-line);
+  border-radius: 0.75rem;
+  background: none;
+  overflow: hidden;
+  cursor: pointer;
+}
+.settings-color::-webkit-color-swatch-wrapper { padding: 0; }
+.settings-color::-webkit-color-swatch { border: 0; }
+.settings-color::-moz-color-swatch { border: 0; }

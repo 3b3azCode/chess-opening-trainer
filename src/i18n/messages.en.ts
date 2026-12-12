@@ -1,6 +1,7 @@
 import { landingEn } from './landing.en'
 import { playEn } from './play.en'
 import { reviewEn } from './review.en'
+import { settingsEn } from './settings.en'
 import type { ChessErrorCode, Color, PieceSymbol } from '@/chess'
 import type { EngineErrorCode } from '@/engine/engine.types'
 import type { Difficulty, EndpointKind, LineKind, MoveRole, RepertoireTrack } from '@/openings/opening.types'
@@ -162,7 +163,7 @@ export const en = {
       games: (n: number) => `${n} reviewed ${n === 1 ? 'game' : 'games'}`,
       gamesDone: (n: number) => `${n} reviewed ${n === 1 ? 'game was' : 'games were'} added to your account.`,
       safety: 'Nothing is deleted from this browser. What your account already has is kept; only newer data is added, and importing twice never creates duplicates.',
-      settingsNote: 'Theme, language and sound are added only where your account has no choice yet.',
+      settingsNote: 'Your settings are added only where your account has no choice yet.',
       import: 'Import',
       notNow: 'Not now',
       keepSeparate: 'Keep separate',
@@ -845,6 +846,7 @@ export const en = {
   review: reviewEn,
   play: playEn,
   landing: landingEn,
+  settings: settingsEn,
 }
 
 export type Messages = typeof en

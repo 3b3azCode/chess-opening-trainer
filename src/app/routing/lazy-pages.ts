@@ -34,11 +34,12 @@ export const LearnPage = lazyPage(() => import('@/app/pages/LearnPage'), (m) => 
 export const PracticePage = lazyPage(() => import('@/app/pages/PracticePage'), (m) => m.PracticePage)
 export const PlayPage = lazyPage(() => import('@/features/play/PlayPage'), (m) => m.PlayPage)
 export const ProgressPage = lazyPage(() => import('@/features/progress/ProgressPage'), (m) => m.ProgressPage)
+export const SettingsPage = lazyPage(() => import('@/features/settings/SettingsPage'), (m) => m.SettingsPage)
 export const AccountPage = lazyPage(() => import('@/features/account/AccountPage'), (m) => m.AccountPage)
 
 const ALL: readonly LazyPage[] = [
   AppLayout, HomePage, OpeningLibraryPage, OpeningDetailPage, OpeningExplorerPage, FreeAnalysisPage,
-  GameImportPage, LearnPage, PracticePage, PlayPage, ProgressPage, AccountPage,
+  GameImportPage, LearnPage, PracticePage, PlayPage, ProgressPage, SettingsPage, AccountPage,
 ]
 
 export async function preloadAppRoutes(): Promise<void> {

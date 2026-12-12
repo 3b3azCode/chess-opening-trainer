@@ -34,9 +34,9 @@ describe('App shell', () => {
     expect(screen.getByRole('radio', { name: /Repertoire drill/ })).toBeInTheDocument()
   })
 
-  it('renders a placeholder for a section of a later phase', () => {
+  it('renders the settings page on the settings route', () => {
     renderAt('/settings')
-    expect(screen.getByRole('heading', { name: 'Settings' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: 'Settings' })).toBeInTheDocument()
   })
 
   it('renders the progress dashboard on the progress route', () => {

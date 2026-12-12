@@ -30,7 +30,7 @@ export interface PieceTheme {
   readonly license: AssetLicense
 }
 
-export type BoardThemeId = 'green'
+export type BoardThemeId = 'green' | 'brown' | 'blue' | 'gray'
 
 export interface BoardTheme {
   readonly id: BoardThemeId

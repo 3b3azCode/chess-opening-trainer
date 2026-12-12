@@ -18,6 +18,7 @@
 import type { ChessAccounts, ChessProvider } from './auth.port'
 import { CHESS_USERNAME } from './auth.port'
 import type { LineProgress, PositionCard, ProgressState, SessionSummary } from '@/progress/progress.types'
+import type { BoardThemeId, PieceThemeId } from '@/themes'
 
 export const CARD_FORMAT_VERSION = 1
 export const SESSION_PAYLOAD_VERSION = 1
@@ -29,7 +30,17 @@ export interface SyncedSettings {
   readonly locale?: 'en' | 'ar'
   readonly sound?: boolean
   readonly backdrop?: boolean
+  readonly boardTheme?: BoardThemeId
+  readonly pieceTheme?: PieceThemeId
+  readonly coordinates?: boolean
+  readonly legalMoves?: boolean
+  /** Arrow and circle style as the canonical string of serializeAnnotationStyle. */
+  readonly annotations?: string
 }
+
+export const SETTING_KEYS: ReadonlyArray<keyof SyncedSettings> = [
+  'theme', 'locale', 'sound', 'backdrop', 'boardTheme', 'pieceTheme', 'coordinates', 'legalMoves', 'annotations',
+]
 
 export interface LocalData {
   readonly progress: ProgressState
@@ -71,8 +82,6 @@ export interface LocalSummary {
   readonly settings: number
   readonly chess: number
 }
-
-const SETTING_KEYS = ['theme', 'locale', 'sound', 'backdrop'] as const
 
 export function summarizeLocal(local: LocalData): LocalSummary {
   return {

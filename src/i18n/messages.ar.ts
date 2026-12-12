@@ -2,6 +2,7 @@ import type { Color, PieceSymbol } from '@/chess'
 import { ltr } from './bidi'
 import { playAr } from './play.ar'
 import { reviewAr } from './review.ar'
+import { settingsAr } from './settings.ar'
 import { landingAr } from './landing.ar'
 import type { Messages } from './messages.en'
 
@@ -186,7 +187,7 @@ export const ar: Messages = {
       games: (n) => `${count(n, 'مباراة', 'مباراتان', 'مباريات')} مُراجَعة`,
       gamesDone: (n) => `أُضيفت ${count(n, 'مباراة', 'مباراتان', 'مباريات')} مُراجَعة إلى حسابك.`,
       safety: 'لن يُحذف شيء من هذا المتصفح. ما في حسابك يبقى كما هو، وتُضاف البيانات الأحدث فقط، والنقل مرتين لا يكرر شيئًا.',
-      settingsNote: 'المظهر واللغة والصوت تُضاف فقط إذا لم يكن لحسابك اختيار بعد.',
+      settingsNote: 'إعداداتك تُضاف فقط حيث لا يوجد لحسابك اختيار بعد.',
       import: 'نقل',
       notNow: 'ليس الآن',
       keepSeparate: 'إبقاؤه منفصلًا',
@@ -884,4 +885,5 @@ export const ar: Messages = {
   },  review: reviewAr,
   play: playAr,
   landing: landingAr,
+  settings: settingsAr,
 }

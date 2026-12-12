@@ -102,7 +102,8 @@ describe('piece codes', () => {
 describe('board themes', () => {
   it('the default board theme is registered', () => {
     expect(getBoardTheme().id).toBe(DEFAULT_BOARD_THEME_ID)
-    expect(Object.keys(BOARD_THEMES)).toEqual(['green'])
+    expect(Object.keys(BOARD_THEMES)).toEqual(['green', 'brown', 'blue', 'gray'])
+    for (const [id, theme] of Object.entries(BOARD_THEMES)) expect(theme.id).toBe(id)
   })
 
   it('square colors match the design tokens', () => {

@@ -15,6 +15,7 @@ import {
   PlayPage,
   PracticePage,
   ProgressPage,
+  SettingsPage,
 } from '@/app/routing/lazy-pages'
 import { AuthLayout } from '@/app/routing/AuthLayout'
 import { useMigrationWatcher } from '@/features/account/useMigrationWatcher'
@@ -30,6 +31,7 @@ const PAGES: Readonly<Record<string, ComponentType>> = {
   '/play': PlayPage,
   '/analysis': GameImportPage,
   '/progress': ProgressPage,
+  '/settings': SettingsPage,
 }
 
 /**

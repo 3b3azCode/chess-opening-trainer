@@ -9,6 +9,7 @@ import { isSquare } from '@/chess'
 import type { Square } from '@/chess'
 import { useActiveBoardTheme, useActivePieceTheme } from '@/hooks/useActiveThemes'
 import { useAnnotationStyle } from '@/stores/annotation-style.store'
+import { useBoardPrefs } from '@/stores/board-prefs.store'
 import { chessStore } from '@/stores/chess.store'
 import type { ChessStore } from '@/stores/chess.store'
 import type { AnnotationColor } from '@/types/annotation.types'
@@ -51,6 +52,8 @@ interface DrawingState {
 export function ChessBoard({ store = chessStore, id = 'chess-board', interactive = true }: ChessBoardProps) {
   const pieceTheme = useActivePieceTheme()
   const boardTheme = useActiveBoardTheme()
+  const coordinates = useBoardPrefs((prefs) => prefs.coordinates)
+  const showLegalMoves = useBoardPrefs((prefs) => prefs.legalMoves)
   const { snapshot, selectedSquare, legalTargets, pendingPromotion, orientation, annotations, checkSquare } =
     useStore(
       store,
@@ -94,12 +97,12 @@ export function ChessBoard({ store = chessStore, id = 'chess-board', interactive
           selectedSquare,
           lastMove: lastMove === null ? null : { from: lastMove.from, to: lastMove.to },
           checkSquare,
-          legalTargets,
+          legalTargets: showLegalMoves ? legalTargets : [],
           annotations,
         },
         boardTheme,
       ),
-    [selectedSquare, lastMove, checkSquare, legalTargets, annotations, boardTheme],
+    [selectedSquare, lastMove, checkSquare, legalTargets, showLegalMoves, annotations, boardTheme],
   )
 
   const annotationStyle = useAnnotationStyle()
@@ -122,7 +125,7 @@ export function ChessBoard({ store = chessStore, id = 'chess-board', interactive
     squareStyles,
     arrows: [],
     allowDrawingArrows: false,
-    showNotation: true,
+    showNotation: coordinates,
     showAnimations: true,
     animationDurationInMs: 180,
     allowDragOffBoard: false,
@@ -185,8 +188,10 @@ export function ChessBoard({ store = chessStore, id = 'chess-board', interactive
     },
   }
 
+  // Always left-to-right: in an RTL page the square grid would mirror while the arrows do not.
   return (
     <div
+      dir="ltr"
       className="relative aspect-square w-full select-none"
       data-testid="chess-board"
       data-interactive={interactive}

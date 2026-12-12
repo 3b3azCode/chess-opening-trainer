@@ -5,6 +5,7 @@
  */
 import type { PositionCard, SessionSummary } from '@/progress/progress.types'
 import type { ChessAccounts, ChessProvider } from './auth.port'
+import { isBoardThemeId, isPieceThemeId, parseAnnotationStyle, serializeAnnotationStyle } from '@/themes'
 import type { RemoteLine, SyncedSettings } from './migration'
 import { CARD_FORMAT_VERSION, SESSION_PAYLOAD_VERSION, SETTINGS_SCHEMA_VERSION } from './migration'
 
@@ -101,6 +102,12 @@ export function settingsFromRow(row: { settings?: unknown } | null): SyncedSetti
   if (raw.locale === 'en' || raw.locale === 'ar') settings.locale = raw.locale
   if (typeof raw.sound === 'boolean') settings.sound = raw.sound
   if (typeof raw.backdrop === 'boolean') settings.backdrop = raw.backdrop
+  if (isBoardThemeId(raw.boardTheme)) settings.boardTheme = raw.boardTheme
+  if (isPieceThemeId(raw.pieceTheme)) settings.pieceTheme = raw.pieceTheme
+  if (typeof raw.coordinates === 'boolean') settings.coordinates = raw.coordinates
+  if (typeof raw.legalMoves === 'boolean') settings.legalMoves = raw.legalMoves
+  const annotations = parseAnnotationStyle(raw.annotations)
+  if (annotations !== null) settings.annotations = serializeAnnotationStyle(annotations)
   return settings
 }
 

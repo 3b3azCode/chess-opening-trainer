@@ -3,10 +3,13 @@
  * board, captured pieces, promotion dialog and any future preview must
  * resolve piece images through pieceAssetUrl().
  *
- * Theme selection UI and persistence are Phase 8. Until then the active
- * themes are the defaults below.
+ * The user's choice lives in src/stores/board-prefs.store.ts and reaches
+ * components through useActiveBoardTheme / useActivePieceTheme.
  */
 import type { Color, PieceSymbol } from '@/chess'
+import { blueBoardTheme } from './boards/blue'
+import { brownBoardTheme } from './boards/brown'
+import { grayBoardTheme } from './boards/gray'
 import { greenBoardTheme } from './boards/green'
 import { cburnettPieceTheme } from './pieces/cburnett'
 import { modernPieceTheme } from './pieces/modern'
@@ -26,6 +29,9 @@ export const PIECE_THEMES: Readonly<Record<PieceThemeId, PieceTheme>> = {
 
 export const BOARD_THEMES: Readonly<Record<BoardThemeId, BoardTheme>> = {
   green: greenBoardTheme,
+  brown: brownBoardTheme,
+  blue: blueBoardTheme,
+  gray: grayBoardTheme,
 }
 
 export const DEFAULT_PIECE_THEME_ID: PieceThemeId = 'cburnett'
@@ -44,6 +50,14 @@ export function getBoardTheme(id: BoardThemeId = DEFAULT_BOARD_THEME_ID): BoardT
   return BOARD_THEMES[id]
 }
 
+export function isPieceThemeId(value: unknown): value is PieceThemeId {
+  return typeof value === 'string' && Object.keys(PIECE_THEMES).includes(value)
+}
+
+export function isBoardThemeId(value: unknown): value is BoardThemeId {
+  return typeof value === 'string' && Object.keys(BOARD_THEMES).includes(value)
+}
+
 export function pieceCode(color: Color, type: PieceSymbol): PieceCode {
   return `${color}${type.toUpperCase() as PieceTypeCode}`
 }
@@ -57,7 +71,7 @@ export function pieceAssetUrl(theme: PieceTheme, code: PieceCode): string {
   return `${import.meta.env.BASE_URL}${theme.assetBasePath}/${theme.pieces[code]}`
 }
 
-export { ANNOTATION_COLORS, DEFAULT_ANNOTATION_STYLE, mergeAnnotationStyle } from './annotation-style'
+export { ANNOTATION_COLORS, DEFAULT_ANNOTATION_STYLE, mergeAnnotationStyle, parseAnnotationStyle, serializeAnnotationStyle } from './annotation-style'
 export type { AnnotationStyle } from './annotation-style'
 export { fillColor, HIGHLIGHT_PRECEDENCE, resolveSquareHighlights } from './highlight'
 export type { HighlightFill, HighlightInput, LegalMarker, SquareHighlight } from './highlight'

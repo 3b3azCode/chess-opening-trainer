@@ -17,10 +17,10 @@
 import type { LineProgress, PositionCard, ProgressState, SessionSummary } from '@/progress/progress.types'
 import { MAX_SESSION_SUMMARIES } from '@/progress/progress.types'
 import type { MigrationPlan, RemoteData, RemoteLine, SyncedSettings } from './migration'
-import { localLines, localWins, mergeLine, planMigration } from './migration'
+import { SETTING_KEYS, localLines, localWins, mergeLine, planMigration } from './migration'
 
 export type SettingKey = keyof SyncedSettings
-export const SETTING_KEYS: readonly SettingKey[] = ['theme', 'locale', 'sound', 'backdrop']
+export { SETTING_KEYS }
 export type SettingStamps = Partial<Record<SettingKey, number>>
 
 /** This device's copy of the account after merging the account into it (same object if unchanged). */

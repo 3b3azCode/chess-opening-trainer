@@ -1931,7 +1931,7 @@ Applies to every board (all workspaces render `src/components/board/ChessBoard.t
   overlays; app square marks (training hints, explorer marks) stay square fills
   (`board.mapping.ts`, `squareMarkColors`); classification badges and the promotion dialog stay
   above the overlay. react-chessboard's own arrows are no longer used.
-- Prepared for Phase 8 (no UI yet): `src/themes/annotation-style.ts` (`AnnotationStyle`: colors,
+- Edited in Settings since Phase 8.1: `src/themes/annotation-style.ts` (`AnnotationStyle`: colors,
   opacity, arrow and circle widths, head proportions; `mergeAnnotationStyle` clamps settings
   input) and `src/stores/annotation-style.store.ts` (`setStyle`, `resetStyle`, not persisted).
   `BoardTheme.annotationColors` was removed (arrow colors now come from the style).
@@ -1978,3 +1978,29 @@ lasting transform, filter or `will-change: transform` on an ancestor of a board.
 The flying 3D pieces show on Home and the public landing page only; every other app page uses the
 plain theme background, and the 3D scene is not loaded there. The Ctrl+K command that toggles them
 is offered on Home only.
+
+## Phase 8: Settings and persistence (in progress)
+
+Batches: 8.1 page, board look, arrows, appearance, sound, sync (done 2026-12-12); 8.2 engine
+settings (threads, hash, depth); 8.3 progress export, import and reset (a reset while signed in
+must also call `delete_my_data`); 8.4 final review of the phase.
+
+### 8.1 Settings page
+
+- `/settings` = `src/features/settings/` (`SettingsPage`, `controls`, `BoardLookPreview`); texts in
+  `src/i18n/settings.{en,ar}.ts`. Every control applies and saves at once; there is no Save button.
+- The preview is the app's real `ChessBoard` on its own store, so it shows exactly what the other
+  pages show.
+- Board colors: green (default), brown, blue, gray (`src/themes/boards/`). Own colors; the
+  highlights are translucent and shared. Piece sets: the two already bundled (Cburnett, Chessnut).
+- Storage: `cot.board` (`board-prefs.store.ts`: board theme, piece theme, coordinates, legal-move
+  dots) and `cot.annotations` (`annotation-style.store.ts`: arrow/circle colors, opacity, widths, as
+  one canonical string). Damaged or unknown values fall back to the defaults.
+- `useActiveThemes.ts` reads the choice, so boards, captured pieces, the promotion dialog, previews
+  and the landing boards all follow it.
+- Sync: the new fields joined `SyncedSettings` / `SETTING_KEYS` (`src/cloud/migration.ts`), newest
+  change per field. The settings column is JSON, so no database migration is needed. The account copy
+  is validated again on read (`settingsFromRow`).
+- Fixed on the way: `ChessBoard` is now always `dir="ltr"`. In Arabic the board preview on the
+  Analysis page had its files mirrored.
+- Tests: `settings.test.tsx`. Not tested: syncing the new fields against the real Supabase project.
