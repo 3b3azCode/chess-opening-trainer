@@ -10,13 +10,13 @@ const scene = `
 import * as T from '/three.module.js'
 const r = new T.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setSize(${W * S}, ${H * S}); document.body.append(r.domElement)
 r.shadowMap.enabled = true; r.shadowMap.type = T.PCFSoftShadowMap; r.toneMapping = T.NoToneMapping
-const s = new T.Scene(); const PANEL = new T.Color('#171a20'); s.background = PANEL
+const s = new T.Scene(); const PANEL = new T.Color('#d3ebde'); s.background = PANEL
 const cam = new T.PerspectiveCamera(25.5, ${W / H}, 0.1, 100); cam.position.set(0, 7.4, 10.2); cam.lookAt(0.42, 1.5, 0)
-s.add(new T.HemisphereLight('#dff7ea', '#1b4a35', 1.0))
-const key = new T.DirectionalLight('#ffffff', 2.05); key.position.set(-4.2, 11, 4.6); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.radius = 6; key.shadow.bias = -0.0006; key.shadow.normalBias = 0.03
+s.add(new T.HemisphereLight('#ffffff', '#8fb5a2', 1.55))
+const key = new T.DirectionalLight('#ffffff', 1.9); key.position.set(-4.2, 11, 4.6); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.radius = 6; key.shadow.bias = -0.0006; key.shadow.normalBias = 0.03
 Object.assign(key.shadow.camera, { left: -5, right: 5, top: 5, bottom: -5 }); s.add(key)
 const rim = new T.DirectionalLight('#6ff0ad', 1.6); rim.position.set(5, 4, -5); s.add(rim)
-const ivory = new T.MeshStandardMaterial({ color: '#f1f6f1', roughness: 0.5 })
+const ivory = new T.MeshStandardMaterial({ color: '#ffffff', roughness: 0.5 })
 const add = (g, m, p = s) => { const o = new T.Mesh(g, m); o.castShadow = o.receiveShadow = true; p.add(o); return o }
 const rook = new T.Group(); s.add(rook)
 const P = [[0,0],[1.12,0],[1.16,.08],[1.16,.26],[1.08,.36],[.98,.4],[.98,.5],[.88,.6],[.76,.78],[.66,1.1],[.6,1.5],[.585,1.9],[.61,2.1],[.76,2.2],[.8,2.28],[.76,2.36],[.7,2.42],[.8,2.56],[.86,2.64],[.86,2.86],[0,2.86]]
@@ -40,12 +40,12 @@ for (let j = 0; j <= M; j++) for (let i = 0; i <= N; i++) {
   if (i < N && j < M) { const k = j * (N + 1) + i; idx.push(k, k + 1, k + N + 1, k + 1, k + N + 2, k + N + 1) }
 }
 const cg = new T.BufferGeometry(); cg.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); cg.setIndex(idx); cg.computeVertexNormals()
-add(cg, new T.MeshStandardMaterial({ color: '#1fa866', roughness: .62, side: T.DoubleSide }))
-const collar = add(new T.TorusGeometry(.71, .085, 20, 80), new T.MeshStandardMaterial({ color: '#16834f', roughness: .5 })); collar.rotation.x = Math.PI / 2; collar.position.y = 2.17
-const clasp = add(new T.SphereGeometry(.125, 32, 24), new T.MeshStandardMaterial({ color: '#8ff0bb', roughness: .25 })); clasp.position.set(-Math.cos(BACK) * .76, 2.14, -Math.sin(BACK) * .76 + .0)
+add(cg, new T.MeshStandardMaterial({ color: '#17935a', roughness: .62, side: T.DoubleSide }))
+const collar = add(new T.TorusGeometry(.71, .085, 20, 80), new T.MeshStandardMaterial({ color: '#0e6f42', roughness: .5 })); collar.rotation.x = Math.PI / 2; collar.position.y = 2.17
+const clasp = add(new T.SphereGeometry(.125, 32, 24), new T.MeshStandardMaterial({ color: '#4cd08a', roughness: .25 })); clasp.position.set(-Math.cos(BACK) * .76, 2.14, -Math.sin(BACK) * .76 + .0)
 // Board, fading into the panel colour
 const board = new T.Group(); s.add(board)
-for (let x = -3; x < 3; x++) for (let z = -3; z < 3; z++) { const q = add(new T.PlaneGeometry(1.7, 1.7), new T.MeshStandardMaterial({ color: (x + z) % 2 ? '#256044' : '#a9c9b7', roughness: .9 }), board); q.rotation.x = -Math.PI / 2; q.position.set((x + .5) * 1.7, 0, (z + .5) * 1.7); q.castShadow = false }
+for (let x = -3; x < 3; x++) for (let z = -3; z < 3; z++) { const q = add(new T.PlaneGeometry(1.7, 1.7), new T.MeshStandardMaterial({ color: (x + z) % 2 ? '#4f9f78' : '#f4faf6', roughness: .9 }), board); q.rotation.x = -Math.PI / 2; q.position.set((x + .5) * 1.7, 0, (z + .5) * 1.7); q.castShadow = false }
 board.rotation.y = .62; board.position.set(.2, 0, .2)
 r.render(s, cam)
 const src = r.domElement, c = document.createElement('canvas'); c.width = ${W}; c.height = ${H}; const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(src, 0, 0, ${W}, ${H})
@@ -54,7 +54,7 @@ rook.visible = false; s.children.forEach((o) => { if (o.isMesh) o.visible = fals
 board.traverse((o) => { if (o.isMesh) o.material = new T.MeshBasicMaterial({ color: 'black' }) }); s.background = new T.Color('black')
 rook.visible = true; s.children.forEach((o) => { if (o.isMesh) o.visible = true }); s.traverse((o) => { if (o.isMesh && o.parent !== board) o.material = new T.MeshBasicMaterial({ color: 'white', side: T.DoubleSide }) })
 r.render(s, cam); const mc = document.createElement('canvas'); mc.width = ${W}; mc.height = ${H}; const mx = mc.getContext('2d'); mx.imageSmoothingQuality = 'high'; mx.drawImage(src, 0, 0, ${W}, ${H})
-const img = x.getImageData(0, 0, ${W}, ${H}), mk = mx.getImageData(0, 0, ${W}, ${H}).data, bg = [0x17, 0x1a, 0x20]
+const img = x.getImageData(0, 0, ${W}, ${H}), mk = mx.getImageData(0, 0, ${W}, ${H}).data, bg = [0xd3, 0xeb, 0xde]
 for (let py = 0; py < ${H}; py++) for (let px = 0; px < ${W}; px++) {
   const k = (py * ${W} + px) * 4, d = Math.hypot((px - 150) / 146, (py - 160) / 76), fade = Math.min(1, Math.max(0, (1 - d) / .5)), keep = Math.max(mk[k] / 255, fade * fade * (3 - 2 * fade))
   for (let q = 0; q < 3; q++) img.data[k + q] = img.data[k + q] * keep + bg[q] * (1 - keep)

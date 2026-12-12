@@ -3,7 +3,7 @@ import json, os, sys
 FONT = "font-family:'Segoe UI',Tahoma,Arial,sans-serif;"
 
 
-PANEL = '#171a20'
+PANEL = '#d3ebde'
 
 
 def short(c):
@@ -32,54 +32,63 @@ def picture():
 ROOK = picture()
 
 
+def board(rows):
+    """A flat strip of chessboard across the card."""
+    def square(dark):
+        c = '#4f9f78' if dark else '#f4faf6'
+        return f'<td width="10%" height="22" bgcolor="{c}" style="background-color:{c};font-size:0;line-height:0;">&nbsp;</td>'
+    return '\n'.join('<tr>' + ''.join(square((r + c) % 2) for c in range(10)) + '</tr>' for r in range(rows))
+
+
 def page(ar_title, ar_body, ar_note, en_title, en_body, en_note, button_ar, button_en):
     return f"""<!DOCTYPE html>
 <html lang="ar">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="dark">
+  <meta name="color-scheme" content="light">
   <title>{en_title}</title>
 </head>
-<body style="margin:0;padding:0;background-color:#0f1115;">
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#0f1115" style="background-color:#0f1115;">
+<body style="margin:0;padding:0;background-color:#f3f5f8;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#f3f5f8" style="background-color:#f3f5f8;">
     <tr>
       <td align="center" style="padding:28px 14px;">
-        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#171a20" style="max-width:540px;background-color:#171a20;border:1px solid #2a2f39;border-radius:20px;border-collapse:separate;overflow:hidden;">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#ffffff" style="max-width:540px;background-color:#ffffff;border:1px solid #dbe0e8;border-radius:20px;border-collapse:separate;overflow:hidden;">
           <tr>
-            <td align="center" style="padding:26px 0 0;">
-              <p dir="ltr" style="margin:0 0 22px;{FONT}font-size:16px;line-height:1.4;font-weight:700;color:#f4f6f9;">Opening Trainer</p>
+            <td align="center" bgcolor="#d3ebde" style="background-color:#d3ebde;padding:26px 0 0;">
+              <p dir="ltr" style="margin:0 0 22px;{FONT}font-size:16px;line-height:1.4;font-weight:700;color:#141922;">Opening Trainer</p>
               {ROOK}
+              <table role="presentation" dir="ltr" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:6px;">{board(2)}</table>
             </td>
           </tr>
           <tr>
-            <td style="padding:14px 26px 30px;">
+            <td style="padding:30px 26px 30px;">
               <div dir="rtl" lang="ar" style="text-align:center;{FONT}">
-                <h1 style="margin:0 0 10px;font-size:29px;line-height:1.4;font-weight:700;color:#f4f6f9;">{ar_title}</h1>
-                <p style="margin:0;font-size:17px;line-height:1.8;color:#c3cad5;">{ar_body}</p>
+                <h1 style="margin:0 0 10px;font-size:29px;line-height:1.4;font-weight:700;color:#141922;">{ar_title}</h1>
+                <p style="margin:0;font-size:17px;line-height:1.8;color:#4a5464;">{ar_body}</p>
               </div>
               <table role="presentation" align="center" cellpadding="0" cellspacing="0" border="0" style="margin:26px auto;">
                 <tr>
-                  <td align="center" bgcolor="#4cd08a" style="background-color:#4cd08a;border-radius:14px;">
-                    <a href="{{{{ .ConfirmationURL }}}}" style="display:inline-block;padding:14px 44px;{FONT}font-size:19px;line-height:1.5;font-weight:700;color:#04210f;text-decoration:none;"><span dir="rtl" lang="ar">{button_ar}</span><br><span style="font-size:14px;font-weight:600;">{button_en}</span></a>
+                  <td align="center" bgcolor="#0e6f42" style="background-color:#0e6f42;border-radius:14px;">
+                    <a href="{{{{ .ConfirmationURL }}}}" style="display:inline-block;padding:14px 44px;{FONT}font-size:19px;line-height:1.5;font-weight:700;color:#ffffff;text-decoration:none;"><span dir="rtl" lang="ar">{button_ar}</span><br><span style="font-size:14px;font-weight:600;">{button_en}</span></a>
                   </td>
                 </tr>
               </table>
               <div dir="ltr" lang="en" style="text-align:center;{FONT}">
-                <h2 style="margin:0 0 6px;font-size:19px;line-height:1.4;font-weight:700;color:#f4f6f9;">{en_title}</h2>
-                <p style="margin:0;font-size:15px;line-height:1.6;color:#c3cad5;">{en_body}</p>
+                <h2 style="margin:0 0 6px;font-size:19px;line-height:1.4;font-weight:700;color:#141922;">{en_title}</h2>
+                <p style="margin:0;font-size:15px;line-height:1.6;color:#4a5464;">{en_body}</p>
               </div>
             </td>
           </tr>
           <tr>
-            <td style="padding:20px 26px 24px;border-top:1px solid #2a2f39;{FONT}font-size:13px;line-height:1.8;color:#aab2bf;text-align:center;">
+            <td style="padding:20px 26px 24px;border-top:1px solid #dbe0e8;{FONT}font-size:13px;line-height:1.8;color:#5a6372;text-align:center;">
               <div dir="rtl" lang="ar">افتح الرابط في نفس المتصفح الذي طلبته منه. إن لم يعمل الزر، فانسخ هذا العنوان:</div>
               <div dir="ltr" lang="en">Open it in the same browser you used to request it. If the button does not work, copy this address:</div>
-              <p dir="ltr" style="margin:8px 0 0;text-align:left;font-size:12px;line-height:1.6;word-break:break-all;"><a href="{{{{ .ConfirmationURL }}}}" style="color:#4cd08a;">{{{{ .ConfirmationURL }}}}</a></p>
+              <p dir="ltr" style="margin:8px 0 0;text-align:left;font-size:12px;line-height:1.6;word-break:break-all;"><a href="{{{{ .ConfirmationURL }}}}" style="color:#0e6f42;">{{{{ .ConfirmationURL }}}}</a></p>
             </td>
           </tr>
         </table>
-        <div style="max-width:540px;padding:18px 12px 0;{FONT}font-size:13px;line-height:1.8;color:#aab2bf;text-align:center;">
+        <div style="max-width:540px;padding:18px 12px 0;{FONT}font-size:13px;line-height:1.8;color:#5a6372;text-align:center;">
           <div dir="rtl" lang="ar">{ar_note}</div>
           <div dir="ltr" lang="en">{en_note}</div>
         </div>
