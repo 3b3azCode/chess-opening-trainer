@@ -16,7 +16,7 @@ def strip(stops):
         return None
     last = len(stops) - 1
     inner = ','.join(c if i in (0, last) else f'{c} {x}px' for i, (x, c) in enumerate(stops))
-    return f'<div style="height:1px;background-image:linear-gradient(90deg,{inner})"></div>'
+    return f'<div style="height:1px;background:linear-gradient(90deg,{inner})"></div>'
 
 
 # A 3D render of the rook, one gradient per pixel row: mail apps block SVG, and a remote picture needs a
@@ -25,7 +25,7 @@ def picture():
     rows = [strip(r) for r in json.load(open(os.path.join(sys.argv[1], 'rook.json')))]
     while rows[0] is None: rows.pop(0)
     while rows[-1] is None: rows.pop()
-    return ('<div aria-hidden="true" dir="ltr" style="width:300px;margin:0 auto;font-size:0;line-height:0;">\n'
+    return ('<div aria-hidden="true" dir="ltr" style="width:208px;margin:0 auto;font-size:0;line-height:0;">\n'
             + '\n'.join(r or '<div style="height:1px"></div>' for r in rows) + '\n</div>')
 
 
@@ -103,6 +103,8 @@ mails = {
 }
 os.makedirs('supabase/templates', exist_ok=True)
 for name, html in mails.items():
+    html = '\n'.join(line.strip() for line in html.splitlines()) + '\n'
+    assert len(html) <= 49500, f'{name}: {len(html)} characters, Supabase accepts 50000'
     open(f'supabase/templates/{name}.html', 'w', encoding='utf8', newline='\n').write(html)
     url = 'https://project.supabase.co/auth/v1/verify?token=pkce_' + '0123456789abcdef' * 3 + '&amp;type=signup&amp;redirect_to=http://localhost:5173/auth/callback'
     open(f'{sys.argv[1]}/{name}.html', 'w', encoding='utf8').write(html.replace('{{ .ConfirmationURL }}', url))

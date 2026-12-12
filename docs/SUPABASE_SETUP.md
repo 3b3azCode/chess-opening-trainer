@@ -59,7 +59,8 @@ Dashboard > Authentication:
   | Confirm sign up | `supabase/templates/confirm-signup.html` | `تأكيد بريدك - Confirm your email` |
   | Reset password | `supabase/templates/reset-password.html` | `تغيير كلمة المرور - Change your password` |
 
-  Both are Arabic and English in one email, with no remote pictures. Keep `{{ .ConfirmationURL }}` as it is:
+  Both are Arabic and English in one email, with no remote pictures. Supabase accepts at most 50,000 characters;
+  `scripts/emails/build-emails.py` stops when an email is longer. Keep `{{ .ConfirmationURL }}` as it is:
   Supabase puts the personal link there. The app does not send the other emails in that list.
 
 ## 4. Connect the app

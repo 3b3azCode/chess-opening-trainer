@@ -5,7 +5,7 @@ import { chromium } from '@playwright/test'
 const root = 'node_modules/three/build/'
 const out = 'node_modules/.cache/emails/rook.png'
 mkdirSync('node_modules/.cache/emails', { recursive: true })
-const W = 300, H = 236, S = 4
+const W = 208, H = 164, S = 4
 const scene = `
 import * as T from '/three.module.js'
 const r = new T.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setSize(${W * S}, ${H * S}); document.body.append(r.domElement)
@@ -45,7 +45,7 @@ const collar = add(new T.TorusGeometry(.71, .085, 20, 80), new T.MeshStandardMat
 const clasp = add(new T.SphereGeometry(.125, 32, 24), new T.MeshStandardMaterial({ color: '#4cd08a', roughness: .25 })); clasp.position.set(-Math.cos(BACK) * .76, 2.14, -Math.sin(BACK) * .76 + .0)
 // Board, fading into the panel colour
 const board = new T.Group(); s.add(board)
-for (let x = -3; x < 3; x++) for (let z = -3; z < 3; z++) { const q = add(new T.PlaneGeometry(1.7, 1.7), new T.MeshStandardMaterial({ color: (x + z) % 2 ? '#4f9f78' : '#f4faf6', roughness: .9 }), board); q.rotation.x = -Math.PI / 2; q.position.set((x + .5) * 1.7, 0, (z + .5) * 1.7); q.castShadow = false }
+for (let x = -3; x < 3; x++) for (let z = -3; z < 3; z++) { const q = add(new T.PlaneGeometry(1.7, 1.7), new T.MeshLambertMaterial({ color: (x + z) % 2 ? '#4f9f78' : '#f4faf6' }), board); q.rotation.x = -Math.PI / 2; q.position.set((x + .5) * 1.7, 0, (z + .5) * 1.7); q.castShadow = false }
 board.rotation.y = .62; board.position.set(.2, 0, .2)
 r.render(s, cam)
 const src = r.domElement, c = document.createElement('canvas'); c.width = ${W}; c.height = ${H}; const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(src, 0, 0, ${W}, ${H})
@@ -56,18 +56,21 @@ rook.visible = true; s.children.forEach((o) => { if (o.isMesh) o.visible = true 
 r.render(s, cam); const mc = document.createElement('canvas'); mc.width = ${W}; mc.height = ${H}; const mx = mc.getContext('2d'); mx.imageSmoothingQuality = 'high'; mx.drawImage(src, 0, 0, ${W}, ${H})
 const img = x.getImageData(0, 0, ${W}, ${H}), mk = mx.getImageData(0, 0, ${W}, ${H}).data, bg = [0xd3, 0xeb, 0xde]
 for (let py = 0; py < ${H}; py++) for (let px = 0; px < ${W}; px++) {
-  const k = (py * ${W} + px) * 4, d = Math.hypot((px - 150) / 146, (py - 160) / 76), fade = Math.min(1, Math.max(0, (1 - d) / .5)), keep = Math.max(mk[k] / 255, fade * fade * (3 - 2 * fade))
+  const k = (py * ${W} + px) * 4, d = Math.hypot((px / ${W} - .5) / .46, (py / ${H} - .672) / .315), fade = Math.min(1, Math.max(0, (1 - d) / .42)), keep = Math.max(mk[k] / 255, fade)
   for (let q = 0; q < 3; q++) img.data[k + q] = img.data[k + q] * keep + bg[q] * (1 - keep)
 }
 x.putImageData(img, 0, 0); 
 // One strip per pixel row: as few gradient stops as keep every pixel within TOL of the render.
-const rows = [], tol = (px, py) => (mk[(py * 300 + px) * 4] > 128 ? 7.5 : 3)
+const rows = [], tol = (px, py) => (mk[(py * 300 + px) * 4] > 128 ? 13.5 : 6.5)
 for (let py = 0; py < ${H}; py++) {
   const at = (px) => { const k = (py * ${W} + px) * 4; return [img.data[k], img.data[k + 1], img.data[k + 2]] }, keep = [0, ${W} - 1]
-  const split = (a, b) => { const A = at(a), B = at(b); let worst = 1, w = -1
+  const split = (a, b) => { const A = at(a), B = at(b); // One pixel between two others is a smoothed edge: the ramp between its neighbours is close enough.
+    let worst = b - a === 2 ? 8 : 1, w = -1
     for (let q = a + 1; q < b; q++) { const t = (q - a) / (b - a), C = at(q), e = Math.max(...C.map((v, n) => Math.abs(v - A[n] - (B[n] - A[n]) * t))) / tol(q, py); if (e > worst) { worst = e; w = q } }
     if (w > 0) { keep.push(w); split(a, w); split(w, b) } }
-  split(0, ${W} - 1); rows.push(keep.sort((a, b) => a - b).map((q) => [q, '#' + at(q).map((v) => v.toString(16).padStart(2, '0')).join('')]))
+  const plain = (q) => at(q).every((v, n) => Math.abs(v - bg[n]) < 2)
+  if (py < ${H} * .36) for (let q = 1; q < ${W} - 2; q++) if (plain(q) !== plain(q + 1)) keep.push(q, q + 1)
+  const fixed = [...new Set(keep)].sort((a, b) => a - b); fixed.slice(1).forEach((q, n) => split(fixed[n], q)); rows.push([...new Set(keep)].sort((a, b) => a - b).map((q) => [q, '#' + at(q).map((v) => v.toString(16).padStart(2, '0')).join('')]))
 }
 window.__rows = rows; window.__done = c.toDataURL()
 `
