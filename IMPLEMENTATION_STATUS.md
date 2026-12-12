@@ -2061,3 +2061,26 @@ unknown address goes to Home; no console errors. `npm run check`: 69 files, 870 
 Open: theme, language, sound and the Home background do not follow live in a second tab (it picks
 them up on reload). Settings sync and the account reset are tested with fakes and, for the
 database part, PostgreSQL (PGlite) with RLS, not with the real Supabase project.
+
+## Phase 9: testing, performance, polish
+
+Batches: 9.1 end-to-end tests (done 2026-12-12); 9.2 performance; 9.3 visual polish; 9.4 README and
+final check.
+
+### 9.1 End-to-end tests
+
+- `npm run e2e`: 22 tests in headless Chromium, passed. The interactive ones also passed three times
+  in a row (39 of 39). `npm run check`: 69 files, 871 tests passed.
+- `playwright.config.ts` builds and serves two versions of its own, never the dev server, because
+  `.env.local` points at the real Supabase project: guest (4174) and members (4175, invented address).
+- `e2e/fixtures.ts`: every test also fails on an uncaught error, a console error or an external
+  request that the test does not mock.
+- Covered: all sections, unknown address, no sideways scrolling at five sizes, Arabic, phone menu;
+  drag and drop, promotion, keyboard; a lesson and a practice session up to My Progress and after a
+  reload; a game against the real Stockfish and a full review; Lichess list and a failing Chess.com;
+  settings and the progress backup file; landing page, gate and a refused sign-in.
+- Found and fixed: after a page reload, a saved review waited for the whole engine (about 99 MB)
+  before it opened. It now opens at once when the game, engine build, settings and algorithm version
+  match (`latestReview`, `isCurrentBuild`); the engine loads in the background.
+- Not covered: signing in and syncing against a real Supabase project, Firefox and Safari, touch
+  gestures on a real phone.

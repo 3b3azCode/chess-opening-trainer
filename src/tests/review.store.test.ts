@@ -19,6 +19,7 @@ function setup(overrides: Partial<ReviewDeps> = {}) {
   const engine: ReviewEngineAdapter = {
     ensure: () => undefined,
     whenReady: async () => info,
+    isCurrentBuild: (buildId) => buildId === info.buildId,
     client: () => Object.assign(fake, { dispose: () => undefined, name: 'review', priority: 1, stop: () => undefined }) as never,
   }
   const storage = createMemoryStorage()
@@ -60,6 +61,25 @@ describe('review store: analysis', () => {
     await state(store).reanalyze()
     expect(state(store).fromCache).toBe(false)
     expect(fake.requests.length).toBeGreaterThan(searches)
+  })
+
+  it('opens a saved review without waiting for the engine, unless another engine version made it', async () => {
+    const first = setup()
+    await state(first.store).openGame(sample())
+    const pending = (isCurrent: boolean): ReviewEngineAdapter => ({
+      ensure: () => undefined,
+      whenReady: () => new Promise(() => undefined),
+      isCurrentBuild: () => isCurrent,
+      client: () => { throw new Error('not expected') },
+    })
+    const reloaded = setup({ storage: first.storage, engine: pending(true) })
+    await state(reloaded.store).openGame(sample())
+    expect(state(reloaded.store)).toMatchObject({ phase: 'ready', fromCache: true })
+
+    const upgraded = setup({ storage: first.storage, engine: pending(false) })
+    void state(upgraded.store).openGame(sample())
+    await new Promise((resolve) => setTimeout(resolve, 20))
+    expect(state(upgraded.store).phase).toBe('engine-loading')
   })
 
   it('ignores corrupted cache entries', async () => {
@@ -225,6 +245,7 @@ describe('review store: original game integrity during exploration', () => {
     const { store } = setup({
       engine: {
         ensure: () => undefined,
+        isCurrentBuild: () => true,
         whenReady: (signal) => new Promise((_, reject) => signal.addEventListener('abort', () => reject(new DOMException('aborted', 'AbortError')))),
         client: () => {
           throw new Error('not reached')

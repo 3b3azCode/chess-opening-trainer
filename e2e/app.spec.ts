@@ -1,0 +1,58 @@
+/** Shell: every section opens, at every supported size, in both languages. */
+import { expect, expectNoHorizontalOverflow, test } from './fixtures'
+
+const SECTIONS = [
+  ['Openings', '/openings', 'Opening Library'],
+  ['Learn', '/learn', 'Learn'],
+  ['Practice', '/practice', 'Guided practice'],
+  ['Play', '/play', 'Play vs Computer'],
+  ['Analysis', '/analysis', 'Understand every move you play'],
+  ['My Progress', '/progress', 'My Progress'],
+  ['Settings', '/settings', 'Settings'],
+] as const
+
+test('opens every section from the sidebar, cross-origin isolated', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.getByRole('heading', { name: 'Chess Opening Trainer' })).toBeVisible()
+  expect(await page.evaluate(() => window.crossOriginIsolated)).toBe(true)
+  const sidebar = page.getByRole('complementary', { name: 'Primary' })
+  for (const [label, path, heading] of SECTIONS) {
+    await sidebar.getByRole('link', { name: label, exact: true }).click()
+    await expect(page).toHaveURL(path)
+    await expect(page.getByRole('heading', { name: heading, level: 1 })).toBeVisible()
+  }
+})
+
+test('an unknown address goes to Home', async ({ page }) => {
+  await page.goto('/no-such-page')
+  await expect(page).toHaveURL('/')
+})
+
+for (const [width, height] of [[1920, 1080], [1366, 768], [1280, 720], [768, 1024], [390, 844]] as const) {
+  test(`no page scrolls sideways at ${width}x${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height })
+    for (const path of ['/', ...SECTIONS.map(([, path]) => path), '/openings/italian-game', '/openings/italian-game/explore', '/analysis/free']) {
+      await page.goto(path)
+      await expect(page.locator('main')).not.toBeEmpty()
+      await expect(page.getByRole('heading').first()).toBeAttached()
+      await expectNoHorizontalOverflow(page)
+    }
+  })
+}
+
+test('switches to Arabic (right to left) and keeps it after a reload', async ({ page }) => {
+  await page.goto('/settings')
+  await page.getByRole('button', { name: /Language/ }).click()
+  await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
+  await page.reload()
+  await expect(page.locator('html')).toHaveAttribute('lang', 'ar')
+  await expect(page.getByRole('heading', { name: 'الإعدادات', level: 1 })).toBeVisible()
+})
+
+test('the phone menu opens and navigates', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Open menu' }).click()
+  await page.getByRole('dialog').getByRole('link', { name: 'Practice', exact: true }).click()
+  await expect(page).toHaveURL('/practice')
+})

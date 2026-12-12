@@ -1,6 +1,7 @@
 /** The review store's view of the always-on engine (injectable for tests). */
 import { ENGINE_PRIORITY } from '@/engine'
 import type { EngineClient } from '@/engine'
+import { ENGINE_BUILD_IDS } from '@/engine/engine.types'
 import { engineStore } from '@/stores/engine.store'
 import type { ReviewEngineInfo } from './review.types'
 
@@ -9,6 +10,8 @@ export interface ReviewEngineAdapter {
   ensure(): void
   /** Resolves with the engine identity once it can search; rejects on failure or abort. */
   whenReady(signal: AbortSignal): Promise<ReviewEngineInfo>
+  /** Whether a build id is the engine this app ships, known without loading it. */
+  isCurrentBuild(buildId: string): boolean
   /** A low-priority client of the shared scheduler (the caller disposes it). */
   client(): EngineClient
 }
@@ -27,6 +30,7 @@ export function createStoreEngineAdapter(): ReviewEngineAdapter {
     }
   }
   return {
+    isCurrentBuild: (buildId) => (ENGINE_BUILD_IDS as readonly string[]).includes(buildId),
     ensure: () => engineStore.getState().ensure(),
     client: () => engineStore.getState().client('review', ENGINE_PRIORITY.review),
     whenReady: (signal) =>

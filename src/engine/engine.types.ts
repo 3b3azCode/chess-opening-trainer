@@ -13,7 +13,9 @@ import type { Color } from '@/chess'
 export type EngineStatus = 'idle' | 'loading' | 'ready' | 'analyzing' | 'error' | 'disposed'
 
 /** Verified full-strength Stockfish 19 builds. Lite and ASM builds are never used. */
-export type EngineBuildId = 'stockfish-19-full-mt' | 'stockfish-19-full-st'
+/** Every build this version of the app ships (same engine, with and without threads). */
+export const ENGINE_BUILD_IDS = ['stockfish-19-full-mt', 'stockfish-19-full-st'] as const
+export type EngineBuildId = (typeof ENGINE_BUILD_IDS)[number]
 
 export interface EngineBuild {
   readonly id: EngineBuildId

@@ -163,7 +163,16 @@ npm run build
 npm run check   # all of the above
 ```
 
-Playwright end-to-end tests exist (`e2e/`) but are deferred to Phase 9.
+End-to-end tests (`e2e/`, Playwright) run the real app and the real Stockfish in a headless browser:
+
+```powershell
+npx playwright install chromium --only-shell   # once
+npm run e2e
+```
+
+They build the app twice into `node_modules/.cache/e2e` (guest on port 4174, with accounts on 4175)
+and never use the dev server or `.env.local`. Supabase, Chess.com and Lichess are mocked, and a test
+fails if the app makes any other external request or logs an error.
 
 ## Project layout
 

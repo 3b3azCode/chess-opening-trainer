@@ -79,12 +79,14 @@ Key product rules to keep in mind:
    and onboarding" before touching src/features/landing, src/app/routing or the auth pages. Demo data must
    stay real (repertoire paths, recorded review) or be labelled as demonstration data. App routes are
    lazy (src/app/routing/lazy-pages.ts); tests rendering <App /> need beforeAll(preloadAppRoutes).
-8. Settings + persistence: DONE 2026-12-12, awaiting my approval. 8.1 (Settings page, board/piece themes, arrow style, sync) DONE 2026-12-12,
+8. Settings + persistence: DONE 2026-12-12, APPROVED 2026-12-12. 8.1 (Settings page, board/piece themes, arrow style, sync) DONE 2026-12-12,
    8.2 (engine settings, device-only key cot.engine) 8.3 (progress export/import/reset) and
    8.4 (final review, PlaceholderPage removed) DONE 2026-12-12. Read IMPLEMENTATION_STATUS.md "Phase 8" first. A progress reset
    goes through resetProgress() in sync.store.ts (server first, then here, other devices via progressResetAt),
    never delete_my_data, which also deletes games, usernames and settings.
-9. Testing, performance, visual polish (Playwright e2e run, README completion)
+9. Testing, performance, visual polish: IN PROGRESS. 9.1 (Playwright e2e, 22 tests) DONE 2026-12-12, awaiting my
+   approval. Next 9.2 performance, 9.3 visual polish, 9.4 README and final check. `npm run e2e` is separate
+   from `npm run check`. Read IMPLEMENTATION_STATUS.md "Phase 9" before touching e2e/ or playwright.config.ts.
 
 ## 3. Installed versions (npm ls --depth=0 in project root)
 
@@ -284,5 +286,5 @@ public/pieces/cburnett. Chessnut stays registered as "modern". Still: nothing fr
 
 1. STILL OPEN: create docs/SPEC.md and docs/PHASE2_SPEC.md from the two original prompts (I will
    paste them or point you to them) so the full requirements live in the repo.
-2. Next phase: Phase 9 (testing, performance, polish). Wait for my approval of Phase 8 first.
+2. Phase 9 is the last phase; see section 2 for its batches.
 3. Git commits need `git -c user.name=... -c user.email=...` (no identity configured; never change global config).

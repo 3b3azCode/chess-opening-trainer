@@ -124,6 +124,8 @@ export function summarizeReviewed(records: readonly unknown[]): Map<string, Revi
 
 export interface ReviewStorage {
   getReview(cacheKey: string): Promise<ReviewResult | null>
+  /** The newest valid review of a game, whatever engine or settings made it (the caller checks). */
+  latestReview(gameKey: string): Promise<ReviewResult | null>
   putReview(cacheKey: string, result: ReviewResult): Promise<void>
   deleteReviewsForGame(gameKey: string): Promise<void>
   getVariations(gameKey: string): Promise<StoredVariations | null>
@@ -138,6 +140,10 @@ export interface ReviewStorage {
   exportRecords(): Promise<ReviewRecords>
   /** Writes records as they are (keeping their times); invalid ones are ignored. */
   importRecords(records: ReviewRecords): Promise<void>
+}
+
+function newestReview(records: readonly unknown[]): ReviewResult | null {
+  return records.filter(isValidStoredReview).sort((a, b) => b.savedAt - a.savedAt)[0]?.result ?? null
 }
 
 /** Structural check of a stored review; anything else is treated as corrupted. */
@@ -203,6 +209,9 @@ export function createMemoryStorage(): ReviewStorage & { readonly raw: Map<strin
         return null
       }
       return stored.result
+    },
+    async latestReview(gameKey) {
+      return newestReview([...reviews.values()].filter((value) => (value as StoredReview).gameKey === gameKey))
     },
     async putReview(key, result) {
       reviews.set(key, { cacheKey: key, gameKey: result.gameKey, savedAt: Date.now(), result } satisfies StoredReview)
@@ -301,6 +310,10 @@ export function createIndexedDbStorage(factory: IDBFactory = indexedDB, name: st
         return null
       }
       return stored.result
+    },
+    async latestReview(gameKey) {
+      const db = await open()
+      return newestReview(await request(db.transaction('reviews').objectStore('reviews').index('gameKey').getAll(gameKey)))
     },
     async putReview(key, result) {
       const db = await open()
@@ -420,6 +433,7 @@ export function createScopedReviewStorage(
       }
     },
     getReview: (key) => of(scope()).getReview(key),
+    latestReview: (gameKey) => of(scope()).latestReview(gameKey),
     putReview: (key, result) => wrote(of(scope()).putReview(key, result)),
     deleteReviewsForGame: (gameKey) => wrote(of(scope()).deleteReviewsForGame(gameKey)),
     getVariations: (gameKey) => of(scope()).getVariations(gameKey),

@@ -29,7 +29,7 @@ import { createScopedReviewStorage, reviewCacheKey } from './review.storage'
 import type { ReviewedGameInfo, ReviewStorage, SavedGame } from './review.storage'
 import { onStorageScopeChange, storageScope } from '@/storage/storage-scope'
 import { CLASSIFICATION_ALGORITHM_VERSION } from './review.types'
-import type { ReviewCategory, ReviewedMove, ReviewProgress, ReviewResult } from './review.types'
+import type { ReviewCategory, ReviewedMove, ReviewProgress, ReviewResult, ReviewSettings } from './review.types'
 
 export type ReviewPhase = 'idle' | 'engine-loading' | 'analyzing' | 'ready' | 'error' | 'cancelled'
 
@@ -246,9 +246,28 @@ export function createReviewStore(deps: ReviewDeps): StoreApi<ReviewStore> {
       let client: ReturnType<ReviewEngineAdapter['client']> | null = null
       try {
         deps.engine.ensure()
+        const settings = resolveReviewSettings(undefined)
+        const open = (saved: ReviewResult): void => {
+          set({ result: saved, phase: 'ready', fromCache: true, view: 'summary', partial: saved.moves })
+          void saveGame(game, true)
+        }
+        // A saved review of this exact game, engine and settings opens at once: it must not wait
+        // for the engine (about 99 MB), which keeps loading in the background.
+        if (reuse) {
+          const saved = await deps.storage.latestReview(gameKeyOf(game)).catch(() => null)
+          if (!current()) return
+          if (
+            saved !== null &&
+            saved.contentHash === contentHashOf(game) &&
+            deps.engine.isCurrentBuild(saved.engine.buildId) &&
+            (Object.keys(settings) as (keyof ReviewSettings)[]).every((key) => saved.settings[key] === settings[key])
+          ) {
+            open(saved)
+            return
+          }
+        }
         const info = await deps.engine.whenReady(abort.signal)
         if (!current()) return
-        const settings = resolveReviewSettings(undefined)
         const cacheKey = reviewCacheKey({
           provider: game.provider,
           gameId: game.id,
@@ -262,8 +281,7 @@ export function createReviewStore(deps: ReviewDeps): StoreApi<ReviewStore> {
           const cached = await deps.storage.getReview(cacheKey).catch(() => null)
           if (!current()) return
           if (cached !== null) {
-            set({ result: cached, phase: 'ready', fromCache: true, view: 'summary', partial: cached.moves })
-            void saveGame(game, true)
+            open(cached)
             return
           }
         }
