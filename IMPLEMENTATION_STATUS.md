@@ -26,7 +26,7 @@ _Last updated: 2026-12-06, end of Phase 5 (Learn, Practice, move classification)
 | 7.6   | Public landing page and onboarding     | Done, approved 2026-12-11                  |
 | 8     | Settings + persistence                 | Done, approved 2026-12-12                  |
 | 9     | Testing, performance, polish, docs     | Done, approved 2026-12-12                  |
-| 10    | Admin dashboard                        | Done 2026-12-12 (10.1 database, 10.2 page) |
+| 10    | Admin dashboard                        | Done, approved 2026-12-12 |
 
 Git history up to Phase 4 (branch `master`; `git log` has the rest): `4dfe9a5` Phase 1 + 2.1 + 2.2, `9d78320` 2.3, `9f8a335` 2.4,
 `2f16c35` 2.5, `9e2f475` 2.6, `18c502e` Cburnett pieces, `2c90e18` engine core,
