@@ -14,22 +14,18 @@ export interface NavItem {
   path: string
   label: string
   icon: LucideIcon
-  /** Full-colour illustration (public/icons/nav, Microsoft Fluent Emoji, MIT). */
-  image: string
-  /** Section colour: tints the active sidebar item and home card. */
-  tint: string
   description: string
 }
 
 export const NAV_ITEMS: readonly NavItem[] = [
-  { path: '/', label: 'Home', icon: House, image: '/icons/nav/home.svg', tint: '#f97316', description: 'Overview and quick start.' },
-  { path: '/openings', label: 'Openings', icon: BookOpen, image: '/icons/nav/openings.svg', tint: '#16a34a', description: 'Opening library and variation tree.' },
-  { path: '/learn', label: 'Learn', icon: GraduationCap, image: '/icons/nav/learn.svg', tint: '#0ea5e9', description: 'Guided lessons with explanations.' },
-  { path: '/practice', label: 'Practice', icon: Target, image: '/icons/nav/practice.svg', tint: '#ef4444', description: 'Hint-based practice, drills and mixed challenges.' },
-  { path: '/play', label: 'Play', icon: Swords, image: '/icons/nav/play.svg', tint: '#8b5cf6', description: 'Play a full game against the computer.' },
-  { path: '/analysis', label: 'Analysis', icon: Activity, image: '/icons/nav/analysis.svg', tint: '#2563eb', description: 'Import games and review them move by move with Stockfish.' },
-  { path: '/progress', label: 'My Progress', icon: TrendingUp, image: '/icons/nav/progress.svg', tint: '#14b8a6', description: 'Accuracy, mastery and spaced repetition.' },
-  { path: '/settings', label: 'Settings', icon: Settings, image: '/icons/nav/settings.svg', tint: '#64748b', description: 'Board, engine and training preferences.' },
+  { path: '/', label: 'Home', icon: House, description: 'Overview and quick start.' },
+  { path: '/openings', label: 'Openings', icon: BookOpen, description: 'Opening library and variation tree.' },
+  { path: '/learn', label: 'Learn', icon: GraduationCap, description: 'Guided lessons with explanations.' },
+  { path: '/practice', label: 'Practice', icon: Target, description: 'Hint-based practice, drills and mixed challenges.' },
+  { path: '/play', label: 'Play', icon: Swords, description: 'Play a full game against the computer.' },
+  { path: '/analysis', label: 'Analysis', icon: Activity, description: 'Import games and review them move by move with Stockfish.' },
+  { path: '/progress', label: 'My Progress', icon: TrendingUp, description: 'Accuracy, mastery and spaced repetition.' },
+  { path: '/settings', label: 'Settings', icon: Settings, description: 'Board, engine and training preferences.' },
 ] as const
 /** Navigation layout shared by the desktop sidebar and the mobile drawer: Home alone, two labelled groups, Settings last. */
 export const NAV_GROUPS: readonly { key: 'train' | 'play'; paths: readonly string[] }[] = [

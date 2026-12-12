@@ -1,3 +1,4 @@
+import { Cpu } from 'lucide-react'
 import { useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useShallow } from 'zustand/react/shallow'
@@ -62,7 +63,7 @@ function PlayGame() {
           <Avatar name={m.play.game.you} size={30} />
         ) : (
           <span className="grid size-[30px] shrink-0 place-items-center rounded-sm bg-elevated">
-            <img src="/icons/nav/play.svg" alt="" className="size-5" />
+            <Cpu className="size-[18px] text-fg-muted" aria-hidden="true" />
           </span>
         )}
         <span aria-hidden="true" className={`size-3 shrink-0 rounded-[2px] border ${color === 'w' ? 'border-fg-muted bg-white' : 'border-line bg-[#1f1e1b]'}`} />

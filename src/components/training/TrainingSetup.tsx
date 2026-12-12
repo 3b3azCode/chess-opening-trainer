@@ -1,4 +1,4 @@
-import { Brain, ChevronDown, Lightbulb, Play } from 'lucide-react'
+import { GraduationCap, Target, Brain, ChevronDown, Lightbulb, Play } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { useId, useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
@@ -51,7 +51,7 @@ export function TrainingSetup({ initial, modes, onStart, onStartQueue }: Trainin
     <div className="mx-auto grid max-w-5xl items-start gap-x-6 gap-y-5 p-4 sm:p-6 lg:grid-cols-[minmax(0,1fr)_300px] lg:p-8">
     <div className="lg:col-span-2">
       <PageHeader
-        icon={config.mode === 'learn' ? 'learn' : 'practice'}
+        icon={config.mode === 'learn' ? GraduationCap : Target}
         title={m.training.modes[config.mode]}
         subtitle={m.training.modeDescriptions[config.mode]}
       />

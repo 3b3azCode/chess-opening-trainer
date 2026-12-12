@@ -1,4 +1,4 @@
-import { ArrowRight, GitBranch, GraduationCap, ListTree, Shuffle, Swords, Target } from 'lucide-react'
+import { BookOpen, ArrowRight, GitBranch, GraduationCap, ListTree, Shuffle, Swords, Target } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
@@ -21,7 +21,7 @@ export function OpeningLibraryPage() {
   const repertoires = getAllRepertoires()
   return (
     <div className="stagger mx-auto max-w-6xl p-4 sm:p-6 lg:p-8">
-      <PageHeader icon="openings" title={m.library.title} subtitle={m.library.subtitle} />
+      <PageHeader icon={BookOpen} title={m.library.title} subtitle={m.library.subtitle} />
       {/* Responsive grid: as many ~17rem cards per row as fit, so new openings just add cards.
           A lone opening gets one wide row instead (the card turns horizontal by container query). */}
       <ul

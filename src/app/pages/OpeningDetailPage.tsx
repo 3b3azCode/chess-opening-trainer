@@ -1,9 +1,10 @@
-import { ChevronRight, Cpu, ExternalLink, GitBranch, GraduationCap, ListTree, Play, Shuffle, Swords, Target } from 'lucide-react'
+import { BookOpen, ChartColumn, ChessKing, ChevronRight, Cpu, ExternalLink, GitBranch, GraduationCap, LibraryBig, Lightbulb, ListTree, Play, Shuffle, Swords, Target, TriangleAlert } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import type { CSSProperties } from 'react'
 import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom'
 import { BoardPreview } from '@/components/openings/BoardPreview'
 import { Breadcrumbs } from '@/components/openings/Breadcrumbs'
+import { CATEGORY_ICONS } from '@/components/openings/icons'
 import { explorerPath, trainingPath } from '@/components/openings/labels'
 import { topLevelFor } from '@/components/openings/opening-view.utils'
 import { VariationGrid } from '@/components/openings/VariationCard'
@@ -70,7 +71,7 @@ function OpeningDetail({ repertoire }: { repertoire: RepertoireService }) {
               <span className="font-semibold text-fg-muted">
                 <bdi dir="ltr">{opening.rootMoves}</bdi>
               </span>
-              <span className="rounded-full bg-accent/15 px-2.5 py-0.5 text-xs font-semibold text-accent">{m.detail.trainingSide(opening.trainingSide)}</span>
+              <span className="inline-flex items-center gap-1 rounded-full bg-accent/15 px-2.5 py-0.5 text-xs font-semibold text-accent"><ChessKing className="size-3.5" aria-hidden="true" /> {m.detail.trainingSide(opening.trainingSide)}</span>
             </p>
           </div>
           <dl className="grid grid-cols-2 gap-2 sm:grid-cols-4">
@@ -94,11 +95,11 @@ function OpeningDetail({ repertoire }: { repertoire: RepertoireService }) {
         </div>
       </header>
 
-      <Collapsible icon="📖" title={m.detail.about} hint={`${m.detail.goals} · ${m.detail.keyIdeas}`}>
+      <Collapsible icon={BookOpen} title={m.detail.about} hint={`${m.detail.goals} · ${m.detail.keyIdeas}`}>
         <p className="text-sm leading-relaxed text-fg-muted">{content.openingDescription(opening.description)}</p>
         <div className="mt-4 grid gap-4 md:grid-cols-2">
-          <IdeaList emoji="🎯" title={m.detail.goals} items={opening.objectives.map((text, index) => content.objective(index, text))} />
-          <IdeaList emoji="💡" title={m.detail.keyIdeas} items={opening.strategicIdeas.map((text, index) => content.idea(index, text))} />
+          <IdeaList icon={Target} title={m.detail.goals} items={opening.objectives.map((text, index) => content.objective(index, text))} />
+          <IdeaList icon={Lightbulb} title={m.detail.keyIdeas} items={opening.strategicIdeas.map((text, index) => content.idea(index, text))} />
         </div>
       </Collapsible>
 
@@ -123,7 +124,7 @@ function OpeningDetail({ repertoire }: { repertoire: RepertoireService }) {
           {opening.categories.map((category) => {
             const count = repertoire.getVariationsByCategory(category.id).length
             if (count === 0) return null
-            return <FilterTab key={category.id} label={tabLabel(m, content, category)} emoji={category.emoji} count={count} active={filter === category.id} onClick={() => setFilter(category.id)} />
+            return <FilterTab key={category.id} label={tabLabel(m, content, category)} icon={CATEGORY_ICONS[category.icon]} count={count} active={filter === category.id} onClick={() => setFilter(category.id)} />
           })}
         </div>
         <VariationGrid key={filter} repertoire={repertoire} variations={shown} />
@@ -131,8 +132,8 @@ function OpeningDetail({ repertoire }: { repertoire: RepertoireService }) {
 
       {traps.length > 0 && (
         <section aria-labelledby="traps-heading" className="pt-2">
-          <h2 id="traps-heading" className="text-xl font-bold">
-            <span aria-hidden="true">🪤</span> {m.detail.traps}
+          <h2 id="traps-heading" className="flex items-center gap-2 text-xl font-bold">
+            <TriangleAlert className="size-5 text-fg-muted" aria-hidden="true" /> {m.detail.traps}
           </h2>
           <ul className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
             {traps.map((line) => (
@@ -154,7 +155,7 @@ function OpeningDetail({ repertoire }: { repertoire: RepertoireService }) {
       )}
 
       <div className="space-y-3 pb-4">
-        <Collapsible icon="📊" title={m.detail.allStats}>
+        <Collapsible icon={ChartColumn} title={m.detail.allStats}>
           <dl className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
             <Metric label={m.detail.metricPositions} value={metrics.positions} />
             <Metric label={m.detail.metricMoves} value={metrics.edges} />
@@ -172,7 +173,7 @@ function OpeningDetail({ repertoire }: { repertoire: RepertoireService }) {
           </dl>
         </Collapsible>
 
-        <Collapsible icon="📚" title={m.detail.sources}>
+        <Collapsible icon={LibraryBig} title={m.detail.sources}>
           <ul className="space-y-2 text-sm">
             {opening.sources.map((source) => (
               <li key={source.id} className="text-fg-muted">
@@ -212,11 +213,11 @@ function HeroStat({ icon: Icon, tint, value, label }: { icon: LucideIcon; tint: 
   )
 }
 
-function IdeaList({ emoji, title, items }: { emoji: string; title: string; items: readonly string[] }) {
+function IdeaList({ icon: Icon, title, items }: { icon: LucideIcon; title: string; items: readonly string[] }) {
   return (
     <div className="rounded-lg bg-elevated/50 p-3.5">
-      <h3 className="mb-2 text-sm font-bold">
-        <span aria-hidden="true">{emoji}</span> {title}
+      <h3 className="mb-2 flex items-center gap-2 text-sm font-bold">
+        <Icon className="size-4 text-fg-muted" aria-hidden="true" /> {title}
       </h3>
       <ul className="space-y-1.5 text-sm text-fg-muted">
         {items.map((item) => (
@@ -247,7 +248,7 @@ function variationNameOf(repertoire: RepertoireService, content: ContentText, va
 const HERO_ACTION =
   'inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-line bg-elevated px-4 text-sm font-semibold text-fg transition duration-200 hover:-translate-y-px hover:border-accent/40 active:translate-y-0'
 
-function FilterTab({ label, emoji, count, active, onClick }: { label: string; emoji?: string; count: number; active: boolean; onClick: () => void }) {
+function FilterTab({ label, icon: Icon, count, active, onClick }: { label: string; icon?: LucideIcon; count: number; active: boolean; onClick: () => void }) {
   return (
     <button
       type="button"
@@ -257,7 +258,7 @@ function FilterTab({ label, emoji, count, active, onClick }: { label: string; em
         active ? 'border-accent bg-accent text-on-accent' : 'border-line bg-panel text-fg-muted hover:border-accent/40 hover:text-fg'
       }`}
     >
-      {emoji !== undefined && <span aria-hidden="true">{emoji}</span>}
+      {Icon !== undefined && <Icon className="size-4" aria-hidden="true" />}
       {label}
       <span className={`tabular-nums ${active ? 'opacity-80' : 'text-fg-subtle'}`}>{count}</span>
     </button>

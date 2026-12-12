@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { CornerDownLeft, Languages, Moon, Search, Sparkles, Sun, Volume2 } from 'lucide-react'
+import { Activity, CornerDownLeft, Languages, Moon, Search, Sparkles, Sun, Volume2, type LucideIcon } from 'lucide-react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { NAV_ITEMS } from '@/app/navigation'
 import { useI18n, useLocaleStore } from '@/i18n'
@@ -40,8 +40,7 @@ interface Command {
   id: string
   group: 'pages' | 'actions'
   label: string
-  image?: string
-  icon?: typeof Sun
+  icon: LucideIcon
   run: () => void
 }
 
@@ -82,10 +81,10 @@ export function CommandPalette() {
       id: item.path,
       group: 'pages',
       label: m.nav[item.path]?.label ?? item.label,
-      image: item.image,
+      icon: item.icon,
       run: go(item.path),
     }))
-    pages.push({ id: '/analysis/free', group: 'pages', label: t.freeBoard, image: '/icons/nav/analysis.svg', run: go('/analysis/free') })
+    pages.push({ id: '/analysis/free', group: 'pages', label: t.freeBoard, icon: Activity, run: go('/analysis/free') })
     return [
       ...pages,
       { id: 'theme', group: 'actions', label: t.theme, icon: theme === 'dark' ? Sun : Moon, run: () => themeStore.getState().toggle() },
@@ -160,7 +159,7 @@ export function CommandPalette() {
                   onClick={() => choose(command)}
                   className={`flex h-10 w-full items-center gap-3 rounded-md px-3 text-start text-sm ${index === active ? 'bg-elevated text-fg' : 'text-fg-muted'}`}
                 >
-                  {command.image ? <img src={command.image} alt="" className="size-5" /> : Icon && <Icon className="size-5 text-fg-muted" aria-hidden="true" />}
+                  <Icon className="size-5 text-fg-muted" aria-hidden="true" />
                   <span className="flex-1 truncate">{command.label}</span>
                   {index === active && <CornerDownLeft className="size-3.5 text-fg-subtle" aria-hidden="true" />}
                 </button>

@@ -2238,3 +2238,11 @@ At the top there is no bar, only the logo, page name, search and account over th
 `main` also keeps the sticky move controls below them.
 
 Phones show `/admin` accounts as one line each (email, name, joining date); the arrow opens the numbers. Wider screens are unchanged.
+
+## Icons instead of emojis (2026-12-12)
+
+The app shows no emojis. Opening data names an icon (`CategoryIcon`), `src/components/openings/icons.ts` maps it to a
+Lucide line icon (chess pieces where they fit), and `IconTile` draws section icons on an accent tile. The Fluent Emoji
+pictures (`public/icons/nav`) are gone. `src/tests/no-emoji.test.ts` keeps emojis out of `src`.
+The unslop skill (heydamir/unslop, CC BY 4.0) is in `.claude/skills/unslop`; only its icon rules were applied. It is a
+development tool and is not part of the built site.

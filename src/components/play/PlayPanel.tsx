@@ -1,7 +1,8 @@
-import { FlipVertical2, Loader2, RotateCcw, Undo2, Flag, Trophy, Handshake, Frown } from 'lucide-react'
+import { FlipVertical2, Loader2, RotateCcw, Undo2, Flag, Trophy, Handshake, Frown, Swords } from 'lucide-react'
 import { useState } from 'react'
 import { useStore } from 'zustand'
 import { Confetti } from '@/components/ui/Confetti'
+import { IconTile } from '@/components/ui/IconTile'
 import { useShallow } from 'zustand/react/shallow'
 import { ShowBestMovesToggle } from '@/components/analysis/ShowBestMovesToggle'
 import type { MoveBadge } from '@/components/workspace/MoveHistory'
@@ -35,9 +36,7 @@ export function PlayPanel({ badgeFor, onReview }: PlayPanelProps) {
   return (
     <div className="flex min-h-0 flex-1 flex-col lg:overflow-y-auto">
       <header className="flex items-center gap-3 border-b border-line px-4 py-3">
-        <span className="grid size-9 place-items-center rounded-lg bg-[color-mix(in_srgb,#8b5cf6_14%,transparent)]">
-          <img src="/icons/nav/play.svg" alt="" className="size-6" />
-        </span>
+        <IconTile icon={Swords} size="md" />
         <div className="min-w-0">
           <h1 className="text-base font-bold">{t.title}</h1>
           <p className="truncate text-xs text-fg-muted">{t.game.computer(levelName)}</p>

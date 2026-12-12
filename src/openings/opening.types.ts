@@ -67,6 +67,8 @@ export interface SourceReference {
   readonly usage: string
 }
 
+export type CategoryIcon = 'book' | 'rook' | 'landmark' | 'knight' | 'pawn' | 'compass'
+
 /** Accent used by the UI for a category (cards, badges, icons). */
 export type CategoryTone = 'green' | 'sky' | 'amber' | 'red' | 'orange' | 'violet'
 
@@ -74,8 +76,8 @@ export interface OpeningCategory {
   readonly id: string
   readonly name: string
   readonly description: string
-  /** One emoji shown next to the category heading. */
-  readonly emoji: string
+  /** Icon shown next to the category name (drawn by src/components/openings/icons.ts). */
+  readonly icon: CategoryIcon
   readonly tone: CategoryTone
 }
 

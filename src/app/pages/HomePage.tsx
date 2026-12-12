@@ -1,4 +1,4 @@
-import { AlertTriangle, ArrowRight, CircleCheckBig, Clock, Flame, Layers, Microscope, RotateCcw, Target } from 'lucide-react'
+import { AlertTriangle, ArrowRight, CircleCheckBig, Clock, Flame, GraduationCap, Layers, Microscope, RotateCcw, Swords, Target } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
@@ -7,6 +7,7 @@ import { HomeAccountCard } from '@/components/layout/AccountEntry'
 import { LinePlayback } from '@/components/openings/LinePlayback'
 import { trainingPath } from '@/components/openings/labels'
 import { modeLabel } from '@/features/training/reviewQueue'
+import { IconTile } from '@/components/ui/IconTile'
 import { Logo } from '@/components/ui/Logo'
 import { computeHomeStats } from '@/features/home/homeStats'
 import { useI18n } from '@/i18n'
@@ -151,18 +152,15 @@ export function HomePage() {
         {/* Six-track grid on wide screens: three cards per row, and a short last row is
             stretched (two halves or one full card) so no empty slot is left. */}
         <ul className="stagger mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-6">
-          {items.map(({ path, image, tint }, index) => {
+          {items.map(({ path, icon }, index) => {
             const nav = m.nav[path]
             return (
               <li key={path} className={quickActionSpan(index, items.length)}>
                 <Link
                   to={path}
-                  style={{ '--tint': tint } as React.CSSProperties}
-                  className="lift group flex h-full items-start gap-4 rounded-xl border border-line bg-panel p-4 shadow-sm hover:border-[color-mix(in_srgb,var(--tint)_45%,var(--color-line))]"
+                  className="lift group flex h-full items-start gap-4 rounded-xl border border-line bg-panel p-4 shadow-sm hover:border-accent/40"
                 >
-                  <span className="grid size-12 shrink-0 place-items-center rounded-lg bg-[color-mix(in_srgb,var(--tint)_14%,transparent)] transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-110">
-                    <img src={image} alt="" draggable={false} className="size-8" />
-                  </span>
+                  <IconTile icon={icon} />
                   <span className="min-w-0 flex-1">
                     <span className="block text-base font-bold">{nav?.label}</span>
                     <span className="mt-1 block text-sm leading-snug text-fg-muted">{nav?.description}</span>
@@ -199,11 +197,11 @@ function Hero({ continueTo }: { continueTo: string | null }) {
             </Link>
           ) : (
             <Link to="/practice" className="play-start inline-flex h-12 items-center gap-2 rounded-lg bg-accent px-6 text-sm font-bold text-on-accent hover:bg-accent-hover">
-              <img src="/icons/nav/practice.svg" alt="" className="size-5" /> {m.home.ctaPractice}
+              <Target className="size-5" aria-hidden="true" /> {m.home.ctaPractice}
             </Link>
           )}
           <Link to="/play" className="lift inline-flex h-12 items-center gap-2 rounded-lg border border-line bg-elevated px-6 text-sm font-bold hover:border-accent/50">
-            <img src="/icons/nav/play.svg" alt="" className="size-5" /> {m.home.ctaPlay}
+            <Swords className="size-5 text-fg-muted" aria-hidden="true" /> {m.home.ctaPlay}
           </Link>
         </div>
       </div>
@@ -244,7 +242,7 @@ function RecentItem({ result }: { result: SessionResult }) {
   return (
     <li>
       <Link to={againPath(result)} className="lift group flex items-center gap-3 rounded-lg border border-line bg-panel p-3 hover:border-accent/40">
-        <img src={result.mode === 'learn' ? '/icons/nav/learn.svg' : '/icons/nav/practice.svg'} alt="" className="size-8 shrink-0" />
+        <IconTile icon={result.mode === 'learn' ? GraduationCap : Target} size="sm" />
         <span className="min-w-0 flex-1">
           <span className="block truncate text-sm font-bold">{scopeName(result, m, locale)}</span>
           <span className="block truncate text-xs text-fg-muted">

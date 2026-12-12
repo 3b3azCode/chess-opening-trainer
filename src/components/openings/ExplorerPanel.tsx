@@ -1,11 +1,22 @@
 import {
+  BookOpen,
+  ChessPawn,
   ChevronDown,
   ChevronFirst,
   ChevronLast,
   ChevronLeft,
   ChevronRight,
+  Cpu,
   Eye,
+  Lightbulb,
+  ListTree,
   RefreshCcw,
+  Repeat2,
+  ScrollText,
+  Split,
+  Swords,
+  TriangleAlert,
+  type LucideIcon,
 } from 'lucide-react'
 import { useStore } from 'zustand'
 import { useShallow } from 'zustand/react/shallow'
@@ -26,7 +37,8 @@ import type { RepertoireService } from '@/openings/repertoire.service'
 import type { ChessStore } from '@/stores/chess.store'
 import { Breadcrumbs } from './Breadcrumbs'
 import { DifficultyDots } from './DifficultyDots'
-import { ENDPOINT_EMOJI, LINE_KIND_EMOJI, ROLE_STYLES } from './labels'
+import { CATEGORY_ICONS, ENDPOINT_ICONS, LINE_KIND_ICONS, TRACK_ICONS } from './icons'
+import { ROLE_STYLES } from './labels'
 import { TONES } from './tones'
 import { OpeningFlag } from '@/components/openings/OpeningFlag'
 import { VariationTree } from './VariationTree'
@@ -86,6 +98,7 @@ export function ExplorerPanel({
     <ul className="space-y-0.5">
       {lines.map((candidate) => {
         const selected = candidate.id === line?.id
+        const KindIcon = LINE_KIND_ICONS[candidate.kind]
         return (
           <li key={candidate.id}>
             <button
@@ -97,7 +110,7 @@ export function ExplorerPanel({
                 selected ? 'bg-elevated font-semibold text-fg' : 'text-fg-muted hover:bg-elevated/60 hover:text-fg'
               }`}
             >
-              <span aria-hidden="true" className="w-5 shrink-0 text-center">{LINE_KIND_EMOJI[candidate.kind]}</span>
+              <KindIcon className="size-4 shrink-0 text-fg-subtle" aria-hidden="true" />
               <span className="sr-only">{m.labels.lineKinds[candidate.kind]}: </span>
               <span className="min-w-0 truncate">{content.lineName(candidate)}</span>
             </button>
@@ -127,11 +140,12 @@ export function ExplorerPanel({
       </div>
     )
 
+  const EndpointIcon = line === null ? null : ENDPOINT_ICONS[line.endpoint.kind]
   const endpointCard =
     atEnd && line !== null ? (
       <div className="animate-pop rounded-md border border-accent/40 bg-accent/10 p-3 text-sm" data-testid="line-endpoint">
-        <p className="text-xs font-semibold uppercase tracking-wide text-accent">
-          {ENDPOINT_EMOJI[line.endpoint.kind]} {m.labels.endpoints[line.endpoint.kind]}
+        <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-accent">
+          {EndpointIcon !== null && <EndpointIcon className="size-4" aria-hidden="true" />} {m.labels.endpoints[line.endpoint.kind]}
         </p>
         <p className="mt-1 font-bold">{content.endpointTitle(line)}</p>
         <p className="mt-1 text-fg-muted">{content.endpointSummary(line)}</p>
@@ -141,6 +155,7 @@ export function ExplorerPanel({
             onClick={() => onSelectVariation(line.endpoint.transposesTo!)}
             className="mt-2 inline-flex items-center gap-1 text-sm font-semibold text-accent hover:underline"
           >
+            <Repeat2 className="size-4" aria-hidden="true" />
             {m.explorer.continueIn(nameOf(line.endpoint.transposesTo) ?? '')}
           </button>
         )}
@@ -179,11 +194,12 @@ export function ExplorerPanel({
       </ul>
     ) : null
 
+  const TrackIcon = TRACK_ICONS[variation.track]
   const chips = (
     <div className="flex flex-wrap items-center gap-1.5 text-xs">
       {variation.eco !== undefined && <span className="rounded-sm bg-elevated px-1.5 py-0.5 font-mono text-fg-muted">{variation.eco}</span>}
-      <span className={`rounded-full px-2 py-0.5 font-semibold ${variation.track === 'aggressive' ? 'bg-rose-500/15 text-rose-300' : 'bg-accent/15 text-accent'}`}>
-        {m.labels.track[variation.track]}
+      <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-semibold ${variation.track === 'aggressive' ? 'bg-rose-500/15 text-rose-300' : 'bg-accent/15 text-accent'}`}>
+        <TrackIcon className="size-3.5" aria-hidden="true" /> {m.labels.track[variation.track]}
       </span>
       <DifficultyDots difficulty={variation.difficulty} />
       <span className="inline-flex items-center gap-1 rounded-full bg-elevated px-2 py-0.5 text-fg-subtle" title={m.explorer.viewOnlyTitle}>
@@ -203,11 +219,12 @@ export function ExplorerPanel({
       </p>
     ) : null
 
+  const CategoryGlyph = category === undefined ? null : CATEGORY_ICONS[category.icon]
   const title = (
     <h1 className="mt-2 flex items-center gap-2 text-lg font-bold leading-tight">
       {category !== undefined && (
-        <span className={`grid size-7 shrink-0 place-items-center rounded-md text-base ${TONES[category.tone].tile}`} aria-hidden="true">
-          {category.emoji}
+        <span className={`grid size-7 shrink-0 place-items-center rounded-md ${TONES[category.tone].chip}`} aria-hidden="true">
+          {CategoryGlyph !== null && <CategoryGlyph className="size-4" />}
         </span>
       )}
       {content.variationName(variation)}
@@ -264,7 +281,7 @@ export function ExplorerPanel({
         </section>
 
         <div className="flex flex-col gap-2 px-3 pb-3">
-          <Collapsible title={m.mobileStudy.theory} icon="📖" level={3}>
+          <Collapsible title={m.mobileStudy.theory} icon={BookOpen} level={3}>
             <div className="space-y-2.5 text-sm">
               {chips}
               {ancestryLinks}
@@ -274,16 +291,16 @@ export function ExplorerPanel({
             </div>
           </Collapsible>
           {continuationList !== null && (
-            <Collapsible title={m.mobileStudy.otherMoves} icon="🧩" hint={String(continuations.length)} level={3}>
+            <Collapsible title={m.mobileStudy.otherMoves} icon={Split} hint={String(continuations.length)} level={3}>
               {continuationList}
             </Collapsible>
           )}
-          <Collapsible title={m.mobileStudy.linesAndVariations} icon="📜" hint={String(lines.length)} level={3}>
+          <Collapsible title={m.mobileStudy.linesAndVariations} icon={ScrollText} hint={String(lines.length)} level={3}>
             {linesList}
             <p className="mb-1 mt-3 text-xs font-semibold uppercase tracking-wide text-fg-subtle">{m.explorer.allVariations}</p>
             <VariationTree repertoire={repertoire} selectedId={variation.id} onSelect={onSelectVariation} />
           </Collapsible>
-          <Collapsible title={m.mobileStudy.moveList} icon="♟" hint={snapshot.moves.length > 0 ? String(snapshot.moves.length) : undefined} level={3}>
+          <Collapsible title={m.mobileStudy.moveList} icon={ChessPawn} hint={snapshot.moves.length > 0 ? String(snapshot.moves.length) : undefined} level={3}>
             {moveHistory('-mx-4 max-h-56')}
           </Collapsible>
         </div>
@@ -309,14 +326,14 @@ export function ExplorerPanel({
 
       <details className="group border-b border-line px-4 py-2">
         <summary className="flex cursor-pointer list-none items-center justify-between py-1 text-sm font-bold">
-          <span><span aria-hidden="true">🌳</span> {m.explorer.allVariations}</span>
+          <span className="inline-flex items-center gap-2"><ListTree className="size-4 text-fg-muted" aria-hidden="true" /> {m.explorer.allVariations}</span>
           <ChevronDown className="size-4 text-fg-subtle transition-transform group-open:rotate-180" aria-hidden="true" />
         </summary>
         <VariationTree repertoire={repertoire} selectedId={variation.id} onSelect={onSelectVariation} />
       </details>
 
       <section aria-labelledby="lines-heading" className="border-b border-line px-4 py-2">
-        <h2 id="lines-heading" className="py-1 text-sm font-bold"><span aria-hidden="true">📜</span> {m.explorer.lines}</h2>
+        <h2 id="lines-heading" className="flex items-center gap-2 py-1 text-sm font-bold"><ScrollText className="size-4 text-fg-muted" aria-hidden="true" /> {m.explorer.lines}</h2>
         {linesList}
       </section>
 
@@ -337,7 +354,7 @@ export function ExplorerPanel({
 
       {continuationList !== null && (
         <section aria-labelledby="continuations-heading" className="border-t border-line px-4 py-3">
-          <h2 id="continuations-heading" className="text-sm font-bold"><span aria-hidden="true">🧩</span> {m.explorer.nextMoves}</h2>
+          <h2 id="continuations-heading" className="flex items-center gap-2 text-sm font-bold"><Split className="size-4 text-fg-muted" aria-hidden="true" /> {m.explorer.nextMoves}</h2>
           <div className="mt-2">{continuationList}</div>
         </section>
       )}
@@ -364,7 +381,7 @@ function EngineCheckCard({
   return (
     <div className="animate-fade-up rounded-md border border-line bg-sidebar/50 p-3 text-sm" data-testid="engine-check" title={meta}>
       <p className="flex items-center justify-between gap-2">
-        <span className="font-semibold">🤖 {m.explorer.engineCheck}</span>
+        <span className="inline-flex items-center gap-1.5 font-semibold"><Cpu className="size-4 text-fg-muted" aria-hidden="true" /> {m.explorer.engineCheck}</span>
         <span className={`rounded-sm px-2 py-0.5 font-mono text-sm font-bold tabular-nums ${white ? 'bg-white text-black' : 'bg-black text-white ring-1 ring-line'}`}>
           {formatEngineScore(check)}
         </span>
@@ -388,9 +405,9 @@ function NoteBody({ note, m }: { note: TranslatedNote; m: Messages }) {
   return (
     <div className="mt-1.5 space-y-1.5 text-sm">
       {note.text !== '' && <p className="text-fg-muted">{note.text}</p>}
-      {note.threat !== undefined && <Callout emoji="⚔️" label={m.explorer.threat} text={note.threat} />}
-      {note.plan !== undefined && <Callout emoji="💡" label={m.explorer.plan} text={note.plan} />}
-      {note.warning !== undefined && <Callout emoji="⚠️" label={m.explorer.watchOut} text={note.warning} />}
+      {note.threat !== undefined && <Callout icon={Swords} label={m.explorer.threat} text={note.threat} />}
+      {note.plan !== undefined && <Callout icon={Lightbulb} label={m.explorer.plan} text={note.plan} />}
+      {note.warning !== undefined && <Callout icon={TriangleAlert} label={m.explorer.watchOut} text={note.warning} />}
       {note.motifs !== undefined && note.motifs.length > 0 && (
         <ul className="flex flex-wrap gap-1" aria-label={m.explorer.motifs}>
           {note.motifs.map((motif) => (
@@ -402,10 +419,10 @@ function NoteBody({ note, m }: { note: TranslatedNote; m: Messages }) {
   )
 }
 
-function Callout({ emoji, label, text }: { emoji: string; label: string; text: string }) {
+function Callout({ icon: Icon, label, text }: { icon: LucideIcon; label: string; text: string }) {
   return (
     <p className="flex gap-1.5 text-fg-muted">
-      <span aria-hidden="true">{emoji}</span>
+      <Icon className="mt-0.5 size-4 shrink-0 text-fg-subtle" aria-hidden="true" />
       <span>
         <span className="font-semibold text-fg">{label}: </span>
         {text}

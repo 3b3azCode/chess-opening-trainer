@@ -1,4 +1,4 @@
-import { ChevronRight, ClipboardPaste, FileUp, FlaskConical, Layers, Loader2, Search } from 'lucide-react'
+import { Activity, ChevronRight, ClipboardPaste, FileUp, FlaskConical, Layers, Loader2, Search } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { CSSProperties } from 'react'
@@ -107,7 +107,7 @@ function Landing() {
       {/* Hero: 65 / 35 grid (form column / board preview), stacked below lg. */}
       <div className="stagger grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,65fr)_minmax(0,35fr)] lg:items-center lg:gap-10">
         <section className="flex min-w-0 flex-col gap-6">
-          <PageHeader icon="analysis" title={t.title} subtitle={t.subtitle} />
+          <PageHeader icon={Activity} title={t.title} subtitle={t.subtitle} />
 
           <form
             className="flex flex-col gap-5 rounded-2xl border border-line bg-panel p-5 shadow-sm sm:p-6"

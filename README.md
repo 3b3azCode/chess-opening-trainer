@@ -176,7 +176,7 @@ and limits of every phase.
 
 ## Third-party work
 
-Stockfish 19 (GPLv3), Cburnett pieces (GPLv2+), Chessnut pieces (Apache 2.0), Fluent emoji icons (MIT),
+Stockfish 19 (GPLv3), Cburnett pieces (GPLv2+), Chessnut pieces (Apache 2.0),
 "A Beautiful Game" 3D pieces (CC BY 4.0), opening names from lichess-org/chess-openings (CC0). Sources
 and terms: `THIRD_PARTY_NOTICES.md`; licence texts of bundled packages: `dist/THIRD_PARTY_LICENSES.md`.
 

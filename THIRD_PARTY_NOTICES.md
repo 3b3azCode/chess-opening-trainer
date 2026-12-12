@@ -83,13 +83,6 @@ files.
 - Evaluations shown in the app come from local Stockfish 19 runs (see above), recorded in
   `src/openings/data/italian-game/engine-checks.json` with engine, network and depth.
 
-## Navigation icons (public/icons/nav)
-
-Full-colour icons from Microsoft Fluent UI Emoji (https://github.com/microsoft/fluentui-emoji),
-"Color" variants of House, Books, Open book, Bullseye, Robot, Magnifying glass tilted left,
-Chart increasing and Gear. License: MIT, Copyright (c) Microsoft Corporation. Full text:
-`public/icons/nav/LICENSE.txt`.
-
 ## 3D chess pieces for the animated background (public/backdrop/chess-pieces.glb)
 
 "A Beautiful Game" by the MaterialX Project / ASWF (original model, 2020) with the glTF conversion by
@@ -107,3 +100,8 @@ versions and full licence texts to `dist/THIRD_PARTY_LICENSES.md`.
 
 three (npm, 0.187.0), Copyright 2010-2025 three.js authors. License: MIT. Used for the animated background only,
 loaded on demand.
+
+## unslop skill (.claude/skills/unslop, development only)
+
+unslop by Damir Sokolovsky (@heydamir), https://github.com/heydamir/unslop, commit 896748a. License: CC BY 4.0, unmodified.
+Instructions for the coding assistant; not part of the built site. Full text: `.claude/skills/unslop/LICENSE`.

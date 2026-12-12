@@ -1,12 +1,12 @@
-import { ChevronDown } from 'lucide-react'
+import { ChevronDown, type LucideIcon } from 'lucide-react'
 import { useId, useState } from 'react'
 import type { ReactNode } from 'react'
 
 interface CollapsibleProps {
   /** Heading text of the toggle. */
   title: ReactNode
-  /** Small leading icon or emoji. */
-  icon?: ReactNode
+  /** Small leading line icon. */
+  icon?: LucideIcon
   /** Short text shown next to the title while closed (e.g. a count). */
   hint?: ReactNode
   defaultOpen?: boolean
@@ -20,7 +20,7 @@ interface CollapsibleProps {
  * Disclosure section with a smooth height animation (grid rows 0fr → 1fr, so no measuring).
  * The closed body is `inert`: not focusable and hidden from assistive technology.
  */
-export function Collapsible({ title, icon, hint, defaultOpen = false, children, className = '', level = 2 }: CollapsibleProps) {
+export function Collapsible({ title, icon: Icon, hint, defaultOpen = false, children, className = '', level = 2 }: CollapsibleProps) {
   const [open, setOpen] = useState(defaultOpen)
   const bodyId = useId()
   const Heading = level === 2 ? 'h2' : 'h3'
@@ -34,11 +34,7 @@ export function Collapsible({ title, icon, hint, defaultOpen = false, children, 
           onClick={() => setOpen((value) => !value)}
           className="flex w-full items-center gap-2.5 rounded-xl px-4 py-3 text-start font-bold transition-colors hover:bg-elevated/50"
         >
-          {icon !== undefined && (
-            <span aria-hidden="true" className="shrink-0">
-              {icon}
-            </span>
-          )}
+          {Icon !== undefined && <Icon className="size-4 shrink-0 text-fg-muted" aria-hidden="true" />}
           <span className="min-w-0 flex-1 truncate">{title}</span>
           {hint !== undefined && !open && <span className="shrink-0 text-xs font-medium text-fg-subtle">{hint}</span>}
           <ChevronDown className={`size-4 shrink-0 text-fg-subtle transition-transform duration-300 ${open ? 'rotate-180' : ''}`} aria-hidden="true" />

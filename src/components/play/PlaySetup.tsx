@@ -1,4 +1,4 @@
-import { BicepsFlexed, Brain, Flame, Play, Shield, Shuffle, Sprout, Zap } from 'lucide-react'
+import { Swords, BicepsFlexed, Brain, Flame, Play, Shield, Shuffle, Sprout, Zap } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { PLAY_LEVELS } from '@/play/play.levels'
 import type { PlayLevel, PlayLevelId } from '@/play/play.levels'
@@ -40,7 +40,7 @@ export function PlaySetup() {
         playStore.getState().start()
       }}
     >
-      <PageHeader icon="play" title={t.title} subtitle={t.subtitle} />
+      <PageHeader icon={Swords} title={t.title} subtitle={t.subtitle} />
 
       <div className="flex flex-col gap-6 rounded-xl border border-line bg-panel p-5 shadow-sm sm:p-6">
         <fieldset>

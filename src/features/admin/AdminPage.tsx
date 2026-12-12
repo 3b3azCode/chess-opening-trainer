@@ -1,4 +1,4 @@
-import { Activity, CalendarRange, Loader2, RefreshCw, UserPlus, Users } from 'lucide-react'
+import { ShieldCheck, Activity, CalendarRange, Loader2, RefreshCw, UserPlus, Users } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Navigate } from 'react-router-dom'
@@ -72,7 +72,7 @@ function Dashboard({ port }: { port: AdminPort }) {
   return (
     <div className="mx-auto flex max-w-6xl flex-col gap-6 p-4 sm:p-6 lg:p-8" data-testid="admin">
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <PageHeader icon="progress" title={t.title} subtitle={t.subtitle} />
+        <PageHeader icon={ShieldCheck} title={t.title} subtitle={t.subtitle} />
         <button
           type="button"
           onClick={again}

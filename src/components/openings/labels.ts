@@ -1,5 +1,5 @@
-/** Styles, emojis and paths for opening data. Display text lives in src/i18n. */
-import type { Difficulty, EndpointKind, LineKind, MoveRole } from '@/openings/opening.types'
+/** Styles and paths for opening data. Display text lives in src/i18n. */
+import type { Difficulty, MoveRole } from '@/openings/opening.types'
 
 /** Tailwind classes per role (badge background / text). */
 export const ROLE_STYLES: Readonly<Record<MoveRole, string>> = {
@@ -9,21 +9,6 @@ export const ROLE_STYLES: Readonly<Record<MoveRole, string>> = {
   illustrative: 'bg-elevated text-fg-subtle',
   mistake: 'bg-danger/12 text-danger',
   refutation: 'bg-warning/12 text-warning',
-}
-
-export const LINE_KIND_EMOJI: Readonly<Record<LineKind, string>> = {
-  principal: '⭐',
-  alternative: '🔀',
-  'opponent-branch': '♟️',
-  trap: '🪤',
-}
-
-export const ENDPOINT_EMOJI: Readonly<Record<EndpointKind, string>> = {
-  'strategic-goal': '🎯',
-  'tactical-result': '⚡',
-  'outside-repertoire': '🚪',
-  transposition: '🔁',
-  'theory-limit': '🏁',
 }
 
 /** Number of filled dots (1-3) for a difficulty level. */

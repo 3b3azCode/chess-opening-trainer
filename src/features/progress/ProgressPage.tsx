@@ -1,4 +1,4 @@
-import { CalendarClock, Flame, Target, Trophy } from 'lucide-react'
+import { TrendingUp, CalendarClock, Flame, Target, Trophy } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { useMemo } from 'react'
 import { Link } from 'react-router-dom'
@@ -44,7 +44,7 @@ export function ProgressPage() {
   const firstOpening = repertoires[0]?.opening.id ?? ''
 
   const header = (
-    <PageHeader icon="progress" title={p.title} subtitle={p.subtitle} />
+    <PageHeader icon={TrendingUp} title={p.title} subtitle={p.subtitle} />
   )
 
   if (!dashboard.hasActivity) {

@@ -1,4 +1,4 @@
-import { Compass, ChevronFirst, ChevronLast, ChevronLeft, ChevronRight, Flag, Pause, Play, RefreshCcw, Settings2, SkipForward } from 'lucide-react'
+import { BookOpen, ChessPawn, Compass, ChevronFirst, ChevronLast, ChevronLeft, ChevronRight, Flag, Pause, Play, RefreshCcw, Settings2, SkipForward } from 'lucide-react'
 import { useStore } from 'zustand'
 import { useShallow } from 'zustand/react/shallow'
 import type { StoreApi } from 'zustand/vanilla'
@@ -182,7 +182,7 @@ export function TrainingPanel({ session, state, store, repertoire, summaryAction
       {compact ? (
         <div className="flex flex-col gap-2 px-3 py-3">
           {learnDetails || classification !== null ? (
-            <Collapsible title={m.mobileStudy.explanation} icon="📖" level={3}>
+            <Collapsible title={m.mobileStudy.explanation} icon={BookOpen} level={3}>
               <div className="space-y-3">
                 {learnDetails && (
                   <LearnCard
@@ -199,10 +199,10 @@ export function TrainingPanel({ session, state, store, repertoire, summaryAction
               </div>
             </Collapsible>
           ) : null}
-          <Collapsible title={m.mobileStudy.moveList} icon="♟" hint={snapshot.moves.length > 0 ? String(snapshot.moves.length) : undefined} level={3}>
+          <Collapsible title={m.mobileStudy.moveList} icon={ChessPawn} hint={snapshot.moves.length > 0 ? String(snapshot.moves.length) : undefined} level={3}>
             {history('-mx-4 max-h-56')}
           </Collapsible>
-          <Collapsible title={m.mobileStudy.session} icon="⚙" level={3}>
+          <Collapsible title={m.mobileStudy.session} icon={Settings2} level={3}>
             <ShowBestMovesToggle />
           </Collapsible>
         </div>

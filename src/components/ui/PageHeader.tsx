@@ -1,6 +1,9 @@
+import type { LucideIcon } from 'lucide-react'
+import { IconTile } from './IconTile'
+
 interface PageHeaderProps {
-  /** Section icon in public/icons/nav (the same one the sidebar shows). */
-  icon: 'openings' | 'learn' | 'practice' | 'play' | 'analysis' | 'progress' | 'settings'
+  /** The section's icon, the same one the sidebar shows. */
+  icon: LucideIcon
   title: string
   subtitle: string
 }
@@ -9,7 +12,7 @@ interface PageHeaderProps {
 export function PageHeader({ icon, title, subtitle }: PageHeaderProps) {
   return (
     <header className="flex animate-fade-up items-center gap-4">
-      <img src={`/icons/nav/${icon}.svg`} alt="" className="size-12 shrink-0" />
+      <IconTile icon={icon} />
       <div className="min-w-0">
         <h1 className="text-2xl font-extrabold leading-tight sm:text-3xl">{title}</h1>
         <p className="mt-1 text-base text-fg-muted">{subtitle}</p>
