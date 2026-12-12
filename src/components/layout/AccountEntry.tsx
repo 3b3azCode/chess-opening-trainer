@@ -4,7 +4,7 @@
  */
 import { ArrowRight, LogIn, ShieldCheck, UserRound } from 'lucide-react'
 import { Link, NavLink } from 'react-router-dom'
-import { NAV_ICON, navRow, sidebarIcon, sidebarRow } from '@/components/layout/nav.styles'
+import { navRow, sidebarIcon, sidebarRow } from '@/components/layout/nav.styles'
 import { useI18n } from '@/i18n'
 import { useAuthStore } from '@/stores/auth.store'
 
@@ -40,15 +40,15 @@ export function SidebarAccount({ wide }: { wide: boolean }) {
   )
 }
 
-/** Link to the admin dashboard (sidebar and phone drawer); only admins have it. */
-export function AdminLink({ wide, drawer = false }: { wide: boolean; drawer?: boolean }) {
+/** Link to the admin dashboard (the phone menu has its own); only admins have it. */
+export function AdminLink({ wide }: { wide: boolean }) {
   const { m } = useI18n()
   const admin = useAuthStore((state) => state.admin)
   if (admin !== true) return null
   return (
-    <NavLink to="/admin" aria-label={m.admin.nav} title={m.admin.nav} className={({ isActive }) => drawer ? navRow(isActive, 'h-11 px-3') : sidebarRow(isActive, wide)}>
-      <ShieldCheck className={drawer ? NAV_ICON : sidebarIcon(wide)} aria-hidden="true" />
-      {wide && <span className={drawer ? 'truncate' : 'hidden truncate lg:inline'}>{m.admin.nav}</span>}
+    <NavLink to="/admin" aria-label={m.admin.nav} title={m.admin.nav} className={({ isActive }) => sidebarRow(isActive, wide)}>
+      <ShieldCheck className={sidebarIcon(wide)} aria-hidden="true" />
+      {wide && <span className="hidden truncate lg:inline">{m.admin.nav}</span>}
     </NavLink>
   )
 }
@@ -71,14 +71,14 @@ export function MobileAccountButton() {
   )
 }
 
-/** Mobile drawer: a full-width account row. */
+/** Phone menu: a full-width account row. */
 export function DrawerAccount() {
   const { m } = useI18n()
   const { status, name, initials } = useAccountLabel()
   if (status === 'disabled' || status === 'loading') return null
   const signedIn = status === 'signed-in'
   return (
-    <NavLink to={signedIn ? '/account' : '/login'} data-testid="drawer-account" className={({ isActive }) => navRow(isActive, 'h-11 px-3')}>
+    <NavLink to={signedIn ? '/account' : '/login'} data-testid="drawer-account" className={({ isActive }) => navRow(isActive, 'h-14 bg-fg/5 px-4')}>
       {signedIn ? <Avatar initials={initials} size="size-7" /> : <LogIn className="size-5 shrink-0 rtl:-scale-x-100" aria-hidden="true" />}
       <span className="truncate">{signedIn ? (name ?? m.auth.account) : `${m.auth.signIn} · ${m.auth.signUp}`}</span>
     </NavLink>

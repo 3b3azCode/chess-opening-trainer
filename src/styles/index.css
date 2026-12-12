@@ -473,21 +473,7 @@
     color-mix(in srgb, var(--color-panel) 92%, transparent);
 }
 
-/* ---------------------------------------------------------------- Mobile navigation (MobileNav.tsx)
-   Hamburger: three bars that morph into an X. Drawer: slides in from the inline start (left in
-   LTR, right in RTL); its links follow one after another. Reduced motion collapses all of it. */
-.hamburger { position: relative; display: block; width: 20px; height: 14px; }
-.hamburger > span {
-  position: absolute; inset-inline: 0; height: 2px; border-radius: 2px; background: currentColor;
-  transition: transform 260ms cubic-bezier(0.2, 0.8, 0.2, 1), opacity 180ms, top 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-.hamburger > span:nth-child(1) { top: 0; }
-.hamburger > span:nth-child(2) { top: 6px; }
-.hamburger > span:nth-child(3) { top: 12px; }
-.hamburger.is-open > span:nth-child(1) { top: 6px; transform: rotate(45deg); }
-.hamburger.is-open > span:nth-child(2) { opacity: 0; transform: scaleX(0.2); }
-.hamburger.is-open > span:nth-child(3) { top: 6px; transform: rotate(-45deg); }
-
+/* ---------------------------------------------------------------- Navigation (Sidebar.tsx, MobileNav.tsx) */
 /* Navigation panel: frosted glass over the page's light, with a thin lit edge. */
 .side-panel {
   --glass: 58%;
@@ -505,6 +491,8 @@
 }
 /* Over page content (phones) the glass is denser, so the links stay easy to read. */
 .side-panel.is-drawer { --glass: 84%; }
+:root[data-theme="light"] .side-panel.is-drawer { --glass: 94%; }
+.side-panel.is-bar { --glass: 72%; }
 @media (prefers-reduced-transparency: reduce) { .side-panel { --glass: 100%; } }
 /* The light the glass picks up on pages without the 3D backdrop: static, at the navigation's edge only. */
 .nav-light {
@@ -525,17 +513,14 @@
 }
 [dir="rtl"] .nav-active { background-image: linear-gradient(270deg, color-mix(in srgb, var(--color-accent) 20%, transparent), color-mix(in srgb, var(--color-accent) 7%, transparent)); }
 
-/* Closed = hidden (after the slide-out), so a direction change (LTR ↔ RTL) never shows the drawer
-   crossing the screen while it moves to the other side. */
-.drawer {
-  transform: translateX(-100%); visibility: hidden;
-  transition: transform 300ms cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0s linear 300ms;
+/* Phone menu: a sheet from the bottom edge. Hidden (after the slide-out) while closed. */
+.sheet {
+  transform: translateY(100%); visibility: hidden;
+  transition: transform 340ms cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0s linear 340ms;
 }
-[dir="rtl"] .drawer { transform: translateX(100%); }
-.drawer.is-open { transform: none; visibility: visible; transition: transform 300ms cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0s; }
-.drawer .drawer-item { opacity: 0; transform: translateX(-10px); }
-[dir="rtl"] .drawer .drawer-item { transform: translateX(10px); }
-.drawer.is-open .drawer-item {
+.sheet.is-open { transform: none; visibility: visible; transition: transform 340ms cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0s; }
+.sheet .sheet-item { opacity: 0; transform: translateY(12px); }
+.sheet.is-open .sheet-item {
   opacity: 1; transform: none;
   transition: opacity 260ms ease-out, transform 320ms cubic-bezier(0.2, 0.8, 0.2, 1), background-color 150ms, color 150ms;
   transition-delay: calc(60ms + var(--i, 0) * 28ms), calc(60ms + var(--i, 0) * 28ms), 0ms, 0ms;

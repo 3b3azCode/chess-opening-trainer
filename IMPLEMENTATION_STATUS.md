@@ -2227,6 +2227,9 @@ A daily streak flame was built first (4090c91) and removed the same day (5230aca
 A floating rounded panel of frosted glass (`.side-panel`; on Home the 3D backdrop passes behind it, on
 other pages the static `.nav-light` does) with line icons (`NAV_ITEMS.icon`), one accent colour for the
 current page (`.nav-active`), a full-width search field, the collapse button next to the logo, and the
-account above one bar for language, theme and sound. The phone drawer shares the rows (`nav.styles.ts`) and
+account above one bar for language, theme and sound. The phone menu shares the rows (`nav.styles.ts`) and
 the bar (`NavTools.tsx`). The coloured pictures stay in page headers, Home cards and the command palette.
 Collapsed, and between md and lg, the tabs are 48 px high with 24 px icons (lower on short screens).
+Below md (`MobileNav.tsx`): a floating glass tab bar at the bottom (Home, Openings, Practice, Analysis, Menu);
+Menu opens a sheet with the other sections, the account and the tools. Pages scroll behind the bar, so `main`
+has bottom padding and the page wrapper grows with its content there (checked for every page in `e2e/app.spec.ts`).

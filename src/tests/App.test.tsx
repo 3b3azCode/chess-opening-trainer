@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { preloadAppRoutes } from '@/app/routing/lazy-pages'
@@ -19,7 +19,7 @@ describe('App shell', () => {
   it('renders the home page and sidebar navigation', () => {
     renderAt('/')
     expect(screen.getByRole('heading', { name: 'Chess Opening Trainer' })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Openings' })).toBeInTheDocument()
+    expect(within(screen.getByRole('complementary', { name: 'Primary' })).getByRole('link', { name: 'Openings' })).toBeInTheDocument()
   })
 
   it('renders the Learn setup on the learn route', () => {

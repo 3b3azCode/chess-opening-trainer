@@ -1,30 +1,41 @@
 import type { CSSProperties } from 'react'
 import { useEffect, useRef, useState } from 'react'
-import { Search } from 'lucide-react'
-import { NavLink, useLocation } from 'react-router-dom'
-import { NAV_GROUPS, NAV_ITEMS } from '@/app/navigation'
-import type { NavItem } from '@/app/navigation'
-import { AdminLink, DrawerAccount, MobileAccountButton } from '@/components/layout/AccountEntry'
-import { NAV_ICON, navRow } from '@/components/layout/nav.styles'
+import { Menu, Search, ShieldCheck, X } from 'lucide-react'
+import type { LucideIcon } from 'lucide-react'
+import { Link, NavLink, useLocation } from 'react-router-dom'
+import { NAV_ITEMS } from '@/app/navigation'
+import { DrawerAccount, MobileAccountButton } from '@/components/layout/AccountEntry'
+import { navRow } from '@/components/layout/nav.styles'
 import { NavTools } from '@/components/layout/NavTools'
 import { Logo } from '@/components/ui/Logo'
 import { useI18n } from '@/i18n'
+import { useAuthStore } from '@/stores/auth.store'
+
+/** Sections with their own tab; the others are in the menu sheet. */
+const TAB_PATHS: readonly string[] = ['/', '/openings', '/practice', '/analysis']
+
+const TAB =
+  'group flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-lg text-[11px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-accent'
+const TAB_ICON = 'grid h-7 w-12 place-items-center rounded-full transition-colors duration-200'
+
+const tabClass = (active: boolean): string => `${TAB} ${active ? 'text-accent' : 'text-fg-muted'}`
+const tabIconClass = (active: boolean): string => `${TAB_ICON} ${active ? 'bg-accent/16' : 'group-active:bg-fg/10'}`
 
 /**
- * Below the md breakpoint the permanent sidebar is replaced by this compact top bar and a
- * navigation drawer. The drawer slides in from the inline start (left in LTR, right in RTL),
- * closes on navigation, Escape or a tap outside, keeps focus inside while open and returns it to
- * the menu button afterwards.
+ * Below the md breakpoint the sidebar is replaced by a slim top bar and a floating tab bar at the
+ * bottom, within thumb reach. Its last tab opens a sheet with the other sections, the account and
+ * the tools. The sheet closes on navigation, Escape or a tap outside, keeps focus inside while open
+ * and returns it to the tab afterwards.
  */
 export function MobileNav() {
-  const { m, locale, dir } = useI18n()
+  const { m, locale } = useI18n()
   const [open, setOpen] = useState(false)
   const { pathname } = useLocation()
   const buttonRef = useRef<HTMLButtonElement>(null)
-  const drawerRef = useRef<HTMLDivElement>(null)
+  const sheetRef = useRef<HTMLDivElement>(null)
   const wasOpen = useRef(false)
 
-  // Any navigation closes the drawer (state adjusted during render, not in an effect).
+  // Any navigation closes the sheet (state adjusted during render, not in an effect).
   const [lastPath, setLastPath] = useState(pathname)
   if (lastPath !== pathname) {
     setLastPath(pathname)
@@ -34,12 +45,12 @@ export function MobileNav() {
   useEffect(() => {
     if (open) {
       wasOpen.current = true
-      const drawer = drawerRef.current
-      ;(drawer?.querySelector<HTMLElement>('a[aria-current="page"]') ?? drawer?.querySelector<HTMLElement>('a, button'))?.focus()
+      const sheet = sheetRef.current
+      ;(sheet?.querySelector<HTMLElement>('a[aria-current="page"]') ?? sheet?.querySelector<HTMLElement>('a, button'))?.focus()
       const onKey = (event: KeyboardEvent) => {
         if (event.key === 'Escape') setOpen(false)
-        if (event.key !== 'Tab' || drawerRef.current === null) return
-        const items = [...drawerRef.current.querySelectorAll<HTMLElement>('a, button')]
+        if (event.key !== 'Tab' || sheetRef.current === null) return
+        const items = [...sheetRef.current.querySelectorAll<HTMLElement>('a, button')]
         const first = items[0]
         const last = items.at(-1)
         if (event.shiftKey && document.activeElement === first) {
@@ -61,28 +72,14 @@ export function MobileNav() {
 
   const current = NAV_ITEMS.find((item) => (item.path === '/' ? pathname === '/' : pathname.startsWith(item.path)))
   const title = current === undefined ? m.app.name : (m.nav[current.path]?.label ?? current.label)
+  const inSheet = current === undefined || !TAB_PATHS.includes(current.path)
 
   return (
     <>
-      <header className="relative z-30 flex h-12 shrink-0 items-center gap-2 border-b border-line bg-sidebar/95 px-2 backdrop-blur md:hidden">
-        <button
-          ref={buttonRef}
-          type="button"
-          onClick={() => setOpen((value) => !value)}
-          aria-label={open ? m.sidebar.closeMenu : m.sidebar.openMenu}
-          aria-expanded={open}
-          aria-controls="mobile-drawer"
-          className="grid size-10 place-items-center rounded-lg text-fg transition-colors hover:bg-elevated"
-        >
-          <span aria-hidden="true" className={`hamburger ${open ? 'is-open' : ''}`}>
-            <span />
-            <span />
-            <span />
-          </span>
-        </button>
-        <NavLink to="/" className="flex min-w-0 items-center gap-2" aria-label={m.app.name}>
-          <Logo size={26} className="shrink-0" />
-        </NavLink>
+      <header className="relative z-30 flex h-12 shrink-0 items-center gap-2 border-b border-line bg-sidebar/80 px-3 backdrop-blur-xl md:hidden">
+        <Link to="/" className="flex shrink-0 items-center rounded-md outline-none focus-visible:ring-2 focus-visible:ring-accent" aria-label={m.app.name}>
+          <Logo size={28} />
+        </Link>
         <p className="min-w-0 flex-1 truncate text-sm font-bold">{title}</p>
         <button
           type="button"
@@ -95,78 +92,85 @@ export function MobileNav() {
         <MobileAccountButton />
       </header>
 
+      <nav
+        aria-label={m.sidebar.primary}
+        data-testid="tab-bar"
+        className="side-panel is-bar absolute inset-x-3 bottom-3 z-30 mx-auto flex h-16 max-w-md gap-0.5 rounded-xl border p-1.5 md:hidden"
+      >
+        {TAB_PATHS.map((path) => NAV_ITEMS.find((item) => item.path === path)).map(
+          (item) =>
+            item !== undefined && (
+              <NavLink key={item.path} to={item.path} end={item.path === '/'} className={({ isActive }) => tabClass(isActive)}>
+                {({ isActive }) => (
+                  <>
+                    <span className={tabIconClass(isActive)}>
+                      <item.icon className="size-[22px]" aria-hidden="true" />
+                    </span>
+                    <span className="max-w-full truncate px-0.5">{m.nav[item.path]?.label ?? item.label}</span>
+                  </>
+                )}
+              </NavLink>
+            ),
+        )}
+        <button
+          ref={buttonRef}
+          type="button"
+          onClick={() => setOpen(true)}
+          aria-label={m.sidebar.openMenu}
+          aria-expanded={open}
+          aria-controls="mobile-menu"
+          className={tabClass(inSheet)}
+        >
+          <span className={tabIconClass(inSheet)}>
+            <Menu className="size-[22px]" aria-hidden="true" />
+          </span>
+          <span className="max-w-full truncate px-0.5">{m.sidebar.menu}</span>
+        </button>
+      </nav>
+
       <div className={`fixed inset-0 z-40 overflow-hidden md:hidden ${open ? '' : 'pointer-events-none'}`} aria-hidden={!open}>
+        <div className={`absolute inset-0 bg-black/55 transition-opacity duration-300 ${open ? 'opacity-100' : 'opacity-0'}`} onClick={() => setOpen(false)} />
         <div
-          className={`absolute inset-0 bg-black/55 transition-opacity duration-300 ${open ? 'opacity-100' : 'opacity-0'}`}
-          onClick={() => setOpen(false)}
-        />
-        <div
-          id="mobile-drawer"
-          ref={drawerRef}
+          id="mobile-menu"
+          ref={sheetRef}
           role="dialog"
           aria-modal="true"
           aria-label={m.sidebar.menu}
           inert={!open}
-          dir={dir}
-          className={`drawer absolute inset-y-0 start-0 flex w-[min(18rem,84vw)] flex-col side-panel is-drawer overflow-hidden rounded-e-xl border-e ${open ? 'is-open' : ''}`}
+          className={`sheet side-panel is-drawer absolute inset-x-0 bottom-0 mx-auto flex max-h-[85%] max-w-xl flex-col gap-3 overflow-y-auto rounded-t-[28px] border border-b-0 p-4 ${open ? 'is-open' : ''}`}
         >
-          <div className="flex shrink-0 items-center gap-2.5 px-5 pt-4 pb-3">
-            <Logo size={28} className="shrink-0" />
-            <span className="truncate text-base font-bold tracking-tight">{m.app.name}</span>
+          <div className="flex items-center justify-between ps-2">
+            <h2 className="text-base font-bold">{m.sidebar.menu}</h2>
+            <button type="button" onClick={() => setOpen(false)} aria-label={m.sidebar.closeMenu} className="grid size-10 place-items-center rounded-full bg-fg/6 text-fg-muted outline-none transition-colors hover:text-fg focus-visible:ring-2 focus-visible:ring-accent">
+              <X className="size-5" aria-hidden="true" />
+            </button>
           </div>
-          <DrawerLinks />
-          <div className="shrink-0 border-t border-fg/8 p-3">
-            <DrawerAccount />
-            <NavTools className="mt-2" />
-          </div>
+          <SheetLinks />
+          <DrawerAccount />
+          <NavTools iconClass="size-5" />
         </div>
       </div>
     </>
   )
 }
 
-function DrawerLinks() {
+function SheetLinks() {
   const { m } = useI18n()
-  const byPath = (path: string): NavItem | undefined => NAV_ITEMS.find((item) => item.path === path)
-  let index = 0
-  const link = (item: NavItem) => {
-    const text = m.nav[item.path]?.label ?? item.label
-    const order = index++
-    return (
-      <NavLink
-        key={item.path}
-        to={item.path}
-        end={item.path === '/'}
-        style={{ '--i': order } as CSSProperties}
-        className={({ isActive }) =>
-          `drawer-item ${navRow(isActive, 'h-11 px-3')}`
-        }
-      >
-        <item.icon className={NAV_ICON} aria-hidden="true" />
-        <span className="truncate">{text}</span>
-      </NavLink>
-    )
-  }
-  const home = byPath('/')
-  const settings = byPath('/settings')
+  const admin = useAuthStore((state) => state.admin) === true
+  const items: { path: string; label: string; icon: LucideIcon }[] = NAV_ITEMS.filter((item) => !TAB_PATHS.includes(item.path)).map((item) => ({
+    path: item.path,
+    label: m.nav[item.path]?.label ?? item.label,
+    icon: item.icon,
+  }))
+  if (admin) items.push({ path: '/admin', label: m.admin.nav, icon: ShieldCheck })
   return (
-    <nav aria-label={m.sidebar.primary} className="flex flex-1 flex-col overflow-y-auto px-3 py-2">
-      {home !== undefined && link(home)}
-      {NAV_GROUPS.map((group) => (
-        <div key={group.key}>
-          <p className="px-3 pt-4 pb-1.5 text-xs font-medium text-fg-subtle">{m.sidebar.groups[group.key]}</p>
-          <div className="flex flex-col gap-0.5">
-            {group.paths
-              .map(byPath)
-              .filter((item): item is NavItem => item !== undefined)
-              .map(link)}
-          </div>
-        </div>
+    <div className="grid grid-cols-2 gap-2">
+      {items.map(({ path, label, icon: Icon }, index) => (
+        <NavLink key={path} to={path} style={{ '--i': index } as CSSProperties} className={({ isActive }) => `sheet-item bg-fg/5 last:odd:col-span-2 ${navRow(isActive, 'h-14 px-3 sm:px-4')}`}>
+          <Icon className="size-[22px] shrink-0" aria-hidden="true" />
+          <span className="truncate">{label}</span>
+        </NavLink>
       ))}
-      <div className="mt-auto flex flex-col gap-0.5 pt-4">
-        <AdminLink wide drawer />
-        {settings !== undefined && link(settings)}
-      </div>
-    </nav>
+    </div>
   )
 }

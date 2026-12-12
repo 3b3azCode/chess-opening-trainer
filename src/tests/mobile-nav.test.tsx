@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { describe, expect, it } from 'vitest'
 import { MobileNav } from '@/components/layout/MobileNav'
@@ -18,7 +18,7 @@ function renderNav(path = '/analysis') {
 }
 
 describe('MobileNav', () => {
-  it('shows the current section and keeps the closed drawer out of the accessibility tree', () => {
+  it('shows the current section and keeps the closed menu out of the accessibility tree', () => {
     renderNav('/analysis')
     expect(screen.getByRole('banner')).toHaveTextContent('Analysis')
     const button = screen.getByRole('button', { name: 'Open menu' })
@@ -26,29 +26,35 @@ describe('MobileNav', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
 
-  it('opens the drawer with every section, focuses the active link and closes on Escape', () => {
+  it('has the main sections in the tab bar and marks the current one', () => {
     renderNav('/analysis')
+    const bar = within(screen.getByTestId('tab-bar'))
+    expect(bar.getAllByRole('link').map((link) => link.textContent)).toEqual(['Home', 'Openings', 'Practice', 'Analysis'])
+    expect(bar.getByRole('link', { name: 'Analysis' })).toHaveAttribute('aria-current', 'page')
+  })
+
+  it('opens the sheet with the other sections, focuses inside and closes on Escape', () => {
+    renderNav('/settings')
     const button = screen.getByRole('button', { name: 'Open menu' })
     fireEvent.click(button)
-    const dialog = screen.getByRole('dialog', { name: 'Menu' })
+    const dialog = within(screen.getByRole('dialog', { name: 'Menu' }))
     expect(button).toHaveAttribute('aria-expanded', 'true')
-    expect(button).toHaveAccessibleName('Close menu')
-    for (const name of ['Home', 'Openings', 'Learn', 'Practice', 'Play', 'Analysis', 'My Progress', 'Settings']) {
-      expect(screen.getByRole('link', { name })).toBeInTheDocument()
-    }
-    expect(screen.getByRole('link', { name: 'Analysis' })).toHaveFocus()
-    expect(dialog).toContainElement(screen.getByRole('link', { name: 'Openings' }))
+    expect(dialog.getAllByRole('link').map((link) => link.textContent)).toEqual(['Learn', 'Play', 'My Progress', 'Settings'])
+    expect(dialog.getByRole('link', { name: 'Settings' })).toHaveFocus()
     fireEvent.keyDown(window, { key: 'Escape' })
     expect(button).toHaveAttribute('aria-expanded', 'false')
     expect(button).toHaveFocus()
+    fireEvent.click(button)
+    fireEvent.click(dialog.getByRole('button', { name: 'Close menu' }))
+    expect(button).toHaveAttribute('aria-expanded', 'false')
   })
 
   it('closes after navigating to another section', () => {
     renderNav('/')
     fireEvent.click(screen.getByRole('button', { name: 'Open menu' }))
-    fireEvent.click(screen.getByRole('link', { name: 'Openings' }))
+    fireEvent.click(screen.getByRole('link', { name: 'Learn' }))
     expect(screen.getByRole('button', { name: 'Open menu' })).toHaveAttribute('aria-expanded', 'false')
-    expect(screen.getByRole('banner')).toHaveTextContent('Openings')
+    expect(screen.getByRole('banner')).toHaveTextContent('Learn')
   })
 })
 
