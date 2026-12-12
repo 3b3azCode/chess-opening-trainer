@@ -108,14 +108,14 @@ export function MobileNav() {
           aria-label={m.sidebar.menu}
           inert={!open}
           dir={dir}
-          className={`drawer absolute inset-y-0 start-0 flex w-[min(18rem,84vw)] flex-col side-panel overflow-hidden rounded-e-xl border-e border-line shadow-2xl ${open ? 'is-open' : ''}`}
+          className={`drawer absolute inset-y-0 start-0 flex w-[min(18rem,84vw)] flex-col side-panel is-drawer overflow-hidden rounded-e-xl border-e ${open ? 'is-open' : ''}`}
         >
           <div className="flex shrink-0 items-center gap-2.5 px-5 pt-4 pb-3">
             <Logo size={28} className="shrink-0" />
             <span className="truncate text-base font-bold tracking-tight">{m.app.name}</span>
           </div>
           <DrawerLinks />
-          <div className="shrink-0 border-t border-line p-3">
+          <div className="shrink-0 border-t border-fg/8 p-3">
             <DrawerAccount />
             <NavTools className="mt-2" />
           </div>
@@ -142,7 +142,7 @@ function DrawerLinks() {
           `drawer-item ${navRow(isActive, 'h-11 px-3')}`
         }
       >
-        <item.icon className={NAV_ICON} strokeWidth={1.75} aria-hidden="true" />
+        <item.icon className={NAV_ICON} aria-hidden="true" />
         <span className="truncate">{text}</span>
       </NavLink>
     )

@@ -7,6 +7,7 @@ import { MobileNav } from '@/components/layout/MobileNav'
 import { Sidebar } from '@/components/layout/Sidebar'
 import { useDocumentLocale, useI18n } from '@/i18n'
 import { MigrationPrompt } from '@/features/account/MigrationDialog'
+import { useUiStore } from '@/stores/ui.store'
 
 /** Shown while a code-split section downloads (normally a fraction of a second). */
 function PageLoader() {
@@ -22,15 +23,16 @@ export function AppLayout() {
   // Keyed by path (not query), so a section change fades in but explorer URL updates do not.
   const { pathname } = useLocation()
   useDocumentLocale()
+  const collapsed = useUiStore((s) => s.sidebarCollapsed)
   return (
-    <div className="flex h-full flex-col bg-app md:flex-row">
+    <div className="relative flex h-full flex-col overflow-hidden bg-app md:flex-row">
+      {/* Behind the glass sidebar too. The flying pieces belong to Home; other pages only get a soft light. */}
+      {pathname === '/' ? <ChessBackdrop /> : <div className={`nav-light hidden md:block ${collapsed ? 'w-28' : 'w-28 lg:w-72'}`} aria-hidden="true" />}
       <MobileNav />
       <Sidebar />
       <CommandPalette />
       <MigrationPrompt />
-      <div className="relative min-h-0 min-w-0 flex-1 bg-app">
-        {/* The flying pieces belong to Home; every other page has a plain background. */}
-        {pathname === '/' && <ChessBackdrop />}
+      <div className="relative min-h-0 min-w-0 flex-1">
         <main className="relative h-full overflow-x-hidden overflow-y-auto">
           <div key={pathname} className="page-enter h-full">
             <Suspense fallback={<PageLoader />}>

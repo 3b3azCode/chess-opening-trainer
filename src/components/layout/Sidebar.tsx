@@ -4,7 +4,7 @@ import { NAV_GROUPS, NAV_ITEMS } from '@/app/navigation'
 import type { NavItem } from '@/app/navigation'
 import { AdminLink, SidebarAccount } from '@/components/layout/AccountEntry'
 import { PaletteHint } from '@/components/layout/CommandPalette'
-import { NAV_ICON, navRow } from '@/components/layout/nav.styles'
+import { sidebarIcon, sidebarRow } from '@/components/layout/nav.styles'
 import { NavTools } from '@/components/layout/NavTools'
 import { Logo } from '@/components/ui/Logo'
 import { useI18n } from '@/i18n'
@@ -24,8 +24,8 @@ export function Sidebar() {
   const link = (item: NavItem) => {
     const text = m.nav[item.path]?.label ?? item.label
     return (
-      <NavLink key={item.path} to={item.path} end={item.path === '/'} aria-label={text} title={text} className={({ isActive }) => navRow(isActive)}>
-        <item.icon className={NAV_ICON} strokeWidth={1.75} aria-hidden="true" />
+      <NavLink key={item.path} to={item.path} end={item.path === '/'} aria-label={text} title={text} className={({ isActive }) => sidebarRow(isActive, wide)}>
+        <item.icon className={sidebarIcon(wide)} aria-hidden="true" />
         {wide && <span className="hidden truncate lg:inline">{text}</span>}
       </NavLink>
     )
@@ -34,7 +34,7 @@ export function Sidebar() {
   const heading = (text: string) => (
     <>
       {wide && <p className="hidden px-3 pt-5 pb-1.5 text-xs font-medium text-fg-subtle lg:block [@media(max-height:780px)]:pt-3">{text}</p>}
-      <div className={`mx-2 my-3 border-t border-line ${wide ? 'lg:hidden' : ''}`} />
+      <div className={`mx-2 my-3 border-t border-fg/10 [@media(max-height:780px)]:my-2 ${wide ? 'lg:hidden' : ''}`} />
     </>
   )
 
@@ -44,10 +44,10 @@ export function Sidebar() {
   return (
     <aside
       aria-label={m.sidebar.primary}
-      className={`side-panel my-3 ms-3 hidden shrink-0 flex-col overflow-hidden rounded-xl border border-line shadow-md transition-[width] duration-200 md:flex ${collapsed ? 'w-[4.25rem]' : 'w-[4.25rem] lg:w-60'}`}
+      className={`side-panel relative z-10 my-3 ms-3 hidden shrink-0 flex-col overflow-hidden rounded-xl border transition-[width] duration-200 md:flex ${collapsed ? 'w-20' : 'w-20 lg:w-60'}`}
     >
       <div className={`flex shrink-0 items-center gap-2.5 px-3 pt-3.5 pb-3 ${wide ? 'justify-center lg:justify-start' : 'flex-col'}`}>
-        <Logo size={34} className="shrink-0" />
+        <Logo size={36} className="shrink-0" />
         {wide && <span className="hidden min-w-0 flex-1 truncate text-[15px] font-bold tracking-tight lg:inline">{m.app.name}</span>}
         <button
           type="button"
@@ -83,9 +83,9 @@ export function Sidebar() {
         </div>
       </nav>
 
-      <div className="flex shrink-0 flex-col gap-2 border-t border-line p-3">
+      <div className="flex shrink-0 flex-col gap-2 border-t border-fg/8 p-3">
         <SidebarAccount wide={wide} />
-        <NavTools className={wide ? 'flex-col lg:flex-row' : 'flex-col'} labelClass={wide ? 'hidden lg:inline' : 'hidden'} />
+        <NavTools className={wide ? 'flex-col lg:flex-row' : 'flex-col'} labelClass={wide ? 'hidden lg:inline' : 'hidden'} iconClass={wide ? 'size-5 lg:size-4' : 'size-5'} />
       </div>
     </aside>
   )

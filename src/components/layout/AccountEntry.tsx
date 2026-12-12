@@ -4,7 +4,7 @@
  */
 import { ArrowRight, LogIn, ShieldCheck, UserRound } from 'lucide-react'
 import { Link, NavLink } from 'react-router-dom'
-import { NAV_ICON, navRow } from '@/components/layout/nav.styles'
+import { NAV_ICON, navRow, sidebarIcon, sidebarRow } from '@/components/layout/nav.styles'
 import { useI18n } from '@/i18n'
 import { useAuthStore } from '@/stores/auth.store'
 
@@ -33,8 +33,8 @@ export function SidebarAccount({ wide }: { wide: boolean }) {
   const signedIn = status === 'signed-in'
   const text = signedIn ? (name ?? m.auth.account) : m.auth.signIn
   return (
-    <NavLink to={signedIn ? '/account' : '/login'} aria-label={signedIn ? `${m.auth.account}: ${text}` : text} title={text} data-testid="sidebar-account" className={({ isActive }) => navRow(isActive, 'h-11 px-2')}>
-      {signedIn ? <Avatar initials={initials} size="size-7" /> : <LogIn className="size-5 shrink-0 rtl:-scale-x-100" aria-hidden="true" />}
+    <NavLink to={signedIn ? '/account' : '/login'} aria-label={signedIn ? `${m.auth.account}: ${text}` : text} title={text} data-testid="sidebar-account" className={({ isActive }) => navRow(isActive, `h-11 ${wide ? 'max-lg:justify-center lg:px-2' : 'justify-center'}`)}>
+      {signedIn ? <Avatar initials={initials} size={wide ? 'size-8 lg:size-7' : 'size-8'} /> : <LogIn className={`${sidebarIcon(wide)} rtl:-scale-x-100`} aria-hidden="true" />}
       {wide && <span className="hidden truncate lg:inline">{text}</span>}
     </NavLink>
   )
@@ -46,8 +46,8 @@ export function AdminLink({ wide, drawer = false }: { wide: boolean; drawer?: bo
   const admin = useAuthStore((state) => state.admin)
   if (admin !== true) return null
   return (
-    <NavLink to="/admin" aria-label={m.admin.nav} title={m.admin.nav} className={({ isActive }) => navRow(isActive, drawer ? 'h-11 px-3' : undefined)}>
-      <ShieldCheck className={NAV_ICON} strokeWidth={1.75} aria-hidden="true" />
+    <NavLink to="/admin" aria-label={m.admin.nav} title={m.admin.nav} className={({ isActive }) => drawer ? navRow(isActive, 'h-11 px-3') : sidebarRow(isActive, wide)}>
+      <ShieldCheck className={drawer ? NAV_ICON : sidebarIcon(wide)} aria-hidden="true" />
       {wide && <span className={drawer ? 'truncate' : 'hidden truncate lg:inline'}>{m.admin.nav}</span>}
     </NavLink>
   )
