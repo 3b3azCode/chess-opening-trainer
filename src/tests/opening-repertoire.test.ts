@@ -4,6 +4,8 @@ import classificationData from '@/openings/classification/lichess-openings.json'
 import engineChecks from '@/openings/data/italian-game/engine-checks.json'
 import { italianGame } from '@/openings/data/italian-game/index'
 import type { LineDefinition, OpeningDefinition, VariationDefinition } from '@/openings/opening.types'
+import { parseLine } from '@/openings/line.parser'
+import type { ReplayMemo } from '@/openings/line.parser'
 import { requireOpeningPositionKey } from '@/openings/position-key'
 import { buildRepertoireGraph } from '@/openings/repertoire.graph'
 import { getRepertoire, listOpenings } from '@/openings/repertoire.registry'
@@ -179,5 +181,17 @@ describe('RepertoireService', () => {
     const ply = principal!.plies.find((candidate) => candidate.label === '5.d3')!
     expect(repertoire.getNote(ply.edgeId, 'italian.giuoco-piano.pianissimo')?.text.length).toBeGreaterThan(0)
     expect(repertoire.getTrapLines().length).toBeGreaterThan(0)
+  })
+})
+
+describe('shared replay of common first moves', () => {
+  it('gives the same plies and errors as replaying every line alone', () => {
+    const memo: ReplayMemo = new Map()
+    const { startFen, variations } = italianGame
+    const texts = variations.flatMap((variation) => [variation.startMoves, ...variation.lines.map((line) => line.moves)])
+    for (const text of [...texts, '1.e4 e5 2.Nf3 Nc6 3.Ke3', '1.e4 e5 3.Nf3', '1.e4 e5 2.Nf3+', '1.e4 e5 2.Nf3 Nc6 3.Ke3']) {
+      expect(parseLine(startFen, text, memo)).toEqual(parseLine(startFen, text))
+    }
+    expect(memo.size).toBeLessThan(texts.join(' ').split(/\s+/).length / 2)
   })
 })

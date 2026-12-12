@@ -2064,7 +2064,7 @@ database part, PostgreSQL (PGlite) with RLS, not with the real Supabase project.
 
 ## Phase 9: testing, performance, polish
 
-Batches: 9.1 end-to-end tests (done 2026-12-12); 9.2 performance; 9.3 visual polish; 9.4 README and
+Batches: 9.1 end-to-end tests (done 2026-12-12); 9.2 performance (done 2026-12-12); 9.3 visual polish; 9.4 README and
 final check.
 
 ### 9.1 End-to-end tests
@@ -2084,3 +2084,38 @@ final check.
   match (`latestReview`, `isCurrentBuild`); the engine loads in the background.
 - Not covered: signing in and syncing against a real Supabase project, Firefox and Safari, touch
   gestures on a real phone.
+
+### 9.2 Performance
+
+Measured on production builds, old and new side by side: headless Chromium, cold cache, gzip,
+10 Mbit/s, 40 ms latency, CPU slowed 4 times, median of 5 loads. "Heading" = the page's own heading is
+on screen. "Blocked" = total blocking time in the first seconds. Lab numbers, not field data.
+
+| Page                        | Heading before → after | Blocked before → after |
+| --------------------------- | ---------------------- | ---------------------- |
+| Home (guest)                | 2245 → 1382 ms         | 2788 → 1078 ms         |
+| Openings                    | 2049 → 1378 ms         | 831 → 458 ms           |
+| Opening detail              | 2607 → 1777 ms         | 934 → 521 ms           |
+| Explorer                    | 2459 → 2043 ms         | 1136 → 1024 ms         |
+| Learn                       | 2136 → 1693 ms         | 758 → 430 ms           |
+| Practice                    | 2191 → 1698 ms         | 867 → 465 ms           |
+| Free analysis               | 2194 → 1986 ms         | 852 → 596 ms           |
+| My Progress                 | 1798 → 1224 ms         | 763 → 419 ms           |
+| Settings                    | 1341 → 1043 ms         | 121 → 121 ms           |
+| Play, Analysis, landing, login | no real change      | no real change         |
+| Home, signed in             | 2417 → 1475 ms         | 1832 → 1498 ms         |
+
+First paint was and is about 0.6 s; layout shift about 0.
+
+- Repertoire build: lines share most first moves, so each (position, move) is replayed once per
+  build (`ReplayMemo` in `line.parser.ts`). Nothing is skipped: every line is still validated, and
+  the resulting graph is byte-identical (SHA-256 of its serialization before and after).
+- `preloadFirstScreen` (`lazy-pages.ts`, called in `main.tsx`): layout and page download together,
+  next to the account check, instead of one after another. A new route needs an entry in `BY_PATH`.
+  Not for visitors: preloading the landing page showed its heading about 0.4 s later, so it was dropped.
+- 3D background: shaders are compiled before the first draw without blocking (`compileAsync`).
+- Looked at and left alone: the entry file (186 KB gzip, mostly React, router, chess.js and both
+  languages). Splitting it would save little and touches many modules.
+- LCP is not in the table: it reported the sidebar title on some loads and page content on others,
+  so before and after were not the same element.
+- Not measured: real phones, and Stockfish's first download (about 99 MB, then cached).

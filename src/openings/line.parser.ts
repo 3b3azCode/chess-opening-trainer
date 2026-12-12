@@ -31,13 +31,42 @@ export function moveLabel(moveNumber: number, color: Color, san: string): string
   return color === 'w' ? `${moveNumber}.${san}` : `${moveNumber}...${san}`
 }
 
-export function parseLine(startFen: string, text: string): ParseResult {
+interface ReplayedMove {
+  readonly san: string
+  readonly uci: string
+  readonly fenAfter: string
+}
+
+/**
+ * Moves already replayed, by position and authored token; null = illegal. A move's result depends
+ * on nothing else, so lines that share their first moves replay (and validate) them only once.
+ */
+export type ReplayMemo = Map<string, ReplayedMove | null>
+
+export function parseLine(startFen: string, text: string, memo: ReplayMemo = new Map()): ParseResult {
   let chess: Chess
   try {
     chess = new Chess(startFen)
   } catch (error) {
     return { ok: false, error: `Invalid start FEN: ${error instanceof Error ? error.message : String(error)}`, plies: [] }
   }
+  const replay = (fen: string, token: string): ReplayedMove | null => {
+    const id = `${fen}|${token}`
+    const known = memo.get(id)
+    if (known !== undefined) return known
+    let result: ReplayedMove | null = null
+    try {
+      // Moves taken from the memo did not advance this board.
+      if (chess.fen() !== fen) chess.load(fen)
+      const move = chess.move(token)
+      result = { san: move.san, uci: move.lan, fenAfter: chess.fen() }
+    } catch {
+      // Illegal or unreadable: reported by the caller.
+    }
+    memo.set(id, result)
+    return result
+  }
+  let fen = chess.fen()
   const plies: ParsedPly[] = []
   const tokens = text.trim().split(/\s+/).filter((token) => token.length > 0)
   let expected: { number: number; black: boolean } | null = null
@@ -50,8 +79,9 @@ export function parseLine(startFen: string, text: string): ParseResult {
       token = token.slice(numberMatch[0].length)
       if (token.length === 0) continue
     }
-    const color = chess.turn() as Color
-    const moveNumber = chess.moveNumber()
+    const fields = fen.split(' ')
+    const color = fields[1] as Color
+    const moveNumber = Number(fields[5])
     if (expected !== null) {
       if (expected.number !== moveNumber || expected.black !== (color === 'b')) {
         return {
@@ -62,11 +92,9 @@ export function parseLine(startFen: string, text: string): ParseResult {
       }
       expected = null
     }
-    const fenBefore = chess.fen()
-    let move
-    try {
-      move = chess.move(token)
-    } catch {
+    const fenBefore = fen
+    const move = replay(fen, token)
+    if (move === null) {
       return { ok: false, error: `Illegal move "${token}" at ${moveLabel(moveNumber, color, '…')} (FEN ${fenBefore}).`, plies }
     }
     if (move.san !== token) {
@@ -80,11 +108,12 @@ export function parseLine(startFen: string, text: string): ParseResult {
       ply: plies.length + 1,
       label: moveLabel(moveNumber, color, move.san),
       san: move.san,
-      uci: move.lan,
+      uci: move.uci,
       color,
       fenBefore,
-      fenAfter: chess.fen(),
+      fenAfter: move.fenAfter,
     })
+    fen = move.fenAfter
   }
   return { ok: true, plies }
 }

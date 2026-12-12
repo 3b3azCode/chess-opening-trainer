@@ -6,6 +6,8 @@ import { act, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, describe, expect, it } from 'vitest'
 import { App } from '@/app/App'
+import { NAV_ITEMS } from '@/app/navigation'
+import { firstScreen } from '@/app/routing/lazy-pages'
 import { setCloudPortsForTests } from '@/cloud/cloud.runtime'
 import { en } from '@/i18n/messages.en'
 import { resetAuthForTests, useAuthStore } from '@/stores/auth.store'
@@ -28,4 +30,14 @@ describe('lazy app routes', () => {
     expect(await screen.findByRole('heading', { level: 1 }, { timeout: 8000 })).toBeInTheDocument()
     expect(screen.queryByRole('status', { name: en.landing.gate.loadingPage })).toBeNull()
   }, 15000)
+})
+
+describe('first screen downloads', () => {
+  it('covers the layout and the page of every section, and nothing for an unknown address', () => {
+    for (const path of [...NAV_ITEMS.map((item) => item.path), '/openings/italian-game', '/openings/italian-game/explore', '/analysis/free', '/account']) {
+      expect(firstScreen(path), path).toHaveLength(2)
+    }
+    expect(firstScreen('/openings/italian-game')[1]).not.toBe(firstScreen('/openings')[1])
+    expect(firstScreen('/no-such-page')).toEqual([])
+  })
 })

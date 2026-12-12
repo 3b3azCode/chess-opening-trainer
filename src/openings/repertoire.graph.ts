@@ -11,7 +11,7 @@
  */
 import type { AnnotationColor } from '@/types/annotation.types'
 import { parseLine } from './line.parser.ts'
-import type { ParsedPly } from './line.parser.ts'
+import type { ParsedPly, ReplayMemo } from './line.parser.ts'
 import type {
   EdgeMembership,
   LineDefinition,
@@ -77,6 +77,17 @@ function parseColor(raw: string | undefined): AnnotationColor | null {
 
 export function buildRepertoireGraph(opening: OpeningDefinition): BuildResult {
   const issues: ValidationIssue[] = []
+  // Work shared by the lines of this build: they have most of their first moves in common.
+  const replayed: ReplayMemo = new Map()
+  const keys = new Map<string, OpeningPositionKey>()
+  const keyOf = (fen: string): OpeningPositionKey => {
+    let key = keys.get(fen)
+    if (key === undefined) {
+      key = trustedKey(fen)
+      keys.set(fen, key)
+    }
+    return key
+  }
   const issue = (where: string, message: string): void => {
     issues.push({ severity: 'error', where, message })
   }
@@ -92,7 +103,7 @@ export function buildRepertoireGraph(opening: OpeningDefinition): BuildResult {
     issue(`opening ${opening.id}`, `Invalid start FEN "${opening.startFen}".`)
     return { graph: null, issues }
   }
-  const root = parseLine(opening.startFen, opening.rootMoves)
+  const root = parseLine(opening.startFen, opening.rootMoves, replayed)
   if (!root.ok) {
     issue(`opening ${opening.id}`, `rootMoves: ${root.error}`)
     return { graph: null, issues }
@@ -176,7 +187,7 @@ export function buildRepertoireGraph(opening: OpeningDefinition): BuildResult {
   ensureNode(opening.startFen, 0)
 
   const parseStart = (where: string, text: string): readonly ParsedPly[] | null => {
-    const parsed = parseLine(opening.startFen, text)
+    const parsed = parseLine(opening.startFen, text, replayed)
     if (!parsed.ok) {
       issue(where, `startMoves "${text}": ${parsed.error}`)
       return null
@@ -207,7 +218,7 @@ export function buildRepertoireGraph(opening: OpeningDefinition): BuildResult {
     if (variation.parentId !== null) {
       const parent = variationDefs.get(variation.parentId)
       if (parent !== undefined) {
-        const parentStart = parseLine(opening.startFen, parent.startMoves)
+        const parentStart = parseLine(opening.startFen, parent.startMoves, replayed)
         if (parentStart.ok && !isPrefix(parentStart.plies, start)) {
           issue(where, `startMoves must extend the parent's startMoves (${parent.startMoves}).`)
         }
@@ -267,7 +278,7 @@ export function buildRepertoireGraph(opening: OpeningDefinition): BuildResult {
     for (const sourceId of line.sources ?? []) {
       if (!sourceIds.has(sourceId)) issue(where, `Unknown source "${sourceId}".`)
     }
-    const parsed = parseLine(opening.startFen, line.moves)
+    const parsed = parseLine(opening.startFen, line.moves, replayed)
     if (!parsed.ok) {
       issue(where, parsed.error)
       return null
@@ -541,7 +552,7 @@ export function buildRepertoireGraph(opening: OpeningDefinition): BuildResult {
   }
 }
 
-function keyOf(fen: string): OpeningPositionKey {
+function trustedKey(fen: string): OpeningPositionKey {
   const key = openingPositionKey(fen)
   if (key === null) throw new Error(`chess.js produced an invalid FEN: ${fen}`)
   return key

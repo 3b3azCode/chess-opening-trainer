@@ -6,6 +6,7 @@
  */
 import { createElement, lazy } from 'react'
 import type { ComponentType } from 'react'
+import { matchPath } from 'react-router-dom'
 
 type LazyPage = ComponentType & { preload: () => Promise<void> }
 
@@ -23,6 +24,7 @@ function lazyPage<M>(load: () => Promise<M>, pick: (module: M) => ComponentType)
   return Page
 }
 
+export const LandingPage = lazyPage(() => import('@/features/landing/LandingPage'), (m) => m.LandingPage)
 export const AppLayout = lazyPage(() => import('@/components/layout/AppLayout'), (m) => m.AppLayout)
 export const HomePage = lazyPage(() => import('@/app/pages/HomePage'), (m) => m.HomePage)
 export const OpeningLibraryPage = lazyPage(() => import('@/app/pages/OpeningLibraryPage'), (m) => m.OpeningLibraryPage)
@@ -44,4 +46,27 @@ const ALL: readonly LazyPage[] = [
 
 export async function preloadAppRoutes(): Promise<void> {
   await Promise.all(ALL.map((page) => page.preload()))
+}
+
+const BY_PATH: readonly (readonly [string, LazyPage])[] = [
+  ['/', HomePage], ['/openings', OpeningLibraryPage], ['/openings/:openingId', OpeningDetailPage],
+  ['/openings/:openingId/explore', OpeningExplorerPage], ['/learn', LearnPage], ['/practice', PracticePage],
+  ['/play', PlayPage], ['/analysis', GameImportPage], ['/analysis/free', FreeAnalysisPage],
+  ['/progress', ProgressPage], ['/settings', SettingsPage], ['/account', AccountPage],
+]
+
+/** The modules the first app screen at `pathname` needs. */
+export function firstScreen(pathname: string): readonly LazyPage[] {
+  const page = BY_PATH.find(([path]) => matchPath(path, pathname) !== null)?.[1]
+  return page === undefined ? [] : [AppLayout, page]
+}
+
+/**
+ * Starts those downloads at once, next to the account check. Otherwise they wait for each other:
+ * account library, then layout, then page. Only a head start: what is shown is AppGate's decision,
+ * and a failed download is reported when the page itself is rendered. Not for visitors: measured,
+ * an early landing page download showed its heading about 0.4 s LATER (see Phase 9.2).
+ */
+export function preloadFirstScreen(pathname: string): void {
+  for (const page of firstScreen(pathname)) page.preload().catch(() => undefined)
 }

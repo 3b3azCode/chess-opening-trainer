@@ -444,6 +444,8 @@ export async function createBackdropScene(canvas: HTMLCanvasElement, options: Ba
   }
   document.addEventListener('visibilitychange', onVisibility)
 
+  // Shaders compile in the driver's own threads; drawing first would freeze the page until done.
+  await renderer.compileAsync(scene, camera)
   render(0)
   start()
 

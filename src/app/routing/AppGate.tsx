@@ -6,14 +6,12 @@
  * One gate element wraps every app route, so the app layout stays mounted across sections.
  */
 import { Loader2 } from 'lucide-react'
-import { lazy, Suspense } from 'react'
+import { Suspense } from 'react'
 import { Navigate, useLocation } from 'react-router-dom'
 import { useI18n } from '@/i18n'
 import { useAuthStore } from '@/stores/auth.store'
-import { AppLayout } from './lazy-pages'
+import { AppLayout, LandingPage } from './lazy-pages'
 import { loginRedirect } from './redirects'
-
-const LandingPage = lazy(() => import('@/features/landing/LandingPage').then((module) => ({ default: module.LandingPage })))
 
 export function GateLoader() {
   const { m } = useI18n()

@@ -12,6 +12,9 @@ export interface CloudConfig {
   readonly publicKey: string
 }
 
+/** localStorage key of the Supabase session (owned by its client). */
+export const AUTH_STORAGE_KEY = 'cot.auth'
+
 export type CloudConfigProblem = 'missing' | 'invalid-url' | 'secret-key'
 
 export type CloudConfigResult = { readonly ok: true; readonly config: CloudConfig } | { readonly ok: false; readonly problem: CloudConfigProblem }

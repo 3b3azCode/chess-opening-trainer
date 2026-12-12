@@ -7,9 +7,7 @@
  */
 import { createClient } from '@supabase/supabase-js'
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { cloudConfig } from './cloud.config'
-
-export const AUTH_STORAGE_KEY = 'cot.auth'
+import { AUTH_STORAGE_KEY, cloudConfig } from './cloud.config'
 
 let client: SupabaseClient | null | undefined
 
