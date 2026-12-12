@@ -1,5 +1,11 @@
 import type { SettingsMessages } from './settings.en'
 
+/** 1 → singular, 2 → dual, 3–10 → plural, otherwise singular. */
+const counted = (n: number, one: string, two: string, few: string, many: string): string =>
+  n === 1 ? one : n === 2 ? two : `${n} ${n >= 3 && n <= 10 ? few : many}`
+const sessions = (n: number): string => counted(n, 'جلسة واحدة', 'جلستان', 'جلسات', 'جلسة')
+const positions = (n: number): string => counted(n, 'وضع واحد', 'وضعان', 'أوضاع', 'وضعًا')
+
 export const settingsAr: SettingsMessages = {
   title: 'الإعدادات',
   subtitle: 'كل تغيير يُطبَّق فورًا ويُحفظ تلقائيًا.',
@@ -62,5 +68,36 @@ export const settingsAr: SettingsMessages = {
     title: 'الصوت',
     pieces: 'أصوات القطع',
     piecesHint: 'النقلات والأسر والكش والتبييت.',
+  },
+  data: {
+    title: 'تقدّم التدريب',
+    hint: 'الجلسات وجدول المراجعة ومستوى الإتقان والخطوط التي تعلّمتها.',
+    none: 'لا يوجد تقدّم تدريبي بعد.',
+    size: (s, p) => `الجلسات: ${sessions(s)}. الأوضاع التي راجعتها: ${positions(p)}.`,
+    export: 'تصدير إلى ملف',
+    import: 'استيراد ملف',
+    importHint: 'الاستيراد يضيف إلى ما لديك، ولا يحذف تقدّمك أو يقلّله أبدًا.',
+    exported: (file) => `حُفظ باسم \u2068${file}\u2069.`,
+    imported: (s, p) => `تم الاستيراد. الجلسات المضافة: ${sessions(s)}. الأوضاع المحدّثة: ${positions(p)}.`,
+    importedNothing: 'كل ما في هذا الملف موجود لديك بالفعل.',
+    skipped: (n) => `سجلات تالفة تم تخطيها: ${n}.`,
+    errors: {
+      unreadable: 'تعذّرت قراءة الملف. اختره مرة أخرى.',
+      'too-large': 'هذا الملف أكبر من أن يكون ملف تقدّم.',
+      'not-progress': 'هذا ليس ملف تقدّم من هذا التطبيق.',
+      'newer-version': 'هذا الملف من إصدار أحدث من التطبيق. أعد تحميل الصفحة للتحديث ثم حاول مرة أخرى.',
+      empty: 'لا يوجد في هذا الملف تقدّم صالح للاستخدام.',
+      storage: 'لا توجد مساحة كافية في المتصفح، فلم يُستورد شيء.',
+    },
+    reset: 'حذف التقدّم',
+    confirmTitle: 'هل تريد حذف كل تقدّم التدريب؟',
+    confirmAccount: 'سيُحذف من حسابك ومن كل أجهزتك، ولا يمكن التراجع عن ذلك. صدّر ملفًا أولًا إن كنت قد تحتاجه.',
+    confirmDevice: 'سيُحذف من هذا المتصفح، ولا يمكن التراجع عن ذلك. صدّر ملفًا أولًا إن كنت قد تحتاجه.',
+    confirmKept: 'المباريات التي راجعتها والإعدادات تبقى كما هي.',
+    cancel: 'إلغاء',
+    confirm: 'حذف التقدّم',
+    deleting: 'جارٍ الحذف…',
+    resetDone: 'تم حذف تقدّم التدريب.',
+    resetFailed: 'لم يُحذف تقدّمك.',
   },
 }

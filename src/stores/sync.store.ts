@@ -11,19 +11,24 @@
  */
 import { create } from 'zustand'
 import type { AuthErrorCode, AuthResult, DataPort } from '@/cloud/auth.port'
-import { authOk } from '@/cloud/auth.port'
+import { authFail, authOk } from '@/cloud/auth.port'
 import { keysEmpty, planGamesSync, recordsEmpty } from '@/cloud/games-sync'
 import type { ReviewRecords } from '@/review/review.storage'
 import { reviewStorage, reviewStore } from '@/review/review.store'
 import { planIsEmpty } from '@/cloud/migration'
-import { hasKeys, mergeSettings, pullProgress, pushPlan } from '@/cloud/sync'
+import { dropProgressBefore, hasKeys, mergeSettings, pullProgress, pushPlan } from '@/cloud/sync'
 import type { ProgressState } from '@/progress/progress.types'
+import { EMPTY_PROGRESS } from '@/progress/progress.types'
+import { saveProgress } from '@/storage/progress-storage'
+import { clearSessionResults } from '@/storage/session-results'
 import { scopedKey, storageScope } from '@/storage/storage-scope'
 import { cloudData, useAuthStore } from '@/stores/auth.store'
 import { useProgressStore } from '@/stores/progress.store'
 import { applySettings, readSettings, readStamps, watchSettings, writeStamps } from '@/stores/settings-stamps'
 
 export const OUTBOX_KEY = 'cot.sync.outbox'
+/** Time of the last account progress reset this device has applied. */
+export const RESET_KEY = 'cot.progress.reset'
 export const DEBOUNCE_MS = 1500
 export const PERIODIC_MS = 5 * 60_000
 const RETRY_MS = [5_000, 30_000, 120_000, 300_000] as const
@@ -71,6 +76,23 @@ function writeOutbox(userId: string, outbox: Outbox): void {
     window.localStorage.setItem(scopedKey(OUTBOX_KEY, userId), JSON.stringify(outbox))
   } catch {
     // Storage full: the next round still uploads the whole difference.
+  }
+}
+
+function readResetAt(userId: string): number {
+  try {
+    const value = Number(window.localStorage.getItem(scopedKey(RESET_KEY, userId)) ?? '0')
+    return Number.isFinite(value) ? value : 0
+  } catch {
+    return 0
+  }
+}
+
+function writeResetAt(userId: string, at: number): void {
+  try {
+    window.localStorage.setItem(scopedKey(RESET_KEY, userId), String(at))
+  } catch {
+    // Storage full: the reset is applied again next round, which changes nothing.
   }
 }
 
@@ -153,16 +175,26 @@ async function round(userId: string, port: DataPort): Promise<void> {
   if (!remote.ok) return fail(remote.error)
   if (!active()) return
 
+  // The account was reset on another device: drop what this one trained before that, once. It has
+  // to happen before the push, or the old progress would be uploaded again.
+  const current = useProgressStore.getState().progress
+  const resetAt = remote.value.progressResetAt ?? 0
+  const resetHere = resetAt > readResetAt(userId)
+  const local = resetHere ? dropProgressBefore(current, resetAt) : current
+
   // Pull: merge the account into this device's copy.
-  const local = useProgressStore.getState().progress
   const merged = pullProgress(local, remote.value)
-  if (merged !== local) {
+  if (merged !== current) {
     applyingRemote = true
     try {
       useProgressStore.getState().applyRemote(merged)
     } finally {
       applyingRemote = false
     }
+  }
+  if (resetHere) {
+    clearSessionResults(userId)
+    writeResetAt(userId, resetAt)
   }
 
   // Push: what this device has and the account lacks.
@@ -215,6 +247,47 @@ export async function syncNow(): Promise<void> {
     }
   })()
   return running
+}
+
+/**
+ * Deletes the training progress for good: for a guest on this device; for an account on the server
+ * first and then here, and other devices follow on their next sync. When the server part fails
+ * (offline, for example) nothing is deleted here.
+ */
+export async function resetProgress(): Promise<AuthResult<null>> {
+  const userId = useSyncStore.getState().userId
+  const port = data
+  if (userId === null || port === null) {
+    if (storageScope() !== null) return authFail('session-missing')
+    useProgressStore.getState().reset()
+    return authOk(null)
+  }
+  // Never next to a sync round, which could upload the progress again.
+  while (running !== null) await running
+  let outcome: AuthResult<null> = authFail('unknown')
+  running = (async () => {
+    try {
+      const at = Date.now()
+      outcome = await port.resetProgress(userId, at)
+      if (!outcome.ok) return
+      writeResetAt(userId, at)
+      writeOutbox(userId, { ...readOutbox(userId), sessions: [] })
+      // By account, not by what is on screen: the user may have signed out meanwhile.
+      clearSessionResults(userId)
+      saveProgress(EMPTY_PROGRESS, userId)
+      applyingRemote = true
+      try {
+        useProgressStore.getState().reload()
+      } finally {
+        applyingRemote = false
+      }
+    } finally {
+      running = null
+    }
+  })()
+  await running
+  void syncNow()
+  return outcome
 }
 
 function onProgressChange(next: ProgressState, previous: ProgressState): void {

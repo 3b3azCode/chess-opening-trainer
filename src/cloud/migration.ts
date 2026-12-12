@@ -63,6 +63,8 @@ export interface RemoteData {
   readonly settings: SyncedSettings
   /** Client time (ms) of the last change of each setting field. */
   readonly settingsStamps: Readonly<Record<string, number>>
+  /** Time (ms) of the account's last progress reset; older training on any device is dropped. */
+  readonly progressResetAt?: number
   readonly chess: ChessAccounts
 }
 

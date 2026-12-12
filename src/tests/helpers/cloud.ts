@@ -16,7 +16,7 @@ interface FakeAccount {
   confirmed: boolean
   profile: Profile
   chess: Partial<Record<ChessProvider, string>>
-  data: { sessions: Map<string, SessionSummary>; cards: Map<string, PositionCard>; lines: Map<string, RemoteLine>; settings: SyncedSettings; settingsStamps: Record<string, number>
+  data: { sessions: Map<string, SessionSummary>; cards: Map<string, PositionCard>; lines: Map<string, RemoteLine>; settings: SyncedSettings; settingsStamps: Record<string, number>; progressResetAt?: number
     games: Map<string, SavedGame>; reviews: Map<string, StoredReview>; variations: Map<string, StoredVariations> }
 }
 
@@ -98,6 +98,7 @@ export class FakeCloud {
             sessionIds: new Set(account.data.sessions.keys()),
             sessions: [...account.data.sessions.values()],
             settingsStamps: { ...account.data.settingsStamps },
+            progressResetAt: account.data.progressResetAt ?? 0,
             cards: Object.fromEntries(account.data.cards),
             lines: Object.fromEntries(account.data.lines),
             settings: { ...account.data.settings },
@@ -147,6 +148,17 @@ export class FakeCloud {
           for (const saved of records.games) if (!account.data.games.has(saved.gameKey)) account.data.games.set(saved.gameKey, saved)
           for (const stored of records.reviews) if (stored.savedAt > (account.data.reviews.get(stored.cacheKey)?.savedAt ?? -1)) account.data.reviews.set(stored.cacheKey, stored)
           for (const value of records.variations) if (value.updatedAt > (account.data.variations.get(value.gameKey)?.updatedAt ?? -1)) account.data.variations.set(value.gameKey, value)
+          return authOk(null)
+        },
+        resetProgress: async (userId, at) => {
+          const failure = this.takeFailure('reset')
+          if (failure !== undefined) return authFail(failure)
+          const account = own(userId)
+          if (account === undefined) return authFail('session-missing')
+          account.data.sessions.clear()
+          account.data.cards.clear()
+          account.data.lines.clear()
+          account.data.progressResetAt = at
           return authOk(null)
         },
         pushSettings: async (userId, values, stamps) => {

@@ -111,6 +111,17 @@ export function settingsFromRow(row: { settings?: unknown } | null): SyncedSetti
   return settings
 }
 
+/**
+ * The time of the account's last progress reset lives in the settings row under this key (the
+ * settings functions merge any key, newest stamp wins). It is not a user setting.
+ */
+export const PROGRESS_RESET_FIELD = 'progressResetAt'
+
+export function progressResetFromRow(row: { settings?: unknown } | null): number {
+  const value = ((row?.settings ?? {}) as Record<string, unknown>)[PROGRESS_RESET_FIELD]
+  return typeof value === 'number' && Number.isFinite(value) ? value : 0
+}
+
 export function settingsStampsFromRow(row: { field_updated_at?: unknown } | null): Record<string, number> {
   const raw = (row?.field_updated_at ?? {}) as Record<string, unknown>
   const stamps: Record<string, number> = {}

@@ -1,4 +1,4 @@
-/** /settings (Phase 8): board, arrows, engine, appearance and sound. Every control applies and saves at once. */
+/** /settings (Phase 8): board, arrows, engine, appearance, sound and data. Every control applies and saves at once. */
 import { useI18n, useLocaleStore } from '@/i18n'
 import { useAnnotationStyleStore } from '@/stores/annotation-style.store'
 import { useAuthStore } from '@/stores/auth.store'
@@ -9,6 +9,7 @@ import { themeStore, useThemeStore } from '@/stores/theme.store'
 import { ANNOTATION_COLORS, BOARD_THEMES, PIECE_THEMES, pieceAssetUrl } from '@/themes'
 import type { BoardTheme, PieceTheme } from '@/themes'
 import { BoardLookPreview } from './BoardLookPreview'
+import { DataSection } from './DataSection'
 import { EngineSection } from './EngineSection'
 import { ChoiceCards, SettingsSection, SliderRow, SwitchRow } from './controls'
 
@@ -133,7 +134,7 @@ function SoundSection() {
 }
 
 export function SettingsPage() {
-  const { m } = useI18n()
+  const { m, locale } = useI18n()
   const t = m.settings
   const signedIn = useAuthStore((state) => state.status === 'signed-in')
   return (
@@ -154,6 +155,8 @@ export function SettingsPage() {
           <EngineSection />
           <AppearanceSection />
           <SoundSection />
+          {/* Keyed by language: its result messages are finished sentences. */}
+          <DataSection key={locale} />
         </div>
         <div className="order-1 min-w-0 lg:sticky lg:top-8 lg:order-2">
           <BoardLookPreview />

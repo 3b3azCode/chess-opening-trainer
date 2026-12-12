@@ -5,7 +5,7 @@
 import type { SupabaseClient, User } from '@supabase/supabase-js'
 import { isAuthError, isAuthRetryableFetchError } from '@supabase/supabase-js'
 import type { AuthErrorCode, AuthEventKind, AuthPort, AuthResult, AuthUser, ChessAccounts, ChessProvider, CloudPorts, DataPort, ProfilePort } from './auth.port'
-import { cardFromRow, cardRow, chessFromRows, lineFromRow, lineRow, sessionRow, settingsFromRow, settingsStampsFromRow, summaryFromRow } from './cloud.rows'
+import { PROGRESS_RESET_FIELD, cardFromRow, cardRow, chessFromRows, lineFromRow, lineRow, progressResetFromRow, sessionRow, settingsFromRow, settingsStampsFromRow, summaryFromRow } from './cloud.rows'
 import type { RemoteLine } from './migration'
 import { reviewFromRow, reviewRow, savedGameFromRow, savedGameRow, timeOf, variationFromRow, variationRow } from './games-sync'
 import type { SavedGame, StoredReview, StoredVariations } from '@/review/review.storage'
@@ -242,6 +242,7 @@ export function supabaseData(client: SupabaseClient): DataPort {
           sessionIds: new Set(sessions.map((row) => row.id)),
           sessions: summaries,
           settingsStamps: settingsStampsFromRow(settingsRows[0] ?? null),
+          progressResetAt: progressResetFromRow(settingsRows[0] ?? null),
           cards,
           lines,
           settings: settingsFromRow(settingsRows[0] ?? null),
@@ -328,6 +329,16 @@ export function supabaseData(client: SupabaseClient): DataPort {
         }
         for (const batch of chunks(records.reviews, 3)) check(await client.rpc('put_game_reviews', { rows: batch.map(reviewRow) }))
         for (const batch of chunks(records.variations, 20)) check(await client.rpc('merge_game_variations', { rows: batch.map(variationRow) }))
+        return authOk(null)
+      } catch (error) {
+        return authFail(error instanceof DataError ? error.code : dataError(error))
+      }
+    },
+    resetProgress: async (userId, at) => {
+      try {
+        // RLS limits every statement to the caller's rows; the filter is required by PostgREST too.
+        for (const table of ['training_sessions', 'position_cards', 'line_progress']) check(await client.from(table).delete().eq('user_id', userId))
+        check(await client.rpc('merge_user_settings', { changes: { [PROGRESS_RESET_FIELD]: at }, stamps: { [PROGRESS_RESET_FIELD]: at } }))
         return authOk(null)
       } catch (error) {
         return authFail(error instanceof DataError ? error.code : dataError(error))

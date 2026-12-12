@@ -13,6 +13,8 @@
  *   keeps the further-along schedule and never lowers a review count.
  * - Lines: max of completions and times.
  * - Settings: newest change per field (client time stamps).
+ * - A progress reset drops, once per device, everything trained before it (dropProgressBefore);
+ *   what was trained after it, or imported from a backup later, stays.
  */
 import type { LineProgress, PositionCard, ProgressState, SessionSummary } from '@/progress/progress.types'
 import { MAX_SESSION_SUMMARIES } from '@/progress/progress.types'
@@ -24,7 +26,7 @@ export { SETTING_KEYS }
 export type SettingStamps = Partial<Record<SettingKey, number>>
 
 /** This device's copy of the account after merging the account into it (same object if unchanged). */
-export function pullProgress(local: ProgressState, remote: RemoteData): ProgressState {
+export function pullProgress(local: ProgressState, remote: Pick<RemoteData, 'sessions' | 'cards' | 'lines'>): ProgressState {
   let changed = false
 
   const known = new Set(local.sessions.map((session) => session.id))
@@ -66,6 +68,19 @@ export function pullProgress(local: ProgressState, remote: RemoteData): Progress
 
   if (!changed) return local
   return { ...local, sessions, cards: cards ?? local.cards, lines: lines ?? local.lines, learned: learned ?? local.learned }
+}
+
+/** This device's progress without anything trained at or before `at` (the account was reset then). */
+export function dropProgressBefore(progress: ProgressState, at: number): ProgressState {
+  const after = <T>(records: Readonly<Record<string, T>>, time: (value: T) => number): Record<string, T> =>
+    Object.fromEntries(Object.entries(records).filter(([, value]) => time(value) > at))
+  return {
+    ...progress,
+    sessions: progress.sessions.filter((session) => session.endedAt > at),
+    cards: after(progress.cards, (card) => card.srs.lastReviewedAt),
+    lines: after(progress.lines, (line) => line.lastCompletedAt),
+    learned: after(progress.learned, (time) => time),
+  }
 }
 
 /** What this device has that the account lacks (settings and usernames are not part of it). */

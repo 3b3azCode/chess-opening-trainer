@@ -1982,8 +1982,8 @@ is offered on Home only.
 ## Phase 8: Settings and persistence (in progress)
 
 Batches: 8.1 page, board look, arrows, appearance, sound, sync (done 2026-12-12); 8.2 engine
-settings (done 2026-12-12); 8.3 progress export, import and reset (a reset while signed in
-must also call `delete_my_data`); 8.4 final review of the phase.
+settings (done 2026-12-12); 8.3 progress export, import and reset (done 2026-12-12); 8.4 final review
+of the phase.
 
 ### 8.1 Settings page
 
@@ -2019,3 +2019,24 @@ must also call `delete_my_data`); 8.4 final review of the phase.
   machine may stop before its target depth; the panel shows the depth reached.
 - Checked with the real engine in the browser: 6 threads/128 MB/3 lines, then 2 threads/256 MB/1
   line/depth 14 on the same worker.
+
+### 8.3 Progress export, import and reset
+
+- UI: `DataSection.tsx`. Files: `src/storage/progress-file.ts` (pure). The file holds training
+  progress only: no account, usernames, settings or reviewed games.
+- Import validates every record field by field, skips damaged ones (and says how many), and merges
+  with the sync rules: it never removes or lowers progress, and importing twice changes nothing.
+  Signed in, the result syncs like any local change.
+- Reset: `resetProgress()` in `sync.store.ts`. Guest: this browser. Account: server first, then
+  here; if the server part fails, nothing is deleted here. Session history
+  (`cot.training.results`) goes too. Reviewed games, usernames and settings stay.
+- `delete_my_data()` is NOT used: it also deletes games, usernames and settings. The adapter deletes
+  the three training tables under RLS instead. No database migration was needed.
+- Other devices: the reset time is stored in the account's settings row (`progressResetAt`). On its
+  next round a device that has not applied it yet (`cot.progress.reset@<userId>`) drops what it
+  trained up to then BEFORE uploading, once. So old progress cannot come back, training done after
+  the reset stays, and a backup restored after it stays although its dates are older.
+- Limits: the comparison uses device clocks, so a device with a wrong clock can keep or drop the
+  wrong sessions around the reset; a tab still running a build older than 8.3 ignores resets.
+- Tests: `progress-data.test.tsx`, and the reset against real PostgreSQL with RLS in
+  `sync-database.test.ts`. Not tested against the real Supabase project.

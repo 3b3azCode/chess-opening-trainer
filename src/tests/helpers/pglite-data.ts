@@ -4,7 +4,7 @@
  */
 import type { DataPort } from '@/cloud/auth.port'
 import { authFail, authOk } from '@/cloud/auth.port'
-import { cardFromRow, cardRow, chessFromRows, lineFromRow, lineRow, sessionRow, settingsFromRow, settingsStampsFromRow, summaryFromRow } from '@/cloud/cloud.rows'
+import { PROGRESS_RESET_FIELD, cardFromRow, cardRow, chessFromRows, lineFromRow, lineRow, progressResetFromRow, sessionRow, settingsFromRow, settingsStampsFromRow, summaryFromRow } from '@/cloud/cloud.rows'
 import type { RemoteLine } from '@/cloud/migration'
 import { reviewFromRow, reviewRow, savedGameFromRow, savedGameRow, timeOf, variationFromRow, variationRow } from '@/cloud/games-sync'
 import type { SavedGame, StoredReview, StoredVariations } from '@/review/review.storage'
@@ -38,6 +38,7 @@ export function pgliteData(t: TestDatabase): DataPort {
           sessionIds: new Set(sessions.map((row) => row.id)),
           sessions: sessions.map(summaryFromRow).filter((summary): summary is SessionSummary => summary !== null),
           settingsStamps: settingsStampsFromRow(settings[0] ?? null),
+          progressResetAt: progressResetFromRow(settings[0] ?? null),
           cards, lines, settings: settingsFromRow(settings[0] ?? null), chess: chessFromRows(chess) })
       } catch {
         return authFail('unknown')
@@ -103,6 +104,16 @@ export function pgliteData(t: TestDatabase): DataPort {
         return authOk(null)
       } catch (error) {
         console.error(error)
+        return authFail('unknown')
+      }
+    },
+    resetProgress: async (userId, at) => {
+      try {
+        for (const table of ['training_sessions', 'position_cards', 'line_progress']) await t.asUser(userId, `delete from public.${table} where user_id = $1`, [userId])
+        const field = JSON.stringify({ [PROGRESS_RESET_FIELD]: at })
+        await t.asUser(userId, 'select public.merge_user_settings($1, $2)', [field, field])
+        return authOk(null)
+      } catch {
         return authFail('unknown')
       }
     },

@@ -60,6 +60,6 @@ export function getSessionResult(id: string): SessionResult | null {
   return loadSessionResults().find((result) => result.id === id) ?? null
 }
 
-export function clearSessionResults(): void {
-  storage()?.removeItem(scopedKey(SESSION_RESULTS_KEY))
+export function clearSessionResults(scope: string | null = storageScope()): void {
+  storage()?.removeItem(scopedKey(SESSION_RESULTS_KEY, scope))
 }

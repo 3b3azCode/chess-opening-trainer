@@ -80,9 +80,10 @@ Key product rules to keep in mind:
    stay real (repertoire paths, recorded review) or be labelled as demonstration data. App routes are
    lazy (src/app/routing/lazy-pages.ts); tests rendering <App /> need beforeAll(preloadAppRoutes).
 8. Settings + persistence: IN PROGRESS. 8.1 (Settings page, board/piece themes, arrow style, sync) DONE 2026-12-12,
-   8.2 (engine settings, device-only key cot.engine) DONE 2026-12-12, awaiting my approval. Next 8.3 progress export/import/reset, 8.4 final review. Read
-   IMPLEMENTATION_STATUS.md "Phase 8" first. Note: a progress reset while signed in must
-   also delete on the server (delete_my_data), or sync brings the data back.
+   8.2 (engine settings, device-only key cot.engine) and 8.3 (progress export/import/reset) DONE 2026-12-12,
+   awaiting my approval. Next 8.4 final review. Read IMPLEMENTATION_STATUS.md "Phase 8" first. A progress reset
+   goes through resetProgress() in sync.store.ts (server first, then here, other devices via progressResetAt),
+   never delete_my_data, which also deletes games, usernames and settings.
 9. Testing, performance, visual polish (Playwright e2e run, README completion)
 
 ## 3. Installed versions (npm ls --depth=0 in project root)

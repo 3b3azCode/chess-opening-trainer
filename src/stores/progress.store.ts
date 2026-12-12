@@ -7,6 +7,7 @@ import { applySession, recordLessonLine } from '@/progress/progress.ingest'
 import type { ProgressState } from '@/progress/progress.types'
 import { EMPTY_PROGRESS } from '@/progress/progress.types'
 import { PROGRESS_KEY, loadProgress, saveProgress } from '@/storage/progress-storage'
+import { clearSessionResults } from '@/storage/session-results'
 import { onStorageScopeChange, scopedKey } from '@/storage/storage-scope'
 import type { SessionResult } from '@/training/session-summary.service'
 
@@ -19,8 +20,11 @@ export interface ProgressStore {
   readonly reload: () => void
   /** Replaces the state with merged account data from the sync engine (not a local change). */
   readonly applyRemote: (next: ProgressState) => void
+  /** Stores progress merged with a backup file. False when the browser could not save it. */
+  readonly importProgress: (next: ProgressState) => boolean
   /**
-   * Deletes all long-term progress. An empty state is stored (not removed) so the session
+   * Deletes this partition's progress and session history. Use resetProgress() of the sync store,
+   * which also covers the account. An empty state is stored (not removed) so the session
    * history is not migrated back in on the next load.
    */
   readonly reset: () => void
@@ -41,7 +45,14 @@ export const useProgressStore = create<ProgressStore>()((set, get) => {
     },
     reload: () => set({ progress: loadProgress() }),
     applyRemote: (next) => commit(next),
+    importProgress: (next) => {
+      if (next === get().progress) return true
+      if (!saveProgress(next)) return false
+      set({ progress: next })
+      return true
+    },
     reset: () => {
+      clearSessionResults()
       saveProgress(EMPTY_PROGRESS)
       set({ progress: EMPTY_PROGRESS })
     },

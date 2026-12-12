@@ -9,7 +9,7 @@ import type { DataPort } from '@/cloud/auth.port'
 import type { SyncedSettings } from '@/cloud/migration'
 import { planIsEmpty } from '@/cloud/migration'
 import type { SettingStamps } from '@/cloud/sync'
-import { hasKeys, mergeSettings, pullProgress, pushPlan } from '@/cloud/sync'
+import { dropProgressBefore, hasKeys, mergeSettings, pullProgress, pushPlan } from '@/cloud/sync'
 import { DAY_MS, EMPTY_PROGRESS, applySession } from '@/progress'
 import type { ProgressState } from '@/progress/progress.types'
 import type { TestDatabase } from './helpers/database'
@@ -127,6 +127,34 @@ describe('two devices, one account', () => {
     const remote = await data.fetchRemote(ana)
     expect(remote.ok && pullProgress(before, remote.value)).toBe(before)
     expect(remote.ok && planIsEmpty(pushPlan(before, remote.value))).toBe(true)
+  })
+})
+
+describe('progress reset', () => {
+  it('removes only the caller’s training, keeps games, usernames and settings, and tells other devices', async () => {
+    const laptop = device()
+    const other = device()
+    laptop.settings = { ...laptop.settings, theme: 'light' }
+    laptop.stamps = { theme: 100 }
+    train(laptop, 'l1', NOW, 0, true)
+    await syncRound(data, ana, laptop)
+    train(other, 'b1', NOW, 0)
+    await syncRound(data, ben, other)
+    await t.asUser(ana, "insert into public.chess_accounts (user_id, provider, username) values ($1, 'lichess', 'ana_plays')", [ana])
+
+    expect((await data.resetProgress(ana, NOW + 1)).ok).toBe(true)
+    const remote = await data.fetchRemote(ana)
+    if (!remote.ok) throw new Error(remote.error)
+    expect(remote.value).toMatchObject({ sessions: [], cards: {}, lines: {}, progressResetAt: NOW + 1, settings: { theme: 'light' }, chess: { lichess: 'ana_plays' } })
+    expect(dropProgressBefore(laptop.progress, NOW + 1)).toMatchObject({ sessions: [], cards: {}, lines: {} })
+
+    // An older reset never replaces a newer one, and another account cannot be reset.
+    await data.resetProgress(ana, NOW - 5)
+    const again = await data.fetchRemote(ana)
+    expect(again.ok && again.value.progressResetAt).toBe(NOW + 1)
+    await t.asUser(ana, 'delete from public.training_sessions where user_id = $1', [ben])
+    const bens = await data.fetchRemote(ben)
+    expect(bens.ok && bens.value.sessions.map((session) => session.id)).toEqual(['b1'])
   })
 })
 
