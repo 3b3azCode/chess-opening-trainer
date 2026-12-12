@@ -92,5 +92,12 @@ test('the admin sees the numbers and every account, on desktop and phone', async
   await expectNoHorizontalOverflow(page)
   await page.setViewportSize({ width: 390, height: 844 })
   await expect(page.getByTestId('admin-accounts').getByRole('listitem')).toHaveCount(3)
+  // Phones: email, name and joining date; the rest opens with the arrow.
+  const owner = page.getByRole('button', { name: /owner@example\.test/ })
+  await expect(owner).toContainText('Nov 2, 2026')
+  await expect(owner).toHaveAttribute('aria-expanded', 'false')
+  await owner.click()
+  await expect(owner).toHaveAttribute('aria-expanded', 'true')
+  await expect(page.getByRole('listitem').filter({ has: owner }).getByRole('definition').filter({ hasText: /^140$/ })).toBeVisible()
   await expectNoHorizontalOverflow(page)
 })

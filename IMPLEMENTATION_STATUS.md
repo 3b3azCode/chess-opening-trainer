@@ -2236,3 +2236,5 @@ has bottom padding and the page wrapper grows with its content there (checked fo
 The bar slides away while the page is scrolled down and returns on the way up (`useHideOnScroll.ts`).
 At the top there is no bar, only the logo, page name, search and account over the page (`.top-veil`). The top padding of
 `main` also keeps the sticky move controls below them.
+
+Phones show `/admin` accounts as one line each (email, name, joining date); the arrow opens the numbers. Wider screens are unchanged.

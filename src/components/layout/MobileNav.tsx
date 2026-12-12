@@ -73,7 +73,8 @@ export function MobileNav() {
   }, [open])
 
   const current = NAV_ITEMS.find((item) => (item.path === '/' ? pathname === '/' : pathname.startsWith(item.path)))
-  const title = current === undefined ? m.app.name : (m.nav[current.path]?.label ?? current.label)
+  const extra: Readonly<Record<string, string>> = { '/admin': m.admin.nav, '/account': m.auth.account }
+  const title = current === undefined ? (extra[pathname] ?? m.app.name) : (m.nav[current.path]?.label ?? current.label)
   const inSheet = current === undefined || !TAB_PATHS.includes(current.path)
 
   return (

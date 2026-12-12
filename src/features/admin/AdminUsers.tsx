@@ -1,5 +1,5 @@
-import { Loader2, Search } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { ChevronDown, Loader2, Search } from 'lucide-react'
+import { useEffect, useId, useState } from 'react'
 import type { AdminPort, AdminSort, AdminUser, AdminUserPage } from '@/cloud/admin'
 import { USAGE_KINDS } from '@/cloud/usage'
 import { dayToDate } from '@/components/progress/chart.utils'
@@ -11,15 +11,72 @@ import { LoadFailed } from './LoadFailed'
 const PAGE_SIZE = 25
 /** Next to the sidebar, the nine columns need this much room; below it each account is a card. */
 const CARDS_QUERY = '(max-width: 1279.98px)'
+/** Phones: one line per account, and its numbers open below it. */
+const PHONE_QUERY = '(max-width: 767.98px)'
 const SEARCH_DELAY_MS = 300
 const SORTS: readonly AdminSort[] = ['recent', 'newest', 'email']
 const PAGER = 'h-11 rounded-lg border border-line bg-elevated px-4 text-sm font-semibold transition-colors enabled:hover:border-accent/50 disabled:opacity-50'
+
+interface Fact {
+  label: string
+  value: string | number
+}
+
+function Facts({ facts, className }: { facts: readonly Fact[]; className: string }) {
+  return (
+    <dl className={`grid grid-cols-2 gap-x-4 gap-y-2 text-sm sm:grid-cols-4 ${className}`}>
+      {facts.map(({ label, value }) => (
+        <div key={label}>
+          <dt className="text-xs text-fg-muted">{label}</dt>
+          <dd className="font-semibold tabular-nums">{value}</dd>
+        </div>
+      ))}
+    </dl>
+  )
+}
+
+/** Email, name and joining date; everything else opens with the arrow. */
+function PhoneRow({ user, joined, facts }: { user: AdminUser; joined: string; facts: readonly Fact[] }) {
+  const { m } = useI18n()
+  const [open, setOpen] = useState(false)
+  const id = useId()
+  return (
+    <li>
+      <button
+        type="button"
+        onClick={() => setOpen((value) => !value)}
+        aria-expanded={open}
+        aria-controls={id}
+        className="flex min-h-16 w-full items-center gap-3 px-4 py-3 text-start outline-none transition-colors active:bg-fg/5 focus-visible:bg-fg/5"
+      >
+        <span className="min-w-0 flex-1">
+          <span className={`block text-sm font-semibold ${open ? 'break-all' : 'truncate'}`}><bdi dir="ltr">{user.email}</bdi></span>
+          {user.displayName !== null && <span className="block truncate text-xs text-fg-muted"><bdi>{user.displayName}</bdi></span>}
+        </span>
+        <span className="shrink-0 text-xs tabular-nums text-fg-muted">
+          <span className="sr-only">{m.admin.users.joined} </span>
+          {joined}
+        </span>
+        <ChevronDown className={`size-4 shrink-0 text-fg-subtle transition-transform duration-300 ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
+      </button>
+      <div id={id} inert={!open} className={`collapse-body ${open ? 'is-open' : ''}`}>
+        <div className="min-h-0 overflow-hidden">
+          <div className="px-4 pb-4">
+            {!user.confirmed && <p className="mb-2 text-xs font-semibold text-warning">{m.admin.users.unconfirmed}</p>}
+            <Facts facts={facts} className="rounded-lg bg-fg/4 p-3" />
+          </div>
+        </div>
+      </div>
+    </li>
+  )
+}
 
 /** Accounts with their usage: searched, sorted and paged by the database. */
 export function AdminUsers({ port, tz, refresh }: { port: AdminPort; tz: string; refresh: number }) {
   const { m, locale } = useI18n()
   const t = m.admin.users
   const cards = useMediaQuery(CARDS_QUERY)
+  const phone = useMediaQuery(PHONE_QUERY)
   const [typed, setTyped] = useState('')
   const [query, setQuery] = useState<{ search: string; sort: AdminSort; offset: number }>({ search: '', sort: 'recent', offset: 0 })
   const [page, setPage] = useState<AdminUserPage | null>(null)
@@ -54,6 +111,12 @@ export function AdminUsers({ port, tz, refresh }: { port: AdminPort; tz: string;
   const matches = page?.matches ?? 0
   const { offset } = query
   const move = (to: number): void => setQuery((q) => ({ ...q, offset: Math.max(0, to) }))
+
+  const numbers = (user: AdminUser): Fact[] => [
+    { label: t.lastDay, value: lastUsed(user) },
+    { label: t.activeDays, value: user.activeDays },
+    ...USAGE_KINDS.map((kind) => ({ label: m.admin.metrics[kind], value: user[kind] })),
+  ]
 
   const identity = (user: AdminUser) => (
     <div className="min-w-0">
@@ -98,24 +161,18 @@ export function AdminUsers({ port, tz, refresh }: { port: AdminPort; tz: string;
         <LoadFailed onRetry={() => setAttempt((value) => value + 1)} />
       ) : page === null ? null : users.length === 0 ? (
         <p className="rounded-xl border border-dashed border-line p-6 text-sm text-fg-muted">{t.none}</p>
+      ) : phone ? (
+        <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-panel shadow-sm" data-testid="admin-accounts">
+          {users.map((user) => (
+            <PhoneRow key={user.id} user={user} joined={joined(user)} facts={numbers(user)} />
+          ))}
+        </ul>
       ) : cards ? (
         <ul className="flex flex-col gap-3" data-testid="admin-accounts">
           {users.map((user) => (
             <li key={user.id} className="rounded-xl border border-line bg-panel p-4 shadow-sm">
               {identity(user)}
-              <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-sm sm:grid-cols-4">
-                {[
-                  { label: t.joined, value: joined(user) },
-                  { label: t.lastDay, value: lastUsed(user) },
-                  { label: t.activeDays, value: user.activeDays },
-                  ...USAGE_KINDS.map((kind) => ({ label: m.admin.metrics[kind], value: user[kind] })),
-                ].map(({ label, value }) => (
-                  <div key={label}>
-                    <dt className="text-xs text-fg-muted">{label}</dt>
-                    <dd className="font-semibold tabular-nums">{value}</dd>
-                  </div>
-                ))}
-              </dl>
+              <Facts facts={[{ label: t.joined, value: joined(user) }, ...numbers(user)]} className="mt-3" />
             </li>
           ))}
         </ul>
