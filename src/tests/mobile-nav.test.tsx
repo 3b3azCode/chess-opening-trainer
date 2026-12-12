@@ -58,6 +58,47 @@ describe('MobileNav', () => {
   })
 })
 
+describe('tab bar while scrolling', () => {
+  it('hides on the way down, returns on the way up, and ignores panels, jitter and overscroll', () => {
+    render(
+      <MemoryRouter initialEntries={['/']}>
+        <MobileNav />
+        <main><div data-testid="inner" /></main>
+      </MemoryRouter>,
+    )
+    const page = screen.getByRole('main')
+    const inner = screen.getByTestId('inner')
+    Object.defineProperty(page, 'scrollHeight', { value: 2000 })
+    Object.defineProperty(page, 'clientHeight', { value: 800 })
+    const scroll = (element: HTMLElement, top: number) => {
+      element.scrollTop = top
+      fireEvent.scroll(element)
+    }
+    const hidden = () => screen.getByTestId('tab-bar').dataset.hidden === 'true'
+    scroll(inner, 400)
+    expect(hidden()).toBe(false)
+    scroll(page, 20)
+    expect(hidden()).toBe(false)
+    scroll(page, 200)
+    expect(hidden()).toBe(true)
+    scroll(page, 196)
+    expect(hidden()).toBe(true)
+    scroll(page, 180)
+    expect(hidden()).toBe(false)
+    scroll(page, 186)
+    expect(hidden()).toBe(false)
+    scroll(page, 1200)
+    scroll(page, 1260)
+    scroll(page, 1200)
+    expect(hidden()).toBe(true)
+    scroll(page, 0)
+    expect(hidden()).toBe(false)
+    scroll(page, 300)
+    fireEvent.click(screen.getByRole('link', { name: 'Openings' }))
+    expect(hidden()).toBe(false)
+  })
+})
+
 describe('BoardNavBar', () => {
   it('drives the store and disables buttons at the ends of the timeline', () => {
     const store = createChessStore()

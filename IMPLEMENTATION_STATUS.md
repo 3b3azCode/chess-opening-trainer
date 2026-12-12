@@ -2233,3 +2233,4 @@ Collapsed, and between md and lg, the tabs are 48 px high with 24 px icons (lowe
 Below md (`MobileNav.tsx`): a floating glass tab bar at the bottom (Home, Openings, Practice, Analysis, Menu);
 Menu opens a sheet with the other sections, the account and the tools. Pages scroll behind the bar, so `main`
 has bottom padding and the page wrapper grows with its content there (checked for every page in `e2e/app.spec.ts`).
+The bar slides away while the page is scrolled down and returns on the way up (`useHideOnScroll.ts`).

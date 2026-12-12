@@ -78,3 +78,18 @@ test('phones: the end of every page scrolls clear of the tab bar', async ({ page
     }
   }
 })
+
+test('phones: the tab bar slides away while scrolling down and returns on the way up', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  // The first-visit splash would take the scroll.
+  await page.addInitScript(() => localStorage.setItem('cot.splash.seen', '1'))
+  await page.goto('/settings')
+  const bar = page.getByTestId('tab-bar')
+  await expect(bar).toBeInViewport()
+  await expect(page.getByRole('heading', { name: 'Settings', level: 1 })).toBeVisible()
+  await page.mouse.move(195, 400)
+  await page.mouse.wheel(0, 500)
+  await expect(bar).not.toBeInViewport()
+  await page.mouse.wheel(0, -60)
+  await expect(bar).toBeInViewport({ ratio: 1 })
+})

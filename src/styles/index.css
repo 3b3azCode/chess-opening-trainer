@@ -513,6 +513,14 @@
 }
 [dir="rtl"] .nav-active { background-image: linear-gradient(270deg, color-mix(in srgb, var(--color-accent) 20%, transparent), color-mix(in srgb, var(--color-accent) 7%, transparent)); }
 
+/* Phone tab bar: slides below the edge while the page scrolls down, settles back a little slower.
+   Keyboard focus always brings it back. */
+.tab-bar { transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1), opacity 260ms ease-out; }
+.tab-bar[data-hidden="true"]:not(:has(:focus-visible)) {
+  transform: translateY(calc(100% + 1.5rem)) scale(0.96); opacity: 0; pointer-events: none;
+  transition: transform 340ms cubic-bezier(0.4, 0, 0.2, 1), opacity 300ms ease-in;
+}
+
 /* Phone menu: a sheet from the bottom edge. Hidden (after the slide-out) while closed. */
 .sheet {
   transform: translateY(100%); visibility: hidden;

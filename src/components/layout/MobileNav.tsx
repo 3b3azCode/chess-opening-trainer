@@ -8,6 +8,7 @@ import { DrawerAccount, MobileAccountButton } from '@/components/layout/AccountE
 import { navRow } from '@/components/layout/nav.styles'
 import { NavTools } from '@/components/layout/NavTools'
 import { Logo } from '@/components/ui/Logo'
+import { useHideOnScroll } from '@/hooks/useHideOnScroll'
 import { useI18n } from '@/i18n'
 import { useAuthStore } from '@/stores/auth.store'
 
@@ -15,15 +16,15 @@ import { useAuthStore } from '@/stores/auth.store'
 const TAB_PATHS: readonly string[] = ['/', '/openings', '/practice', '/analysis']
 
 const TAB =
-  'group flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-lg text-[11px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-accent'
-const TAB_ICON = 'grid h-7 w-12 place-items-center rounded-full transition-colors duration-200'
+  'group flex min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-lg text-xs font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-accent'
+const TAB_ICON = 'grid h-8 w-14 place-items-center rounded-full transition-colors duration-200'
 
 const tabClass = (active: boolean): string => `${TAB} ${active ? 'text-accent' : 'text-fg-muted'}`
 const tabIconClass = (active: boolean): string => `${TAB_ICON} ${active ? 'bg-accent/16' : 'group-active:bg-fg/10'}`
 
 /**
  * Below the md breakpoint the sidebar is replaced by a slim top bar and a floating tab bar at the
- * bottom, within thumb reach. Its last tab opens a sheet with the other sections, the account and
+ * bottom, within thumb reach, which slides away while the page is scrolled down. Its last tab opens a sheet with the other sections, the account and
  * the tools. The sheet closes on navigation, Escape or a tap outside, keeps focus inside while open
  * and returns it to the tab afterwards.
  */
@@ -31,6 +32,7 @@ export function MobileNav() {
   const { m, locale } = useI18n()
   const [open, setOpen] = useState(false)
   const { pathname } = useLocation()
+  const hidden = useHideOnScroll(pathname) && !open
   const buttonRef = useRef<HTMLButtonElement>(null)
   const sheetRef = useRef<HTMLDivElement>(null)
   const wasOpen = useRef(false)
@@ -95,7 +97,8 @@ export function MobileNav() {
       <nav
         aria-label={m.sidebar.primary}
         data-testid="tab-bar"
-        className="side-panel is-bar absolute inset-x-3 bottom-3 z-30 mx-auto flex h-16 max-w-md gap-0.5 rounded-xl border p-1.5 md:hidden"
+        data-hidden={hidden}
+        className="tab-bar side-panel is-bar absolute inset-x-3 bottom-3 z-30 mx-auto flex h-20 max-w-md gap-0.5 rounded-[26px] border p-2 md:hidden"
       >
         {TAB_PATHS.map((path) => NAV_ITEMS.find((item) => item.path === path)).map(
           (item) =>
@@ -104,7 +107,7 @@ export function MobileNav() {
                 {({ isActive }) => (
                   <>
                     <span className={tabIconClass(isActive)}>
-                      <item.icon className="size-[22px]" aria-hidden="true" />
+                      <item.icon className="size-6" aria-hidden="true" />
                     </span>
                     <span className="max-w-full truncate px-0.5">{m.nav[item.path]?.label ?? item.label}</span>
                   </>
@@ -122,7 +125,7 @@ export function MobileNav() {
           className={tabClass(inSheet)}
         >
           <span className={tabIconClass(inSheet)}>
-            <Menu className="size-[22px]" aria-hidden="true" />
+            <Menu className="size-6" aria-hidden="true" />
           </span>
           <span className="max-w-full truncate px-0.5">{m.sidebar.menu}</span>
         </button>

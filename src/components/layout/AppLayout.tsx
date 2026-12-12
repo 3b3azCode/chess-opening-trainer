@@ -35,7 +35,7 @@ export function AppLayout() {
       <div className="relative min-h-0 min-w-0 flex-1">
         {/* Phones: the page scrolls behind the floating tab bar; the padding keeps its end reachable
             (so the page wrapper must grow with its content there). */}
-        <main className="relative h-full overflow-x-hidden overflow-y-auto max-md:scroll-pb-24 max-md:pb-[5.75rem]">
+        <main className="relative h-full overflow-x-hidden overflow-y-auto max-md:scroll-pb-28 max-md:pb-[6.75rem]">
           <div key={pathname} className="page-enter h-full max-md:grid max-md:h-auto max-md:min-h-full max-md:grid-cols-1 max-md:[&>*]:w-full">
             <Suspense fallback={<PageLoader />}>
               <Outlet />
