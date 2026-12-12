@@ -287,5 +287,6 @@ public/pieces/cburnett. Chessnut stays registered as "modern". Still: nothing fr
 
 1. STILL OPEN: create docs/SPEC.md and docs/PHASE2_SPEC.md from the two original prompts (I will
    paste them or point you to them) so the full requirements live in the repo.
-2. STILL OPEN: choose the project's own licence (package.json says ISC by default; GPL parts are bundled).
+2. DONE 2026-12-12: the project's own licence is GPLv3 (LICENSE, GPL-3.0-only in package.json). New assets and
+   dependencies must be GPLv3-compatible. A published site must offer its source code to visitors.
 3. Git commits need `git -c user.name=... -c user.email=...` (no identity configured; never change global config).

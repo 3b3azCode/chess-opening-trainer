@@ -23,7 +23,7 @@
     "check": "npm run typecheck && npm run lint && npm run test && npm run build"
   },
   "author": "",
-  "license": "ISC",
+  "license": "GPL-3.0-only",
   "type": "module",
   "private": true,
   "dependencies": {

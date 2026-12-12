@@ -2166,7 +2166,7 @@ during the 620 ms jump, headless Chromium, 5 loads each: guest Home 15-21 → 59
 - Licences: the build now ships the texts of every bundled package
   (`dist/THIRD_PARTY_LICENSES.md`); the Fluent icon licence text was missing and was added.
 - Removed: 24 `.gitkeep` files, two unused index files, seven unused functions and constants. No behaviour changed.
-- Open, the owner's decision: the project's own licence. `package.json` still says ISC (npm's default, never
-  chosen); the bundled GPL parts matter when the site is published.
+- The project's own licence: GPLv3, the owner's decision after this batch (2026-12-12). `LICENSE` is the
+  official text from gnu.org; `package.json` says GPL-3.0-only (it said ISC, npm's default).
 - Still not verified: sign-in and sync on the real Supabase project, real phones, Firefox and Safari.
 - Still missing: `docs/SPEC.md` and `docs/PHASE2_SPEC.md` (the original prompts are not in the repo).

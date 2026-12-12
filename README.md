@@ -179,4 +179,10 @@ Stockfish 19 (GPLv3), Cburnett pieces (GPLv2+), Chessnut pieces (Apache 2.0), Fl
 "A Beautiful Game" 3D pieces (CC BY 4.0), opening names from lichess-org/chess-openings (CC0). Sources
 and terms: `THIRD_PARTY_NOTICES.md`; licence texts of bundled packages: `dist/THIRD_PARTY_LICENSES.md`.
 
-This project has no licence of its own yet. Before publishing it, choose one that fits the GPL parts.
+## Licence
+
+Copyright (C) 2026 3b3azyl3b. This project is free software under the GNU General Public License,
+version 3 (`LICENSE`), without any warranty. Third-party parts keep their own licences, listed above.
+
+If you host the site for others, also give them its source code (for example a link to the repository),
+including any changes you made: visitors receive a copy of the program in their browser.
