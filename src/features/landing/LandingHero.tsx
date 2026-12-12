@@ -38,7 +38,7 @@ export function LandingHero() {
   }
   if (next !== null && !reduced) arrows.push({ from: next.from, to: next.to, tone: 'hint' })
 
-  // Light follows the pointer and the stage tilts a few degrees (fine pointers only, never for reduced motion).
+  // The stage tilts a few degrees (fine pointers only, never for reduced motion).
   const onPointerMove = (event: PointerEvent<HTMLElement>): void => {
     if (event.pointerType !== 'mouse' || reduced) return
     const section = sectionRef.current
@@ -46,8 +46,6 @@ export function LandingHero() {
     const rect = section.getBoundingClientRect()
     const x = (event.clientX - rect.left) / rect.width
     const y = (event.clientY - rect.top) / rect.height
-    section.style.setProperty('--mx', `${(x * 100).toFixed(1)}%`)
-    section.style.setProperty('--my', `${(y * 100).toFixed(1)}%`)
     section.style.setProperty('--tilt-x', `${((0.5 - y) * 6).toFixed(2)}deg`)
     section.style.setProperty('--tilt-y', `${((x - 0.5) * 8).toFixed(2)}deg`)
   }

@@ -9,12 +9,14 @@ import { FinalCtaSection } from './sections/FinalCtaSection'
 import { HowItWorksSection } from './sections/HowItWorksSection'
 import { FeaturesSection } from './sections/FeaturesSection'
 import { useLandingMeta } from './useLandingMeta'
+import { usePointerLight } from './usePointerLight'
 
 export function LandingPage() {
   const { m } = useI18n()
   useDocumentLocale()
   useLandingMeta()
   const scrollRef = useRef<HTMLDivElement>(null)
+  usePointerLight(scrollRef)
   const [scrolled, setScrolled] = useState(false)
 
   useEffect(() => {
@@ -31,6 +33,7 @@ export function LandingPage() {
       {/* Floating 3D pieces and light pools, fixed behind every section. */}
       <div className="pointer-events-none fixed inset-0 z-0" aria-hidden="true">
         <ChessBackdrop />
+        <div className="land-light" />
       </div>
       <a href="#main" className="sr-only z-50 rounded-full bg-accent px-4 py-2 font-semibold text-on-accent focus:not-sr-only focus:fixed focus:top-3 focus:start-3">
         {m.landing.nav.skip}

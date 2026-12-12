@@ -94,6 +94,21 @@ describe('final call to action and footer', () => {
   })
 })
 
+describe('pointer light', () => {
+  it('follows the mouse over every section, not only the hero', () => {
+    renderLanding()
+    const layers = document.querySelectorAll<HTMLElement>('.land-light')
+    expect(layers).toHaveLength(2)
+    const move = new MouseEvent('pointermove', { bubbles: true, clientX: 320, clientY: 240 })
+    Object.defineProperty(move, 'pointerType', { value: 'mouse' })
+    fireEvent(document.getElementById('how-it-works')!, move)
+    for (const layer of layers) {
+      expect(layer.style.getPropertyValue('--light-x')).toBe('320px')
+      expect(layer.style.getPropertyValue('--light-y')).toBe('240px')
+    }
+  })
+})
+
 describe('page metadata', () => {
   it('sets the localised title and description, then restores them', () => {
     const description = addMeta('name', 'description')

@@ -674,22 +674,29 @@
   100% { box-shadow: 0 0 0 0 rgb(76 208 138 / 0); }
 }
 
-/* Pointer-following light over the hero (falls back to a fixed pool). */
-.land-hero { --mx: 70%; --my: 40%; }
+/* Pointer-following light over the whole page (a fixed pool without a mouse). Registered, so the
+   position can ease. */
+@property --light-x { syntax: "<length-percentage>"; inherits: false; initial-value: 70%; }
+@property --light-y { syntax: "<length-percentage>"; inherits: false; initial-value: 40%; }
+.land-light {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(600px circle at var(--light-x) var(--light-y), rgb(76 208 138 / 0.13), transparent 60%) fixed;
+  transition: --light-x 140ms ease-out, --light-y 140ms ease-out;
+}
+:root[data-theme="light"] .land-light {
+  background-image: radial-gradient(600px circle at var(--light-x) var(--light-y), rgb(26 154 95 / 0.12), transparent 60%);
+}
 .land-hero-light {
   position: absolute;
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background:
-    radial-gradient(600px circle at var(--mx) var(--my), rgb(76 208 138 / 0.13), transparent 60%),
-    radial-gradient(900px circle at 85% 30%, rgb(99 102 241 / 0.08), transparent 65%);
-  transition: background 120ms linear;
+  background: radial-gradient(900px circle at 85% 30%, rgb(99 102 241 / 0.08), transparent 65%);
 }
 :root[data-theme="light"] .land-hero-light {
-  background:
-    radial-gradient(600px circle at var(--mx) var(--my), rgb(26 154 95 / 0.12), transparent 60%),
-    radial-gradient(900px circle at 85% 30%, rgb(99 102 241 / 0.07), transparent 65%);
+  background: radial-gradient(900px circle at 85% 30%, rgb(99 102 241 / 0.07), transparent 65%);
 }
 
 /* The board stage: a gentle 3D tilt that leans toward the pointer. */
@@ -868,6 +875,8 @@
     radial-gradient(52% 34% at 50% 56%, color-mix(in srgb, var(--color-accent) 30%, transparent), transparent 100%),
     linear-gradient(180deg, transparent, var(--color-app) 16%);
 }
+/* The section's background covers the page light; this copy fades in exactly as it fades out. */
+.final-cta > .land-light { z-index: -1; mask-image: linear-gradient(180deg, transparent, #000 16%); }
 .final-cta-stage {
   /* Also capped by height, so the copy and the whole board fit one screen. */
   --persp-board: clamp(560px, min(76vw, 100vh), 1120px);

@@ -18,7 +18,7 @@ export function LandingFooter() {
   }
 
   return (
-    <footer className="relative border-t border-line/70 bg-sidebar/70 backdrop-blur-xl">
+    <footer className="relative border-t border-line/70 bg-sidebar/35 backdrop-blur-xl">
       <div className="mx-auto grid max-w-7xl grid-cols-1 gap-10 px-4 py-14 sm:grid-cols-2 sm:px-8 lg:grid-cols-[1.4fr_1fr_1fr_1.6fr]">
         <div>
           <Link to="/" className="inline-flex items-center gap-2.5 rounded-lg focus-visible:outline-2 focus-visible:outline-accent" aria-label={nav.home}>

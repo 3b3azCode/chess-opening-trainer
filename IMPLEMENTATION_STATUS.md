@@ -1960,3 +1960,7 @@ and board fit one screen. Large Arabic headings now use weight 700, because 800 
   board then jumps straight to the position.
 - Removed the "Guest mode keeps working" note: sign up only renders when accounts are configured,
   and then the app is members-only.
+
+The landing page's mouse light (`usePointerLight`, `.land-light`) is one fixed layer behind every
+section instead of a hero-only effect; the closing section, whose background is opaque, carries an
+aligned copy. It stays still with reduced motion and without a mouse.

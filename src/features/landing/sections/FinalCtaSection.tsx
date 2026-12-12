@@ -39,6 +39,7 @@ export function FinalCtaSection() {
 
   return (
     <section aria-labelledby="cta-title" className="final-cta relative isolate overflow-hidden">
+      <div className="land-light" aria-hidden="true" />
       <Reveal className="relative z-10 mx-auto flex max-w-4xl flex-col items-center px-4 pt-20 text-center sm:px-8">
         <h2 id="cta-title" className="land-display text-[clamp(3.5rem,9vw,7.5rem)]">
           {t.title}
