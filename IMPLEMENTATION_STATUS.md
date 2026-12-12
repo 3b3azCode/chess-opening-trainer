@@ -2234,3 +2234,5 @@ Below md (`MobileNav.tsx`): a floating glass tab bar at the bottom (Home, Openin
 Menu opens a sheet with the other sections, the account and the tools. Pages scroll behind the bar, so `main`
 has bottom padding and the page wrapper grows with its content there (checked for every page in `e2e/app.spec.ts`).
 The bar slides away while the page is scrolled down and returns on the way up (`useHideOnScroll.ts`).
+At the top there is no bar, only the logo, page name, search and account over the page (`.top-veil`). The top padding of
+`main` also keeps the sticky move controls below them.

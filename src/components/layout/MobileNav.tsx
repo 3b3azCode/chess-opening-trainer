@@ -17,13 +17,13 @@ const TAB_PATHS: readonly string[] = ['/', '/openings', '/practice', '/analysis'
 
 const TAB =
   'group flex min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-lg text-xs font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-accent'
-const TAB_ICON = 'grid h-8 w-14 place-items-center rounded-full transition-colors duration-200'
+const TAB_ICON = 'grid h-8 w-14 place-items-center transition-[filter,scale] duration-200 group-active:scale-90'
 
 const tabClass = (active: boolean): string => `${TAB} ${active ? 'text-accent' : 'text-fg-muted'}`
-const tabIconClass = (active: boolean): string => `${TAB_ICON} ${active ? 'bg-accent/16' : 'group-active:bg-fg/10'}`
+const tabIconClass = (active: boolean): string => `${TAB_ICON} ${active ? 'tab-glow' : ''}`
 
 /**
- * Below the md breakpoint the sidebar is replaced by a slim top bar and a floating tab bar at the
+ * Below the md breakpoint the sidebar is replaced by the logo and page name over the page (no bar of their own) and a floating tab bar at the
  * bottom, within thumb reach, which slides away while the page is scrolled down. Its last tab opens a sheet with the other sections, the account and
  * the tools. The sheet closes on navigation, Escape or a tap outside, keeps focus inside while open
  * and returns it to the tab afterwards.
@@ -78,7 +78,7 @@ export function MobileNav() {
 
   return (
     <>
-      <header className="relative z-30 flex h-12 shrink-0 items-center gap-2 border-b border-line bg-sidebar/80 px-3 backdrop-blur-xl md:hidden">
+      <header className="top-veil absolute inset-x-0 top-0 z-30 flex h-12 items-center gap-2 px-3 md:hidden">
         <Link to="/" className="flex shrink-0 items-center rounded-md outline-none focus-visible:ring-2 focus-visible:ring-accent" aria-label={m.app.name}>
           <Logo size={28} />
         </Link>

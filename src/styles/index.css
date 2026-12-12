@@ -513,6 +513,16 @@
 }
 [dir="rtl"] .nav-active { background-image: linear-gradient(270deg, color-mix(in srgb, var(--color-accent) 20%, transparent), color-mix(in srgb, var(--color-accent) 7%, transparent)); }
 
+/* Phones: the logo and page name float on a faint blur that fades out downwards, so it has no edge. */
+.top-veil::before {
+  content: ""; position: absolute; inset: 0 0 -0.75rem; z-index: -1; pointer-events: none;
+  background: color-mix(in srgb, var(--color-app) 45%, transparent);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  mask-image: linear-gradient(180deg, #000 45%, transparent);
+}
+/* The current tab: only the icon is lit. */
+.tab-glow { filter: drop-shadow(0 0 7px color-mix(in srgb, var(--color-accent) 55%, transparent)); }
+
 /* Phone tab bar: slides below the edge while the page scrolls down, settles back a little slower.
    Keyboard focus always brings it back. */
 .tab-bar { transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1), opacity 260ms ease-out; }
