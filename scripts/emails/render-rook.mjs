@@ -16,21 +16,18 @@ s.add(new T.HemisphereLight('#ffffff', '#8fb5a2', 1.55))
 const key = new T.DirectionalLight('#ffffff', 1.9); key.position.set(-4.2, 11, 4.6); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.radius = 6; key.shadow.bias = -0.0006; key.shadow.normalBias = 0.03
 Object.assign(key.shadow.camera, { left: -5, right: 5, top: 5, bottom: -5 }); s.add(key)
 const rim = new T.DirectionalLight('#6ff0ad', 1.6); rim.position.set(5, 4, -5); s.add(rim)
-const ivory = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.42 })
-// Gold at the battlements, blending into plain white at the waist.
-const GOLD = new T.Color('#fbc768'), WHITE = new T.Color('#ffffff')
-const gild = (g) => { const y = g.attributes.position, c = []; for (let i = 0; i < y.count; i++) { const t = Math.min(1, Math.max(0, (y.getY(i) - .95) / 2.15)), k = WHITE.clone().lerp(GOLD, t * t * (3 - 2 * t)); c.push(k.r, k.g, k.b) } g.setAttribute('color', new T.Float32BufferAttribute(c, 3)); return g }
+const ivory = new T.MeshStandardMaterial({ color: '#ffffff', roughness: 0.5 })
 const add = (g, m, p = s) => { const o = new T.Mesh(g, m); o.castShadow = o.receiveShadow = true; p.add(o); return o }
 const rook = new T.Group(); s.add(rook)
 const P = [[0,0],[1.12,0],[1.16,.08],[1.16,.26],[1.08,.36],[.98,.4],[.98,.5],[.88,.6],[.76,.78],[.66,1.1],[.6,1.5],[.585,1.9],[.61,2.1],[.76,2.2],[.8,2.28],[.76,2.36],[.7,2.42],[.8,2.56],[.86,2.64],[.86,2.86],[0,2.86]]
-add(gild(new T.LatheGeometry(P.map(([x, y]) => new T.Vector2(x, y)), 96)), ivory, rook)
+add(new T.LatheGeometry(P.map(([x, y]) => new T.Vector2(x, y)), 96), ivory, rook)
 // Battlements
 for (let i = 0; i < 6; i++) {
   const a = (i / 6) * Math.PI * 2 + 0.26, half = 0.33
   const sh = new T.Shape(); sh.absarc(0, 0, .86, a - half, a + half, false); sh.absarc(0, 0, .55, a + half, a - half, true)
-  const g = new T.ExtrudeGeometry(sh, { depth: .34, bevelEnabled: true, bevelSize: .025, bevelThickness: .025, bevelSegments: 3, curveSegments: 16 }); g.rotateX(-Math.PI / 2); g.translate(0, 2.85, 0); add(gild(g), ivory, rook)
+  const g = new T.ExtrudeGeometry(sh, { depth: .34, bevelEnabled: true, bevelSize: .025, bevelThickness: .025, bevelSegments: 3, curveSegments: 16 }); g.rotateX(-Math.PI / 2); g.translate(0, 2.85, 0); add(g, ivory, rook)
 }
-add(new T.CylinderGeometry(.53, .53, .02, 48), new T.MeshStandardMaterial({ color: '#cf9c48', roughness: .8 }), rook).position.y = 2.87
+add(new T.CylinderGeometry(.53, .53, .02, 48), new T.MeshStandardMaterial({ color: '#9fb7a8', roughness: .8 }), rook).position.y = 2.87
 // Cape: hangs from the neck, opens at the front, sweeps backwards (+x side of the picture).
 const BACK = -0.2, N = 320, M = 180, pos = [], idx = [], col = [], CLOTH = new T.Color('#12915a'), TRIM = new T.Color('#d8f7e5')
 for (let j = 0; j <= M; j++) for (let i = 0; i <= N; i++) {
