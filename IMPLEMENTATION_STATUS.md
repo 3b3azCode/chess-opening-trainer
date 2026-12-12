@@ -27,10 +27,10 @@ _Last updated: 2026-12-06, end of Phase 5 (Learn, Practice, move classification)
 | 8     | Settings + persistence                 | Done, approved 2026-12-12                  |
 | 9     | Testing, performance, polish, docs     | Done, approved 2026-12-12                  |
 
-Git history up to Phase 4 (branch `master`; `git log` has the rest): `9e0c461` Phase 1 + 2.1 + 2.2, `5150b14` 2.3, `fd635f8` 2.4,
-`03af9b5` 2.5, `1a86899` 2.6, `9008770` Cburnett pieces, `d5c3aef` engine core,
-`947451a` workspace engine integration, `693c72b` Phase 3 docs, `d083450` Phase 3 approval,
-`4d79464` opening domain layer, `547eead` Italian Game data, `a39c268` opening UI, then the
+Git history up to Phase 4 (branch `master`; `git log` has the rest): `4dfe9a5` Phase 1 + 2.1 + 2.2, `9d78320` 2.3, `9f8a335` 2.4,
+`2f16c35` 2.5, `9e2f475` 2.6, `18c502e` Cburnett pieces, `2c90e18` engine core,
+`f0fb460` workspace engine integration, `26d546a` Phase 3 docs, `a6ad500` Phase 3 approval,
+`e7ac4c4` opening domain layer, `4b08c30` Italian Game data, `6092aa2` opening UI, then the
 Phase 4 docs commit.
 
 ## Phase 2 summary
@@ -431,13 +431,13 @@ intentional alternatives whose notes say a better move exists.
 User notes after Phase 4: too much text, more color, light animations, piece sounds, Arabic,
 clearer variations, emojis on headings, easier navigation. Theme picker stays in Phase 8.
 
-- **Declutter and color** (5c7a2a0): categories carry an emoji and a tone (`CategoryTone`,
+- **Declutter and color** (a922709): categories carry an emoji and a tone (`CategoryTone`,
   `components/openings/tones.ts`). Detail page: breadcrumbs, compact header with quick stats and
   an "Explore" button, variation cards (board thumbnail, defining moves, track chip, difficulty
   dots, colored edge), statistics and sources folded into `<details>`. Explorer: short header,
   collapsible description and variation tree, colored current-move card with callouts. Heading
   emojis are `aria-hidden`, so accessible names stay plain text.
-- **Sounds and motion** (46d0638): `src/audio` holds the pure sound selection
+- **Sounds and motion** (cfe34fb): `src/audio` holds the pure sound selection
   (`soundForMove`, `soundForTransition`: one ply forward plays that move's sound, one ply back
   or undo plays the move sound, jumps and imports are silent) and a Web Audio synthesizer.
   The sounds are original and generated in the browser, with no audio files. Chess.com sounds
@@ -445,7 +445,7 @@ clearer variations, emojis on headings, easier navigation. Theme picker stays in
   lila's COPYING.md. `useMoveSounds` runs in `ChessWorkspace`. The sidebar has an on/off toggle,
   persisted under its own key `cot.sound`. Animations are short fade/pop keyframes in
   `index.css`, with `prefers-reduced-motion` respected.
-- **Arabic and RTL** (d2b6b8b, 4e19991):
+- **Arabic and RTL** (da5aa19, 74b4aaa):
   - **Locale and catalogs**: `src/i18n` has the locale store (`cot.locale`, default
     English) and typed catalogs. `messages.en.ts` defines the shape; `messages.ar.ts` implements
     it, with Arabic count forms and an Arabic message for every chess and engine error code.
@@ -483,7 +483,7 @@ clearer variations, emojis on headings, easier navigation. Theme picker stays in
 ## Phase 5: Learn, Practice and move classification (2026-12-06)
 
 Implemented autonomously on the user's instruction (no per-batch approval). Commits:
-`86dbd6b` training domain layer, `359acd9` Learn / Practice UI, badges, /analysis move, plus docs.
+`0567d64` training domain layer, `95bb0e7` Learn / Practice UI, badges, /analysis move, plus docs.
 
 ### Architecture
 
@@ -1841,8 +1841,8 @@ Batches (each reported before the next):
 ## Public landing page and onboarding (L1 to L6, done and approved 2026-12-11)
 
 Built from the user's "Public Landing Page & User Onboarding Experience" prompt, in six batches:
-L1 da35084 (shells and gate), L2 815452d (nav and hero), L3 121702a (feature sections), L4 19c3d2c
-(how it works, final CTA, footer, metadata), L5 bb033ad (sign-in and sign-up redesign), L6 e01ba24 (code
+L1 b651f6c (shells and gate), L2 4f36d2b (nav and hero), L3 5e61fdc (feature sections), L4 c077a26
+(how it works, final CTA, footer, metadata), L5 e9ff6cf (sign-in and sign-up redesign), L6 e89fc61 (code
 splitting, viewport sweep, these docs). Approved by the user on 2026-12-11.
 
 ### Access rule (the user's decision for L1)
