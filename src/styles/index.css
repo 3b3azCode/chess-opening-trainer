@@ -924,16 +924,51 @@
   background: radial-gradient(closest-side, rgb(0 0 0 / 0.5), transparent);
 }
 
-/* Sign-in / sign-up showcase panel (AuthShowcase.tsx) --------------------------------------- */
+/* Account pages (AuthLayout, AuthUi, AuthShowcase) ------------------------------------------ */
+.auth-column { background: radial-gradient(70% 45% at 50% 0%, color-mix(in srgb, var(--color-accent) 9%, transparent), transparent); }
 .auth-showcase {
-  border-inline-start: 1px solid color-mix(in srgb, var(--color-line) 70%, transparent);
   background:
-    radial-gradient(80% 60% at 70% 20%, color-mix(in srgb, var(--color-accent) 16%, transparent), transparent 70%),
-    linear-gradient(180deg, var(--color-sidebar), var(--color-app));
+    radial-gradient(75% 50% at 50% 62%, color-mix(in srgb, var(--color-accent) 34%, transparent), transparent),
+    linear-gradient(180deg, color-mix(in srgb, var(--color-accent) 7%, var(--color-panel)), color-mix(in srgb, var(--color-accent) 12%, var(--color-app)));
 }
-.auth-card {
-  background: color-mix(in srgb, var(--color-panel) 88%, transparent);
-  box-shadow: 0 40px 90px -45px rgb(0 0 0 / 0.65), inset 0 1px 0 rgb(255 255 255 / 0.04);
-  backdrop-filter: blur(16px);
+.auth-stage {
+  --persp-board: clamp(520px, min(50vw, 92vh), 1000px);
+  --persp-tilt: 58deg;
+  position: absolute;
+  inset: auto 0 0;
+  height: calc(var(--persp-board) * 0.62);
+  mask-image: linear-gradient(180deg, transparent, #000 16%);
 }
-:root[data-theme="light"] .auth-card { box-shadow: 0 30px 70px -40px rgb(20 40 30 / 0.28); }
+.auth-move { animation: pop 260ms cubic-bezier(0.2, 0.9, 0.3, 1.2) both; transition: color 200ms, background-color 200ms; }
+/* Floating label: rests on the text line, rises when the field is focused or has a value. */
+.auth-label {
+  position: absolute;
+  inset-inline-start: 1.0625rem;
+  top: 1rem;
+  max-width: calc(100% - 4.5rem);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  line-height: 1.5rem;
+  color: var(--color-fg-muted);
+  pointer-events: none;
+  transform-origin: 0 50%;
+  transition: transform 180ms cubic-bezier(0.2, 0.7, 0.3, 1), color 180ms;
+}
+:root[dir="rtl"] .auth-label { transform-origin: 100% 50%; }
+.auth-input:focus ~ .auth-label,
+.auth-input:not(:placeholder-shown) ~ .auth-label { transform: translateY(-0.6rem) scale(0.78); }
+.auth-input:autofill ~ .auth-label { transform: translateY(-0.6rem) scale(0.78); }
+.auth-input:focus ~ .auth-label { color: var(--color-accent); }
+/* The browser paints saved logins in its own colours; keep the field's. */
+.auth-input:autofill {
+  -webkit-text-fill-color: var(--color-fg);
+  caret-color: var(--color-fg);
+  transition: background-color 99999s;
+}
+.auth-shake { animation: auth-shake 360ms ease-out; }
+@keyframes auth-shake {
+  20% { transform: translateX(-6px); }
+  45% { transform: translateX(5px); }
+  70% { transform: translateX(-3px); }
+}

@@ -347,6 +347,26 @@ describe('sign-in and sign-up layout (landing L5)', () => {
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(a.signupTitle)
   })
 
+  it('plays the next moves on the board as fields are completed, and takes them back', async () => {
+    await renderAt('/login')
+    const moves = screen.getByTestId('auth-moves')
+    const settle = (ply: string) => waitFor(() => expect(moves).toHaveAttribute('data-ply', ply), { timeout: 4000 })
+    await settle('1')
+    type(a.email, 'ana@example.test')
+    await settle('3')
+    type(a.password, 'x')
+    await settle('5')
+    expect(moves).toHaveTextContent('1. e4e52. Nf3Nc63. Bc4')
+    type(a.email, '')
+    type(a.password, '')
+    await settle('1')
+  }, 15000)
+
+  it('never promises guest mode on sign up (members-only when accounts are on)', async () => {
+    await renderAt('/signup')
+    expect(screen.getByTestId('signup')).not.toHaveTextContent(/guest/i)
+  })
+
   it('Arabic has the same new keys', () => {
     expect(ar.auth.passwordRules.length(8)).toContain('8')
     expect(ar.landing.auth.signup.title.length).toBeGreaterThan(0)

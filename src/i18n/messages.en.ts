@@ -78,7 +78,6 @@ export const en = {
     forgot: 'Forgot password?',
     noAccount: 'New here?',
     haveAccount: 'Already have an account?',
-    guestNote: 'Guest mode keeps working: without an account your progress stays in this browser.',
     checkEmailTitle: 'Check your email',
     checkEmailBody: (email: string) => `If ${email} can be used for a new account, we sent a link to confirm it. Open it on this device to finish.`,
     resend: 'Resend email',

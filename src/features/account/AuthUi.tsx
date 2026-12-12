@@ -1,27 +1,23 @@
-import { Circle, CircleAlert, CircleCheck, Eye, EyeOff, Loader2 } from 'lucide-react'
+import { Check, Circle, CircleAlert, CircleCheck, Eye, EyeOff, Loader2 } from 'lucide-react'
 import { useId, useState } from 'react'
 import type { InputHTMLAttributes, ReactNode } from 'react'
 import { Link } from 'react-router-dom'
-import { Logo } from '@/components/ui/Logo'
 import { useI18n } from '@/i18n'
 import { useAuthStore } from '@/stores/auth.store'
 
-/** Centered card used by every auth screen. */
+/** Title, content and footer shared by every account screen; sits directly on the page. */
 export function AuthCard({ title, subtitle, children, footer, testId }: { title: string; subtitle?: string; children: ReactNode; footer?: ReactNode; testId?: string }) {
   return (
-    <div className="flex min-h-full items-start justify-center px-4 py-8 sm:items-center sm:py-12 lg:px-12">
-      <section data-testid={testId} aria-labelledby="auth-title" className="auth-card animate-fade-up w-full max-w-[27rem] rounded-[28px] border border-line/80 p-6 sm:p-9">
-        <div className="mb-7 flex flex-col items-center gap-4 text-center">
-          <Logo size={48} />
-          <div>
-            <h1 id="auth-title" className="text-[1.75rem] leading-tight font-extrabold tracking-tight">
-              {title}
-            </h1>
-            {subtitle !== undefined && <p className="mt-1.5 text-sm leading-relaxed text-fg-muted">{subtitle}</p>}
-          </div>
+    <div className="flex flex-1 items-start justify-center px-5 pt-6 pb-10 sm:items-center sm:px-8 lg:pt-0 lg:pb-6">
+      <section data-testid={testId} aria-labelledby="auth-title" className="stagger w-full max-w-[26rem]">
+        <div className="mb-8">
+          <h1 id="auth-title" className="land-display text-[clamp(2.25rem,3.4vw,3rem)]">
+            {title}
+          </h1>
+          {subtitle !== undefined && <p className="mt-3 text-base leading-relaxed text-balance text-fg-muted">{subtitle}</p>}
         </div>
-        {children}
-        {footer !== undefined && <div className="mt-6 border-t border-line pt-5 text-center text-sm text-fg-muted">{footer}</div>}
+        <div>{children}</div>
+        {footer !== undefined && <div className="mt-7 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 text-sm text-fg-muted">{footer}</div>}
       </section>
     </div>
   )
@@ -32,27 +28,40 @@ interface FieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'id' | 
   hint?: string
   error?: string | null
   trailing?: ReactNode
+  floating?: boolean
+  /** Shows a check mark once the value is acceptable. */
+  valid?: boolean
 }
 
-export function Field({ label, hint, error, trailing, ...input }: FieldProps) {
+/** `floating` puts the label inside the field (account forms); otherwise it sits above. */
+export function Field({ label, hint, error, trailing, floating = false, valid = false, ...input }: FieldProps) {
   const id = useId()
   const describedBy = [error ? `${id}-error` : null, hint ? `${id}-hint` : null].filter(Boolean).join(' ') || undefined
+  const end = trailing ?? (valid ? <Check className="animate-pop me-3 size-4 text-success" aria-hidden="true" /> : undefined)
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={id} className="text-sm font-semibold">
-        {label}
-      </label>
+      {!floating && (
+        <label htmlFor={id} className="text-sm font-semibold">
+          {label}
+        </label>
+      )}
       <div className="relative">
         <input
           id={id}
           aria-invalid={error ? true : undefined}
           aria-describedby={describedBy}
-          className={`h-12 w-full rounded-xl border bg-app/60 px-3.5 text-base text-fg outline-none transition-colors placeholder:text-fg-subtle focus:border-accent focus:ring-2 focus:ring-accent/25 ${
-            error ? 'border-danger' : 'border-line'
-          } ${trailing === undefined ? '' : 'pe-11'}`}
+          placeholder={floating ? ' ' : undefined}
+          className={`w-full border text-base text-fg outline-none transition-[border-color,box-shadow,background-color] placeholder:text-fg-subtle focus:border-accent ${
+            floating ? 'auth-input h-14 rounded-2xl bg-panel px-4 pt-5 pb-1 focus:ring-4 focus:ring-accent/15' : 'h-12 rounded-xl bg-app/60 px-3.5 focus:ring-2 focus:ring-accent/25'
+          } ${error ? 'border-danger' : 'border-line'} ${end === undefined ? '' : 'pe-12'}`}
           {...input}
         />
-        {trailing !== undefined && <div className="absolute inset-y-0 end-0 flex items-center pe-1">{trailing}</div>}
+        {floating && (
+          <label htmlFor={id} className="auth-label">
+            {label}
+          </label>
+        )}
+        {end !== undefined && <div className="absolute inset-y-0 end-0 flex items-center pe-1">{end}</div>}
       </div>
       {hint !== undefined && !error && (
         <p id={`${id}-hint`} className="text-xs text-fg-subtle">
@@ -60,7 +69,7 @@ export function Field({ label, hint, error, trailing, ...input }: FieldProps) {
         </p>
       )}
       {error && (
-        <p id={`${id}-error`} className="text-xs font-medium text-danger">
+        <p id={`${id}-error`} className="animate-fade-up text-sm font-medium text-danger">
           {error}
         </p>
       )}
@@ -98,7 +107,7 @@ export function SubmitButton({ busy, children, disabled }: { busy: boolean; chil
       type="submit"
       disabled={busy || disabled}
       aria-busy={busy || undefined}
-      className="land-cta inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-accent px-4 text-[15px] font-bold text-on-accent transition-[background-color,transform] hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
+      className="land-cta inline-flex h-14 w-full items-center justify-center gap-2 rounded-2xl bg-accent px-4 text-base font-bold text-on-accent transition-[background-color,transform] hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
     >
       {busy ? (
         <>
@@ -117,7 +126,7 @@ export function Notice({ tone, children }: { tone: 'error' | 'success' | 'info';
   const styles =
     tone === 'error' ? 'border-danger/40 bg-danger/10 text-fg' : tone === 'success' ? 'border-success/40 bg-success/10 text-fg' : 'border-line bg-elevated/60 text-fg-muted'
   return (
-    <div role={tone === 'error' ? 'alert' : 'status'} className={`flex items-start gap-2.5 rounded-lg border px-3 py-2.5 text-sm ${styles}`}>
+    <div role={tone === 'error' ? 'alert' : 'status'} className={`flex items-start gap-2.5 rounded-xl border px-3.5 py-3 text-sm ${tone === 'error' ? 'auth-shake' : ''} ${styles}`}>
       <Icon className={`mt-0.5 size-4 shrink-0 ${tone === 'error' ? 'text-danger' : tone === 'success' ? 'text-success' : 'text-fg-subtle'}`} aria-hidden="true" />
       <div className="min-w-0">{children}</div>
     </div>
@@ -142,7 +151,7 @@ export function CloudGate({ children }: { children: ReactNode }) {
   if (status === 'disabled') {
     return (
       <AuthCard title={m.auth.disabledTitle} subtitle={m.auth.disabledBody} testId="cloud-disabled">
-        <Link to="/" className="inline-flex h-11 w-full items-center justify-center rounded-lg border border-line bg-elevated text-sm font-semibold hover:border-accent/40">
+        <Link to="/" className="inline-flex h-11 w-full items-center justify-center rounded-2xl border border-line bg-panel text-sm font-semibold transition-colors hover:border-accent/40">
           {m.auth.toHome}
         </Link>
       </AuthCard>
@@ -162,12 +171,12 @@ export function CloudGate({ children }: { children: ReactNode }) {
 export function PasswordRules({ rules }: { rules: readonly { label: string; met: boolean }[] }) {
   const { m } = useI18n()
   return (
-    <ul aria-label={m.auth.passwordRules.label} className="-mt-1 flex flex-col gap-1.5">
+    <ul aria-label={m.auth.passwordRules.label} className="flex flex-wrap gap-x-5 gap-y-1.5 px-1">
       {rules.map(({ label, met }) => {
         const Icon = met ? CircleCheck : Circle
         return (
-          <li key={label} className={`flex items-center gap-2 text-xs transition-colors ${met ? 'text-success' : 'text-fg-subtle'}`}>
-            <Icon className="size-3.5 shrink-0" aria-hidden="true" />
+          <li key={label} className={`flex items-center gap-1.5 text-sm transition-colors ${met ? 'text-success' : 'text-fg-muted'}`}>
+            <Icon key={String(met)} className={`size-4 shrink-0 ${met ? 'animate-pop' : ''}`} aria-hidden="true" />
             {label}
             <span className="sr-only">: {met ? m.auth.passwordRules.met : m.auth.passwordRules.unmet}</span>
           </li>

@@ -1,57 +1,56 @@
 /**
- * Decorative side panel of the sign-in and sign-up pages (wide screens only): the hero's demo
- * line playing on a tilted board, a route-specific headline and the product's real facts.
+ * Decorative side panel of the account pages (wide screens only). The board answers the form:
+ * White opens with 1.e4, and each completed field plays the next moves until the Italian Game
+ * stands on the board. Clearing a field takes them back. Reduced motion jumps to the position.
  */
-import { Check } from 'lucide-react'
-import { useMemo } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { useAuthProgressStore } from '@/features/account/auth-progress'
+import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { useI18n } from '@/i18n'
-import { buildFrames, moveLabel } from './demo/demo-line'
-import { DemoBoard } from './demo/DemoBoard'
+import { buildFrames } from './demo/demo-line'
 import { HERO_LINE } from './demo/lines'
-import { useDemoPlayer } from './demo/useDemoPlayer'
+import { PerspectiveBoard } from './demo/PerspectiveBoard'
+import { REDUCED_MOTION_QUERY } from './demo/useDemoPlayer'
+
+/** 1.e4 e5 2.Nf3 Nc6 3.Bc4 */
+const ITALIAN = HERO_LINE.slice(0, 5)
+const STEP_MS = 620
+
+/** Walks one ply at a time towards the target. */
+function useWalk(target: number): number {
+  const reduced = useMediaQuery(REDUCED_MOTION_QUERY)
+  const [ply, setPly] = useState(0)
+  useEffect(() => {
+    if (reduced || ply === target) return
+    const timer = setTimeout(() => setPly(ply + Math.sign(target - ply)), STEP_MS)
+    return () => clearTimeout(timer)
+  }, [ply, target, reduced])
+  return reduced ? target : ply
+}
 
 export function AuthShowcase({ variant }: { variant: 'login' | 'signup' }) {
   const { m } = useI18n()
   const copy = m.landing.auth[variant]
-  const facts = m.landing.hero.facts
-  const frames = useMemo(() => buildFrames(HERO_LINE), [])
-  const { ref, index } = useDemoPlayer<HTMLDivElement>({ count: frames.length, stepMs: 2000, holdMs: 2600, staticIndex: 6 })
-  const frame = frames[index]!
-  const move = frame.move
+  const progress = useAuthProgressStore((state) => state.progress)
+  const frames = useMemo(() => buildFrames(ITALIAN), [])
+  const ply = useWalk(1 + Math.round(progress * (ITALIAN.length - 1)))
+  const frame = frames[ply]!
 
   return (
-    <aside aria-label={m.landing.auth.showcaseLabel} className="auth-showcase relative hidden overflow-hidden lg:flex lg:flex-col lg:justify-center">
-      <div className="land-hero-light pointer-events-none absolute inset-0" aria-hidden="true" />
-      <div className="relative mx-auto flex w-full max-w-[520px] flex-col gap-12 px-10 py-12">
-        <div ref={ref} className="land-stage mx-auto w-full max-w-[min(340px,42vh)]" aria-hidden="true">
-          <div className="land-stage-inner relative">
-            <div className="land-board-glow absolute -inset-10 rounded-[40px]" />
-            <div className="land-board-frame relative rounded-[22px] p-2.5">
-              <DemoBoard pieces={frame.pieces} highlights={move === null ? [] : [{ square: move.from, tone: 'move' }, { square: move.to, tone: 'move' }]} label="" className="overflow-hidden rounded-[14px]" />
-            </div>
-            {move !== null && (
-              <span className="land-float-a absolute -top-4 -start-4 rounded-full border border-line/80 bg-panel/90 px-3.5 py-1.5 font-notation text-sm font-bold shadow-xl backdrop-blur" dir="ltr">
-                {moveLabel(index, move.san)}
-              </span>
-            )}
-          </div>
-        </div>
-        <div>
-          <h2 key={variant} className="land-display text-[clamp(2rem,3vw,2.8rem)]">
-            {copy.title}
-          </h2>
-          <p className="mt-4 text-lg leading-relaxed text-fg-muted">{copy.body}</p>
-          <ul className="mt-7 flex flex-col gap-3">
-            {[facts.engine, facts.memory, facts.languages].map((fact) => (
-              <li key={fact} className="flex items-center gap-3 font-medium">
-                <span className="grid size-6 shrink-0 place-items-center rounded-full bg-accent/15 text-accent">
-                  <Check className="size-3.5" aria-hidden="true" />
-                </span>
-                {fact}
-              </li>
-            ))}
-          </ul>
-        </div>
+    <aside aria-label={m.landing.auth.showcaseLabel} className="auth-showcase sticky top-3 m-3 hidden h-[calc(100dvh-1.5rem)] flex-col overflow-hidden rounded-[32px] lg:flex">
+      <div key={variant} className="stagger relative z-10 flex flex-col items-start px-10 pt-12 xl:px-14 xl:pt-14">
+        <h2 className="land-display max-w-[14ch] text-[clamp(2.4rem,4vw,4.25rem)]">{copy.title}</h2>
+        <p className="mt-4 max-w-[42ch] text-lg leading-relaxed text-fg-muted">{copy.body}</p>
+        <ol dir="ltr" aria-hidden="true" data-testid="auth-moves" data-ply={ply} className="mt-6 flex h-8 items-center gap-1 font-notation text-base font-semibold">
+          {ITALIAN.slice(0, ply).map((san, index) => (
+            <li key={san} className={`auth-move rounded-md px-2 py-1 ${index === ply - 1 ? 'bg-accent/18 text-accent' : 'text-fg-muted'}`}>
+              {index % 2 === 0 ? `${index / 2 + 1}. ${san}` : san}
+            </li>
+          ))}
+        </ol>
+      </div>
+      <div className="auth-stage" aria-hidden="true">
+        <PerspectiveBoard pieces={frame.pieces} lastMove={frame.move} />
       </div>
     </aside>
   )

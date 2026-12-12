@@ -1,6 +1,6 @@
 /**
  * Shell for sign in, sign up and recovery pages: no app sidebar. The form column carries the
- * public header; on wide screens a decorative showcase panel sits beside it.
+ * public header; on wide screens a decorative showcase panel stays in view beside it.
  */
 import { Link, Outlet, useLocation } from 'react-router-dom'
 import { Logo } from '@/components/ui/Logo'
@@ -13,8 +13,8 @@ export function AuthLayout() {
   const { pathname } = useLocation()
   useDocumentLocale()
   return (
-    <div className="grid h-full grid-cols-1 overflow-y-auto bg-app lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:overflow-hidden">
-      <div className="flex min-h-full flex-col lg:overflow-y-auto">
+    <div className="grid h-full grid-cols-1 overflow-y-auto bg-app lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
+      <div className="auth-column flex min-h-full flex-col">
         <header className="flex items-center justify-between gap-3 px-4 py-3 sm:px-8 sm:py-5">
           <Link to="/" className="flex items-center gap-2.5 rounded-lg font-semibold text-fg focus-visible:outline-2 focus-visible:outline-accent" aria-label={m.landing.nav.home}>
             <Logo size={32} />

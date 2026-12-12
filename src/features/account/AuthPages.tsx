@@ -12,6 +12,7 @@ import type { AuthErrorCode } from '@/cloud/auth.port'
 import { useI18n } from '@/i18n'
 import { useAuthStore } from '@/stores/auth.store'
 import { AuthCard, CloudGate, Field, Notice, PasswordField, PasswordRules, SubmitButton, TextLink } from './AuthUi'
+import { useAuthProgress } from './auth-progress'
 import { useCooldown } from './useCooldown'
 
 const RESEND_SECONDS = 60
@@ -19,7 +20,7 @@ const RESEND_SECONDS = 60
 function GuestLink() {
   const { m } = useI18n()
   return (
-    <Link to="/" className="mt-3 inline-flex h-10 w-full items-center justify-center rounded-lg text-sm font-semibold text-fg-muted transition-colors hover:bg-elevated hover:text-fg">
+    <Link to="/" className="font-semibold text-fg-muted underline-offset-4 transition-colors hover:text-fg hover:underline">
       {m.auth.continueGuest}
     </Link>
   )
@@ -42,7 +43,7 @@ function ResendButton({ email }: { email: string }) {
         type="button"
         onClick={() => void onClick()}
         disabled={state === 'busy' || left > 0}
-        className="inline-flex h-10 items-center justify-center rounded-lg border border-line bg-elevated px-4 text-sm font-semibold transition-colors hover:border-accent/40 disabled:cursor-not-allowed disabled:opacity-60"
+        className="inline-flex h-12 items-center justify-center rounded-2xl border border-line bg-panel px-4 text-sm font-semibold transition-colors hover:border-accent/40 disabled:cursor-not-allowed disabled:opacity-60"
       >
         {left > 0 ? m.auth.resendIn(left) : m.auth.resend}
       </button>
@@ -74,6 +75,7 @@ function LoginForm() {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<AuthErrorCode | null>(null)
   const [invalid, setInvalid] = useState<{ email?: string; password?: string }>({})
+  useAuthProgress([isEmail(email), password !== ''])
 
   if (status === 'signed-in' && !busy) return <Navigate to={next} replace />
 
@@ -97,14 +99,17 @@ function LoginForm() {
       subtitle={m.auth.loginSubtitle}
       footer={
         <>
-          {m.auth.noAccount} <TextLink to={`/signup${next === '/' ? '' : `?next=${encodeURIComponent(next)}`}`}>{m.auth.signUp}</TextLink>
+          <span>
+            {m.auth.noAccount} <TextLink to={`/signup${next === '/' ? '' : `?next=${encodeURIComponent(next)}`}`}>{m.auth.signUp}</TextLink>
+          </span>
+          <GuestLink />
         </>
       }
     >
       <form onSubmit={(event) => void onSubmit(event)} noValidate className="flex flex-col gap-4">
-        <Field label={m.auth.email} type="email" autoComplete="email" inputMode="email" value={email} onChange={(event) => setEmail(event.target.value)} error={invalid.email} autoFocus />
-        <PasswordField label={m.auth.password} autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} error={invalid.password} />
-        <div className="-mt-1 text-end text-sm">
+        <Field floating label={m.auth.email} type="email" autoComplete="email" inputMode="email" value={email} onChange={(event) => setEmail(event.target.value)} valid={isEmail(email)} error={invalid.email} autoFocus />
+        <PasswordField floating label={m.auth.password} autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} error={invalid.password} />
+        <div className="text-end text-sm">
           <TextLink to="/forgot-password">{m.auth.forgot}</TextLink>
         </div>
         {error === 'email-not-confirmed' ? (
@@ -117,7 +122,6 @@ function LoginForm() {
         )}
         <SubmitButton busy={busy}>{m.auth.signIn}</SubmitButton>
       </form>
-      <GuestLink />
     </AuthCard>
   )
 }
@@ -144,17 +148,18 @@ function SignupForm() {
   const [error, setError] = useState<AuthErrorCode | null>(null)
   const [sentTo, setSentTo] = useState<string | null>(null)
   const [invalid, setInvalid] = useState<{ email?: string; password?: string; confirm?: string }>({})
+  useAuthProgress([isEmail(email), password.length >= PASSWORD_MIN, password !== '' && confirm === password])
 
   if (status === 'signed-in' && sentTo === null && !busy) return <Navigate to="/account" replace />
 
   if (sentTo !== null) {
     return (
       <AuthCard testId="check-email" title={m.auth.checkEmailTitle} footer={<TextLink to="/login">{m.auth.backToSignIn}</TextLink>}>
-        <div className="flex flex-col items-center gap-4 text-center">
-          <span className="grid size-14 place-items-center rounded-2xl bg-accent/15 text-accent">
-            <MailCheck className="size-7" aria-hidden="true" />
+        <div className="flex flex-col items-start gap-5">
+          <span className="grid animate-pop size-16 place-items-center rounded-[20px] bg-accent/15 text-accent">
+            <MailCheck className="size-8" aria-hidden="true" />
           </span>
-          <p className="text-sm leading-relaxed text-fg-muted">
+          <p className="text-base leading-relaxed text-fg-muted">
             {m.auth.checkEmailBody(sentTo)}
           </p>
           <div className="w-full">
@@ -189,21 +194,25 @@ function SignupForm() {
       subtitle={m.auth.signupSubtitle}
       footer={
         <>
-          {m.auth.haveAccount} <TextLink to="/login">{m.auth.signIn}</TextLink>
+          <span>
+            {m.auth.haveAccount} <TextLink to="/login">{m.auth.signIn}</TextLink>
+          </span>
+          <GuestLink />
         </>
       }
     >
-      <form onSubmit={(event) => void onSubmit(event)} noValidate className="flex flex-col gap-4">
-        <Field label={`${m.auth.displayName} (${m.auth.optional})`} autoComplete="nickname" maxLength={40} value={displayName} onChange={(event) => setDisplayName(event.target.value)} />
-        <Field label={m.auth.email} type="email" autoComplete="email" inputMode="email" value={email} onChange={(event) => setEmail(event.target.value)} error={invalid.email} />
+      <form onSubmit={(event) => void onSubmit(event)} noValidate className="flex flex-col gap-3.5">
+        <Field floating label={`${m.auth.displayName} (${m.auth.optional})`} autoComplete="nickname" maxLength={40} value={displayName} onChange={(event) => setDisplayName(event.target.value)} />
+        <Field floating label={m.auth.email} type="email" autoComplete="email" inputMode="email" value={email} onChange={(event) => setEmail(event.target.value)} valid={isEmail(email)} error={invalid.email} />
         <PasswordField
+          floating
           label={m.auth.password}
           autoComplete="new-password"
           value={password}
           onChange={(event) => setPassword(event.target.value)}
           error={invalid.password}
         />
-        <PasswordField label={m.auth.confirmPassword} autoComplete="new-password" value={confirm} onChange={(event) => setConfirm(event.target.value)} error={invalid.confirm} />
+        <PasswordField floating label={m.auth.confirmPassword} autoComplete="new-password" value={confirm} onChange={(event) => setConfirm(event.target.value)} error={invalid.confirm} />
         <PasswordRules
           rules={[
             { label: m.auth.passwordRules.length(PASSWORD_MIN), met: password.length >= PASSWORD_MIN },
@@ -212,9 +221,7 @@ function SignupForm() {
         />
         {error !== null && <Notice tone="error">{m.auth.errors[error]}</Notice>}
         <SubmitButton busy={busy}>{m.auth.signUp}</SubmitButton>
-        <p className="text-xs leading-relaxed text-fg-subtle">{m.auth.guestNote}</p>
       </form>
-      <GuestLink />
     </AuthCard>
   )
 }
@@ -237,6 +244,7 @@ function ForgotForm() {
   const [invalid, setInvalid] = useState<string | null>(null)
   const [error, setError] = useState<AuthErrorCode | null>(null)
   const [sentTo, setSentTo] = useState<string | null>(null)
+  useAuthProgress([isEmail(email)])
 
   const onSubmit = async (event: FormEvent): Promise<void> => {
     event.preventDefault()
@@ -259,7 +267,7 @@ function ForgotForm() {
         <Notice tone="success">{m.auth.forgotSent(sentTo)}</Notice>
       ) : (
         <form onSubmit={(event) => void onSubmit(event)} noValidate className="flex flex-col gap-4">
-          <Field label={m.auth.email} type="email" autoComplete="email" inputMode="email" value={email} onChange={(event) => setEmail(event.target.value)} error={invalid} autoFocus />
+          <Field floating label={m.auth.email} type="email" autoComplete="email" inputMode="email" value={email} onChange={(event) => setEmail(event.target.value)} valid={isEmail(email)} error={invalid} autoFocus />
           {error !== null && <Notice tone="error">{m.auth.errors[error]}</Notice>}
           <SubmitButton busy={busy}>{m.auth.sendLink}</SubmitButton>
         </form>
@@ -289,6 +297,7 @@ function ResetForm() {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<AuthErrorCode | null>(null)
   const [invalid, setInvalid] = useState<{ password?: string; confirm?: string }>({})
+  useAuthProgress([password.length >= PASSWORD_MIN, password !== '' && confirm === password])
 
   if (status !== 'signed-in') {
     return (
@@ -317,8 +326,8 @@ function ResetForm() {
   return (
     <AuthCard testId="reset" title={m.auth.resetTitle} subtitle={m.auth.resetSubtitle}>
       <form onSubmit={(event) => void onSubmit(event)} noValidate className="flex flex-col gap-4">
-        <PasswordField label={m.auth.newPassword} autoComplete="new-password" value={password} onChange={(event) => setPassword(event.target.value)} hint={m.auth.passwordHint(PASSWORD_MIN)} error={invalid.password} autoFocus />
-        <PasswordField label={m.auth.confirmPassword} autoComplete="new-password" value={confirm} onChange={(event) => setConfirm(event.target.value)} error={invalid.confirm} />
+        <PasswordField floating label={m.auth.newPassword} autoComplete="new-password" value={password} onChange={(event) => setPassword(event.target.value)} hint={m.auth.passwordHint(PASSWORD_MIN)} error={invalid.password} autoFocus />
+        <PasswordField floating label={m.auth.confirmPassword} autoComplete="new-password" value={confirm} onChange={(event) => setConfirm(event.target.value)} error={invalid.confirm} />
         {error !== null && <Notice tone="error">{m.auth.errors[error]}</Notice>}
         <SubmitButton busy={busy}>{m.auth.resetSave}</SubmitButton>
       </form>
@@ -350,12 +359,12 @@ function Callback() {
       {failed ? (
         <div className="flex flex-col gap-4">
           <Notice tone="error">{m.auth.callbackFailed}</Notice>
-          <Link to="/login" className="inline-flex h-11 items-center justify-center rounded-lg bg-accent text-sm font-bold text-on-accent hover:bg-accent-hover">
+          <Link to="/login" className="inline-flex h-14 items-center justify-center rounded-2xl bg-accent text-base font-bold text-on-accent hover:bg-accent-hover">
             {m.auth.signIn}
           </Link>
         </div>
       ) : (
-        <Link to="/" className="play-start inline-flex h-11 w-full items-center justify-center rounded-lg bg-accent text-sm font-bold text-on-accent hover:bg-accent-hover">
+        <Link to="/" className="play-start inline-flex h-14 w-full items-center justify-center rounded-2xl bg-accent text-base font-bold text-on-accent hover:bg-accent-hover">
           {m.auth.continue}
         </Link>
       )}

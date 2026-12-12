@@ -1947,3 +1947,16 @@ active board and piece themes; it is decorative and hidden from assistive techno
 scrolls into view, 1.e4 e5 2.Nf3 Nc6 3.Bc4 (from `HERO_LINE`) is played once and stays; reduced
 motion shows the final position immediately. The board is capped by width and height so the copy
 and board fit one screen. Large Arabic headings now use weight 700, because 800 fell back to Arial.
+
+## Account pages redesign (2026-12-12)
+
+- No card and one logo: the form sits on the page (`AuthUi.tsx`: `AuthCard`, `Field floating`),
+  with floating labels, a check mark on a valid email and inline password rules. The page scrolls
+  as a whole, so there is no scrollbar between the columns.
+- The board beside it (`AuthShowcase.tsx`, 1024px and up) answers the form: 1.e4 on load, then each
+  completed field plays the next moves up to 3.Bc4, and clearing a field takes them back.
+  `auth-progress.ts` shares only the fraction of completed fields, never what was typed.
+- Motion (stagger, moves, check marks, error shake) follows the global reduced-motion rule; the
+  board then jumps straight to the position.
+- Removed the "Guest mode keeps working" note: sign up only renders when accounts are configured,
+  and then the app is members-only.
