@@ -23,6 +23,7 @@ import type {
   PromotionPiece,
   Square,
 } from '@/chess'
+import { onStorageScopeChange, storageScope } from '@/storage/storage-scope'
 import type {
   Annotation,
   AnnotationColor,
@@ -425,6 +426,13 @@ function sameTarget(a: Annotation, b: Annotation): boolean {
 
 /** App-wide store instance used by the workspace. Tests create their own via createChessStore(). */
 export const chessStore = createChessStore()
+
+// The free board is open to visitors: leaving an account clears the game it had there.
+let lastScope = storageScope()
+onStorageScopeChange(() => {
+  if (lastScope !== null) chessStore.getState().newGame()
+  lastScope = storageScope()
+})
 
 export function useChessStore<T>(selector: (state: ChessStore) => T): T {
   return useStore(chessStore, selector)

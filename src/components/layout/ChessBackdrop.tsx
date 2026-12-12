@@ -18,13 +18,13 @@ function webglAvailable(): boolean {
  * Decorative 3D background behind the page content: physically lit chess pieces (obsidian,
  * chrome, emerald glass, brass) drifting in zero gravity with gentle collisions, dust and
  * sparks. three.js is loaded on demand after the page is idle; nothing here blocks the UI or
- * the engine. Without WebGL only the soft light pools remain.
+ * the engine. Without WebGL, or with `pieces` off, only the soft light pools remain.
  */
-export function ChessBackdrop() {
+export function ChessBackdrop({ pieces = true }: { pieces?: boolean }) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const handleRef = useRef<BackdropHandle | null>(null)
   const theme = useThemeStore((s) => s.theme)
-  const enabled = useBackdropStore((s) => s.enabled)
+  const enabled = useBackdropStore((s) => s.enabled) && pieces
 
   useEffect(() => {
     const canvas = canvasRef.current

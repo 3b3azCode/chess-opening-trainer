@@ -9,6 +9,10 @@ import { setCloudPortsForTests } from '@/cloud/cloud.runtime'
 import { useLocaleStore } from '@/i18n'
 import { en } from '@/i18n/messages.en'
 import { resetAuthForTests, useAuthStore } from '@/stores/auth.store'
+import { SAMPLE_GAME_PGN } from '@/games/sample-game'
+import { gameFromPgn } from '@/games/game-import.service'
+import { restoreCurrentGame, reviewStore } from '@/review/review.store'
+import { chessStore } from '@/stores/chess.store'
 import { FakeCloud } from './helpers/cloud'
 
 // App routes are code-split; load them up front so pages render synchronously.
@@ -95,6 +99,56 @@ describe('signed-out visitor', () => {
     expect(screen.getByRole('status', { name: en.landing.gate.loading })).toBeInTheDocument()
     expect(screen.queryByTestId('landing')).toBeNull()
     expect(sidebar()).toBeNull()
+  })
+})
+
+describe('public analysis pages', () => {
+  it('open for a visitor in the landing look, without the sidebar', async () => {
+    for (const path of ['/analysis', '/analysis/free', '/analysis/']) {
+      const view = await renderAt(path)
+      expect(where()).toBe(path)
+      expect(screen.getByTestId('public-app')).toBeInTheDocument()
+      expect(sidebar()).toBeNull()
+      expect(screen.getAllByRole('link', { name: en.landing.nav.analysis })[0]).toHaveAttribute('aria-current', 'page')
+      expect(screen.getAllByRole('link', { name: en.landing.nav.signIn })[0]).toHaveAttribute('href', `/login?next=${encodeURIComponent(path)}`)
+      expect(screen.getAllByRole('link', { name: en.landing.nav.features })[0]).toHaveAttribute('href', '/#features')
+      view.unmount()
+    }
+  })
+
+  it('show a member the normal app', async () => {
+    await renderAt('/analysis')
+    await act(async () => {
+      await useAuthStore.getState().signIn('ana@example.test', 'password-1')
+    })
+    expect(screen.queryByTestId('public-app')).toBeNull()
+    expect(sidebar()).not.toBeNull()
+    expect(screen.getByTestId('game-import')).toBeInTheDocument()
+  })
+
+  it('never show a visitor what a member had open before signing out', async () => {
+    const game = gameFromPgn(SAMPLE_GAME_PGN)
+    await renderAt('/settings')
+    await act(async () => {
+      await useAuthStore.getState().signIn('ana@example.test', 'password-1')
+    })
+    act(() => {
+      reviewStore.getState().setUsername('ana-chess')
+      void reviewStore.getState().openGame(game)
+      chessStore.getState().tryMove('e2', 'e4')
+    })
+    const saved = sessionStorage.getItem('cot.review.current')
+    expect(restoreCurrentGame()?.game.pgn).toBe(game.pgn)
+    await act(async () => {
+      await useAuthStore.getState().signOut()
+    })
+    expect(reviewStore.getState()).toMatchObject({ game: null, chess: null, username: '', games: [], searched: null })
+    expect(chessStore.getState().snapshot.moves).toHaveLength(0)
+    expect(restoreCurrentGame()).toBeNull()
+    // Also when the session ended while the page was closed and only the tab's storage is left.
+    sessionStorage.setItem('cot.review.current', saved as string)
+    expect(restoreCurrentGame()).toBeNull()
+    sessionStorage.clear()
   })
 })
 

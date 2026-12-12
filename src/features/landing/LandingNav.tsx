@@ -1,14 +1,16 @@
 /**
  * Landing-page top bar: transparent over the hero, a blurred glass bar once the page scrolls.
  * Desktop shows section links, preferences and the account actions; below `lg` they move into
- * a menu panel. Section links scroll smoothly to their anchors on this page.
+ * a menu panel. Section links scroll smoothly on the landing page; on the public analysis pages they
+ * lead back to it, and signing in returns to the page the visitor was on.
  */
 import { Menu, X } from 'lucide-react'
 import { useEffect, useId, useRef, useState } from 'react'
 import type { MouseEvent } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { Logo } from '@/components/ui/Logo'
 import { useI18n } from '@/i18n'
+import { isPublicAppPath } from '@/app/routing/redirects'
 import { PRIMARY_CTA } from './landing.styles'
 import { PublicControls } from './PublicControls'
 import { SECTION_IDS, scrollToSection } from './scroll'
@@ -16,6 +18,10 @@ import { SECTION_IDS, scrollToSection } from './scroll'
 export function LandingNav({ scrolled }: { scrolled: boolean }) {
   const { m } = useI18n()
   const nav = m.landing.nav
+  const { pathname } = useLocation()
+  const onLanding = pathname === '/'
+  const onAnalysis = isPublicAppPath(pathname)
+  const next = onLanding ? '' : `?next=${encodeURIComponent(pathname)}`
   const [open, setOpen] = useState(false)
   const panelId = useId()
   const toggleRef = useRef<HTMLButtonElement>(null)
@@ -39,8 +45,9 @@ export function LandingNav({ scrolled }: { scrolled: boolean }) {
     { id: SECTION_IDS.howItWorks, label: nav.howItWorks },
   ]
   const onSection = (event: MouseEvent<HTMLAnchorElement>, id: string): void => {
-    event.preventDefault()
     setOpen(false)
+    if (!onLanding) return
+    event.preventDefault()
     scrollToSection(id)
   }
   const solid = scrolled || open
@@ -61,24 +68,33 @@ export function LandingNav({ scrolled }: { scrolled: boolean }) {
         <ul className="ms-8 hidden items-center gap-1 lg:flex">
           {links.map((link) => (
             <li key={link.id}>
-              <a
-                href={`#${link.id}`}
+              <Link
+                to={`/#${link.id}`}
                 onClick={(event) => onSection(event, link.id)}
                 className="land-navlink relative inline-flex h-10 items-center rounded-full px-4 text-sm font-semibold text-fg-muted transition-colors hover:text-fg focus-visible:outline-2 focus-visible:outline-accent"
               >
                 {link.label}
-              </a>
+              </Link>
             </li>
           ))}
+          <li>
+            <Link
+              to="/analysis"
+              aria-current={onAnalysis ? 'page' : undefined}
+              className="land-navlink relative inline-flex h-10 items-center rounded-full px-4 text-sm font-semibold text-fg-muted transition-colors hover:text-fg focus-visible:outline-2 focus-visible:outline-accent aria-[current]:text-accent"
+            >
+              {nav.analysis}
+            </Link>
+          </li>
         </ul>
 
         <div className="ms-auto hidden items-center gap-1 lg:flex">
           <PublicControls />
           <span className="mx-2 h-6 w-px bg-line" aria-hidden="true" />
-          <Link to="/login" className="inline-flex h-10 items-center rounded-full px-4 text-sm font-semibold text-fg transition-colors hover:bg-fg/8 focus-visible:outline-2 focus-visible:outline-accent">
+          <Link to={`/login${next}`} className="inline-flex h-10 items-center rounded-full px-4 text-sm font-semibold text-fg transition-colors hover:bg-fg/8 focus-visible:outline-2 focus-visible:outline-accent">
             {nav.signIn}
           </Link>
-          <Link to="/signup" className={`${PRIMARY_CTA} h-10 px-5 text-sm`}>
+          <Link to={`/signup${next}`} className={`${PRIMARY_CTA} h-10 px-5 text-sm`}>
             {nav.getStarted}
           </Link>
         </div>
@@ -105,22 +121,32 @@ export function LandingNav({ scrolled }: { scrolled: boolean }) {
         <ul className="flex flex-col">
           {links.map((link) => (
             <li key={link.id}>
-              <a
-                href={`#${link.id}`}
+              <Link
+                to={`/#${link.id}`}
                 onClick={(event) => onSection(event, link.id)}
                 className="flex h-12 items-center border-b border-line/60 text-lg font-semibold focus-visible:outline-2 focus-visible:outline-accent"
               >
                 {link.label}
-              </a>
+              </Link>
             </li>
           ))}
+          <li>
+            <Link
+              to="/analysis"
+              aria-current={onAnalysis ? 'page' : undefined}
+              onClick={() => setOpen(false)}
+              className="flex h-12 items-center border-b border-line/60 text-lg font-semibold focus-visible:outline-2 focus-visible:outline-accent aria-[current]:text-accent"
+            >
+              {nav.analysis}
+            </Link>
+          </li>
         </ul>
         <PublicControls className="mt-4 -ms-3" />
         <div className="mt-4 grid grid-cols-2 gap-3">
-          <Link to="/login" className="inline-flex h-12 items-center justify-center rounded-full border border-line font-semibold transition-colors hover:bg-fg/8">
+          <Link to={`/login${next}`} className="inline-flex h-12 items-center justify-center rounded-full border border-line font-semibold transition-colors hover:bg-fg/8">
             {nav.signIn}
           </Link>
-          <Link to="/signup" className={`${PRIMARY_CTA} h-12 px-5`}>
+          <Link to={`/signup${next}`} className={`${PRIMARY_CTA} h-12 px-5`}>
             {nav.getStarted}
           </Link>
         </div>

@@ -43,8 +43,8 @@ describe('landing navigation', () => {
   it('links to the sections, sign in and sign up', () => {
     renderLanding()
     const nav = screen.getByRole('navigation', { name: l.nav.label })
-    expect(within(nav).getAllByRole('link', { name: l.nav.features })[0]).toHaveAttribute('href', '#features')
-    expect(within(nav).getAllByRole('link', { name: l.nav.howItWorks })[0]).toHaveAttribute('href', '#how-it-works')
+    expect(within(nav).getAllByRole('link', { name: l.nav.features })[0]).toHaveAttribute('href', '/#features')
+    expect(within(nav).getAllByRole('link', { name: l.nav.howItWorks })[0]).toHaveAttribute('href', '/#how-it-works')
     expect(within(nav).getByRole('link', { name: l.nav.signIn })).toHaveAttribute('href', '/login')
     expect(within(nav).getByRole('link', { name: l.nav.getStarted })).toHaveAttribute('href', '/signup')
     expect(within(nav).getByRole('button', { name: `${l.controls.language}: ${l.controls.otherLanguage}` })).toBeInTheDocument()

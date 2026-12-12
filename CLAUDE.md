@@ -75,7 +75,8 @@ Key product rules to keep in mind:
    docs/SUPABASE_SETUP.md before touching src/cloud, supabase/, src/storage/storage-scope.ts,
    src/stores/{auth,migration,sync}.store.ts or the review storage partitions.
 7.6 Public landing page + onboarding: DONE 2026-12-11 (L1 b651f6c to L6 e89fc61). APPROVED 2026-12-11. Members-only
-   app when Supabase is configured, guest app when not. Read IMPLEMENTATION_STATUS.md "Public landing page
+   app when Supabase is configured, guest app when not. `/analysis` and `/analysis/free` are open to visitors too
+   (my request, 2026-12-12). Read IMPLEMENTATION_STATUS.md "Public landing page
    and onboarding" before touching src/features/landing, src/app/routing or the auth pages. Demo data must
    stay real (repertoire paths, recorded review) or be labelled as demonstration data. App routes are
    lazy (src/app/routing/lazy-pages.ts); tests rendering <App /> need beforeAll(preloadAppRoutes).

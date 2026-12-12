@@ -25,6 +25,7 @@ function lazyPage<M>(load: () => Promise<M>, pick: (module: M) => ComponentType)
 }
 
 export const LandingPage = lazyPage(() => import('@/features/landing/LandingPage'), (m) => m.LandingPage)
+export const PublicAppLayout = lazyPage(() => import('@/features/landing/PublicAppLayout'), (m) => m.PublicAppLayout)
 export const AppLayout = lazyPage(() => import('@/components/layout/AppLayout'), (m) => m.AppLayout)
 export const HomePage = lazyPage(() => import('@/app/pages/HomePage'), (m) => m.HomePage)
 export const OpeningLibraryPage = lazyPage(() => import('@/app/pages/OpeningLibraryPage'), (m) => m.OpeningLibraryPage)
@@ -41,7 +42,7 @@ export const AdminPage = lazyPage(() => import('@/features/admin/AdminPage'), (m
 export const AccountPage = lazyPage(() => import('@/features/account/AccountPage'), (m) => m.AccountPage)
 
 const ALL: readonly LazyPage[] = [
-  AppLayout, HomePage, OpeningLibraryPage, OpeningDetailPage, OpeningExplorerPage, FreeAnalysisPage,
+  AppLayout, PublicAppLayout, HomePage, OpeningLibraryPage, OpeningDetailPage, OpeningExplorerPage, FreeAnalysisPage,
   GameImportPage, LearnPage, PracticePage, PlayPage, ProgressPage, SettingsPage, AccountPage, AdminPage,
 ]
 

@@ -68,7 +68,7 @@ export interface MigrationActions {
 function readChess(): ChessAccounts {
   try {
     const parsed = JSON.parse(window.localStorage.getItem(SOURCE_KEY) ?? 'null') as { provider?: unknown; username?: unknown } | null
-    if ((parsed?.provider === 'chesscom' || parsed?.provider === 'lichess') && typeof parsed.username === 'string') return { [parsed.provider]: parsed.username }
+    if ((parsed?.provider === 'chesscom' || parsed?.provider === 'lichess') && typeof parsed.username === 'string' && parsed.username !== '') return { [parsed.provider]: parsed.username }
   } catch {
     // Corrupted preference: nothing to import.
   }

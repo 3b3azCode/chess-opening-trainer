@@ -2,9 +2,10 @@
  * 05 Game review: a recorded, real review of the Opera Game (see demo/opera-review.ts). Key
  * moments drive the board, the evaluation bar and the graph; nothing here is invented.
  */
-import { FileText, Globe } from 'lucide-react'
+import { ArrowRight, FileText, Globe } from 'lucide-react'
 import { useMemo } from 'react'
 import type { CSSProperties } from 'react'
+import { Link } from 'react-router-dom'
 import { MoveClassificationBadge } from '@/components/training/MoveClassificationBadge'
 import { formatScore, whiteShare } from '@/engine/score'
 import { useI18n } from '@/i18n'
@@ -16,6 +17,7 @@ import { DemoEvalBar } from '../demo/DemoEvalBar'
 import { REVIEW_MOMENTS } from '../demo/lines'
 import { OPERA_ACCURACY, OPERA_EVALS, OPERA_MOVES, OPERA_REVIEW_META } from '../demo/opera-review'
 import { useAutoCycle } from '../demo/useAutoCycle'
+import { GHOST_CTA } from '../landing.styles'
 import { Reveal } from '../Reveal'
 import { useSeen } from '../useSeen'
 import { SectionIntro } from './SectionIntro'
@@ -80,7 +82,12 @@ export function ReviewSection() {
     <div className="flex flex-col gap-12">
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
         <div className="lg:col-span-7">
-          <SectionIntro index={5} kicker={t.kicker} title={t.title} body={t.body} id="feature-review" />
+          <SectionIntro index={5} kicker={t.kicker} title={t.title} body={t.body} id="feature-review">
+            <Link to="/analysis" className={`${GHOST_CTA} mt-7 h-12 px-6 text-sm`}>
+              {t.tryIt}
+              <ArrowRight className="size-4 rtl:-scale-x-100" aria-hidden="true" />
+            </Link>
+          </SectionIntro>
         </div>
         <Reveal className="flex flex-wrap items-end gap-2 lg:col-span-5 lg:justify-end" delay={80}>
           {[

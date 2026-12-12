@@ -10,6 +10,29 @@ test('a visitor sees the landing page, on desktop and phone', async ({ page }) =
   await expect(page.getByRole('complementary', { name: 'Primary' })).toHaveCount(0)
 })
 
+test('a visitor reviews a game without an account, on desktop and phone', async ({ page }) => {
+  test.setTimeout(150_000)
+  await page.goto('/')
+  await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Analysis' }).click()
+  await expect(page).toHaveURL('/analysis')
+  await expect(page.getByTestId('game-import')).toBeVisible()
+  await expect(page.getByRole('complementary', { name: 'Primary' })).toHaveCount(0)
+  await page.getByRole('button', { name: 'Paste a PGN' }).click()
+  await page.getByPlaceholder(/Paste the PGN/).fill('[White "Ana"]\n[Black "Ben"]\n[Result "1-0"]\n\n1. e4 e5 2. Bc4 Nc6 3. Qh5 Nf6 4. Qxf7# 1-0')
+  await page.getByRole('button', { name: 'Review this game' }).click()
+  await expect(page.getByTestId('review-summary')).toBeVisible({ timeout: 120_000 })
+  await page.setViewportSize({ width: 390, height: 844 })
+  await expectNoHorizontalOverflow(page)
+
+  await page.goto('/analysis/free')
+  await expect(page.getByTestId('chess-board')).toBeVisible()
+  await expectNoHorizontalOverflow(page)
+  await page.getByRole('button', { name: 'Open menu' }).click()
+  await page.getByRole('link', { name: 'How it works' }).first().click()
+  await expect(page).toHaveURL('/#how-it-works')
+  await expect(page.locator('#how-it-works')).toBeInViewport()
+})
+
 test('an app link asks for sign-in, remembers the page and reports wrong details', async ({ page, problems }) => {
   await page.route('https://supabase.example.test/**', (route) =>
     route.fulfill({

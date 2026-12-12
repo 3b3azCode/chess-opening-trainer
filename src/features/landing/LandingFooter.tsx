@@ -43,6 +43,11 @@ export function LandingFooter() {
                 {nav.howItWorks}
               </a>
             </li>
+            <li>
+              <Link to="/analysis" className={LINK}>
+                {nav.analysis}
+              </Link>
+            </li>
           </ul>
         </nav>
         <nav aria-label={t.account}>

@@ -1,6 +1,7 @@
 /** Public landing page for signed-out visitors. Sections are added in batches (L4: how it works, final CTA, footer). */
 import { useEffect, useRef, useState } from 'react'
 import { ChessBackdrop } from '@/components/layout/ChessBackdrop'
+import { useLocation } from 'react-router-dom'
 import { useDocumentLocale, useI18n } from '@/i18n'
 import { LandingHero } from './LandingHero'
 import { LandingFooter } from './LandingFooter'
@@ -8,6 +9,7 @@ import { LandingNav } from './LandingNav'
 import { FinalCtaSection } from './sections/FinalCtaSection'
 import { HowItWorksSection } from './sections/HowItWorksSection'
 import { FeaturesSection } from './sections/FeaturesSection'
+import { SECTION_IDS, scrollToSection } from './scroll'
 import { useLandingMeta } from './useLandingMeta'
 import { usePointerLight } from './usePointerLight'
 
@@ -27,6 +29,13 @@ export function LandingPage() {
     element.addEventListener('scroll', onScroll, { passive: true })
     return () => element.removeEventListener('scroll', onScroll)
   }, [])
+
+  // "/#features" opened from another page or a shared link.
+  const { hash } = useLocation()
+  useEffect(() => {
+    const id = hash.slice(1)
+    if (Object.values<string>(SECTION_IDS).includes(id)) scrollToSection(id)
+  }, [hash])
 
   return (
     <div ref={scrollRef} className="landing relative h-full overflow-x-hidden overflow-y-auto bg-app" data-testid="landing">

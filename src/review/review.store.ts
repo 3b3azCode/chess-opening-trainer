@@ -91,6 +91,8 @@ export interface ReviewActions {
   /** Deletes the cached review of this game and analyzes it again. */
   reanalyze: () => Promise<void>
   closeReview: () => void
+  /** After sign-out: the open review, the game list and the username belong to that account. */
+  forgetAccount: () => void
   setPerspective: (color: Color) => void
   setView: (view: 'summary' | 'moves') => void
   startMoveReview: () => void
@@ -427,7 +429,7 @@ export function createReviewStore(deps: ReviewDeps): StoreApi<ReviewStore> {
         chess.getState().setOrientation(side)
         chess.getState().goToStart()
         try {
-          deps.sessionStorage?.setItem(CURRENT_KEY, JSON.stringify({ game, side }))
+          deps.sessionStorage?.setItem(CURRENT_KEY, JSON.stringify({ game, side, owner: storageScope() }))
         } catch {
           // Optional: only lets a page refresh reopen the review.
         }
@@ -469,6 +471,18 @@ export function createReviewStore(deps: ReviewDeps): StoreApi<ReviewStore> {
           // ignore
         }
         set({ game: null, chess: null, phase: 'idle', result: null, partial: [], progress: null, error: null, selection: null, view: 'summary' })
+      },
+
+      forgetAccount: () => {
+        get().cancelLoadGames()
+        get().closeReview()
+        evalCaches.clear()
+        try {
+          deps.localStorage?.setItem(SOURCE_KEY, JSON.stringify({ provider: get().provider, username: '' }))
+        } catch {
+          // ignore
+        }
+        set({ username: '', games: [], gamesStatus: 'idle', gamesError: null, skipped: 0, searched: null })
       },
 
       setPerspective: (color) => {
@@ -565,8 +579,14 @@ export const reviewStore = createReviewStore({
   localStorage: browserStorage('localStorage'),
 })
 
-// Account switch: show that account's reviews.
-onStorageScopeChange(() => void reviewStore.getState().refreshSaved())
+// Account switch: show that account's reviews. Leaving an account also clears what it had open,
+// because visitors can use the analysis page. A visitor who signs in keeps the open review.
+let lastScope = storageScope()
+onStorageScopeChange(() => {
+  if (lastScope !== null) reviewStore.getState().forgetAccount()
+  lastScope = storageScope()
+  void reviewStore.getState().refreshSaved()
+})
 
 export function useReviewStore<T>(selector: (state: ReviewStore) => T): T {
   return useStore(reviewStore, selector)
@@ -577,7 +597,9 @@ export function restoreCurrentGame(storage: Pick<Storage, 'getItem'> | null = br
   try {
     const raw = storage?.getItem(CURRENT_KEY)
     if (raw === null || raw === undefined) return null
-    const parsed = JSON.parse(raw) as { game?: ImportedGame; side?: Color }
+    const parsed = JSON.parse(raw) as { game?: ImportedGame; side?: Color; owner?: string | null }
+    // Opened by an account that is no longer signed in (a visitor's own review stays available).
+    if ((parsed.owner ?? null) !== null && parsed.owner !== storageScope()) return null
     return parsed.game !== undefined && typeof parsed.game.pgn === 'string' ? { game: parsed.game, side: parsed.side ?? 'w' } : null
   } catch {
     return null

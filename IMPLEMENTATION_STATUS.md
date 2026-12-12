@@ -1856,6 +1856,13 @@ guest rule). `AppGate` (`src/app/routing/AppGate.tsx`) decides per auth status; 
 have their own `AuthLayout` without the app sidebar. Session start, `initSync` and the migration
 watcher live in `App.tsx`, above the shells, so switching shells never resets them.
 
+Exception (the user's request, 2026-12-12, awaiting approval): `/analysis` and `/analysis/free`
+(`PUBLIC_APP_PATHS` in `redirects.ts`) also open for signed-out visitors. `PublicAppLayout` shows them
+with the landing top bar and backdrop, without the sidebar; the moving 3D pieces are left out next to a
+board, so they take no time from Stockfish. Visitor reviews stay in this browser's guest partition.
+Signing out clears the open review, game list, username and free board (`forgetAccount` in
+`review.store.ts`, the listener in `chess.store.ts`), so the next visitor never sees a member's game.
+
 ### Structure
 
 - `src/features/landing/`: `LandingPage` (scroll container, fixed `ChessBackdrop`, skip link),

@@ -1,6 +1,7 @@
 /**
  * Entry gate for the application routes. With accounts configured the app is members-only:
- * a visitor sees the public landing page at "/" and is sent to sign in (keeping the intended
+ * a visitor sees the public landing page at "/", can use the analysis pages (PUBLIC_APP_PATHS,
+ * in the landing page's look) and is sent to sign in (keeping the intended
  * destination) from any other app URL. An installation without cloud configuration has no
  * accounts at all, so it keeps opening the app directly as a local guest (CLAUDE.md rule).
  * One gate element wraps every app route, so the app layout stays mounted across sections.
@@ -10,8 +11,8 @@ import { Suspense } from 'react'
 import { Navigate, useLocation } from 'react-router-dom'
 import { useI18n } from '@/i18n'
 import { useAuthStore } from '@/stores/auth.store'
-import { AppLayout, LandingPage } from './lazy-pages'
-import { loginRedirect } from './redirects'
+import { AppLayout, LandingPage, PublicAppLayout } from './lazy-pages'
+import { isPublicAppPath, loginRedirect } from './redirects'
 
 export function GateLoader() {
   const { m } = useI18n()
@@ -31,6 +32,13 @@ export function AppGate() {
       return (
         <Suspense fallback={<GateLoader />}>
           <LandingPage />
+        </Suspense>
+      )
+    }
+    if (isPublicAppPath(pathname)) {
+      return (
+        <Suspense fallback={<GateLoader />}>
+          <PublicAppLayout />
         </Suspense>
       )
     }
