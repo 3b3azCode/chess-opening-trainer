@@ -25,7 +25,7 @@ _Last updated: 2026-12-06, end of Phase 5 (Learn, Practice, move classification)
 | 7.5   | Accounts + cloud sync (Supabase)       | Done, approved 2026-12-11                  |
 | 7.6   | Public landing page and onboarding     | Done, approved 2026-12-11                  |
 | 8     | Settings + persistence                 | Done, approved 2026-12-12                  |
-| 9     | Testing, performance, polish, docs     | Done 2026-12-12 (9.1 to 9.4)               |
+| 9     | Testing, performance, polish, docs     | Done, approved 2026-12-12                  |
 
 Git history up to Phase 4 (branch `master`; `git log` has the rest): `9e0c461` Phase 1 + 2.1 + 2.2, `5150b14` 2.3, `fd635f8` 2.4,
 `03af9b5` 2.5, `1a86899` 2.6, `9008770` Cburnett pieces, `d5c3aef` engine core,
