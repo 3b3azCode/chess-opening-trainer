@@ -5,13 +5,13 @@ import { chromium } from '@playwright/test'
 const root = 'node_modules/three/build/'
 const out = 'node_modules/.cache/emails/rook.png'
 mkdirSync('node_modules/.cache/emails', { recursive: true })
-const W = 290, H = 240, S = 4
+const W = 300, H = 236, S = 4
 const scene = `
 import * as T from '/three.module.js'
 const r = new T.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setSize(${W * S}, ${H * S}); document.body.append(r.domElement)
 r.shadowMap.enabled = true; r.shadowMap.type = T.PCFSoftShadowMap; r.toneMapping = T.NoToneMapping
-const s = new T.Scene(); const PANEL = new T.Color('#eaf5ef'); s.background = PANEL
-const cam = new T.PerspectiveCamera(29.5, ${W / H}, 0.1, 100); cam.position.set(0, 8.2, 11); cam.lookAt(0, .66, 0)
+const s = new T.Scene(); const PANEL = new T.Color('#d3ebde'); s.background = PANEL
+const cam = new T.PerspectiveCamera(25.5, ${W / H}, 0.1, 100); cam.position.set(0, 7.4, 10.2); cam.lookAt(0.42, 1.5, 0)
 s.add(new T.HemisphereLight('#ffffff', '#8fb5a2', 1.55))
 const key = new T.DirectionalLight('#ffffff', 1.9); key.position.set(-4.2, 11, 4.6); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.radius = 6; key.shadow.bias = -0.0006; key.shadow.normalBias = 0.03
 Object.assign(key.shadow.camera, { left: -5, right: 5, top: 5, bottom: -5 }); s.add(key)
@@ -29,49 +29,45 @@ for (let i = 0; i < 6; i++) {
 }
 add(new T.CylinderGeometry(.53, .53, .02, 48), new T.MeshStandardMaterial({ color: '#9fb7a8', roughness: .8 }), rook).position.y = 2.87
 // Cape: hangs from the neck, opens at the front, sweeps backwards (+x side of the picture).
-const BACK = -0.2, N = 320, M = 180, pos = [], idx = [], col = [], CLOTH = new T.Color('#12915a'), TRIM = new T.Color('#d8f7e5')
+const BACK = -0.2, N = 160, M = 90, pos = [], idx = []
 for (let j = 0; j <= M; j++) for (let i = 0; i <= N; i++) {
   const v = j / M, u = i / N * 2 - 1, spread = 1.95 - .55 * v, a = u * spread
-  const fold = Math.sin(a * 7.2 + .4) * .2 * Math.pow(v, .75) + Math.sin(a * 3.1) * .05 * v
+  const fold = Math.sin(a * 9 + .6) * .17 * Math.pow(v, .7) + Math.sin(a * 3.1) * .05 * v
   const R = .74 + .2 * v + .72 * Math.pow(v, 1.5) + fold
   const sweep = .75 * Math.pow(v, 1.9) * (0.6 + .4 * Math.cos(a)), x = Math.cos(a) * R + sweep, z = Math.sin(a) * R * (1 + .12 * v)
   const y = 2.2 - 2.12 * v + .1 * Math.pow(v, 3) * Math.sin(a * 2.4 + .7) + .12 * Math.pow(v, 3) * Math.cos(a)
-  const t = v > .93 || Math.abs(u) > .962 ? TRIM : CLOTH; col.push(t.r, t.g, t.b)
   pos.push(x * Math.cos(BACK) - z * Math.sin(BACK), Math.max(.03, y), x * Math.sin(BACK) + z * Math.cos(BACK))
   if (i < N && j < M) { const k = j * (N + 1) + i; idx.push(k, k + 1, k + N + 1, k + 1, k + N + 2, k + N + 1) }
 }
-const cg = new T.BufferGeometry(); cg.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); cg.setAttribute('color', new T.Float32BufferAttribute(col, 3)); cg.setIndex(idx); cg.computeVertexNormals()
-add(cg, new T.MeshStandardMaterial({ vertexColors: true, roughness: .62, side: T.DoubleSide }))
+const cg = new T.BufferGeometry(); cg.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); cg.setIndex(idx); cg.computeVertexNormals()
+add(cg, new T.MeshStandardMaterial({ color: '#17935a', roughness: .62, side: T.DoubleSide }))
 const collar = add(new T.TorusGeometry(.71, .085, 20, 80), new T.MeshStandardMaterial({ color: '#0e6f42', roughness: .5 })); collar.rotation.x = Math.PI / 2; collar.position.y = 2.17
 const clasp = add(new T.SphereGeometry(.125, 32, 24), new T.MeshStandardMaterial({ color: '#4cd08a', roughness: .25 })); clasp.position.set(-Math.cos(BACK) * .76, 2.14, -Math.sin(BACK) * .76 + .0)
-// A 5x5 piece of chessboard, and two pawns
+// Board, fading into the panel colour
 const board = new T.Group(); s.add(board)
-const Q = 1, flat = (color) => new T.MeshStandardMaterial({ color, roughness: .9 })
-for (let x = 0; x < 5; x++) for (let z = 0; z < 5; z++) { const q = add(new T.BoxGeometry(Q, .1, Q), flat((x + z) % 2 ? '#ffffff' : '#57ab82'), board); q.position.set((x - 2) * Q, -.05, (z - 2) * Q); q.castShadow = false }
-const base = add(new T.BoxGeometry(5 * Q + .22, .3, 5 * Q + .22), flat('#0e6f42'), board); base.position.y = -.17
-board.rotation.y = .62
-const PP = [[0,0],[.42,0],[.44,.12],[.38,.2],[.3,.28],[.2,.46],[.15,.72],[.15,.78],[.25,.83],[.25,.88],[.14,.92]]
-for (const [x, z] of [[-2, -1], [-2, 1]]) {
-  const g = new T.Group(), m = new T.MeshStandardMaterial({ color: '#1d8a58', roughness: .4 })
-  add(new T.LatheGeometry(PP.map(([a, b]) => new T.Vector2(a, b)), 64), m, g); add(new T.SphereGeometry(.245, 48, 32), m, g).position.y = 1.08
-  g.position.set(x * Q, 0, z * Q); g.scale.setScalar(1.05); board.add(g)
-}
+for (let x = -3; x < 3; x++) for (let z = -3; z < 3; z++) { const q = add(new T.PlaneGeometry(1.7, 1.7), new T.MeshStandardMaterial({ color: (x + z) % 2 ? '#4f9f78' : '#f4faf6', roughness: .9 }), board); q.rotation.x = -Math.PI / 2; q.position.set((x + .5) * 1.7, 0, (z + .5) * 1.7); q.castShadow = false }
+board.rotation.y = .62; board.position.set(.2, 0, .2)
 r.render(s, cam)
 const src = r.domElement, c = document.createElement('canvas'); c.width = ${W}; c.height = ${H}; const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(src, 0, 0, ${W}, ${H})
-const img = x.getImageData(0, 0, ${W}, ${H})
+// Which pixels are the board? Render it alone in black/white and fade only those.
+rook.visible = false; s.children.forEach((o) => { if (o.isMesh) o.visible = false }); window.__done = c.toDataURL()
+board.traverse((o) => { if (o.isMesh) o.material = new T.MeshBasicMaterial({ color: 'black' }) }); s.background = new T.Color('black')
+rook.visible = true; s.children.forEach((o) => { if (o.isMesh) o.visible = true }); s.traverse((o) => { if (o.isMesh && o.parent !== board) o.material = new T.MeshBasicMaterial({ color: 'white', side: T.DoubleSide }) })
+r.render(s, cam); const mc = document.createElement('canvas'); mc.width = ${W}; mc.height = ${H}; const mx = mc.getContext('2d'); mx.imageSmoothingQuality = 'high'; mx.drawImage(src, 0, 0, ${W}, ${H})
+const img = x.getImageData(0, 0, ${W}, ${H}), mk = mx.getImageData(0, 0, ${W}, ${H}).data, bg = [0xd3, 0xeb, 0xde]
+for (let py = 0; py < ${H}; py++) for (let px = 0; px < ${W}; px++) {
+  const k = (py * ${W} + px) * 4, d = Math.hypot((px - 150) / 146, (py - 160) / 76), fade = Math.min(1, Math.max(0, (1 - d) / .5)), keep = Math.max(mk[k] / 255, fade * fade * (3 - 2 * fade))
+  for (let q = 0; q < 3; q++) img.data[k + q] = img.data[k + q] * keep + bg[q] * (1 - keep)
+}
+x.putImageData(img, 0, 0); 
 // One strip per pixel row: as few gradient stops as keep every pixel within TOL of the render.
-const rows = [], TOL = 7, EDGE = 45, empty = at0()
-function at0() { return [0, 1, 2].map((n) => img.data[n]).join() }
+const rows = [], tol = (px, py) => (mk[(py * 300 + px) * 4] > 128 ? 7.5 : 3)
 for (let py = 0; py < ${H}; py++) {
   const at = (px) => { const k = (py * ${W} + px) * 4; return [img.data[k], img.data[k + 1], img.data[k + 2]] }, keep = [0, ${W} - 1]
-  // The plain background ends exactly at the drawing, so no edge colour runs out into it.
-  const plain = (q) => at(q).join() === empty
-  for (let q = 1; q < ${W} - 2; q++) if (plain(q) !== plain(q + 1)) keep.push(q, q + 1)
-  // A single pixel between two others is a smoothed edge: the ramp between its neighbours is close enough.
-  const split = (a, b) => { const A = at(a), B = at(b); let worst = b - a === 2 ? EDGE / TOL : 1, w = -1
-    for (let q = a + 1; q < b; q++) { const t = (q - a) / (b - a), C = at(q), e = Math.max(...C.map((v, n) => Math.abs(v - A[n] - (B[n] - A[n]) * t))) / TOL; if (e > worst) { worst = e; w = q } }
+  const split = (a, b) => { const A = at(a), B = at(b); let worst = 1, w = -1
+    for (let q = a + 1; q < b; q++) { const t = (q - a) / (b - a), C = at(q), e = Math.max(...C.map((v, n) => Math.abs(v - A[n] - (B[n] - A[n]) * t))) / tol(q, py); if (e > worst) { worst = e; w = q } }
     if (w > 0) { keep.push(w); split(a, w); split(w, b) } }
-  const fixed = [...new Set(keep)].sort((a, b) => a - b); fixed.slice(1).forEach((q, n) => split(fixed[n], q)); rows.push([...new Set(keep)].sort((a, b) => a - b).map((q) => [q, '#' + at(q).map((v) => v.toString(16).padStart(2, '0')).join('')]))
+  split(0, ${W} - 1); rows.push(keep.sort((a, b) => a - b).map((q) => [q, '#' + at(q).map((v) => v.toString(16).padStart(2, '0')).join('')]))
 }
 window.__rows = rows; window.__done = c.toDataURL()
 `
