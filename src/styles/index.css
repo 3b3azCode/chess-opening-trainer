@@ -488,6 +488,19 @@
 .hamburger.is-open > span:nth-child(2) { opacity: 0; transform: scaleX(0.2); }
 .hamburger.is-open > span:nth-child(3) { top: 6px; transform: rotate(-45deg); }
 
+/* Navigation panel: a surface with a soft accent light at the top; the current page glows from its icon. */
+.side-panel {
+  background:
+    radial-gradient(130% 220px at 0 0, color-mix(in srgb, var(--color-accent) 11%, transparent), transparent 75%),
+    var(--color-panel);
+}
+[dir="rtl"] .side-panel { background: radial-gradient(130% 220px at 100% 0, color-mix(in srgb, var(--color-accent) 11%, transparent), transparent 75%), var(--color-panel); }
+.nav-active {
+  background: linear-gradient(90deg, color-mix(in srgb, var(--color-accent) 20%, transparent), color-mix(in srgb, var(--color-accent) 7%, transparent));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-accent) 16%, transparent);
+}
+[dir="rtl"] .nav-active { background-image: linear-gradient(270deg, color-mix(in srgb, var(--color-accent) 20%, transparent), color-mix(in srgb, var(--color-accent) 7%, transparent)); }
+
 /* Closed = hidden (after the slide-out), so a direction change (LTR ↔ RTL) never shows the drawer
    crossing the screen while it moves to the other side. */
 .drawer {

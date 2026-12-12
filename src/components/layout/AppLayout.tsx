@@ -23,7 +23,7 @@ export function AppLayout() {
   const { pathname } = useLocation()
   useDocumentLocale()
   return (
-    <div className="flex h-full flex-col md:flex-row">
+    <div className="flex h-full flex-col bg-app md:flex-row">
       <MobileNav />
       <Sidebar />
       <CommandPalette />

@@ -2221,3 +2221,10 @@ A daily streak flame was built first (4090c91) and removed the same day (5230aca
 - The sign-up page says that usage is counted and that the admin sees the numbers and the email.
 - Tests: `admin-ui.test.tsx` (10), and one members test in `e2e/` with mocked answers (desktop and phone).
 - Not verified: the page against the user's real Supabase project.
+
+## Sidebar redesign (the user's request, 2026-12-12, awaiting approval)
+
+A floating rounded panel (`.side-panel`) with line icons (`NAV_ITEMS.icon`), one accent colour for the
+current page (`.nav-active`), a full-width search field, the collapse button next to the logo, and the
+account above one bar for language, theme and sound. The phone drawer shares the rows (`nav.styles.ts`) and
+the bar (`NavTools.tsx`). The coloured pictures stay in page headers, Home cards and the command palette.

@@ -4,6 +4,7 @@
  */
 import { ArrowRight, LogIn, ShieldCheck, UserRound } from 'lucide-react'
 import { Link, NavLink } from 'react-router-dom'
+import { NAV_ICON, navRow } from '@/components/layout/nav.styles'
 import { useI18n } from '@/i18n'
 import { useAuthStore } from '@/stores/auth.store'
 
@@ -24,11 +25,7 @@ function Avatar({ initials, size = 'size-7' }: { initials: string; size?: string
   )
 }
 
-const ITEM = 'relative flex h-10 items-center gap-3 rounded-md px-3 text-[15px] font-medium transition-colors'
-const ACTIVE = 'bg-accent/12 text-fg'
-const IDLE = 'text-fg-muted hover:bg-elevated/60 hover:text-fg'
-
-/** Sidebar row above Settings: "Sign in", or the account name. */
+/** Sidebar row above the tools: "Sign in", or the account name. */
 export function SidebarAccount({ wide }: { wide: boolean }) {
   const { m } = useI18n()
   const { status, name, initials } = useAccountLabel()
@@ -36,8 +33,8 @@ export function SidebarAccount({ wide }: { wide: boolean }) {
   const signedIn = status === 'signed-in'
   const text = signedIn ? (name ?? m.auth.account) : m.auth.signIn
   return (
-    <NavLink to={signedIn ? '/account' : '/login'} aria-label={signedIn ? `${m.auth.account}: ${text}` : text} title={text} data-testid="sidebar-account" className={({ isActive }) => `${ITEM} ${isActive ? ACTIVE : IDLE}`}>
-      {signedIn ? <Avatar initials={initials} size="size-6" /> : <LogIn className="size-5 shrink-0 rtl:-scale-x-100" aria-hidden="true" />}
+    <NavLink to={signedIn ? '/account' : '/login'} aria-label={signedIn ? `${m.auth.account}: ${text}` : text} title={text} data-testid="sidebar-account" className={({ isActive }) => navRow(isActive, 'h-11 px-2')}>
+      {signedIn ? <Avatar initials={initials} size="size-7" /> : <LogIn className="size-5 shrink-0 rtl:-scale-x-100" aria-hidden="true" />}
       {wide && <span className="hidden truncate lg:inline">{text}</span>}
     </NavLink>
   )
@@ -49,8 +46,8 @@ export function AdminLink({ wide, drawer = false }: { wide: boolean; drawer?: bo
   const admin = useAuthStore((state) => state.admin)
   if (admin !== true) return null
   return (
-    <NavLink to="/admin" aria-label={m.admin.nav} title={m.admin.nav} className={({ isActive }) => `${ITEM} ${drawer ? 'h-11' : ''} ${isActive ? ACTIVE : IDLE}`}>
-      <ShieldCheck className="size-6 shrink-0 p-0.5" aria-hidden="true" />
+    <NavLink to="/admin" aria-label={m.admin.nav} title={m.admin.nav} className={({ isActive }) => navRow(isActive, drawer ? 'h-11 px-3' : undefined)}>
+      <ShieldCheck className={NAV_ICON} strokeWidth={1.75} aria-hidden="true" />
       {wide && <span className={drawer ? 'truncate' : 'hidden truncate lg:inline'}>{m.admin.nav}</span>}
     </NavLink>
   )
@@ -81,8 +78,8 @@ export function DrawerAccount() {
   if (status === 'disabled' || status === 'loading') return null
   const signedIn = status === 'signed-in'
   return (
-    <NavLink to={signedIn ? '/account' : '/login'} data-testid="drawer-account" className={({ isActive }) => `${ITEM} h-11 ${isActive ? ACTIVE : IDLE}`}>
-      {signedIn ? <Avatar initials={initials} size="size-6" /> : <LogIn className="size-5 shrink-0 rtl:-scale-x-100" aria-hidden="true" />}
+    <NavLink to={signedIn ? '/account' : '/login'} data-testid="drawer-account" className={({ isActive }) => navRow(isActive, 'h-11 px-3')}>
+      {signedIn ? <Avatar initials={initials} size="size-7" /> : <LogIn className="size-5 shrink-0 rtl:-scale-x-100" aria-hidden="true" />}
       <span className="truncate">{signedIn ? (name ?? m.auth.account) : `${m.auth.signIn} · ${m.auth.signUp}`}</span>
     </NavLink>
   )

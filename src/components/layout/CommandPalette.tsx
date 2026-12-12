@@ -179,11 +179,11 @@ export function PaletteHint({ label }: { label: string }) {
     <button
       type="button"
       onClick={() => window.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', ctrlKey: true }))}
-      className="mx-1 hidden h-9 items-center gap-2 rounded-md border border-line px-3 text-sm text-fg-subtle transition-colors hover:bg-elevated hover:text-fg lg:flex"
+      className="hidden h-10 w-full items-center gap-2.5 rounded-md bg-fg/5 px-3 text-sm text-fg-subtle outline-none transition-colors hover:bg-fg/8 hover:text-fg focus-visible:ring-2 focus-visible:ring-accent lg:flex"
     >
       <Search className="size-4" aria-hidden="true" />
       <span className="flex-1 text-start">{label}</span>
-      <kbd className="rounded border border-line px-1.5 text-[10px]">Ctrl K</kbd>
+      <kbd className="rounded bg-fg/8 px-1.5 py-0.5 font-sans text-[11px] font-medium">Ctrl K</kbd>
     </button>
   )
 }
