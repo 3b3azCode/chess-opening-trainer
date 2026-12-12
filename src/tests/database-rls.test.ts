@@ -17,6 +17,7 @@ const USER_TABLES = [
   'saved_games',
   'game_variations',
   'game_reviews',
+  'daily_activity',
 ] as const
 
 let t: TestDatabase
@@ -42,6 +43,7 @@ async function seedRows(user: string, tag: string): Promise<void> {
      values ($1, $2, 'h', 'Stockfish', 'build', '{"depth":16}', 1, '{}', now())`,
     [`review-${tag}`, `pgn:${tag}`],
   )
+  await t.asUser(user, `insert into public.daily_activity (day, device, openings) values ('2026-12-12', $1, 1)`, [`device-${tag}`])
 }
 
 async function count(user: string, table: string): Promise<number> {
@@ -69,7 +71,7 @@ describe('migrations', () => {
       `select c.relname, c.relrowsecurity, c.relforcerowsecurity from pg_class c join pg_namespace n on n.oid = c.relnamespace
        where n.nspname = 'public' and c.relkind = 'r'`,
     )
-    expect(rows.map((row) => row.relname).sort()).toEqual(['profiles', ...USER_TABLES].sort())
+    expect(rows.map((row) => row.relname).sort()).toEqual(['app_admins', 'profiles', ...USER_TABLES].sort())
     for (const row of rows) expect(row, row.relname).toMatchObject({ relrowsecurity: true, relforcerowsecurity: true })
   })
 })
@@ -115,11 +117,12 @@ describe('row level security', () => {
       saved_games: `(user_id, game_key, provider, content_hash, pgn) values ($1, 'x', 'pgn', 'h', '*')`,
       game_variations: `(user_id, game_key, content_hash, pgn, client_updated_at) values ($1, 'x', 'h', '*', now())`,
       game_reviews: `(user_id, cache_key, game_key, content_hash, engine_name, engine_build, settings, algorithm_version, result, saved_at) values ($1, 'x', 'g', 'h', 'e', 'b', '{}', 1, '{}', now())`,
+      daily_activity: `(user_id, day, device) values ($1, '2026-12-12', 'device-x')`,
     }
     await expect(t.asUser(alice, `insert into public.${table} ${columns[table]}`, [bob])).rejects.toThrow(/row-level security/)
   })
 
-  it.each(['user_settings', 'chess_accounts', 'position_cards', 'line_progress', 'saved_games', 'game_variations'])(
+  it.each(['user_settings', 'chess_accounts', 'position_cards', 'line_progress', 'saved_games', 'game_variations', 'daily_activity'])(
     '%s: updates and deletes never reach another user',
     async (table) => {
       const before = await t.asOwner(`select * from public.${table} where user_id = $1`, [bob])
@@ -136,7 +139,7 @@ describe('row level security', () => {
   })
 
   it('gives anon no access to any table', async () => {
-    for (const table of ['profiles', ...USER_TABLES]) {
+    for (const table of ['app_admins', 'profiles', ...USER_TABLES]) {
       await expect(t.asAnon(`select * from public.${table}`), table).rejects.toThrow(/permission denied/)
     }
     await expect(t.asAnon('select public.delete_my_data()')).rejects.toThrow(/permission denied/)

@@ -15,6 +15,7 @@ import { playStore, usePlayStore } from '@/play/play.store'
 import { reviewStore } from '@/review/review.store'
 import { createChessStore } from '@/stores/chess.store'
 import { engineStore } from '@/stores/engine.store'
+import { recordUsageOnce } from '@/stores/usage'
 
 const idleChess = createChessStore()
 
@@ -35,6 +36,11 @@ function PlayGame() {
   const orientation = useStore(store, (s) => s.orientation)
   // The coach (evaluation bar, move badges, best-move arrows) only exists when it was switched on.
   useEffect(() => (coach && chess !== null ? engineStore.getState().connect(chess) : undefined), [coach, chess])
+  // A game counts as played once the user has made a move in it.
+  const moved = chess !== null && snapshot.moves.some((move) => move.color === userColor)
+  useEffect(() => {
+    if (moved) recordUsageOnce(chess, 'games')
+  }, [moved, chess])
   const badges = useClassificationBadges(coach ? chess : null)
 
   const review = (): void => {

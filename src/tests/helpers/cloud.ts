@@ -6,6 +6,7 @@ import type { AuthErrorCode, AuthEventKind, AuthUser, ChessAccounts, ChessProvid
 import { authFail, authOk } from '@/cloud/auth.port'
 import type { RemoteLine, SyncedSettings } from '@/cloud/migration'
 import { mergeCard, mergeLine } from '@/cloud/migration'
+import type { UsageRow } from '@/cloud/usage'
 import type { PositionCard, SessionSummary } from '@/progress/progress.types'
 import type { SavedGame, StoredReview, StoredVariations } from '@/review/review.storage'
 
@@ -31,9 +32,11 @@ export class FakeCloud {
   readonly emails: SentEmail[] = []
   current: AuthUser | null = null
   /** Next call of these operations fails with the code (once). */
-  failNext: Partial<Record<'signIn' | 'signUp' | 'reset' | 'update' | 'profile' | 'fetch' | 'upload', AuthErrorCode>> = {}
+  failNext: Partial<Record<'signIn' | 'signUp' | 'reset' | 'update' | 'profile' | 'fetch' | 'upload' | 'usage', AuthErrorCode>> = {}
   /** Uploads seen by the data port (to prove what was or was not sent). */
   uploads = 0
+  /** Usage totals received, by day and device. */
+  readonly usage = new Map<string, UsageRow>()
   private listeners = new Set<(event: AuthEventKind, user: AuthUser | null) => void>()
   private seq = 0
 
@@ -159,6 +162,13 @@ export class FakeCloud {
           account.data.cards.clear()
           account.data.lines.clear()
           account.data.progressResetAt = at
+          return authOk(null)
+        },
+        pushUsage: async (userId, rows) => {
+          const failure = this.takeFailure('usage')
+          if (failure !== undefined) return authFail(failure)
+          if (own(userId) === undefined) return authFail('session-missing')
+          for (const row of rows) this.usage.set(`${userId}|${row.day}|${row.device}`, row)
           return authOk(null)
         },
         pushSettings: async (userId, values, stamps) => {

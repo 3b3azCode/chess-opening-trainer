@@ -344,6 +344,14 @@ export function supabaseData(client: SupabaseClient): DataPort {
         return authFail(error instanceof DataError ? error.code : dataError(error))
       }
     },
+    pushUsage: async (_userId, rows) => {
+      try {
+        check(await client.rpc('merge_daily_activity', { rows }))
+        return authOk(null)
+      } catch (error) {
+        return authFail(error instanceof DataError ? error.code : dataError(error))
+      }
+    },
     pushSettings: async (_userId, values, stamps) => {
       try {
         check(await client.rpc('merge_user_settings', { changes: values, stamps }))

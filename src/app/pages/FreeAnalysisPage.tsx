@@ -10,6 +10,7 @@ import { useBoardShortcuts } from '@/hooks/useBoardShortcuts'
 import { useI18n } from '@/i18n'
 import { chessStore, useChessStore } from '@/stores/chess.store'
 import { engineStore } from '@/stores/engine.store'
+import { recordUsage } from '@/stores/usage'
 import type { Square } from '@/chess'
 
 /** Free analysis board: free movement, variations, Stockfish evaluation and badges on played moves. */
@@ -17,6 +18,18 @@ export function FreeAnalysisPage() {
   const { m } = useI18n()
   useBoardShortcuts(chessStore)
   useEffect(() => engineStore.getState().connect(chessStore), [])
+  // Counts once per visit, when a move is made or a game is loaded (not for just opening the page).
+  useEffect(() => {
+    let moves = chessStore.getState().snapshot.moves.length
+    const stop = chessStore.subscribe(({ snapshot }) => {
+      const grew = snapshot.moves.length > moves
+      moves = snapshot.moves.length
+      if (!grew) return
+      stop()
+      recordUsage('analyses')
+    })
+    return stop
+  }, [])
   const badges = useClassificationBadges(chessStore)
   const orientation = useChessStore((s) => s.orientation)
   return (

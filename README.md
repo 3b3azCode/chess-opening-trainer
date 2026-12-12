@@ -50,6 +50,7 @@ including the database migrations, are in `docs/SUPABASE_SETUP.md`.
 
 - With accounts on, visitors see a landing page and must sign in. Without, the app opens directly.
 - Progress, settings, usernames and reviewed games are synced. Engine settings stay on the device.
+- Daily usage numbers of signed-in accounts are recorded for the site admin (no contents).
 - Never put a secret key (`sb_secret_...`, `service_role`) in a `VITE_` variable: it would be public.
 
 ## Where your data is

@@ -1,5 +1,6 @@
 import type { MigrationPlan, RemoteData, SyncedSettings } from './migration'
 import type { GameIndex, GameKeys } from './games-sync'
+import type { UsageRow } from './usage'
 import type { ReviewRecords } from '@/review/review.storage'
 
 /**
@@ -92,6 +93,8 @@ export interface DataPort {
   readonly fetchGameRecords: (userId: string, keys: GameKeys) => Promise<AuthResult<ReviewRecords>>
   /** Games insert-if-absent, reviews newer-wins per analysis identity, variations newest edit. */
   readonly pushGameRecords: (userId: string, records: ReviewRecords) => Promise<AuthResult<null>>
+  /** Running usage totals of this device; the larger value wins, so repeating is harmless. */
+  readonly pushUsage: (userId: string, rows: readonly UsageRow[]) => Promise<AuthResult<null>>
 }
 
 export interface CloudPorts {

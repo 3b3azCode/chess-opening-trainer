@@ -25,6 +25,7 @@ Current files, in order:
 2. `20261211090000_merge_functions.sql`: merge-safe write functions used by the import and sync.
 3. `20261211150000_settings_sync.sql`: newest-change-per-field settings sync.
 4. `20261211180000_games_sync.sql`: reviewed games, analysis cache and variations sync.
+5. `20261212150000_admin_usage.sql`: daily usage per account and the admin-only reports.
 
 Apply only the ones you have not applied yet, in this order.
 
@@ -59,6 +60,22 @@ Dashboard > Authentication:
 Vite bundles them into the public JavaScript. The app detects such a key and refuses it (guest
 mode). The data is protected by Row Level Security, not by hiding the publishable key.
 
+## 5. Choose the admin (optional)
+
+The admin reports are closed to everyone until an account is added by hand. Sign up in the app first, then
+run this in the SQL Editor with your own address:
+
+```sql
+insert into public.app_admins (user_id)
+select id from auth.users where lower(email) = lower('you@example.com')
+on conflict do nothing;
+
+select u.email from public.app_admins a join auth.users u on u.id = a.user_id;
+```
+
+The second statement lists the admins: your address must be there. To remove one:
+`delete from public.app_admins where user_id = (select id from auth.users where lower(email) = lower('you@example.com'));`
+
 ## Security model (summary)
 
 - Every table has RLS enabled and forced. The only policies say "owner only" for the
@@ -66,6 +83,9 @@ mode). The data is protected by Row Level Security, not by hiding the publishabl
 - The owner column defaults to `auth.uid()` and the policies check it, so a client cannot write
   rows for another user.
 - Training sessions and game reviews are immutable (insert / delete only).
+- `daily_activity` holds numbers per day (visits, openings viewed, training, games, analyses), no contents.
+- `app_admins` cannot be read or changed through the API by anyone. The `admin_*` functions check it and
+  return emails, names, dates and usage numbers to admins only; never password hashes.
 - `delete_my_data()` deletes the caller's data under the caller's own RLS. Deleting the auth
   account itself needs the service role and is done in the dashboard.
 - Stockfish runs only in the browser. The database stores results, keyed by the full analysis

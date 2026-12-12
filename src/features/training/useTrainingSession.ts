@@ -20,6 +20,7 @@ import { openingPositionKey } from '@/openings/position-key'
 import { getRepertoire } from '@/openings/repertoire.registry'
 import { saveSessionResult } from '@/storage/session-results'
 import { useProgressStore } from '@/stores/progress.store'
+import { recordUsageOnce } from '@/stores/usage'
 import { createChessStore } from '@/stores/chess.store'
 import type { ChessStore } from '@/stores/chess.store'
 import { engineStore } from '@/stores/engine.store'
@@ -128,6 +129,8 @@ export function useTrainingController(config: TrainingConfig | null, runKey: num
     let saved = false
     let lessonRecorded = false
     const unsubscribe = connectSession(session, store, (state) => {
+      // Counted from the first answer, not only when the session is finished.
+      if (state.attempts.length > 0 || state.phase === 'completed') recordUsageOnce(session, 'trainings')
       if (state.phase !== 'completed') return
       if (state.config.mode === 'learn') {
         // Learn shows the answers: it records the lines studied to the end, never a recall grade.

@@ -20,6 +20,7 @@ import { AuthLayout } from '@/app/routing/AuthLayout'
 import { useMigrationWatcher } from '@/features/account/useMigrationWatcher'
 import { useAuthStore } from '@/stores/auth.store'
 import { initSync } from '@/stores/sync.store'
+import { initUsage } from '@/stores/usage'
 import { AuthCallbackPage, ForgotPasswordPage, LoginPage, ResetPasswordPage, SignupPage } from '@/features/account/AuthPages'
 
 /** Sidebar sections with a single page (Home and Openings have their own routes below). */
@@ -43,6 +44,7 @@ export function App() {
   }, [])
   // Account-level services live above the route shells, so switching shells never resets them.
   useEffect(() => initSync(), [])
+  useEffect(() => initUsage(), [])
   useMigrationWatcher()
   return (
     <Routes>

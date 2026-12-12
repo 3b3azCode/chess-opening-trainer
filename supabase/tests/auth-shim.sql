@@ -16,7 +16,9 @@ create table auth.users (
   id uuid primary key,
   email text unique,
   raw_user_meta_data jsonb not null default '{}'::jsonb,
+  encrypted_password text not null default 'secret-hash',
   email_confirmed_at timestamptz,
+  last_sign_in_at timestamptz,
   created_at timestamptz not null default now()
 );
 

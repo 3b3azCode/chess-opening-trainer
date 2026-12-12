@@ -26,6 +26,7 @@ _Last updated: 2026-12-06, end of Phase 5 (Learn, Practice, move classification)
 | 7.6   | Public landing page and onboarding     | Done, approved 2026-12-11                  |
 | 8     | Settings + persistence                 | Done, approved 2026-12-12                  |
 | 9     | Testing, performance, polish, docs     | Done, approved 2026-12-12                  |
+| 10    | Admin dashboard                        | 10.1 database done 2026-12-12; 10.2 page not built |
 
 Git history up to Phase 4 (branch `master`; `git log` has the rest): `4dfe9a5` Phase 1 + 2.1 + 2.2, `9d78320` 2.3, `9f8a335` 2.4,
 `2f16c35` 2.5, `9e2f475` 2.6, `18c502e` Cburnett pieces, `2c90e18` engine core,
@@ -2170,3 +2171,31 @@ during the 620 ms jump, headless Chromium, 5 loads each: guest Home 15-21 → 59
   official text from gnu.org; `package.json` says GPL-3.0-only (it said ISC, npm's default).
 - Still not verified: sign-in and sync on the real Supabase project, real phones, Firefox and Safari.
 - Still missing: `docs/SPEC.md` and `docs/PHASE2_SPEC.md` (the original prompts are not in the repo).
+
+## Phase 10: admin dashboard (user request, 2026-12-12)
+
+Batches: 10.1 database and usage recording (done 2026-12-12); 10.2 the `/admin` page.
+A daily streak flame was built first (4090c91) and removed the same day (5230aca): the user will redesign it.
+
+### 10.1 Database and usage recording
+
+- Migration `20261212150000_admin_usage.sql` (schema v5):
+  - `daily_activity`: one row per account, local day and device. The larger running total wins, so a repeated
+    upload never counts twice and devices add up. Owner-only RLS.
+  - `app_admins`: no policy and no privilege for client roles; filled in the SQL editor only.
+  - `is_admin()`, `admin_overview(tz)`, `admin_daily(days, tz)`, `admin_users(search, sort, page_size, page_offset,
+    tz)`: SECURITY DEFINER, each checks the caller first. Emails, names, dates and usage numbers only.
+  - Days before an account's first recorded day are filled from its synced practice sessions and reviews.
+  - `delete_my_data` also deletes the usage.
+- App: `src/cloud/usage.ts` (pure), `src/stores/usage.ts` (`cot.usage@<userId>`), `DataPort.pushUsage`.
+  - Counted: a visit (first open, or coming back after 30 minutes or on a new day), an opening page, the first
+    answer of a training session, the user's first move in a game, a review result on screen, the first new move
+    of a visit to the free board.
+  - Signed-in accounts only. Nothing is recorded or stored for guests and visitors.
+  - Separate from the training sync: if the migration is missing or the network is down, the app is unaffected
+    and the numbers are sent later (the server takes days up to 60 days old).
+- Limits: the numbers come from the user's browser, so a user could send wrong numbers about their own account
+  (never about others). A page reload that reopens a review counts it again. Deleting the training progress
+  keeps the usage numbers.
+- Tests: `admin-database.test.ts` (10, PGlite), `usage.test.tsx` (8), `database-rls.test.ts` covers the new tables.
+- Not verified: the migration on the user's real Supabase project.

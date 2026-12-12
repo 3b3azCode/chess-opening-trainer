@@ -87,10 +87,12 @@ Key product rules to keep in mind:
 9. Testing, performance, visual polish: DONE 2026-12-12 (9.1 Playwright e2e, 9.2 performance, 9.3 visual
    polish, 9.4 README and final check), APPROVED 2026-12-12. `npm run e2e` is separate
    from `npm run check`. Read IMPLEMENTATION_STATUS.md "Phase 9" before touching e2e/ or playwright.config.ts.
-10. Admin dashboard (my request, 2026-12-12): not started. Planned: database batch (daily activity per account,
-   admin-only functions), then the `/admin` page. The admin sees emails and usage, never passwords.
-   The daily streak flame was built (commit 4090c91) and removed the same day at my request: I want to change it later.
-   Do not bring it back unless I ask; its activity log (src/progress/activity-log.ts there) can be reused.
+10. Admin dashboard (my request, 2026-12-12; extends the Supabase rule of section 0): 10.1 database + usage
+   recording DONE 2026-12-12, awaiting my approval; 10.2 `/admin` page not started. The admin sees emails and
+   usage, never passwords. Read IMPLEMENTATION_STATUS.md "Phase 10" before touching src/cloud/usage.ts,
+   src/stores/usage.ts or the admin_* functions.
+   The daily streak flame was built (commit 4090c91) and removed the same day at my request: I want to change it
+   later. Do not bring it back unless I ask.
 
 ## 3. Installed versions (npm ls --depth=0 in project root)
 

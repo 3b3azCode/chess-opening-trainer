@@ -15,6 +15,14 @@ export const SETTINGS_STAMP = 1_700_000_000_000
 
 export function pgliteData(t: TestDatabase): DataPort {
   return {
+    pushUsage: async (userId, rows) => {
+      try {
+        await t.asUser(userId, 'select public.merge_daily_activity($1)', [JSON.stringify(rows)])
+        return authOk(null)
+      } catch {
+        return authFail('unknown')
+      }
+    },
     fetchRemote: async (userId) => {
       try {
         const sessions = await t.asUser<{ id: string; payload_version: number; payload: unknown }>(userId, 'select id, payload_version, payload from public.training_sessions')
