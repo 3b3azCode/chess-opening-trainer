@@ -44,7 +44,18 @@ Dashboard > Authentication:
 - **Password requirements:** set the minimum length to 8 (the app asks for 8).
 - Email links use the PKCE flow: a confirmation or reset link must be opened in the same browser
   that requested it.
-- The built-in email sender has a low hourly limit. Configure your own SMTP before real users.
+- **The built-in email sender only writes to members of your Supabase organization, at most 2 emails per
+  hour** (Supabase docs, read 2026-12-12). Anyone else cannot sign up until you configure your own SMTP. Turn
+  off link tracking at that provider: it breaks the links.
+- **Email Templates:** paste the whole file into the message body (source view), set the subject and save.
+
+  | Template | File | Subject |
+  | --- | --- | --- |
+  | Confirm sign up | `supabase/templates/confirm-signup.html` | `تأكيد بريدك - Confirm your email` |
+  | Reset password | `supabase/templates/reset-password.html` | `تغيير كلمة المرور - Change your password` |
+
+  Both are Arabic and English in one email, with no remote pictures. Keep `{{ .ConfirmationURL }}` as it is:
+  Supabase puts the personal link there. The app does not send the other emails in that list.
 
 ## 4. Connect the app
 
