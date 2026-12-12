@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { StartupSplash } from '@/components/layout/StartupSplash'
-import { SPLASH_KEY, SPLASH_TIMING, markSplashSeen, shouldShowSplash } from '@/utils/splash'
+import { SPLASH_KEY, SPLASH_TIMING, afterSplash, markSplashSeen, shouldShowSplash } from '@/utils/splash'
 
 describe('splash flag', () => {
   it('shows only while the flag is missing, and never when storage is unavailable or throws', () => {
@@ -33,6 +33,23 @@ describe('StartupSplash', () => {
   afterEach(() => {
     vi.useRealTimers()
     localStorage.removeItem(SPLASH_KEY)
+  })
+
+  it('holds back heavy work until it has left the screen', () => {
+    const heavy = vi.fn()
+    const cancelled = vi.fn()
+    render(<StartupSplash />)
+    afterSplash(heavy)
+    afterSplash(cancelled)()
+    act(() => vi.advanceTimersByTime(SPLASH_TIMING.exitAt))
+    expect(heavy).not.toHaveBeenCalled()
+    act(() => vi.advanceTimersByTime(SPLASH_TIMING.doneAt - SPLASH_TIMING.exitAt))
+    expect(heavy).toHaveBeenCalledTimes(1)
+    expect(cancelled).not.toHaveBeenCalled()
+    // Later visits have no splash: nothing waits.
+    const later = vi.fn()
+    afterSplash(later)
+    expect(later).toHaveBeenCalledTimes(1)
   })
 
   it('plays once on the first visit, then removes itself and never shows again', () => {

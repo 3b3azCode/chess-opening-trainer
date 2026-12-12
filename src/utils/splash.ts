@@ -42,3 +42,28 @@ export function browserLocalStorage(): Storage | null {
     return null
   }
 }
+
+let playing = false
+const waiting = new Set<() => void>()
+
+/** Called by StartupSplash only: the splash is on screen / has left it. */
+export function setSplashPlaying(value: boolean): void {
+  playing = value
+  if (value) return
+  const callbacks = [...waiting]
+  waiting.clear()
+  for (const callback of callbacks) callback()
+}
+
+/**
+ * Runs `callback` once no splash is on screen (at once when none is playing) and returns a cancel
+ * function. For work that blocks the page for long: it would freeze the rook in mid-jump.
+ */
+export function afterSplash(callback: () => void): () => void {
+  if (!playing) {
+    callback()
+    return () => undefined
+  }
+  waiting.add(callback)
+  return () => void waiting.delete(callback)
+}

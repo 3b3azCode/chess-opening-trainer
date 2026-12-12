@@ -2142,3 +2142,8 @@ targets and unnamed buttons; then the same for a finished game review with the r
   `review.classification.ts` needs a rule there (`review-reason.test.ts` fails otherwise).
 - Exempt from the contrast check: board coordinates, disabled controls, text over gradients (not
   measurable by the script, checked by eye).
+
+Fix after 9.3 (2026-12-12): on a first visit the rook of the startup splash stood still and then was
+red, because creating the 3D background froze the page for about 1.2 s at the moment of the jump (also
+before 9.2). Work that blocks the page now waits with `afterSplash()` (`utils/splash.ts`). Frames drawn
+during the 620 ms jump, headless Chromium, 5 loads each: guest Home 15-21 → 59-67, landing page 5-7 → 33-34.

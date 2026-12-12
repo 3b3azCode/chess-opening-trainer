@@ -3,6 +3,7 @@ import type { BackdropHandle } from '@/backdrop/backdrop.scene'
 import { useBackdropStore } from '@/stores/backdrop.store'
 import { engineStore } from '@/stores/engine.store'
 import { themeStore, useThemeStore } from '@/stores/theme.store'
+import { afterSplash } from '@/utils/splash'
 
 function webglAvailable(): boolean {
   try {
@@ -53,9 +54,14 @@ export function ChessBackdrop() {
     // Wait for an idle moment so the first paint and engine start-up come first.
     const win: Window = window
     const hasIdle = typeof win.requestIdleCallback === 'function'
-    const idle: number = hasIdle ? win.requestIdleCallback(boot, { timeout: 1500 }) : win.setTimeout(boot, 400)
+    let idle = 0
+    // Creating the scene blocks the page for a moment: never while the first-visit rook is jumping.
+    const cancelWait = afterSplash(() => {
+      idle = hasIdle ? win.requestIdleCallback(boot, { timeout: 1500 }) : win.setTimeout(boot, 400)
+    })
     return () => {
       cancelled = true
+      cancelWait()
       if (hasIdle) win.cancelIdleCallback(idle)
       else win.clearTimeout(idle)
       handleRef.current?.dispose()

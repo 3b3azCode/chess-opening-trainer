@@ -1,8 +1,8 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useState } from 'react'
 import type { CSSProperties } from 'react'
 import { RookGlyph } from '@/components/ui/Logo'
 import { useI18n } from '@/i18n'
-import { SPLASH_TIMING, browserLocalStorage, markSplashSeen, shouldShowSplash } from '@/utils/splash'
+import { SPLASH_TIMING, browserLocalStorage, markSplashSeen, setSplashPlaying, shouldShowSplash } from '@/utils/splash'
 
 // 3x3 board; corners and centre are green, the rook stands on the centre square.
 const CELLS = [0, 1, 2, 3, 4, 5, 6, 7, 8] as const
@@ -70,6 +70,14 @@ export function StartupSplash() {
   // Read once (the StrictMode double call of the initializer only reads); the flag is written in the effect.
   const [phase, setPhase] = useState<'show' | 'exit' | 'done'>(() => (shouldShowSplash(browserLocalStorage()) ? 'show' : 'done'))
   const { m } = useI18n()
+
+  // A layout effect, so the page's own effects already see it (they hold back heavy work).
+  const onScreen = phase !== 'done'
+  useLayoutEffect(() => {
+    if (!onScreen) return
+    setSplashPlaying(true)
+    return () => setSplashPlaying(false)
+  }, [onScreen])
 
   useEffect(() => {
     if (phase !== 'show') return
