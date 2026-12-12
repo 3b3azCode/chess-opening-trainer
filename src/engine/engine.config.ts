@@ -1,8 +1,7 @@
 /**
  * Engine configuration model, defaults and safe bounds.
  *
- * Phase 3 exposes only what is needed to verify and use the integration; a full
- * settings screen and persisted preferences belong to Phase 8.
+ * The user changes threads, hash, lines and depths in Settings (src/stores/engine-prefs.ts).
  * Full strength always: UCI_LimitStrength stays off and Skill Level stays at its maximum.
  */
 import type { UciOption } from './engine.types'

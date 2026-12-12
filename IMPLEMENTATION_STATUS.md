@@ -256,7 +256,7 @@ React components ──► engine.store (Zustand) ──► EngineService ──
   working", Enable/Disable, Stop, Restart, Standard 16 / Deep 22, best-move arrow toggle, MultiPV
   candidate lines with SAN, depth and kN/s). Wired into `/practice` only.
 - Config (`src/engine/engine.config.ts`): Threads 2 (capped at half the cores and 4), Hash 64 MB,
-  MultiPV 3, depth 16 standard / 22 deep / 30 max. User-facing settings arrive in Phase 8.
+  MultiPV 3, depth 16 standard / 22 deep / 30 max. User-facing settings: Phase 8.2.
 
 ### Browser requirements
 
@@ -313,7 +313,7 @@ Production preview (`npm run build` + `npm run preview`, :4173):
   same `nn-1a298aa575a0.nnue`, uciok ~4.6 s uncached, depth 12 +0.32 e4), but the automatic
   MT → ST fallback was exercised in unit tests only (the verification browser is cross-origin
   isolated).
-- Engine settings (threads, hash, depth) are not user-editable yet (Phase 8).
+- Engine settings (threads, hash, lines, depth) are user-editable since Phase 8.2.
 - The engine store keeps its worker alive for the session after the first enable.
 - The Blob-URL loader means the engine script is fetched by the page, then run; a strict CSP would
   need `worker-src blob:`.
@@ -1982,7 +1982,7 @@ is offered on Home only.
 ## Phase 8: Settings and persistence (in progress)
 
 Batches: 8.1 page, board look, arrows, appearance, sound, sync (done 2026-12-12); 8.2 engine
-settings (threads, hash, depth); 8.3 progress export, import and reset (a reset while signed in
+settings (done 2026-12-12); 8.3 progress export, import and reset (a reset while signed in
 must also call `delete_my_data`); 8.4 final review of the phase.
 
 ### 8.1 Settings page
@@ -2004,3 +2004,18 @@ must also call `delete_my_data`); 8.4 final review of the phase.
 - Fixed on the way: `ChessBoard` is now always `dir="ltr"`. In Arabic the board preview on the
   Analysis page had its files mirrored.
 - Tests: `settings.test.tsx`. Not tested: syncing the new fields against the real Supabase project.
+
+### 8.2 Engine settings
+
+- `EngineSection.tsx`; validation and storage in `src/stores/engine-prefs.ts` (key `cot.engine`).
+  The live values stay in `engineStore.config`; `engineStore.configure(patch)` changes and saves them.
+- Threads (1 to half the logical cores, at most 8) and hash (32/64/128/256 MB) reach the running
+  worker before its next search, for every client of the shared engine. Lines (1 to 5) and the
+  Standard (8 to 18) and Deep (18 to 30) depths apply to the live analysis only: game review and
+  training classification keep their own depths, so stored results stay comparable.
+- Device-only, not synced: the right values depend on the machine. Without the threaded build the
+  threads slider is replaced by a note.
+- One search still ends after 180 s (`ENGINE_TIMEOUTS.searchMs`), so a very deep search on a slow
+  machine may stop before its target depth; the panel shows the depth reached.
+- Checked with the real engine in the browser: 6 threads/128 MB/3 lines, then 2 threads/256 MB/1
+  line/depth 14 on the same worker.

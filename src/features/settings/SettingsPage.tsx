@@ -1,4 +1,4 @@
-/** /settings (Phase 8.1): board, arrows, appearance and sound. Every control applies and saves at once. */
+/** /settings (Phase 8): board, arrows, engine, appearance and sound. Every control applies and saves at once. */
 import { useI18n, useLocaleStore } from '@/i18n'
 import { useAnnotationStyleStore } from '@/stores/annotation-style.store'
 import { useAuthStore } from '@/stores/auth.store'
@@ -9,6 +9,7 @@ import { themeStore, useThemeStore } from '@/stores/theme.store'
 import { ANNOTATION_COLORS, BOARD_THEMES, PIECE_THEMES, pieceAssetUrl } from '@/themes'
 import type { BoardTheme, PieceTheme } from '@/themes'
 import { BoardLookPreview } from './BoardLookPreview'
+import { EngineSection } from './EngineSection'
 import { ChoiceCards, SettingsSection, SliderRow, SwitchRow } from './controls'
 
 const SAMPLE_PIECES = ['wK', 'wN', 'bQ', 'bP'] as const
@@ -150,6 +151,7 @@ export function SettingsPage() {
         <div className="order-2 flex min-w-0 flex-col gap-6 lg:order-1">
           <BoardSection />
           <ArrowsSection />
+          <EngineSection />
           <AppearanceSection />
           <SoundSection />
         </div>

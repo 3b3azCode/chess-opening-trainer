@@ -38,6 +38,8 @@ import type {
   SearchRequest,
 } from '@/engine'
 import type { ChessStore } from '@/stores/chess.store'
+import { readEnginePrefs, writeEnginePrefs } from '@/stores/engine-prefs'
+import type { EnginePrefs } from '@/stores/engine-prefs'
 
 /** Game-over positions are judged by the rules (ChessService), not by the engine. */
 export type TerminalEvaluation =
@@ -74,6 +76,11 @@ export interface EngineStoreActions {
   /** Analyzes the current position again from scratch (ignores the cache). */
   restart: () => void
   setMode: (mode: AnalysisMode) => void
+  /**
+   * Changes and saves engine settings. Threads and hash reach the running worker before its next
+   * search (every client shares it); lines and depths only concern the live analysis.
+   */
+  configure: (patch: Partial<EnginePrefs>) => void
   setShowBestMoves: (show: boolean) => void
   retry: () => void
   /** Starts following a chess store. Returns the disconnect function. */
@@ -89,7 +96,10 @@ export interface EngineStoreActions {
 export type EngineStore = EngineStoreState & EngineStoreActions
 
 export interface EngineStoreDeps {
-  readonly createService: () => EngineService
+  readonly createService: (config: EngineConfig) => EngineService
+  /** Initial settings (default DEFAULT_ENGINE_CONFIG). */
+  readonly config?: EngineConfig
+  readonly saveConfig?: (config: EngineConfig) => void
   /** Debounce before analyzing a new position (ms). */
   readonly debounceMs?: number
   readonly cacheSize?: number
@@ -213,7 +223,7 @@ export function createEngineStore(deps: EngineStoreDeps): StoreApi<EngineStore> 
 
     const ensureService = (): EngineService => {
       if (service !== null) return service
-      const created = deps.createService()
+      const created = deps.createService(get().config)
       service = created
       scheduler = new EngineScheduler(created)
       live = scheduler.client('live', ENGINE_PRIORITY.live)
@@ -296,7 +306,7 @@ export function createEngineStore(deps: EngineStoreDeps): StoreApi<EngineStore> 
       applied: null,
       error: null,
       fallbackReason: null,
-      config: DEFAULT_ENGINE_CONFIG,
+      config: deps.config ?? DEFAULT_ENGINE_CONFIG,
       positionKey: null,
       analysis: null,
       terminal: null,
@@ -321,6 +331,16 @@ export function createEngineStore(deps: EngineStoreDeps): StoreApi<EngineStore> 
         if (get().config.mode === mode) return
         set((state) => ({ config: { ...state.config, mode } }))
         requestAnalysis()
+      },
+      configure: (patch) => {
+        const before = get().config
+        const config = { ...before, ...patch }
+        set({ config })
+        deps.saveConfig?.(config)
+        service?.configure({ threads: config.threads, hashMb: config.hashMb })
+        const liveChanged = config.multiPv !== before.multiPv || depthFor(config) !== depthFor(before)
+        // Only a connected board is re-analyzed; otherwise the next one picks the settings up.
+        if (liveChanged && chess !== null) requestAnalysis()
       },
       setShowBestMoves: (show) => {
         // Presentation only: the engine keeps running and classifying.
@@ -372,7 +392,11 @@ function legalMoveCountOf(snapshot: GameSnapshot): number {
 }
 
 /** App-wide engine store (one worker per session, created when the first workspace connects). */
-export const engineStore = createEngineStore({ createService: () => defaultEngineService() })
+export const engineStore = createEngineStore({
+  createService: defaultEngineService,
+  config: { ...DEFAULT_ENGINE_CONFIG, ...readEnginePrefs() },
+  saveConfig: writeEnginePrefs,
+})
 
 export function useEngineStore<T>(selector: (state: EngineStore) => T): T {
   return useStore(engineStore, selector)

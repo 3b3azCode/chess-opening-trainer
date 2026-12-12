@@ -309,3 +309,43 @@ describe('engine store: failures and lifecycle', () => {
     expect(positionsSent(mock.last)).toEqual(['position startpos'])
   })
 })
+
+describe('engine store: settings', () => {
+  it('sends changed threads and hash to the running worker before its next search', async () => {
+    const { mock, engine, chess } = setup()
+    engine.getState().connect(chess)
+    await settle()
+    await answer(mock.last, START_PVS)
+    mock.last.sent.length = 0
+    engine.getState().configure({ threads: 4, hashMb: 256 })
+    await settle()
+    expect(mock.last.sent).toEqual([]) // nothing to search again: the evaluation does not change
+    chess.getState().tryMove('e2', 'e4')
+    await settle()
+    expect(mock.workers).toHaveLength(1)
+    expect(mock.last.sent).toContain('setoption name Threads value 4')
+    expect(mock.last.sent).toContain('setoption name Hash value 256')
+    expect(engine.getState().applied).toMatchObject({ threads: 4, hashMb: 256 })
+  })
+
+  it('analyzes the board again when the depth or the number of lines changes', async () => {
+    const { mock, engine, chess } = setup()
+    engine.getState().connect(chess)
+    await settle()
+    await answer(mock.last, START_PVS)
+    engine.getState().configure({ standardDepth: 18, multiPv: 1 })
+    await settle()
+    expect(mock.last.sent).toContain('setoption name MultiPV value 1')
+    expect(mock.last.sent.at(-1)).toBe('go depth 18')
+  })
+
+  it('saves settings without starting the engine when no board is connected', async () => {
+    const saved = vi.fn()
+    const createService = vi.fn()
+    const engine = createEngineStore({ createService, saveConfig: saved })
+    engine.getState().configure({ hashMb: 256, deepDepth: 24 })
+    await settle()
+    expect(createService).not.toHaveBeenCalled()
+    expect(saved).toHaveBeenCalledWith(expect.objectContaining({ hashMb: 256, deepDepth: 24, standardDepth: 16 }))
+  })
+})

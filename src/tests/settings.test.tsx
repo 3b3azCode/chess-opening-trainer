@@ -8,6 +8,8 @@ import { SETTING_KEYS } from '@/cloud/migration'
 import { useLocaleStore } from '@/i18n'
 import { ANNOTATIONS_KEY, useAnnotationStyleStore } from '@/stores/annotation-style.store'
 import { BOARD_PREFS_KEY, DEFAULT_BOARD_PREFS, boardPrefsStore, parseBoardPrefs } from '@/stores/board-prefs.store'
+import { DEFAULT_ENGINE_PREFS, ENGINE_PREFS_KEY, parseEnginePrefs } from '@/stores/engine-prefs'
+import { engineStore } from '@/stores/engine.store'
 import { applySettings, readSettings, readStamps, watchSettings } from '@/stores/settings-stamps'
 import { themeStore } from '@/stores/theme.store'
 import { BOARD_THEMES, DEFAULT_ANNOTATION_STYLE, parseAnnotationStyle, serializeAnnotationStyle } from '@/themes'
@@ -18,6 +20,7 @@ const resetAll = (): void => {
   act(() => {
     boardPrefsStore.getState().setPrefs(DEFAULT_BOARD_PREFS)
     useAnnotationStyleStore.getState().resetStyle()
+    engineStore.getState().configure(DEFAULT_ENGINE_PREFS)
     useLocaleStore.getState().setLocale('en')
     themeStore.getState().setTheme('dark')
   })
@@ -57,6 +60,19 @@ describe('stored annotation style', () => {
     expect(parsed?.colors.green).toBe(DEFAULT_ANNOTATION_STYLE.colors.green)
     expect(parsed?.colors.blue).toBe('#123456')
     expect(parsed?.opacity).toBe(1)
+  })
+})
+
+describe('stored engine settings', () => {
+  it('keeps valid values and replaces anything out of range with the default', () => {
+    expect(parseEnginePrefs('{"threads":2,"hashMb":256,"multiPv":9,"standardDepth":12.5,"deepDepth":"30"}')).toEqual({
+      ...DEFAULT_ENGINE_PREFS, threads: 2, hashMb: 256,
+    })
+    for (const text of [null, 'null', '{', '[]', '{"hashMb":4096,"threads":0}']) expect(parseEnginePrefs(text)).toEqual(DEFAULT_ENGINE_PREFS)
+  })
+
+  it('are not part of the account sync', () => {
+    for (const key of Object.keys(DEFAULT_ENGINE_PREFS)) expect(SETTING_KEYS).not.toContain(key)
   })
 })
 
@@ -125,5 +141,16 @@ describe('Settings page', () => {
     fireEvent.click(screen.getByRole('switch', { name: 'Coordinates' }))
     fireEvent.click(screen.getByRole('switch', { name: 'Legal move dots' }))
     expect(boardPrefsStore.getState().prefs).toMatchObject({ coordinates: false, legalMoves: false })
+  })
+
+  it('changes, saves and resets the engine settings without loading the engine', () => {
+    openSettings()
+    fireEvent.click(screen.getByRole('radio', { name: '64 MB' }))
+    fireEvent.change(screen.getByRole('slider', { name: 'Deep depth' }), { target: { value: '26' } })
+    expect(parseEnginePrefs(window.localStorage.getItem(ENGINE_PREFS_KEY))).toEqual({ ...DEFAULT_ENGINE_PREFS, hashMb: 64, deepDepth: 26 })
+    expect(engineStore.getState().config).toMatchObject({ hashMb: 64, deepDepth: 26 })
+    expect(engineStore.getState().status).toBe('idle')
+    fireEvent.click(screen.getByRole('button', { name: 'Reset engine settings' }))
+    expect(parseEnginePrefs(window.localStorage.getItem(ENGINE_PREFS_KEY))).toEqual(DEFAULT_ENGINE_PREFS)
   })
 })

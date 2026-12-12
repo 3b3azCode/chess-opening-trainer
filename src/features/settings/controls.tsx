@@ -41,7 +41,7 @@ export function ChoiceCards<T extends string>({ legend, value, choices, onChange
           >
             <input type="radio" name={name} value={choice.value} checked={choice.value === value} onChange={() => onChange(choice.value)} className="sr-only" />
             {choice.art}
-            <span lang={choice.lang}>{choice.label}</span>
+            <span lang={choice.lang} dir="auto">{choice.label}</span>
           </label>
         ))}
       </div>
@@ -83,13 +83,13 @@ interface SliderRowProps {
   readonly min: number
   readonly max: number
   readonly step: number
+  /** Shown and announced value; a percentage when omitted. */
+  readonly display?: string
   readonly onChange: (value: number) => void
 }
 
-/** A fraction edited as a percentage. */
-export function SliderRow({ label, value, min, max, step, onChange }: SliderRowProps) {
+export function SliderRow({ label, value, min, max, step, display = `${Math.round(value * 100)}%`, onChange }: SliderRowProps) {
   const id = useId()
-  const display = `${Math.round(value * 100)}%`
   return (
     <div className="grid grid-cols-[6rem_minmax(0,1fr)_2.5rem] items-center gap-3 sm:grid-cols-[9rem_minmax(0,1fr)_3rem] sm:gap-4" data-swipe-ignore>
       <label htmlFor={id} className="text-sm font-semibold">{label}</label>
