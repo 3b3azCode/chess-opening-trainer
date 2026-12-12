@@ -2,7 +2,7 @@
  * Account entry points. All render nothing when this installation has no cloud configuration
  * (guest-only), so no control appears that cannot work.
  */
-import { ArrowRight, LogIn, UserRound } from 'lucide-react'
+import { ArrowRight, LogIn, ShieldCheck, UserRound } from 'lucide-react'
 import { Link, NavLink } from 'react-router-dom'
 import { useI18n } from '@/i18n'
 import { useAuthStore } from '@/stores/auth.store'
@@ -39,6 +39,19 @@ export function SidebarAccount({ wide }: { wide: boolean }) {
     <NavLink to={signedIn ? '/account' : '/login'} aria-label={signedIn ? `${m.auth.account}: ${text}` : text} title={text} data-testid="sidebar-account" className={({ isActive }) => `${ITEM} ${isActive ? ACTIVE : IDLE}`}>
       {signedIn ? <Avatar initials={initials} size="size-6" /> : <LogIn className="size-5 shrink-0 rtl:-scale-x-100" aria-hidden="true" />}
       {wide && <span className="hidden truncate lg:inline">{text}</span>}
+    </NavLink>
+  )
+}
+
+/** Link to the admin dashboard (sidebar and phone drawer); only admins have it. */
+export function AdminLink({ wide, drawer = false }: { wide: boolean; drawer?: boolean }) {
+  const { m } = useI18n()
+  const admin = useAuthStore((state) => state.admin)
+  if (admin !== true) return null
+  return (
+    <NavLink to="/admin" aria-label={m.admin.nav} title={m.admin.nav} className={({ isActive }) => `${ITEM} ${drawer ? 'h-11' : ''} ${isActive ? ACTIVE : IDLE}`}>
+      <ShieldCheck className="size-6 shrink-0 p-0.5" aria-hidden="true" />
+      {wide && <span className={drawer ? 'truncate' : 'hidden truncate lg:inline'}>{m.admin.nav}</span>}
     </NavLink>
   )
 }

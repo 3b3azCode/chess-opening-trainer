@@ -1,9 +1,10 @@
 // @vitest-environment node
 /**
- * Daily usage and the admin reports (Phase 10.2) on a real PostgreSQL: who may read them, what they
+ * Daily usage and the admin reports (Phase 10.1) on a real PostgreSQL: who may read them, what they
  * contain, and that the numbers add up.
  */
 import { beforeAll, describe, expect, it } from 'vitest'
+import { dayFromRow, overviewFromJson, userPageFromRows } from '@/cloud/admin'
 import type { TestDatabase } from './helpers/database'
 import { createTestDatabase } from './helpers/database'
 
@@ -138,6 +139,19 @@ describe('reports', () => {
       `select display_name, confirmed, last_day::text, active_days::int, openings::int, trainings::int from public.admin_users('ana')`,
     )
     expect(row).toEqual({ display_name: 'Ana', confirmed: true, last_day: await dayOf(0), active_days: 2, openings: 5, trainings: 3 })
+  })
+
+  it('are read correctly by the app, in the JSON form the API sends', async () => {
+    const json = async (call: string) => (await t.asUser<{ row: Record<string, unknown> }>(admin, `select to_jsonb(r) as row from public.${call} r`)).map(({ row }) => row)
+    const [overview] = await t.asUser<{ o: unknown }>(admin, 'select public.admin_overview() as o')
+    expect(overviewFromJson(overview!.o)).toMatchObject({ users: { total: 3, newToday: 1 }, active: { today: 1, visitorsToday: 1 }, totals: { visits: 7, trainings: 3 } })
+    const days = (await json('admin_daily(2)')).map(dayFromRow)
+    expect(days[0]).toEqual({ day: await dayOf(1), signups: 0, visitors: 1, active: 0, visits: 4, openings: 0, trainings: 0, games: 0, analyses: 0 })
+    const { users, matches } = userPageFromRows(await json(`admin_users(search => 'ana')`))
+    expect(matches).toBe(1)
+    expect(users[0]).toMatchObject({ id: ana, email: 'Ana@example.test', displayName: 'Ana', confirmed: true, lastDay: await dayOf(0), activeDays: 2, openings: 5 })
+    expect(Math.abs(Date.now() - users[0]!.createdAt - 40 * 86_400_000)).toBeLessThan(3_700_000)
+    expect(userPageFromRows([])).toEqual({ users: [], matches: 0 })
   })
 
   it('lose an account that is deleted, and an admin who is deleted loses the access', async () => {

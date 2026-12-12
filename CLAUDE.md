@@ -88,9 +88,9 @@ Key product rules to keep in mind:
    polish, 9.4 README and final check), APPROVED 2026-12-12. `npm run e2e` is separate
    from `npm run check`. Read IMPLEMENTATION_STATUS.md "Phase 9" before touching e2e/ or playwright.config.ts.
 10. Admin dashboard (my request, 2026-12-12; extends the Supabase rule of section 0): 10.1 database + usage
-   recording DONE 2026-12-12, awaiting my approval; 10.2 `/admin` page not started. The admin sees emails and
+   recording and 10.2 `/admin` page DONE 2026-12-12, awaiting my approval. The admin sees emails and
    usage, never passwords. Read IMPLEMENTATION_STATUS.md "Phase 10" before touching src/cloud/usage.ts,
-   src/stores/usage.ts or the admin_* functions.
+   src/stores/usage.ts, src/cloud/admin.ts, src/features/admin or the admin_* functions.
    The daily streak flame was built (commit 4090c91) and removed the same day at my request: I want to change it
    later. Do not bring it back unless I ask.
 

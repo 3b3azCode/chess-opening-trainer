@@ -2,6 +2,7 @@ import { landingEn } from './landing.en'
 import { playEn } from './play.en'
 import { reviewEn } from './review.en'
 import { settingsEn } from './settings.en'
+import { adminEn } from './admin.en'
 import type { ChessErrorCode, Color, PieceSymbol } from '@/chess'
 import type { EngineErrorCode } from '@/engine/engine.types'
 import type { Difficulty, EndpointKind, LineKind, MoveRole, RepertoireTrack } from '@/openings/opening.types'
@@ -74,6 +75,7 @@ export const en = {
     loginTitle: 'Welcome back',
     loginSubtitle: 'Sign in to keep your progress on every device.',
     signupTitle: 'Create your account',
+    usageNote: 'We count how often you use each section, so we can improve the site. The site admin can see these numbers and your email, never your password.',
     signupSubtitle: 'Free. Your training stays available on every device you sign in on.',
     forgot: 'Forgot password?',
     noAccount: 'New here?',
@@ -846,6 +848,7 @@ export const en = {
   play: playEn,
   landing: landingEn,
   settings: settingsEn,
+  admin: adminEn,
 }
 
 export type Messages = typeof en

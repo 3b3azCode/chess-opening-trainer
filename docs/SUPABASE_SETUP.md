@@ -73,7 +73,8 @@ on conflict do nothing;
 select u.email from public.app_admins a join auth.users u on u.id = a.user_id;
 ```
 
-The second statement lists the admins: your address must be there. To remove one:
+The second statement lists the admins: your address must be there. Reload the app: "Admin" appears in the
+sidebar and opens `/admin`. To remove an admin:
 `delete from public.app_admins where user_id = (select id from auth.users where lower(email) = lower('you@example.com'));`
 
 ## Security model (summary)

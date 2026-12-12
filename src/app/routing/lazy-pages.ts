@@ -37,11 +37,12 @@ export const PracticePage = lazyPage(() => import('@/app/pages/PracticePage'), (
 export const PlayPage = lazyPage(() => import('@/features/play/PlayPage'), (m) => m.PlayPage)
 export const ProgressPage = lazyPage(() => import('@/features/progress/ProgressPage'), (m) => m.ProgressPage)
 export const SettingsPage = lazyPage(() => import('@/features/settings/SettingsPage'), (m) => m.SettingsPage)
+export const AdminPage = lazyPage(() => import('@/features/admin/AdminPage'), (m) => m.AdminPage)
 export const AccountPage = lazyPage(() => import('@/features/account/AccountPage'), (m) => m.AccountPage)
 
 const ALL: readonly LazyPage[] = [
   AppLayout, HomePage, OpeningLibraryPage, OpeningDetailPage, OpeningExplorerPage, FreeAnalysisPage,
-  GameImportPage, LearnPage, PracticePage, PlayPage, ProgressPage, SettingsPage, AccountPage,
+  GameImportPage, LearnPage, PracticePage, PlayPage, ProgressPage, SettingsPage, AccountPage, AdminPage,
 ]
 
 export async function preloadAppRoutes(): Promise<void> {
@@ -52,7 +53,7 @@ const BY_PATH: readonly (readonly [string, LazyPage])[] = [
   ['/', HomePage], ['/openings', OpeningLibraryPage], ['/openings/:openingId', OpeningDetailPage],
   ['/openings/:openingId/explore', OpeningExplorerPage], ['/learn', LearnPage], ['/practice', PracticePage],
   ['/play', PlayPage], ['/analysis', GameImportPage], ['/analysis/free', FreeAnalysisPage],
-  ['/progress', ProgressPage], ['/settings', SettingsPage], ['/account', AccountPage],
+  ['/progress', ProgressPage], ['/settings', SettingsPage], ['/account', AccountPage], ['/admin', AdminPage],
 ]
 
 /** The modules the first app screen at `pathname` needs. */

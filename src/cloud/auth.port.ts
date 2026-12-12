@@ -1,6 +1,7 @@
 import type { MigrationPlan, RemoteData, SyncedSettings } from './migration'
 import type { GameIndex, GameKeys } from './games-sync'
 import type { UsageRow } from './usage'
+import type { AdminPort } from './admin'
 import type { ReviewRecords } from '@/review/review.storage'
 
 /**
@@ -101,6 +102,7 @@ export interface CloudPorts {
   readonly auth: AuthPort
   readonly profile: ProfilePort
   readonly data: DataPort
+  readonly admin: AdminPort
 }
 
 // ------------------------------------------------------------------------------------------------

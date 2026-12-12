@@ -221,6 +221,7 @@ function SignupForm() {
         />
         {error !== null && <Notice tone="error">{m.auth.errors[error]}</Notice>}
         <SubmitButton busy={busy}>{m.auth.signUp}</SubmitButton>
+        <p className="text-xs leading-relaxed text-fg-muted" data-testid="usage-note">{m.auth.usageNote}</p>
       </form>
     </AuthCard>
   )

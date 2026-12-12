@@ -26,7 +26,7 @@ _Last updated: 2026-12-06, end of Phase 5 (Learn, Practice, move classification)
 | 7.6   | Public landing page and onboarding     | Done, approved 2026-12-11                  |
 | 8     | Settings + persistence                 | Done, approved 2026-12-12                  |
 | 9     | Testing, performance, polish, docs     | Done, approved 2026-12-12                  |
-| 10    | Admin dashboard                        | 10.1 database done 2026-12-12; 10.2 page not built |
+| 10    | Admin dashboard                        | Done 2026-12-12 (10.1 database, 10.2 page) |
 
 Git history up to Phase 4 (branch `master`; `git log` has the rest): `4dfe9a5` Phase 1 + 2.1 + 2.2, `9d78320` 2.3, `9f8a335` 2.4,
 `2f16c35` 2.5, `9e2f475` 2.6, `18c502e` Cburnett pieces, `2c90e18` engine core,
@@ -2174,7 +2174,7 @@ during the 620 ms jump, headless Chromium, 5 loads each: guest Home 15-21 → 59
 
 ## Phase 10: admin dashboard (user request, 2026-12-12)
 
-Batches: 10.1 database and usage recording (done 2026-12-12); 10.2 the `/admin` page.
+Batches: 10.1 database and usage recording, 10.2 the `/admin` page (both done 2026-12-12).
 A daily streak flame was built first (4090c91) and removed the same day (5230aca): the user will redesign it.
 
 ### 10.1 Database and usage recording
@@ -2197,5 +2197,20 @@ A daily streak flame was built first (4090c91) and removed the same day (5230aca
 - Limits: the numbers come from the user's browser, so a user could send wrong numbers about their own account
   (never about others). A page reload that reopens a review counts it again. Deleting the training progress
   keeps the usage numbers.
-- Tests: `admin-database.test.ts` (10, PGlite), `usage.test.tsx` (8), `database-rls.test.ts` covers the new tables.
+- Tests: `admin-database.test.ts` (11, PGlite), `usage.test.tsx` (8), `database-rls.test.ts` covers the new tables.
 - Not verified: the migration on the user's real Supabase project.
+
+### 10.2 The `/admin` page
+
+- `src/cloud/admin.ts` (port and parsing), `supabaseAdmin` in the adapters, `src/features/admin/`, texts in
+  `src/i18n/admin.{en,ar}.ts`.
+- `admin` in the auth store is asked from `is_admin()` on sign-in. It only shows the link (sidebar, phone drawer)
+  and the page; the database checks every report itself. Anyone else who opens `/admin` goes Home.
+- Contents: accounts, new and active people; one column chart per day (eight numbers, 7 / 30 / 90 days, with a
+  table view); totals since the start; accounts with email, dates and usage (search, sort and pages of 25 run
+  in the database). Cards replace the table below 1280 px.
+- Days follow the admin's own time zone. The page loads on opening and on Refresh; it is not live.
+- If the migration has not been run, `is_admin()` fails and nobody sees the link.
+- The sign-up page says that usage is counted and that the admin sees the numbers and the email.
+- Tests: `admin-ui.test.tsx` (10), and one members test in `e2e/` with mocked answers (desktop and phone).
+- Not verified: the page against the user's real Supabase project.

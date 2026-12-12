@@ -5,6 +5,7 @@
  */
 import { create } from 'zustand'
 import { setStorageScope } from '@/storage/storage-scope'
+import type { AdminPort } from '@/cloud/admin'
 import type { AuthErrorCode, AuthResult, AuthUser, ChessAccounts, ChessProvider, CloudPorts, DataPort, Profile } from '@/cloud/auth.port'
 import { authFail, authOk, normalizeDisplayName } from '@/cloud/auth.port'
 import { cloudConfig } from '@/cloud/cloud.config'
@@ -19,6 +20,8 @@ export interface AuthState {
   readonly chessAccounts: ChessAccounts
   /** The session came from a password recovery link: the reset form may set a new password. */
   readonly recovery: boolean
+  /** May open /admin; null until the server has answered. The database checks every report itself. */
+  readonly admin: boolean | null
 }
 
 export interface AuthActions {
@@ -45,6 +48,7 @@ const initial = (): AuthState => ({
   profile: null,
   chessAccounts: {},
   recovery: false,
+  admin: null,
 })
 
 let ports: CloudPorts | null = null
@@ -62,17 +66,25 @@ export const useAuthStore = create<AuthStore>()((set, get) => {
     set({ profile: profile.ok ? profile.value : get().profile, chessAccounts: accounts.ok ? accounts.value : get().chessAccounts })
   }
 
+  const loadAdmin = async (user: AuthUser): Promise<void> => {
+    const admin = (await ports?.admin.isAdmin()) ?? false
+    if (get().user?.id === user.id) set({ admin })
+  }
+
   const applyUser = (user: AuthUser | null): void => {
     const previous = get().user
     // Local data partition follows the account (session isolation, Phase 7.5.4).
     setStorageScope(user?.id ?? null)
     if (user === null) {
-      set({ status: 'guest', user: null, profile: null, chessAccounts: {}, recovery: false })
+      set({ status: 'guest', user: null, profile: null, chessAccounts: {}, recovery: false, admin: null })
       return
     }
     // A different account never inherits the previous one's profile.
-    set(previous?.id === user.id ? { status: 'signed-in', user } : { status: 'signed-in', user, profile: null, chessAccounts: {} })
-    if (previous?.id !== user.id) void loadProfile(user)
+    set(previous?.id === user.id ? { status: 'signed-in', user } : { status: 'signed-in', user, profile: null, chessAccounts: {}, admin: null })
+    if (previous?.id !== user.id) {
+      void loadProfile(user)
+      void loadAdmin(user)
+    }
   }
 
   return {
@@ -141,6 +153,10 @@ export const useAuthStore = create<AuthStore>()((set, get) => {
 /** Data port of the started cloud session (null in guest-only installations or before start). */
 export function cloudData(): DataPort | null {
   return ports?.data ?? null
+}
+
+export function adminData(): AdminPort | null {
+  return ports?.admin ?? null
 }
 
 /** TEST ONLY: forget the started session so the next start() resolves the (test) ports again. */

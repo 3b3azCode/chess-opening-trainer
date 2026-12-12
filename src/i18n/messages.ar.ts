@@ -3,6 +3,7 @@ import { ltr } from './bidi'
 import { playAr } from './play.ar'
 import { reviewAr } from './review.ar'
 import { settingsAr } from './settings.ar'
+import { adminAr } from './admin.ar'
 import { landingAr } from './landing.ar'
 import type { Messages } from './messages.en'
 
@@ -98,6 +99,7 @@ export const ar: Messages = {
     loginTitle: 'مرحبًا بعودتك',
     loginSubtitle: 'سجّل الدخول ليبقى تقدّمك معك على كل أجهزتك.',
     signupTitle: 'أنشئ حسابك',
+    usageNote: 'نسجّل عدد مرات استخدامك لكل قسم لتحسين الموقع. يرى مدير الموقع هذه الأرقام وبريدك، ولا يرى كلمة مرورك أبدًا.',
     signupSubtitle: 'مجانًا. يبقى تدريبك متاحًا على كل جهاز تسجّل الدخول منه.',
     forgot: 'نسيت كلمة المرور؟',
     noAccount: 'جديد هنا؟',
@@ -885,4 +887,5 @@ export const ar: Messages = {
   play: playAr,
   landing: landingAr,
   settings: settingsAr,
+  admin: adminAr,
 }

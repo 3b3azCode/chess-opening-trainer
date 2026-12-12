@@ -3,7 +3,7 @@ import { Languages, Moon, PanelLeftClose, PanelLeftOpen, PanelRightClose, PanelR
 import { NavLink } from 'react-router-dom'
 import { NAV_GROUPS, NAV_ITEMS } from '@/app/navigation'
 import type { NavItem } from '@/app/navigation'
-import { SidebarAccount } from '@/components/layout/AccountEntry'
+import { AdminLink, SidebarAccount } from '@/components/layout/AccountEntry'
 import { PaletteHint } from '@/components/layout/CommandPalette'
 import { Logo } from '@/components/ui/Logo'
 import { useI18n, useLocaleStore } from '@/i18n'
@@ -89,6 +89,7 @@ export function Sidebar() {
           </div>
         ))}
         <div className="mt-auto flex flex-col gap-0.5 pt-4">
+          <AdminLink wide={wide} />
           <SidebarAccount wide={wide} />
           {settings !== undefined && link(settings)}
         </div>

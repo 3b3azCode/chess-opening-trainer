@@ -7,6 +7,7 @@ import { authFail, authOk } from '@/cloud/auth.port'
 import type { RemoteLine, SyncedSettings } from '@/cloud/migration'
 import { mergeCard, mergeLine } from '@/cloud/migration'
 import type { UsageRow } from '@/cloud/usage'
+import type { AdminDay, AdminOverview, AdminUser, AdminUserQuery } from '@/cloud/admin'
 import type { PositionCard, SessionSummary } from '@/progress/progress.types'
 import type { SavedGame, StoredReview, StoredVariations } from '@/review/review.storage'
 
@@ -32,9 +33,13 @@ export class FakeCloud {
   readonly emails: SentEmail[] = []
   current: AuthUser | null = null
   /** Next call of these operations fails with the code (once). */
-  failNext: Partial<Record<'signIn' | 'signUp' | 'reset' | 'update' | 'profile' | 'fetch' | 'upload' | 'usage', AuthErrorCode>> = {}
+  failNext: Partial<Record<'signIn' | 'signUp' | 'reset' | 'update' | 'profile' | 'fetch' | 'upload' | 'usage' | 'admin', AuthErrorCode>> = {}
   /** Uploads seen by the data port (to prove what was or was not sent). */
   uploads = 0
+  /** Admin reports and the emails that may read them. */
+  readonly admins = new Set<string>()
+  reports: { overview: AdminOverview; days: readonly AdminDay[]; users: readonly AdminUser[] } | null = null
+  readonly userQueries: AdminUserQuery[] = []
   /** Usage totals received, by day and device. */
   readonly usage = new Map<string, UsageRow>()
   private listeners = new Set<(event: AuthEventKind, user: AuthUser | null) => void>()
@@ -88,9 +93,32 @@ export class FakeCloud {
     return code
   }
 
+  private adminReports(): FakeCloud['reports'] {
+    return this.admins.has(this.current?.email ?? '') ? this.reports : null
+  }
+
   ports(): CloudPorts {
     const own = (userId: string): FakeAccount | undefined => (this.current?.id === userId ? this.byId(userId) : undefined)
     return {
+      admin: {
+        isAdmin: async () => this.adminReports() !== null,
+        overview: async () => {
+          const failure = this.takeFailure('admin')
+          const value = this.adminReports()
+          return failure !== undefined || value === null ? authFail(failure ?? 'unknown') : authOk(value.overview)
+        },
+        daily: async (days) => {
+          const value = this.adminReports()
+          return value === null ? authFail('unknown') : authOk(value.days.slice(-days))
+        },
+        users: async (query) => {
+          this.userQueries.push(query)
+          const value = this.adminReports()
+          if (value === null) return authFail('unknown')
+          const found = value.users.filter((user) => user.email.includes(query.search))
+          return authOk({ matches: found.length, users: found.slice(query.offset, query.offset + query.pageSize) })
+        },
+      },
       data: {
         fetchRemote: async (userId) => {
           const failure = this.takeFailure('fetch')

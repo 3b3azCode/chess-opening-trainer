@@ -1,4 +1,4 @@
--- Chess Opening Trainer, schema v5 (Phase 10.2): daily usage and admin-only reports.
+-- Chess Opening Trainer, schema v5 (Phase 10.1): daily usage and admin-only reports.
 --
 -- - daily_activity: how much each account used the app per day, one row per device. Each device sends
 --   its own running totals and the larger value wins, so repeating an upload never counts twice and

@@ -4,6 +4,7 @@ import { Navigate, Route, Routes } from 'react-router-dom'
 import { AppGate } from '@/app/routing/AppGate'
 import {
   AccountPage,
+  AdminPage,
   FreeAnalysisPage,
   GameImportPage,
   HomePage,
@@ -62,6 +63,7 @@ export function App() {
         <Route path="/openings/:openingId/explore" element={<OpeningExplorerPage />} />
         <Route path="/analysis/free" element={<FreeAnalysisPage />} />
         <Route path="/account" element={<AccountPage />} />
+        <Route path="/admin" element={<AdminPage />} />
         {Object.entries(PAGES).map(([path, Page]) => (
           <Route key={path} path={path} element={<Page />} />
         ))}

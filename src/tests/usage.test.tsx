@@ -1,4 +1,4 @@
-/** Daily usage of signed-in accounts (Phase 10.2): counting, visits, uploads and who is never recorded. */
+/** Daily usage of signed-in accounts (Phase 10.1): counting, visits, uploads and who is never recorded. */
 import { act, render } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'

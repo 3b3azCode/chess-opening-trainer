@@ -1,7 +1,7 @@
 /**
  * Records the signed-in account's daily usage ("cot.usage@<userId>") and uploads it. Guests are never
  * recorded. Independent of the training sync: a failure here (offline, or a database without the
- * Phase 10.2 migration) is silent, keeps the numbers and never affects anything else.
+ * Phase 10.1 migration) is silent, keeps the numbers and never affects anything else.
  */
 import type { UsageKind, UsageLog } from '@/cloud/usage'
 import { addUsage, addVisit, confirmRows, newUsageLog, parseUsage, unsentRows } from '@/cloud/usage'

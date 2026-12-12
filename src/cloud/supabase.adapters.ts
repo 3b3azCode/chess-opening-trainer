@@ -5,6 +5,8 @@
 import type { SupabaseClient, User } from '@supabase/supabase-js'
 import { isAuthError, isAuthRetryableFetchError } from '@supabase/supabase-js'
 import type { AuthErrorCode, AuthEventKind, AuthPort, AuthResult, AuthUser, ChessAccounts, ChessProvider, CloudPorts, DataPort, ProfilePort } from './auth.port'
+import type { AdminPort } from './admin'
+import { dayFromRow, overviewFromJson, userPageFromRows } from './admin'
 import { PROGRESS_RESET_FIELD, cardFromRow, cardRow, chessFromRows, lineFromRow, lineRow, progressResetFromRow, sessionRow, settingsFromRow, settingsStampsFromRow, summaryFromRow } from './cloud.rows'
 import type { RemoteLine } from './migration'
 import { reviewFromRow, reviewRow, savedGameFromRow, savedGameRow, timeOf, variationFromRow, variationRow } from './games-sync'
@@ -363,6 +365,27 @@ export function supabaseData(client: SupabaseClient): DataPort {
   }
 }
 
+export function supabaseAdmin(client: SupabaseClient): AdminPort {
+  const call = async <T>(name: string, args: Record<string, unknown>, parse: (data: unknown) => T): Promise<AuthResult<T>> => {
+    try {
+      return authOk(parse(check(await client.rpc(name, args))))
+    } catch (error) {
+      return authFail(error instanceof DataError ? error.code : dataError(error))
+    }
+  }
+  const rows = (data: unknown): Record<string, unknown>[] => (Array.isArray(data) ? (data as Record<string, unknown>[]) : [])
+  return {
+    isAdmin: async () => {
+      const result = await call('is_admin', {}, (data) => data === true)
+      return result.ok && result.value
+    },
+    overview: (tz) => call('admin_overview', { tz }, overviewFromJson),
+    daily: (days, tz) => call('admin_daily', { days, tz }, (data) => rows(data).map(dayFromRow)),
+    users: ({ search, sort, pageSize, offset }, tz) =>
+      call('admin_users', { search, sort, page_size: pageSize, page_offset: offset, tz }, (data) => userPageFromRows(rows(data))),
+  }
+}
+
 export function supabasePorts(client: SupabaseClient): CloudPorts {
-  return { auth: supabaseAuth(client), profile: supabaseProfile(client), data: supabaseData(client) }
+  return { auth: supabaseAuth(client), profile: supabaseProfile(client), data: supabaseData(client), admin: supabaseAdmin(client) }
 }
