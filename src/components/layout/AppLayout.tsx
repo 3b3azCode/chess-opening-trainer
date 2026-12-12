@@ -5,6 +5,7 @@ import { ChessBackdrop } from '@/components/layout/ChessBackdrop'
 import { CommandPalette } from '@/components/layout/CommandPalette'
 import { MobileNav } from '@/components/layout/MobileNav'
 import { Sidebar } from '@/components/layout/Sidebar'
+import { StreakCelebration, StreakFlame } from '@/components/layout/StreakFlame'
 import { useDocumentLocale, useI18n } from '@/i18n'
 import { MigrationPrompt } from '@/features/account/MigrationDialog'
 
@@ -38,6 +39,10 @@ export function AppLayout() {
             </Suspense>
           </div>
         </main>
+        <div className="pointer-events-none absolute inset-x-0 top-1.5 z-20 flex justify-center *:pointer-events-auto">
+          <StreakFlame variant="floating" />
+        </div>
+        <StreakCelebration />
       </div>
     </div>
   )

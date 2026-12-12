@@ -19,6 +19,7 @@ import { getRepertoire } from '@/openings/repertoire.registry'
 import { OpeningFlag } from '@/components/openings/OpeningFlag'
 import { ScopeProgress } from '@/components/progress/ScopeProgress'
 import type { RepertoireService } from '@/openings/repertoire.service'
+import { useViewedOpening } from '@/hooks/useViewedOpening'
 
 /** /openings/:openingId: hero, category tabs and variation cards, traps, stats and sources. */
 export function OpeningDetailPage() {
@@ -30,6 +31,7 @@ export function OpeningDetailPage() {
 
 function OpeningDetail({ repertoire }: { repertoire: RepertoireService }) {
   const { m } = useI18n()
+  useViewedOpening(repertoire.opening.id)
   const content = useContent(repertoire.opening.id)
   const { opening } = repertoire
   const name = content.openingName(opening.name)

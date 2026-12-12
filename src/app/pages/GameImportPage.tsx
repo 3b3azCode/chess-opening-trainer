@@ -16,6 +16,7 @@ import { SAMPLE_GAME_PGN } from '@/games/sample-game'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { useI18n } from '@/i18n'
 import { gameKeyOf, restoreCurrentGame, reviewStore, useReviewStore } from '@/review/review.store'
+import { recordOnce } from '@/stores/activity.store'
 import { createBranchingService, createChessStore } from '@/stores/chess.store'
 
 const FIELD_LABEL = 'text-xs font-semibold uppercase tracking-wider text-fg-subtle'
@@ -32,6 +33,11 @@ export function GameImportPage() {
     const saved = restoreCurrentGame()
     if (saved !== null) void reviewStore.getState().openGame(saved.game)
   }, [])
+  // A review counts for the day when its result is on screen (also a saved one opened again).
+  const result = useReviewStore((s) => s.result)
+  useEffect(() => {
+    if (result !== null && chess !== null) recordOnce(chess, 'analysis')
+  }, [result, chess])
   if (game !== null && chess !== null) return <ReviewWorkspace chess={chess} />
   return <Landing />
 }

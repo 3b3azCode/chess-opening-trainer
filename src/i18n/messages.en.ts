@@ -250,6 +250,10 @@ export const en = {
       learn: 'Learn',
     },
   },
+  streak: {
+    label: (n: number) => `Day streak: ${plural(n, 'day', 'days')}`,
+    title: (n: number): string => (n === 1 ? 'Your streak starts today' : 'days in a row'),
+  },
   home: {
     title: 'Chess Opening Trainer',
     subtitle: 'Learn, practice and master chess openings, then review your own games with Stockfish.',

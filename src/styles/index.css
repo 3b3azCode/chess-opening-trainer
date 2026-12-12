@@ -188,6 +188,30 @@
   }
 }
 
+/* Day streak flame (StreakFlame.tsx). */
+.flame-outer,
+.flame-inner {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: flame-flicker 1600ms ease-in-out infinite alternate;
+}
+.flame-inner {
+  animation-duration: 900ms;
+}
+@keyframes flame-flicker {
+  from { transform: scale(1, 0.96) skewX(-2deg); }
+  to { transform: scale(0.95, 1.04) skewX(3deg); }
+}
+.streak-celebration {
+  animation: streak-celebration 2600ms cubic-bezier(0.2, 0.8, 0.3, 1) both;
+}
+@keyframes streak-celebration {
+  0% { opacity: 0; transform: translateY(16px) scale(0.6); }
+  14% { opacity: 1; transform: scale(1.06); }
+  22%, 78% { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: translateY(-12vh) scale(0.2); }
+}
+
 /* Celebration burst (see Confetti.tsx): flies out, spins, then falls and fades. */
 .confetti-piece {
   border-radius: 2px;

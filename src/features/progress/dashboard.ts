@@ -127,10 +127,10 @@ export function recommend(openings: readonly OpeningMastery[], totals: ActivityT
   return out.slice(0, limit)
 }
 
-export function computeDashboard(progress: ProgressState, repertoires: readonly RepertoireService[], now: number): Dashboard {
-  const totals = activityTotals(progress.sessions, now)
+export function computeDashboard(progress: ProgressState, repertoires: readonly RepertoireService[], now: number, activeTimes: readonly number[] = []): Dashboard {
+  const totals = activityTotals(progress.sessions, now, activeTimes)
   const today = dayKey(now)
-  const activeToday = progress.sessions.some((session) => dayKey(session.endedAt) === today)
+  const activeToday = [...progress.sessions.map((session) => session.endedAt), ...activeTimes].some((time) => dayKey(time) === today)
   const openings = repertoires.map((repertoire) => openingMastery(repertoire, progress, now))
   return {
     hasActivity: progress.sessions.length > 0 || Object.keys(progress.learned).length > 0,

@@ -12,6 +12,8 @@ import { PageHeader } from '@/components/ui/PageHeader'
 import { useI18n } from '@/i18n'
 import { getRepertoire, listOpenings } from '@/openings/repertoire.registry'
 import type { RepertoireService } from '@/openings/repertoire.service'
+import { activityTimes } from '@/progress/activity-log'
+import { useActivityStore } from '@/stores/activity.store'
 import { useProgressStore } from '@/stores/progress.store'
 import { computeDashboard } from './dashboard'
 
@@ -40,7 +42,8 @@ export function ProgressPage() {
     }) as RepertoireService[],
     [],
   )
-  const dashboard = useMemo(() => computeDashboard(progress, repertoires, Date.now()), [progress, repertoires])
+  const activity = useActivityStore((state) => state.log)
+  const dashboard = useMemo(() => computeDashboard(progress, repertoires, Date.now(), activityTimes(activity)), [progress, repertoires, activity])
   const firstOpening = repertoires[0]?.opening.id ?? ''
 
   const header = (

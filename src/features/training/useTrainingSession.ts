@@ -19,6 +19,7 @@ import type { Classifier } from '@/openings/classification/classifier'
 import { openingPositionKey } from '@/openings/position-key'
 import { getRepertoire } from '@/openings/repertoire.registry'
 import { saveSessionResult } from '@/storage/session-results'
+import { recordOnce } from '@/stores/activity.store'
 import { useProgressStore } from '@/stores/progress.store'
 import { createChessStore } from '@/stores/chess.store'
 import type { ChessStore } from '@/stores/chess.store'
@@ -128,6 +129,8 @@ export function useTrainingController(config: TrainingConfig | null, runKey: num
     let saved = false
     let lessonRecorded = false
     const unsubscribe = connectSession(session, store, (state) => {
+      // The day counts from the first answer, not only from a finished session.
+      if (state.attempts.length > 0 || state.phase === 'completed') recordOnce(session, 'train')
       if (state.phase !== 'completed') return
       if (state.config.mode === 'learn') {
         // Learn shows the answers: it records the lines studied to the end, never a recall grade.

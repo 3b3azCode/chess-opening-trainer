@@ -86,7 +86,8 @@ export function streaks(timestamps: readonly number[], now: number): { current: 
   return { current, longest, activeDays: days.length }
 }
 
-export function activityTotals(sessions: readonly SessionSummary[], now: number): ActivityTotals {
+/** `activeTimes`: other actions that count for the streak (activity-log.ts). */
+export function activityTotals(sessions: readonly SessionSummary[], now: number, activeTimes: readonly number[] = []): ActivityTotals {
   let positions = 0
   let firstTry = 0
   let durationMs = 0
@@ -96,7 +97,7 @@ export function activityTotals(sessions: readonly SessionSummary[], now: number)
     durationMs += session.durationMs
   }
   const streak = streaks(
-    sessions.map((session) => session.endedAt),
+    [...sessions.map((session) => session.endedAt), ...activeTimes],
     now,
   )
   return {

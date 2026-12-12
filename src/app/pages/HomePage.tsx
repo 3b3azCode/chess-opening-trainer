@@ -16,6 +16,7 @@ import { getAllRepertoires, getRepertoire } from '@/openings/repertoire.registry
 import { createDefaultStorage } from '@/review/review.storage'
 import { loadSessionResults } from '@/storage/session-results'
 import { useStorageScope } from '@/storage/storage-scope'
+import { useDayStreak } from '@/stores/activity.store'
 import { defaultTeachingLine, scopeToParam } from '@/training/training.config'
 import type { SessionResult } from '@/training/session-summary.service'
 
@@ -70,6 +71,7 @@ export function HomePage() {
   const { m } = useI18n()
   const scope = useStorageScope()
   const stats = useMemo(() => computeHomeStats(loadSessionResults(scope)), [scope])
+  const streak = useDayStreak()
   const reviews = useReviewCount()
   const failed = [
     { label: m.home.checkIsolated, ok: window.crossOriginIsolated === true },
@@ -117,7 +119,7 @@ export function HomePage() {
             <p className="text-xs text-fg-subtle">{m.home.statsScope(stats.sessions)}</p>
           </div>
           <dl className="stagger mt-3 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
-            <StatTile icon={Flame} tint="#fb923c" label={m.home.statStreak} value={m.home.days(stats.streakDays)} />
+            <StatTile icon={Flame} tint="#fb923c" label={m.home.statStreak} value={m.home.days(streak.current)} />
             <StatTile icon={Layers} tint="#a78bfa" label={m.home.statSessions} value={String(stats.sessions)} />
             <StatTile icon={Target} tint="#60a5fa" label={m.home.statPositions} value={String(stats.positions)} />
             <StatTile
