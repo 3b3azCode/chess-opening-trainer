@@ -1964,3 +1964,11 @@ and board fit one screen. Large Arabic headings now use weight 700, because 800 
 The landing page's mouse light (`usePointerLight`, `.land-light`) is one fixed layer behind every
 section instead of a hero-only effect; the closing section, whose background is opaque, carries an
 aligned copy. It stays still with reduced motion and without a mouse.
+
+## Fix: dragged piece could not reach the left files (2026-12-12)
+
+The dragged piece is a `position: fixed` overlay clamped to the board. The finished `page-enter`
+animation (`both`) still held `transform`/`filter` on the page wrapper, making it the overlay's
+containing block, so the clamp was off by the sidebar's width (left side, LTR only; drops were
+always right). `page-enter` now fills `backwards` only (guard: `page-enter.test.ts`). Do not put a
+lasting transform, filter or `will-change: transform` on an ancestor of a board.
