@@ -181,7 +181,7 @@ and terms: `THIRD_PARTY_NOTICES.md`; licence texts of bundled packages: `dist/TH
 
 ## Licence
 
-Copyright (C) 2026 3b3azyl3b. This project is free software under the GNU General Public License,
+Copyright (C) 2026 Ahmed Sayed Abdelazeem. This project is free software under the GNU General Public License,
 version 3 (`LICENSE`), without any warranty. Third-party parts keep their own licences, listed above.
 
 If you host the site for others, also give them its source code (for example a link to the repository),
