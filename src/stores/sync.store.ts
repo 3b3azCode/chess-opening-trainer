@@ -22,7 +22,6 @@ import { EMPTY_PROGRESS } from '@/progress/progress.types'
 import { saveProgress } from '@/storage/progress-storage'
 import { clearSessionResults } from '@/storage/session-results'
 import { scopedKey, storageScope } from '@/storage/storage-scope'
-import { clearActivity } from '@/stores/activity.store'
 import { cloudData, useAuthStore } from '@/stores/auth.store'
 import { useProgressStore } from '@/stores/progress.store'
 import { applySettings, readSettings, readStamps, watchSettings, writeStamps } from '@/stores/settings-stamps'
@@ -261,7 +260,6 @@ export async function resetProgress(): Promise<AuthResult<null>> {
   if (userId === null || port === null) {
     if (storageScope() !== null) return authFail('session-missing')
     useProgressStore.getState().reset()
-    clearActivity()
     return authOk(null)
   }
   // Never next to a sync round, which could upload the progress again.
@@ -278,7 +276,6 @@ export async function resetProgress(): Promise<AuthResult<null>> {
       writeOutbox(userId, { ...readOutbox(userId), sessions: [] })
       // By account, not by what is on screen: the user may have signed out meanwhile.
       clearSessionResults(userId)
-      clearActivity(userId)
       saveProgress(EMPTY_PROGRESS, userId)
       applyingRemote = true
       try {

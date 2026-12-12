@@ -5,7 +5,6 @@ import { NavLink, useLocation } from 'react-router-dom'
 import { NAV_GROUPS, NAV_ITEMS } from '@/app/navigation'
 import type { NavItem } from '@/app/navigation'
 import { DrawerAccount, MobileAccountButton } from '@/components/layout/AccountEntry'
-import { StreakFlame } from '@/components/layout/StreakFlame'
 import { Logo } from '@/components/ui/Logo'
 import { useI18n, useLocaleStore } from '@/i18n'
 import { useSoundStore } from '@/stores/sound.store'
@@ -87,7 +86,6 @@ export function MobileNav() {
           <Logo size={26} className="shrink-0" />
         </NavLink>
         <p className="min-w-0 flex-1 truncate text-sm font-bold">{title}</p>
-        <StreakFlame variant="bar" />
         <button
           type="button"
           onClick={() => window.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', ctrlKey: true }))}

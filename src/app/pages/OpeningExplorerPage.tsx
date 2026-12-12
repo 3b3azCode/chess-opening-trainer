@@ -8,7 +8,6 @@ import { ChessWorkspace } from '@/components/workspace/ChessWorkspace'
 import { isSquare } from '@/chess'
 import { ChessService } from '@/chess'
 import { useBoardShortcuts } from '@/hooks/useBoardShortcuts'
-import { useViewedOpening } from '@/hooks/useViewedOpening'
 import { getRepertoire } from '@/openings/repertoire.registry'
 import type { RepertoireService } from '@/openings/repertoire.service'
 import { createChessStore } from '@/stores/chess.store'
@@ -31,7 +30,6 @@ function Explorer({ repertoire }: { repertoire: RepertoireService }) {
   const [params, setParams] = useSearchParams()
   const [store] = useState(() => createChessStore(new ChessService()))
   useBoardShortcuts(store)
-  useViewedOpening(repertoire.opening.id)
 
   const requestedVariation = params.get('variation')
   const variation =

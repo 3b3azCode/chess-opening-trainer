@@ -26,7 +26,6 @@ _Last updated: 2026-12-06, end of Phase 5 (Learn, Practice, move classification)
 | 7.6   | Public landing page and onboarding     | Done, approved 2026-12-11                  |
 | 8     | Settings + persistence                 | Done, approved 2026-12-12                  |
 | 9     | Testing, performance, polish, docs     | Done, approved 2026-12-12                  |
-| 10    | Daily streak + admin dashboard         | 10.1 done 2026-12-12; 10.2, 10.3 not built |
 
 Git history up to Phase 4 (branch `master`; `git log` has the rest): `4dfe9a5` Phase 1 + 2.1 + 2.2, `9d78320` 2.3, `9f8a335` 2.4,
 `2f16c35` 2.5, `9e2f475` 2.6, `18c502e` Cburnett pieces, `2c90e18` engine core,
@@ -2171,27 +2170,3 @@ during the 620 ms jump, headless Chromium, 5 loads each: guest Home 15-21 → 59
   official text from gnu.org; `package.json` says GPL-3.0-only (it said ISC, npm's default).
 - Still not verified: sign-in and sync on the real Supabase project, real phones, Firefox and Safari.
 - Still missing: `docs/SPEC.md` and `docs/PHASE2_SPEC.md` (the original prompts are not in the repo).
-
-## Phase 10: daily streak and admin dashboard (user request, 2026-12-12)
-
-Batches: 10.1 streak flame (done 2026-12-12); 10.2 database: daily activity per account and admin-only
-functions; 10.3 the `/admin` page.
-
-### 10.1 Streak flame
-
-- `src/progress/activity-log.ts` (pure) + `src/stores/activity.store.ts`: how often each kind of action
-  happened per LOCAL day, in `cot.activity` (version 1, per account partition, at most 800 days).
-- What counts: viewing an opening (details or explorer), the first answer of a Learn / Practice session,
-  the user's first move in a game against the computer, a review result on screen, the first new move of a
-  visit to the free board. Opening the site or a section page does not count.
-- One game, review or session counts once (`recordOnce`) while the page stays loaded; a reload that reopens a
-  review counts it again.
-- One streak everywhere: the flame, Home and My Progress all use logged days plus days with a finished
-  session, so streaks from before this log continue. `computeStreak` in homeStats.ts was a second
-  implementation and is gone.
-- `StreakFlame`: top centre of the content on wide screens, in the top bar on phones. Hidden until today has
-  an action, so a running streak is not shown before that. The action that lights it plays a 2.6 s celebration
-  once (no clicks taken; with reduced motion only the small flame appears).
-- Deleting the training progress also deletes the streak.
-- Not synced between devices yet: the log is local until 10.2 (finished sessions already sync).
-- Tests: `activity-streak.test.tsx` (8) and `e2e/streak.spec.ts` (2).
