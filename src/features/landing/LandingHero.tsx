@@ -4,6 +4,7 @@
  * test), with the next move hinted by an arrow and a coach card explaining each move.
  */
 import { ArrowRight, BookOpen, ChevronDown, Cpu, Languages, Repeat } from 'lucide-react'
+import { SmoothIcon } from '@/components/ui/SmoothIcon'
 import { useMemo, useRef } from 'react'
 import type { CSSProperties, PointerEvent } from 'react'
 import { Link } from 'react-router-dom'
@@ -77,7 +78,7 @@ export function LandingHero() {
           <div className="land-rise mt-9 flex w-full flex-col gap-3 sm:w-auto sm:flex-row" style={{ '--d': '420ms' } as CSSProperties}>
             <Link to="/signup" className={`${PRIMARY_CTA} h-13 px-7 text-base`}>
               {hero.primary}
-              <ArrowRight className="land-cta-arrow size-4 rtl:-scale-x-100" aria-hidden="true" />
+              <SmoothIcon icon={ArrowRight} className="land-cta-arrow size-4 rtl:-scale-x-100" />
             </Link>
             <a
               href={`#${SECTION_IDS.features}`}
@@ -88,7 +89,7 @@ export function LandingHero() {
               className={`${GHOST_CTA} h-13 px-7 text-base`}
             >
               {hero.secondary}
-              <ChevronDown className="size-4" aria-hidden="true" />
+              <SmoothIcon icon={ChevronDown} className="size-4" />
             </a>
           </div>
           <ul className="land-rise mt-12 grid gap-x-7 gap-y-3 text-sm text-fg-muted sm:grid-cols-[auto_auto] xl:grid-cols-3" style={{ '--d': '540ms' } as CSSProperties}>
@@ -99,7 +100,7 @@ export function LandingHero() {
             ].map(({ icon: Icon, text }) => (
               <li key={text} className="flex items-center gap-2.5">
                 <span className="grid size-7 shrink-0 place-items-center rounded-full bg-accent/12 text-accent">
-                  <Icon className="size-3.5" aria-hidden="true" />
+                  <SmoothIcon icon={Icon} className="size-3.5" />
                 </span>
                 {text}
               </li>
@@ -127,7 +128,7 @@ export function LandingHero() {
                   </bdi>
                   {frame.move !== null && (
                     <span className="inline-flex items-center gap-1.5 rounded-full bg-accent/12 px-2.5 py-1 text-[11px] font-semibold text-accent">
-                      <BookOpen className="size-3" aria-hidden="true" />
+                      <SmoothIcon icon={BookOpen} className="size-3" />
                       {hero.demo.book}
                     </span>
                   )}

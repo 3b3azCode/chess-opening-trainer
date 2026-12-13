@@ -1,4 +1,5 @@
 import { ArrowRight, BookOpen, Brain, CircleAlert, Flame, Sprout, TrendingUp } from 'lucide-react'
+import { SmoothIcon } from '@/components/ui/SmoothIcon'
 import type { LucideIcon } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { trainingPath } from '@/components/openings/labels'
@@ -69,14 +70,14 @@ export function Recommendations({ items }: { items: readonly Recommendation[] })
               <Link to={v.to} className="lift group flex h-full flex-col gap-2 rounded-xl border border-line bg-panel p-4 hover:border-accent/40">
                 <span className="flex items-center gap-3">
                   <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-accent/15 text-accent">
-                    <Icon className="size-5" aria-hidden="true" />
+                    <SmoothIcon icon={Icon} className="size-5" />
                   </span>
                   <span className="text-sm font-bold">{v.title}</span>
                 </span>
                 <span className="text-xs leading-relaxed text-fg-muted">{v.body}</span>
                 <span className="mt-auto inline-flex items-center gap-1 text-xs font-bold text-accent group-hover:underline">
                   {v.action}
-                  <ArrowRight className="size-3.5 rtl:rotate-180" aria-hidden="true" />
+                  <SmoothIcon icon={ArrowRight} className="size-3.5 rtl:rotate-180" />
                 </span>
               </Link>
             </li>

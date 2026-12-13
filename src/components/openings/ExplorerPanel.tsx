@@ -18,6 +18,7 @@ import {
   TriangleAlert,
   type LucideIcon,
 } from 'lucide-react'
+import { SmoothIcon } from '@/components/ui/SmoothIcon'
 import { useStore } from 'zustand'
 import { useShallow } from 'zustand/react/shallow'
 import type { StoreApi } from 'zustand/vanilla'
@@ -110,7 +111,7 @@ export function ExplorerPanel({
                 selected ? 'bg-elevated font-semibold text-fg' : 'text-fg-muted hover:bg-elevated/60 hover:text-fg'
               }`}
             >
-              <KindIcon className="size-4 shrink-0 text-fg-subtle" aria-hidden="true" />
+              <SmoothIcon icon={KindIcon} className="size-4 shrink-0 text-fg-subtle" />
               <span className="sr-only">{m.labels.lineKinds[candidate.kind]}: </span>
               <span className="min-w-0 truncate">{content.lineName(candidate)}</span>
             </button>
@@ -145,7 +146,7 @@ export function ExplorerPanel({
     atEnd && line !== null ? (
       <div className="animate-pop rounded-md border border-accent/40 bg-accent/10 p-3 text-sm" data-testid="line-endpoint">
         <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-accent">
-          {EndpointIcon !== null && <EndpointIcon className="size-4" aria-hidden="true" />} {m.labels.endpoints[line.endpoint.kind]}
+          {EndpointIcon !== null && <SmoothIcon icon={EndpointIcon} className="size-4" />} {m.labels.endpoints[line.endpoint.kind]}
         </p>
         <p className="mt-1 font-bold">{content.endpointTitle(line)}</p>
         <p className="mt-1 text-fg-muted">{content.endpointSummary(line)}</p>
@@ -155,7 +156,7 @@ export function ExplorerPanel({
             onClick={() => onSelectVariation(line.endpoint.transposesTo!)}
             className="mt-2 inline-flex items-center gap-1 text-sm font-semibold text-accent hover:underline"
           >
-            <Repeat2 className="size-4" aria-hidden="true" />
+            <SmoothIcon icon={Repeat2} className="size-4" />
             {m.explorer.continueIn(nameOf(line.endpoint.transposesTo) ?? '')}
           </button>
         )}
@@ -199,11 +200,11 @@ export function ExplorerPanel({
     <div className="flex flex-wrap items-center gap-1.5 text-xs">
       {variation.eco !== undefined && <span className="rounded-sm bg-elevated px-1.5 py-0.5 font-mono text-fg-muted">{variation.eco}</span>}
       <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-semibold ${variation.track === 'aggressive' ? 'bg-rose-500/15 text-rose-300' : 'bg-accent/15 text-accent'}`}>
-        <TrackIcon className="size-3.5" aria-hidden="true" /> {m.labels.track[variation.track]}
+        <SmoothIcon icon={TrackIcon} className="size-3.5" /> {m.labels.track[variation.track]}
       </span>
       <DifficultyDots difficulty={variation.difficulty} />
       <span className="inline-flex items-center gap-1 rounded-full bg-elevated px-2 py-0.5 text-fg-subtle" title={m.explorer.viewOnlyTitle}>
-        <Eye className="size-3.5" aria-hidden="true" /> {m.explorer.viewOnly}
+        <SmoothIcon icon={Eye} className="size-3.5" /> {m.explorer.viewOnly}
       </span>
     </div>
   )
@@ -224,7 +225,7 @@ export function ExplorerPanel({
     <h1 className="mt-2 flex items-center gap-2 text-lg font-bold leading-tight">
       {category !== undefined && (
         <span className={`grid size-7 shrink-0 place-items-center rounded-md ${TONES[category.tone].chip}`} aria-hidden="true">
-          {CategoryGlyph !== null && <CategoryGlyph className="size-4" />}
+          {CategoryGlyph !== null && <SmoothIcon icon={CategoryGlyph} className="size-4" />}
         </span>
       )}
       {content.variationName(variation)}
@@ -274,7 +275,7 @@ export function ExplorerPanel({
               <span className="text-xs font-semibold uppercase tracking-wide text-fg-subtle">{m.mobileStudy.nextMove}</span>
               <span className="font-mono text-base font-bold" dir="ltr">{nextInLine.label}</span>
               <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${ROLE_STYLES[nextInLine.role]}`}>{m.labels.roles[nextInLine.role]}</span>
-              <ChevronRight className="ms-auto size-4 shrink-0 text-fg-subtle rtl:rotate-180" aria-hidden="true" />
+              <SmoothIcon icon={ChevronRight} className="ms-auto size-4 shrink-0 text-fg-subtle rtl:rotate-180" />
             </button>
           )}
           {endpointCard}
@@ -318,7 +319,7 @@ export function ExplorerPanel({
         <details className="group mt-2">
           <summary className="flex cursor-pointer list-none items-center gap-1 text-xs font-semibold text-fg-muted hover:text-fg">
             {m.explorer.about}
-            <ChevronDown className="size-3.5 transition-transform group-open:rotate-180" aria-hidden="true" />
+            <SmoothIcon icon={ChevronDown} className="size-3.5 transition-transform group-open:rotate-180" />
           </summary>
           <p className="mt-1.5 animate-fade-in text-sm text-fg-muted">{content.variationDescription(variation)}</p>
         </details>
@@ -326,14 +327,14 @@ export function ExplorerPanel({
 
       <details className="group border-b border-line px-4 py-2">
         <summary className="flex cursor-pointer list-none items-center justify-between py-1 text-sm font-bold">
-          <span className="inline-flex items-center gap-2"><ListTree className="size-4 text-fg-muted" aria-hidden="true" /> {m.explorer.allVariations}</span>
-          <ChevronDown className="size-4 text-fg-subtle transition-transform group-open:rotate-180" aria-hidden="true" />
+          <span className="inline-flex items-center gap-2"><SmoothIcon icon={ListTree} className="size-4 text-fg-muted" /> {m.explorer.allVariations}</span>
+          <SmoothIcon icon={ChevronDown} className="size-4 text-fg-subtle transition-transform group-open:rotate-180" />
         </summary>
         <VariationTree repertoire={repertoire} selectedId={variation.id} onSelect={onSelectVariation} />
       </details>
 
       <section aria-labelledby="lines-heading" className="border-b border-line px-4 py-2">
-        <h2 id="lines-heading" className="flex items-center gap-2 py-1 text-sm font-bold"><ScrollText className="size-4 text-fg-muted" aria-hidden="true" /> {m.explorer.lines}</h2>
+        <h2 id="lines-heading" className="flex items-center gap-2 py-1 text-sm font-bold"><SmoothIcon icon={ScrollText} className="size-4 text-fg-muted" /> {m.explorer.lines}</h2>
         {linesList}
       </section>
 
@@ -354,7 +355,7 @@ export function ExplorerPanel({
 
       {continuationList !== null && (
         <section aria-labelledby="continuations-heading" className="border-t border-line px-4 py-3">
-          <h2 id="continuations-heading" className="flex items-center gap-2 text-sm font-bold"><Split className="size-4 text-fg-muted" aria-hidden="true" /> {m.explorer.nextMoves}</h2>
+          <h2 id="continuations-heading" className="flex items-center gap-2 text-sm font-bold"><SmoothIcon icon={Split} className="size-4 text-fg-muted" /> {m.explorer.nextMoves}</h2>
           <div className="mt-2">{continuationList}</div>
         </section>
       )}
@@ -381,7 +382,7 @@ function EngineCheckCard({
   return (
     <div className="animate-fade-up rounded-md border border-line bg-sidebar/50 p-3 text-sm" data-testid="engine-check" title={meta}>
       <p className="flex items-center justify-between gap-2">
-        <span className="inline-flex items-center gap-1.5 font-semibold"><Cpu className="size-4 text-fg-muted" aria-hidden="true" /> {m.explorer.engineCheck}</span>
+        <span className="inline-flex items-center gap-1.5 font-semibold"><SmoothIcon icon={Cpu} className="size-4 text-fg-muted" /> {m.explorer.engineCheck}</span>
         <span className={`rounded-sm px-2 py-0.5 font-mono text-sm font-bold tabular-nums ${white ? 'bg-white text-black' : 'bg-black text-white ring-1 ring-line'}`}>
           {formatEngineScore(check)}
         </span>
@@ -422,7 +423,7 @@ function NoteBody({ note, m }: { note: TranslatedNote; m: Messages }) {
 function Callout({ icon: Icon, label, text }: { icon: LucideIcon; label: string; text: string }) {
   return (
     <p className="flex gap-1.5 text-fg-muted">
-      <Icon className="mt-0.5 size-4 shrink-0 text-fg-subtle" aria-hidden="true" />
+      <SmoothIcon icon={Icon} className="mt-0.5 size-4 shrink-0 text-fg-subtle" />
       <span>
         <span className="font-semibold text-fg">{label}: </span>
         {text}

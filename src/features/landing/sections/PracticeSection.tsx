@@ -1,5 +1,6 @@
 /** 03 Practice & recall: the four training modes and a live "find the move" exchange. */
 import { Brain, Check, RotateCcw, X } from 'lucide-react'
+import { SmoothIcon } from '@/components/ui/SmoothIcon'
 import { useMemo, useState } from 'react'
 import { useI18n } from '@/i18n'
 import type { TrainingMode } from '@/training/training.types'
@@ -78,7 +79,7 @@ export function PracticeSection() {
           </div>
           <div className="flex flex-col gap-6">
             <div key={phase} className={`land-card-swap flex items-start gap-3 rounded-2xl px-4 py-3.5 ${status.tone}`}>
-              <StatusIcon className="mt-0.5 size-5 shrink-0" aria-hidden="true" />
+              <SmoothIcon icon={StatusIcon} className="mt-0.5 size-5 shrink-0" />
               <p className="font-semibold">{status.text}</p>
             </div>
             <div>
@@ -94,7 +95,7 @@ export function PracticeSection() {
             </div>
             <div className="flex items-start gap-4 rounded-2xl border border-line/70 p-4">
               <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-accent/12 text-accent">
-                <Brain className="size-5" aria-hidden="true" />
+                <SmoothIcon icon={Brain} className="size-5" />
               </span>
               <div>
                 <p className="font-semibold">{t.smart}</p>

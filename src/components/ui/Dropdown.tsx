@@ -1,4 +1,5 @@
 import { Check, ChevronDown } from 'lucide-react'
+import { SmoothIcon } from '@/components/ui/SmoothIcon'
 import type { LucideIcon } from 'lucide-react'
 import { useEffect, useId, useRef, useState } from 'react'
 import type { CSSProperties, KeyboardEvent } from 'react'
@@ -137,9 +138,9 @@ export function Dropdown<T extends string>({ label, value, options, onChange, id
           open ? 'border-accent/60 ring-4 ring-accent/15' : 'border-line'
         }`}
       >
-        {SelectedIcon !== undefined && <SelectedIcon className="size-4 shrink-0" style={{ color: selected?.tint }} aria-hidden="true" />}
+        {SelectedIcon !== undefined && <SmoothIcon icon={SelectedIcon} color={selected?.tint} className="size-4" />}
         <span className="min-w-0 flex-1 truncate text-start">{selected?.label}</span>
-        <ChevronDown className={`size-4 shrink-0 text-fg-subtle transition-transform duration-200 ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
+        <SmoothIcon icon={ChevronDown} className={`size-4 shrink-0 text-fg-subtle transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
       </button>
       {open && (
         <ul
@@ -171,11 +172,11 @@ export function Dropdown<T extends string>({ label, value, options, onChange, id
               >
                 {Icon !== undefined && (
                   <span className="grid size-6 shrink-0 place-items-center rounded-md bg-[color-mix(in_srgb,var(--tint)_16%,transparent)] text-[var(--tint)]">
-                    <Icon className="size-3.5" aria-hidden="true" />
+                    <SmoothIcon icon={Icon} className="size-3.5" />
                   </span>
                 )}
                 <span className="flex-1 whitespace-nowrap">{option.label}</span>
-                <Check className={`size-4 shrink-0 text-accent transition-opacity ${isSelected ? 'opacity-100' : 'opacity-0'}`} aria-hidden="true" />
+                <SmoothIcon icon={Check} className={`size-4 shrink-0 text-accent transition-opacity ${isSelected ? 'opacity-100' : 'opacity-0'}`} />
               </li>
             )
           })}

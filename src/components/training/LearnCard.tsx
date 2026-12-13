@@ -1,4 +1,5 @@
 import { MoveRight, Repeat2, Wand2 } from 'lucide-react'
+import { SmoothIcon } from '@/components/ui/SmoothIcon'
 import { useI18n } from '@/i18n'
 import { useContent } from '@/i18n/content'
 import type { RepertoireService } from '@/openings/repertoire.service'
@@ -54,7 +55,7 @@ export function LearnCard({ repertoire, decision, canAct, canRepeat, onDemonstra
         <div>
           <p className="text-xs font-semibold text-fg-subtle">{t.recommended}</p>
           <p className="mt-1 flex items-center gap-2 text-xl font-bold">
-            <MoveRight className="size-5 text-accent rtl:-scale-x-100" aria-hidden="true" />
+            <SmoothIcon icon={MoveRight} className="size-5 text-accent rtl:-scale-x-100" />
             <span dir="ltr" data-testid="recommended-move">{decision.recommended.san}</span>
           </p>
           <p className="mt-1.5 text-fg-muted">{note?.text ?? t.noExplanation}</p>
@@ -89,11 +90,11 @@ export function LearnCard({ repertoire, decision, canAct, canRepeat, onDemonstra
       )}
       {essential && <div className="flex gap-2">
         <button type="button" onClick={onDemonstrate} disabled={!canAct || decision === null} className={BUTTON}>
-          <Wand2 className="size-4" aria-hidden="true" />
+          <SmoothIcon icon={Wand2} className="size-4" />
           {t.demonstrate}
         </button>
         <button type="button" onClick={onRepeat} disabled={!canRepeat} className={BUTTON}>
-          <Repeat2 className="size-4" aria-hidden="true" />
+          <SmoothIcon icon={Repeat2} className="size-4" />
           {t.repeat}
         </button>
       </div>}

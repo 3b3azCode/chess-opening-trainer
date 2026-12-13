@@ -1,4 +1,5 @@
 import { CalendarCheck } from 'lucide-react'
+import { SmoothIcon } from '@/components/ui/SmoothIcon'
 import { useMemo } from 'react'
 import { Link } from 'react-router-dom'
 import { trainingPath } from '@/components/openings/labels'
@@ -31,7 +32,7 @@ export function QueueEmpty({ kind, openingId, onSetup }: QueueEmptyProps) {
   return (
     <div className="mx-auto flex max-w-lg animate-fade-up flex-col items-center gap-4 p-8 text-center" data-testid="queue-empty">
       <span className="grid size-14 place-items-center rounded-2xl bg-accent/15 text-accent">
-        <CalendarCheck className="size-7" aria-hidden="true" />
+        <SmoothIcon icon={CalendarCheck} className="size-7" />
       </span>
       <div>
         <p className="text-sm font-semibold text-fg-muted">{kind === 'smart' ? q.smart : q.mistakes}</p>

@@ -1,5 +1,6 @@
 import { useMemo, useRef } from 'react'
 import { LoaderCircle } from 'lucide-react'
+import { SmoothIcon } from '@/components/ui/SmoothIcon'
 import { usePieceSource } from '@/components/board/usePieceSource'
 import { badgeArtwork, CLASSIFICATION_BADGES } from '@/themes/classification'
 import type { BadgeKind } from '@/training/move-classification.types'
@@ -31,7 +32,7 @@ export function MoveClassificationBadge({ kind, label, size, attempt = false, cl
     >
       {style.glyph === null ? (
         <span className="grid size-full place-items-center rounded-full" style={{ background: style.background, color: style.foreground }}>
-          <LoaderCircle className="size-[62%] animate-spin" strokeWidth={3} aria-hidden="true" />
+          <SmoothIcon icon={LoaderCircle} className="size-[62%] animate-spin" strokeWidth={3} />
         </span>
       ) : (
         <BadgeImage kind={kind} />

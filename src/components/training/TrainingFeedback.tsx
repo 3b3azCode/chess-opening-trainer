@@ -1,4 +1,5 @@
 import { CheckCircle2, CircleAlert, Info, RotateCcw, XCircle } from 'lucide-react'
+import { SmoothIcon } from '@/components/ui/SmoothIcon'
 import type { ReactNode } from 'react'
 import { useI18n } from '@/i18n'
 import { useContent } from '@/i18n/content'
@@ -42,7 +43,7 @@ export function TrainingFeedback({ repertoire, feedback, open, onRetry, onFollow
   const lines: (string | null)[] = []
   let actions: ReactNode = null
   const retry = (
-    <ActionButton onClick={onRetry} icon={<RotateCcw className="size-4" aria-hidden="true" />}>
+    <ActionButton onClick={onRetry} icon={<SmoothIcon icon={RotateCcw} className="size-4" />}>
       {t.tryAgain}
     </ActionButton>
   )
@@ -109,7 +110,7 @@ export function TrainingFeedback({ repertoire, feedback, open, onRetry, onFollow
   return (
     <div role="status" aria-live="polite" className={`mx-4 mb-4 animate-fade-in rounded-xl border px-4 py-3 text-sm ${TONE_CLASS[tone]}`} data-testid="training-feedback" data-feedback={feedback.kind}>
       <p className="flex items-start gap-2 font-semibold">
-        <Icon className={`mt-0.5 size-4 shrink-0 ${iconColor}`} aria-hidden="true" />
+        <SmoothIcon icon={Icon} className={`mt-0.5 size-4 shrink-0 ${iconColor}`} />
         <span>{title}</span>
       </p>
       {lines

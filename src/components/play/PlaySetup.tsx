@@ -134,7 +134,7 @@ export function PlaySetup() {
             type="submit"
             className="play-start flex h-12 w-full items-center justify-center gap-2 rounded-md bg-accent px-5 text-base font-semibold text-on-accent hover:bg-accent-hover"
           >
-            <SmoothIcon icon={Play} className="size-4" />
+            <SmoothIcon icon={Play} filled className="size-4" />
             {t.setup.start}
           </button>
         </div>

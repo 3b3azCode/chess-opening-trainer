@@ -1,5 +1,6 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { Check, ChevronDown, Copy, Upload } from 'lucide-react'
+import { SmoothIcon } from '@/components/ui/SmoothIcon'
 import { useStore } from 'zustand'
 import { useShallow } from 'zustand/react/shallow'
 import type { StoreApi } from 'zustand/vanilla'
@@ -50,9 +51,9 @@ function CopyField({ label, value, multiline = false }: CopyFieldProps) {
           className="flex items-center gap-1 rounded-sm px-1.5 py-0.5 text-xs text-fg-subtle hover:bg-elevated hover:text-fg"
         >
           {state === 'copied' ? (
-            <Check className="size-3.5 text-success" aria-hidden="true" />
+            <SmoothIcon icon={Check} className="size-3.5 text-success" />
           ) : (
-            <Copy className="size-3.5" aria-hidden="true" />
+            <SmoothIcon icon={Copy} className="size-3.5" />
           )}
           {state === 'copied' ? m.io.copied : m.io.copy}
         </button>
@@ -132,7 +133,7 @@ function ImportField({ label, placeholder, multiline = false, onImport }: Import
           disabled={text.trim().length === 0}
           className="flex shrink-0 items-center justify-center gap-1 rounded-sm bg-accent px-3 py-1.5 text-xs font-semibold text-fg hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-accent"
         >
-          <Upload className="size-3.5" aria-hidden="true" />
+          <SmoothIcon icon={Upload} className="size-3.5" />
           {m.io.load}
         </button>
       </div>
@@ -191,7 +192,7 @@ export function PositionIO({ store }: PositionIOProps) {
         className="flex w-full items-center justify-between px-4 py-2.5 text-sm font-semibold text-fg-muted hover:text-fg"
       >
         {m.io.toggle}
-        <ChevronDown className={`size-4 transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
+        <SmoothIcon icon={ChevronDown} className={`size-4 transition-transform ${open ? 'rotate-180' : ''}`} />
       </button>
       {open && (
         <div id={contentId} className="space-y-3 px-4 pb-4">

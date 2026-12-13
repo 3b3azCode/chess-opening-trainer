@@ -3,6 +3,7 @@
  * Italian Game with one of each annotation color and a selected piece.
  */
 import { RotateCcw } from 'lucide-react'
+import { SmoothIcon } from '@/components/ui/SmoothIcon'
 import { useEffect, useState } from 'react'
 import { ChessBoard } from '@/components/board/ChessBoard'
 import { useI18n } from '@/i18n'
@@ -51,7 +52,7 @@ export function BoardLookPreview() {
           onClick={() => setUp(store.getState())}
           className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-lg border border-line px-3 text-sm font-semibold transition-colors hover:bg-elevated"
         >
-          <RotateCcw className="size-4" aria-hidden="true" />
+          <SmoothIcon icon={RotateCcw} className="size-4" />
           {t.reset}
         </button>
       </div>

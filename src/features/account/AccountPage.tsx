@@ -1,5 +1,6 @@
 /** /account: profile (display name), connected chess usernames, password change and sign out. */
 import { BadgeCheck, CircleAlert, LogOut } from 'lucide-react'
+import { SmoothIcon } from '@/components/ui/SmoothIcon'
 import { useEffect, useState } from 'react'
 import type { FormEvent, ReactNode } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
@@ -49,11 +50,11 @@ function Account() {
             </bdi>
             {user.emailConfirmed ? (
               <span className="inline-flex items-center gap-1 rounded-full bg-success/15 px-2 py-0.5 text-xs font-semibold text-success">
-                <BadgeCheck className="size-3.5" aria-hidden="true" /> {p.verified}
+                <SmoothIcon icon={BadgeCheck} className="size-3.5" /> {p.verified}
               </span>
             ) : (
               <span className="inline-flex items-center gap-1 rounded-full bg-warning/15 px-2 py-0.5 text-xs font-semibold text-warning">
-                <CircleAlert className="size-3.5" aria-hidden="true" /> {p.unverified}
+                <SmoothIcon icon={CircleAlert} className="size-3.5" /> {p.unverified}
               </span>
             )}
           </p>
@@ -317,7 +318,7 @@ function SignOutButton() {
       }}
       className={`${SMALL_BUTTON} border border-danger/40 text-danger hover:bg-danger/10`}
     >
-      <LogOut className="size-4 rtl:-scale-x-100" aria-hidden="true" />
+      <SmoothIcon icon={LogOut} className="size-4 rtl:-scale-x-100" />
       {m.auth.signOut}
     </button>
   )

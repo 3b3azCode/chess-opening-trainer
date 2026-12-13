@@ -1,4 +1,5 @@
 import { AlertCircle, History, X } from 'lucide-react'
+import { SmoothIcon } from '@/components/ui/SmoothIcon'
 import type { ChessError, GameSnapshot } from '@/chess'
 import { useI18n } from '@/i18n'
 import { moveLabel } from './moveRows'
@@ -26,7 +27,7 @@ export function GameStatus({ snapshot, error, onDismissError }: GameStatusProps)
       </p>
       {viewing && (
         <p className="flex items-center gap-1.5 text-xs text-fg-subtle">
-          <History className="size-3.5 shrink-0" aria-hidden="true" />
+          <SmoothIcon icon={History} className="size-3.5 shrink-0" />
           {snapshot.lastMove === null
             ? m.status.viewingStart
             : m.status.viewingAfter(moveLabel(snapshot.lastMove))}{' '}
@@ -38,7 +39,7 @@ export function GameStatus({ snapshot, error, onDismissError }: GameStatusProps)
           role="alert"
           className="flex items-start gap-2 rounded-sm border border-danger/40 bg-danger/10 px-2.5 py-2 text-xs text-fg"
         >
-          <AlertCircle className="mt-px size-3.5 shrink-0 text-danger" aria-hidden="true" />
+          <SmoothIcon icon={AlertCircle} className="mt-px size-3.5 shrink-0 text-danger" />
           <span className="flex-1">{m.errors?.[error.code] ?? error.message}</span>
           <button
             type="button"
@@ -46,7 +47,7 @@ export function GameStatus({ snapshot, error, onDismissError }: GameStatusProps)
             aria-label={m.status.dismiss}
             className="rounded-sm text-fg-subtle hover:text-fg"
           >
-            <X className="size-3.5" aria-hidden="true" />
+            <SmoothIcon icon={X} className="size-3.5" />
           </button>
         </div>
       )}

@@ -1,4 +1,5 @@
 import { AlertTriangle, ArrowRight, CircleCheckBig, Clock, Flame, GraduationCap, Layers, Microscope, RotateCcw, Swords, Target } from 'lucide-react'
+import { SmoothIcon } from '@/components/ui/SmoothIcon'
 import type { LucideIcon } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
@@ -88,7 +89,7 @@ export function HomePage() {
 
       {failed.length > 0 && (
         <div role="alert" className="flex items-start gap-3 rounded-lg border border-warning/40 bg-warning/10 p-4 text-sm">
-          <AlertTriangle className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden="true" />
+          <SmoothIcon icon={AlertTriangle} className="mt-0.5 size-4 shrink-0 text-warning" />
           <p>
             {m.home.engineWarning} {failed.map((check) => check.label).join(' · ')}
           </p>
@@ -98,7 +99,7 @@ export function HomePage() {
       {stats === null ? (
         <section className="flex flex-col items-start gap-4 rounded-xl border border-dashed border-line bg-panel/70 p-6 sm:flex-row sm:items-center" data-testid="home-empty">
           <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-accent/15 text-accent">
-            <Target className="size-6" aria-hidden="true" />
+            <SmoothIcon icon={Target} className="size-6" />
           </span>
           <div className="min-w-0 flex-1">
             <h2 className="text-base font-bold">{m.home.emptyTitle}</h2>
@@ -106,7 +107,7 @@ export function HomePage() {
           </div>
           <Link to="/learn" className="lift inline-flex h-10 shrink-0 items-center gap-2 rounded-md bg-elevated px-4 text-sm font-bold hover:border-accent/50">
             {m.home.emptyCta}
-            <ArrowRight className="size-4 rtl:rotate-180" aria-hidden="true" />
+            <SmoothIcon icon={ArrowRight} className="size-4 rtl:rotate-180" />
           </Link>
         </section>
       ) : (
@@ -165,10 +166,7 @@ export function HomePage() {
                     <span className="block text-base font-bold">{nav?.label}</span>
                     <span className="mt-1 block text-sm leading-snug text-fg-muted">{nav?.description}</span>
                   </span>
-                  <ArrowRight
-                    className="mt-1 size-4 shrink-0 text-fg-subtle transition group-hover:translate-x-0.5 group-hover:text-accent rtl:rotate-180 rtl:group-hover:-translate-x-0.5"
-                    aria-hidden="true"
-                  />
+                  <SmoothIcon icon={ArrowRight} className="mt-1 size-4 shrink-0 text-fg-subtle transition group-hover:translate-x-0.5 group-hover:text-accent rtl:rotate-180 rtl:group-hover:-translate-x-0.5" />
                 </Link>
               </li>
             )
@@ -193,15 +191,15 @@ function Hero({ continueTo }: { continueTo: string | null }) {
         <div className="mt-7 flex flex-wrap gap-3">
           {continueTo !== null ? (
             <Link to={continueTo} className="play-start inline-flex h-12 items-center gap-2 rounded-lg bg-accent px-6 text-sm font-bold text-on-accent hover:bg-accent-hover" data-testid="home-continue">
-              <RotateCcw className="size-4" aria-hidden="true" /> {m.home.ctaContinue}
+              <SmoothIcon icon={RotateCcw} className="size-4" /> {m.home.ctaContinue}
             </Link>
           ) : (
             <Link to="/practice" className="play-start inline-flex h-12 items-center gap-2 rounded-lg bg-accent px-6 text-sm font-bold text-on-accent hover:bg-accent-hover">
-              <Target className="size-5" aria-hidden="true" /> {m.home.ctaPractice}
+              <SmoothIcon icon={Target} className="size-5" /> {m.home.ctaPractice}
             </Link>
           )}
           <Link to="/play" className="lift inline-flex h-12 items-center gap-2 rounded-lg border border-line bg-elevated px-6 text-sm font-bold hover:border-accent/50">
-            <Swords className="size-5 text-fg-muted" aria-hidden="true" /> {m.home.ctaPlay}
+            <SmoothIcon icon={Swords} className="size-5 text-fg-muted" /> {m.home.ctaPlay}
           </Link>
         </div>
       </div>
@@ -226,7 +224,7 @@ function StatTile({ icon: Icon, tint, label, value }: { icon: LucideIcon; tint: 
     <div style={{ '--tint': tint } as React.CSSProperties} className="lift group rounded-xl border border-line bg-panel p-4 shadow-sm">
       <dt className="flex items-center gap-2 text-xs font-semibold text-fg-muted">
         <span className="grid size-7 place-items-center rounded-md bg-[color-mix(in_srgb,var(--tint)_16%,transparent)] text-[var(--tint)] transition-transform duration-300 group-hover:scale-110">
-          <Icon className="size-4" aria-hidden="true" />
+          <SmoothIcon icon={Icon} className="size-4" />
         </span>
         <span className="min-w-0 leading-tight">{label}</span>
       </dt>
@@ -254,7 +252,7 @@ function RecentItem({ result }: { result: SessionResult }) {
         )}
         <span className="hidden shrink-0 items-center gap-1 text-xs font-semibold text-fg-subtle transition-colors group-hover:text-accent sm:flex">
           {m.home.trainAgain}
-          <ArrowRight className="size-3.5 rtl:rotate-180" aria-hidden="true" />
+          <SmoothIcon icon={ArrowRight} className="size-3.5 rtl:rotate-180" />
         </span>
       </Link>
     </li>

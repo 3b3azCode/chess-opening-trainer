@@ -1,4 +1,5 @@
 import { ShieldCheck, Activity, CalendarRange, Loader2, RefreshCw, UserPlus, Users } from 'lucide-react'
+import { SmoothIcon } from '@/components/ui/SmoothIcon'
 import type { LucideIcon } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Navigate } from 'react-router-dom'
@@ -20,7 +21,7 @@ export function AdminPage() {
   if (status === 'signed-in' && admin === null) {
     return (
       <div className="grid h-full place-items-center" role="status" aria-label={m.admin.loading}>
-        <Loader2 className="size-6 animate-spin text-fg-subtle" aria-hidden="true" />
+        <SmoothIcon icon={Loader2} className="size-6 animate-spin text-fg-subtle" />
       </div>
     )
   }
@@ -32,7 +33,7 @@ function Tile({ icon: Icon, label, value, detail, testId }: { icon: LucideIcon; 
   return (
     <div className="flex min-w-0 flex-col gap-1 rounded-xl border border-line bg-panel p-4 shadow-sm" data-testid={testId}>
       <span className="flex items-center gap-2 text-xs font-semibold text-fg-muted">
-        <Icon className="size-4 shrink-0 text-accent" aria-hidden="true" />
+        <SmoothIcon icon={Icon} className="size-4 shrink-0 text-accent" />
         {label}
       </span>
       <span className="text-3xl leading-tight font-extrabold tabular-nums">{value}</span>
@@ -79,7 +80,7 @@ function Dashboard({ port }: { port: AdminPort }) {
           disabled={loading}
           className="inline-flex h-11 items-center gap-2 rounded-lg border border-line bg-elevated px-4 text-sm font-semibold transition-colors hover:border-accent/50"
         >
-          <RefreshCw className={`size-4 ${loading ? 'animate-spin' : ''}`} aria-hidden="true" />
+          <SmoothIcon icon={RefreshCw} className={`size-4 ${loading ? 'animate-spin' : ''}`} />
           {t.refresh}
         </button>
       </div>

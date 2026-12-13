@@ -1,4 +1,5 @@
 import { ChevronDown, GraduationCap, Play, Target } from 'lucide-react'
+import { SmoothIcon } from '@/components/ui/SmoothIcon'
 import { useId, useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
 import { PageHeader } from '@/components/ui/PageHeader'
@@ -127,7 +128,7 @@ export function TrainingSetup({ initial, modes, onStart, onStartQueue }: Trainin
             disabled={issues.length > 0}
             className="flex h-12 items-center justify-center gap-2 rounded-lg bg-accent px-5 text-base font-bold text-on-accent shadow-sm transition hover:bg-accent-hover active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-40"
           >
-            <Play className="size-4 fill-current" aria-hidden="true" />
+            <SmoothIcon icon={Play} filled className="size-4" />
             {m.training.setup.start}
           </button>
 
@@ -135,7 +136,7 @@ export function TrainingSetup({ initial, modes, onStart, onStartQueue }: Trainin
               <details className="group -mt-2">
                 <summary className="mx-auto flex min-h-11 w-fit cursor-pointer list-none items-center gap-1.5 rounded-lg px-3 text-sm font-semibold text-fg-muted transition-colors hover:text-fg [&::-webkit-details-marker]:hidden">
                   {m.training.setup.advanced}
-                  <ChevronDown className="size-4 transition-transform group-open:rotate-180" aria-hidden="true" />
+                  <SmoothIcon icon={ChevronDown} className="size-4 transition-transform group-open:rotate-180" />
                 </summary>
                 <div className="mt-2 flex flex-col gap-5 border-t border-line pt-5">
                   {config.mode !== 'learn' && (

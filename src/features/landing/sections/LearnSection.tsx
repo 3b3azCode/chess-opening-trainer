@@ -1,5 +1,6 @@
 /** 02 Interactive learning: a lesson rail beside a board that shows the recommended move. */
 import { Lightbulb } from 'lucide-react'
+import { SmoothIcon } from '@/components/ui/SmoothIcon'
 import { useMemo } from 'react'
 import { useI18n } from '@/i18n'
 import { buildFrames, moveLabel } from '../demo/demo-line'
@@ -62,7 +63,7 @@ export function LearnSection() {
                       <span className={`collapse-body ${active ? 'is-open' : ''}`}>
                         <span className="min-h-0 overflow-hidden">
                           <span className="mt-1.5 flex items-center gap-1.5 text-[11px] font-semibold text-accent">
-                            <Lightbulb className="size-3" aria-hidden="true" />
+                            <SmoothIcon icon={Lightbulb} className="size-3" />
                             {t.recommended}
                           </span>
                           <span className="mt-1 block text-sm leading-snug text-fg-muted">{note}</span>

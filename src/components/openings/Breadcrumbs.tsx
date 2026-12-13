@@ -1,4 +1,5 @@
 import { ChevronRight } from 'lucide-react'
+import { SmoothIcon } from '@/components/ui/SmoothIcon'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { useI18n } from '@/i18n'
@@ -18,7 +19,7 @@ export function Breadcrumbs({ items }: { items: readonly Crumb[] }) {
       <ol className="flex flex-wrap items-center gap-1 text-sm">
         {items.map((item, index) => (
           <li key={`${item.label}-${index}`} className="flex items-center gap-1">
-            {index > 0 && <ChevronRight className="size-3.5 text-fg-subtle rtl:rotate-180" aria-hidden="true" />}
+            {index > 0 && <SmoothIcon icon={ChevronRight} className="size-3.5 text-fg-subtle rtl:rotate-180" />}
             {item.to !== undefined ? (
               <Link to={item.to} className="inline-flex items-center gap-1.5 text-fg-muted transition-colors hover:text-accent">
                 {item.icon}

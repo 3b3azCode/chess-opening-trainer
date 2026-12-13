@@ -1,4 +1,5 @@
 import { ChessKnight, ChessPawn, ChevronRight, CircleCheck, Frown, Handshake, Trophy } from 'lucide-react'
+import { SmoothIcon } from '@/components/ui/SmoothIcon'
 import type { LucideIcon } from 'lucide-react'
 import { useId } from 'react'
 import type { CSSProperties } from 'react'
@@ -76,7 +77,7 @@ export function GameRowCard({ game, username, reviewed, onOpen }: GameRowCardPro
 
         {/* Column 1 (sm+): time-control tile. */}
         <span className="hidden size-11 place-items-center rounded-xl bg-[color-mix(in_srgb,var(--tc)_14%,transparent)] text-[var(--tc)] sm:grid" title={t.categories[game.category]} aria-hidden="true">
-          <TimeIcon className="size-5" />
+          <SmoothIcon icon={TimeIcon} className="size-5" />
         </span>
 
         {/* Column 2: players (flexible; long names truncate). */}
@@ -85,7 +86,7 @@ export function GameRowCard({ game, username, reviewed, onOpen }: GameRowCardPro
           <PlayerLine player={game.black} color="b" mine={myColor === 'b'} />
           {/* Cards narrower than 52rem: compact meta line under the players. */}
           <span className="flex min-w-0 items-center gap-1.5 text-xs text-fg-muted @[52rem]:hidden">
-            <TimeIcon className="size-3.5 shrink-0 text-[var(--tc)] sm:hidden" aria-hidden="true" />
+            <SmoothIcon icon={TimeIcon} className="size-3.5 shrink-0 text-[var(--tc)] sm:hidden" />
             <span className="shrink-0 font-semibold text-fg">{t.categories[game.category]}</span>
             {timeControl !== null && (
               <span className="shrink-0 tabular-nums">
@@ -119,7 +120,7 @@ export function GameRowCard({ game, username, reviewed, onOpen }: GameRowCardPro
               title={reviewedText ?? undefined}
               data-testid="reviewed-indicator"
             >
-              <CircleCheck className="size-3.5 shrink-0 text-accent" aria-hidden="true" />
+              <SmoothIcon icon={CircleCheck} className="size-3.5 shrink-0 text-accent" />
               {myAccuracy !== null ? <span className="badge-text" style={{ '--badge': accuracyColor(myAccuracy) } as CSSProperties}>{fmt(myAccuracy)}%</span> : <span className="truncate">{t.reviewed}</span>}
             </span>
           ) : (
@@ -132,7 +133,7 @@ export function GameRowCard({ game, username, reviewed, onOpen }: GameRowCardPro
           )}
         </span>
 
-        <ChevronRight className="size-4 shrink-0 justify-self-end text-fg-subtle transition duration-200 group-hover:translate-x-0.5 group-hover:text-accent rtl:rotate-180 rtl:group-hover:-translate-x-0.5" aria-hidden="true" />
+        <SmoothIcon icon={ChevronRight} className="size-4 shrink-0 justify-self-end text-fg-subtle transition duration-200 group-hover:translate-x-0.5 group-hover:text-accent rtl:rotate-180 rtl:group-hover:-translate-x-0.5" />
       </button>
     </li>
   )
@@ -161,7 +162,7 @@ function ResultBadge({ id, outcome, result }: { id: string; outcome: PlayerOutco
       data-outcome={outcome}
       className={`${base} bg-[linear-gradient(135deg,color-mix(in_srgb,var(--result)_24%,transparent),color-mix(in_srgb,var(--result)_9%,transparent))] text-[color-mix(in_srgb,var(--result)_78%,var(--color-fg))] ring-1 ring-inset ring-[color-mix(in_srgb,var(--result)_38%,transparent)]`}
     >
-      <Icon className="size-3.5 shrink-0" strokeWidth={2.25} aria-hidden="true" />
+      <SmoothIcon icon={Icon} className="size-3.5 shrink-0" strokeWidth={2.25} />
       <span className="truncate">{m.review.landing.outcome[outcome]}</span>
     </span>
   )
@@ -202,7 +203,7 @@ export function PlatformMark({ provider }: { provider: ImportedGame['provider'] 
   return (
     <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-fg-subtle" data-testid="platform-mark">
       <span className={`grid size-4 place-items-center rounded ${provider === 'chesscom' ? 'bg-accent/15 text-accent' : 'bg-fg/10 text-fg'}`} aria-hidden="true">
-        <Icon className="size-3" />
+        <SmoothIcon icon={Icon} className="size-3" />
       </span>
       {provider === 'chesscom' ? m.review.landing.chesscom : m.review.landing.lichess}
     </span>

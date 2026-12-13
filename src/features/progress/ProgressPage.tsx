@@ -1,4 +1,5 @@
 import { TrendingUp, CalendarClock, Flame, Target, Trophy } from 'lucide-react'
+import { SmoothIcon } from '@/components/ui/SmoothIcon'
 import type { LucideIcon } from 'lucide-react'
 import { useMemo } from 'react'
 import { Link } from 'react-router-dom'
@@ -19,7 +20,7 @@ function StatTile({ icon: Icon, label, value, detail, testId }: { icon: LucideIc
   return (
     <div className="flex min-w-0 flex-col gap-1 rounded-xl border border-line bg-panel p-4 shadow-sm" data-testid={testId}>
       <span className="flex items-center gap-2 text-xs font-semibold text-fg-muted">
-        <Icon className="size-4 text-accent" aria-hidden="true" />
+        <SmoothIcon icon={Icon} className="size-4 text-accent" />
         {label}
       </span>
       <span className="text-3xl font-extrabold tabular-nums leading-tight">{value}</span>

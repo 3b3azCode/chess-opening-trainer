@@ -10,6 +10,7 @@ import {
   RotateCcw,
   Undo2,
 } from 'lucide-react'
+import { SmoothIcon } from '@/components/ui/SmoothIcon'
 import type { LucideIcon } from 'lucide-react'
 import { useStore } from 'zustand'
 import { useShallow } from 'zustand/react/shallow'
@@ -36,7 +37,7 @@ export function ControlButton({ label, shortcut, icon: Icon, onClick, disabled =
       title={shortcut !== undefined ? `${label} (${shortcut})` : label}
       className="flex h-9 flex-1 items-center justify-center rounded-sm bg-elevated text-fg-muted transition-[color,background-color,transform] hover:bg-line hover:text-fg active:scale-95 disabled:cursor-not-allowed disabled:active:scale-100 disabled:opacity-35 disabled:hover:bg-elevated disabled:hover:text-fg-muted"
     >
-      <Icon className="size-[18px]" aria-hidden="true" />
+      <SmoothIcon icon={Icon} className="size-[18px]" />
     </button>
   )
 }

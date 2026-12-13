@@ -1,4 +1,5 @@
 import { Check, Circle, CircleAlert, CircleCheck, Eye, EyeOff, Loader2 } from 'lucide-react'
+import { SmoothIcon } from '@/components/ui/SmoothIcon'
 import { useId, useState } from 'react'
 import type { InputHTMLAttributes, ReactNode } from 'react'
 import { Link } from 'react-router-dom'
@@ -37,7 +38,7 @@ interface FieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'id' | 
 export function Field({ label, hint, error, trailing, floating = false, valid = false, ...input }: FieldProps) {
   const id = useId()
   const describedBy = [error ? `${id}-error` : null, hint ? `${id}-hint` : null].filter(Boolean).join(' ') || undefined
-  const end = trailing ?? (valid ? <Check className="animate-pop me-3 size-4 text-success" aria-hidden="true" /> : undefined)
+  const end = trailing ?? (valid ? <SmoothIcon icon={Check} className="animate-pop me-3 size-4 text-success" /> : undefined)
   return (
     <div className="flex flex-col gap-1.5">
       {!floating && (
@@ -93,7 +94,7 @@ export function PasswordField(props: Omit<FieldProps, 'type' | 'trailing'>) {
           aria-pressed={visible}
           className="grid size-10 place-items-center rounded-lg text-fg-subtle transition-colors hover:bg-elevated hover:text-fg"
         >
-          <Icon className="size-4" aria-hidden="true" />
+          <SmoothIcon icon={Icon} className="size-4" />
         </button>
       }
     />
@@ -111,7 +112,7 @@ export function SubmitButton({ busy, children, disabled }: { busy: boolean; chil
     >
       {busy ? (
         <>
-          <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+          <SmoothIcon icon={Loader2} className="size-4 animate-spin" />
           {m.auth.working}
         </>
       ) : (
@@ -127,7 +128,7 @@ export function Notice({ tone, children }: { tone: 'error' | 'success' | 'info';
     tone === 'error' ? 'border-danger/40 bg-danger/10 text-fg' : tone === 'success' ? 'border-success/40 bg-success/10 text-fg' : 'border-line bg-elevated/60 text-fg-muted'
   return (
     <div role={tone === 'error' ? 'alert' : 'status'} className={`flex items-start gap-2.5 rounded-xl border px-3.5 py-3 text-sm ${tone === 'error' ? 'auth-shake' : ''} ${styles}`}>
-      <Icon className={`mt-0.5 size-4 shrink-0 ${tone === 'error' ? 'text-danger' : tone === 'success' ? 'text-success' : 'text-fg-subtle'}`} aria-hidden="true" />
+      <SmoothIcon icon={Icon} className={`mt-0.5 size-4 shrink-0 ${tone === 'error' ? 'text-danger' : tone === 'success' ? 'text-success' : 'text-fg-subtle'}`} />
       <div className="min-w-0">{children}</div>
     </div>
   )
@@ -160,7 +161,7 @@ export function CloudGate({ children }: { children: ReactNode }) {
   if (status === 'loading') {
     return (
       <div className="grid min-h-full place-items-center p-10" role="status" aria-label={m.auth.working}>
-        <Loader2 className="size-6 animate-spin text-fg-subtle" aria-hidden="true" />
+        <SmoothIcon icon={Loader2} className="size-6 animate-spin text-fg-subtle" />
       </div>
     )
   }
@@ -176,7 +177,7 @@ export function PasswordRules({ rules }: { rules: readonly { label: string; met:
         const Icon = met ? CircleCheck : Circle
         return (
           <li key={label} className={`flex items-center gap-1.5 text-sm transition-colors ${met ? 'text-success' : 'text-fg-muted'}`}>
-            <Icon key={String(met)} className={`size-4 shrink-0 ${met ? 'animate-pop' : ''}`} aria-hidden="true" />
+            <SmoothIcon key={String(met)} icon={Icon} className={`size-4 shrink-0 ${met ? 'animate-pop' : ''}`} />
             {label}
             <span className="sr-only">: {met ? m.auth.passwordRules.met : m.auth.passwordRules.unmet}</span>
           </li>

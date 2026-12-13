@@ -1,4 +1,5 @@
 import { Info } from 'lucide-react'
+import { SmoothIcon } from '@/components/ui/SmoothIcon'
 import { useStore } from 'zustand'
 import { useShallow } from 'zustand/react/shallow'
 import type { StoreApi } from 'zustand/vanilla'
@@ -38,7 +39,7 @@ export function FreeMovementPanel({ store, engine, badgeFor }: FreeMovementPanel
           className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-elevated px-2.5 py-1 text-xs text-fg-subtle"
           title={m.workspace.freePlayTitle}
         >
-          <Info className="size-3.5 shrink-0" aria-hidden="true" />
+          <SmoothIcon icon={Info} className="size-3.5 shrink-0" />
           {m.workspace.freePlay}
         </p>
         <p className="mt-2 text-xs text-fg-subtle">{m.analysis.future}</p>

@@ -1,4 +1,5 @@
 import { BookOpen, ChartNoAxesColumn, ChessPawn, ChevronFirst, ChevronLast, ChevronLeft, ChevronRight, Microscope, Play, RefreshCcw, SkipForward } from 'lucide-react'
+import { SmoothIcon } from '@/components/ui/SmoothIcon'
 import { useStore } from 'zustand'
 import { useShallow } from 'zustand/react/shallow'
 import type { StoreApi } from 'zustand/vanilla'
@@ -225,7 +226,7 @@ function PrimaryButton({ label, onClick, icon: Icon }: { label: string; onClick:
       onClick={onClick}
       className="flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-accent px-4 text-sm font-bold text-on-accent transition-colors hover:bg-accent-hover"
     >
-      <Icon className="size-4 rtl:-scale-x-100" aria-hidden="true" />
+      <SmoothIcon icon={Icon} className="size-4 rtl:-scale-x-100" />
       {label}
     </button>
   )

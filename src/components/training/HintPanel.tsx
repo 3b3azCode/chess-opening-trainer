@@ -1,4 +1,5 @@
 import { Eye, Lightbulb } from 'lucide-react'
+import { SmoothIcon } from '@/components/ui/SmoothIcon'
 import { useI18n } from '@/i18n'
 import { useContent } from '@/i18n/content'
 import type { Messages } from '@/i18n'
@@ -40,12 +41,12 @@ export function HintPanel({ repertoire, hint, hintsEnabled, canAct, onHint, onRe
             disabled={!canAct || level >= MAX_HINT_LEVEL - 1}
             className={BUTTON}
           >
-            <Lightbulb className="size-4" aria-hidden="true" />
+            <SmoothIcon icon={Lightbulb} className="size-4" />
             {m.training.hints.button(Math.min(level + 1, MAX_HINT_LEVEL - 1), MAX_HINT_LEVEL - 1)}
           </button>
         )}
         <button type="button" onClick={onReveal} disabled={!canAct} className={BUTTON}>
-          <Eye className="size-4" aria-hidden="true" />
+          <SmoothIcon icon={Eye} className="size-4" />
           {m.training.hints.reveal}
         </button>
       </div>}

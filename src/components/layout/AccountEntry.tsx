@@ -3,6 +3,7 @@
  * (guest-only), so no control appears that cannot work.
  */
 import { ArrowRight, LogIn, ShieldCheck, UserRound } from 'lucide-react'
+import { SmoothIcon } from '@/components/ui/SmoothIcon'
 import { Link, NavLink } from 'react-router-dom'
 import { navRow, sidebarIcon, sidebarRow } from '@/components/layout/nav.styles'
 import { useI18n } from '@/i18n'
@@ -34,7 +35,7 @@ export function SidebarAccount({ wide }: { wide: boolean }) {
   const text = signedIn ? (name ?? m.auth.account) : m.auth.signIn
   return (
     <NavLink to={signedIn ? '/account' : '/login'} aria-label={signedIn ? `${m.auth.account}: ${text}` : text} title={text} data-testid="sidebar-account" className={({ isActive }) => navRow(isActive, `h-11 ${wide ? 'max-lg:justify-center lg:px-2' : 'justify-center'}`)}>
-      {signedIn ? <Avatar initials={initials} size={wide ? 'size-8 lg:size-7' : 'size-8'} /> : <LogIn className={`${sidebarIcon(wide)} rtl:-scale-x-100`} aria-hidden="true" />}
+      {signedIn ? <Avatar initials={initials} size={wide ? 'size-8 lg:size-7' : 'size-8'} /> : <SmoothIcon icon={LogIn} className={`${sidebarIcon(wide)} rtl:-scale-x-100`} />}
       {wide && <span className="hidden truncate lg:inline">{text}</span>}
     </NavLink>
   )
@@ -47,7 +48,7 @@ export function AdminLink({ wide }: { wide: boolean }) {
   if (admin !== true) return null
   return (
     <NavLink to="/admin" aria-label={m.admin.nav} title={m.admin.nav} className={({ isActive }) => sidebarRow(isActive, wide)}>
-      <ShieldCheck className={sidebarIcon(wide)} aria-hidden="true" />
+      <SmoothIcon icon={ShieldCheck} className={sidebarIcon(wide)} />
       {wide && <span className="hidden truncate lg:inline">{m.admin.nav}</span>}
     </NavLink>
   )
@@ -66,7 +67,7 @@ export function MobileAccountButton() {
       data-testid="mobile-account"
       className="grid size-10 place-items-center rounded-lg text-fg-muted transition-colors hover:bg-elevated hover:text-fg"
     >
-      {signedIn ? <Avatar initials={initials} /> : <UserRound className="size-[18px]" aria-hidden="true" />}
+      {signedIn ? <Avatar initials={initials} /> : <SmoothIcon icon={UserRound} className="size-[18px]" />}
     </Link>
   )
 }
@@ -79,7 +80,7 @@ export function DrawerAccount() {
   const signedIn = status === 'signed-in'
   return (
     <NavLink to={signedIn ? '/account' : '/login'} data-testid="drawer-account" className={({ isActive }) => navRow(isActive, 'h-14 bg-fg/5 px-4')}>
-      {signedIn ? <Avatar initials={initials} size="size-7" /> : <LogIn className="size-5 shrink-0 rtl:-scale-x-100" aria-hidden="true" />}
+      {signedIn ? <Avatar initials={initials} size="size-7" /> : <SmoothIcon icon={LogIn} className="size-5 shrink-0 rtl:-scale-x-100" />}
       <span className="truncate">{signedIn ? (name ?? m.auth.account) : `${m.auth.signIn} · ${m.auth.signUp}`}</span>
     </NavLink>
   )
@@ -96,7 +97,7 @@ export function HomeAccountCard() {
         <Avatar initials={initials} size="size-9" />
         <span className="min-w-0 flex-1 truncate font-semibold">{m.auth.entry.signedInAs(name ?? '')}</span>
         <span className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-accent">
-          {m.auth.entry.openAccount} <ArrowRight className="size-3.5 rtl:rotate-180" aria-hidden="true" />
+          {m.auth.entry.openAccount} <SmoothIcon icon={ArrowRight} className="size-3.5 rtl:rotate-180" />
         </span>
       </Link>
     )
@@ -104,7 +105,7 @@ export function HomeAccountCard() {
   return (
     <section data-testid="home-account" className="flex flex-col gap-4 rounded-xl border border-line bg-panel/80 p-5 sm:flex-row sm:items-center">
       <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-accent/15 text-accent">
-        <UserRound className="size-6" aria-hidden="true" />
+        <SmoothIcon icon={UserRound} className="size-6" />
       </span>
       <div className="min-w-0 flex-1">
         <h2 className="text-base font-bold">{m.auth.entry.homeTitle}</h2>

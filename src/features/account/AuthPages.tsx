@@ -4,6 +4,7 @@
  * has an account, and shows server problems as translated messages only.
  */
 import { MailCheck } from 'lucide-react'
+import { SmoothIcon } from '@/components/ui/SmoothIcon'
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom'
@@ -157,7 +158,7 @@ function SignupForm() {
       <AuthCard testId="check-email" title={m.auth.checkEmailTitle} footer={<TextLink to="/login">{m.auth.backToSignIn}</TextLink>}>
         <div className="flex flex-col items-start gap-5">
           <span className="grid animate-pop size-16 place-items-center rounded-[20px] bg-accent/15 text-accent">
-            <MailCheck className="size-8" aria-hidden="true" />
+            <SmoothIcon icon={MailCheck} className="size-8" />
           </span>
           <p className="text-base leading-relaxed text-fg-muted">
             {m.auth.checkEmailBody(sentTo)}

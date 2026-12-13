@@ -1,5 +1,6 @@
 /** "How it works": four numbered steps on a timeline that draws itself on scroll. */
 import { BookOpen, Brain, Swords, UserPlus } from 'lucide-react'
+import { SmoothIcon } from '@/components/ui/SmoothIcon'
 import type { LucideIcon } from 'lucide-react'
 import type { CSSProperties } from 'react'
 import { useI18n } from '@/i18n'
@@ -31,7 +32,7 @@ export function HowItWorksSection() {
             return (
               <li key={step.title} className="land-step relative flex flex-col items-start" style={{ '--i': i } as CSSProperties}>
                 <span className="relative z-10 grid size-14 place-items-center rounded-2xl border border-line bg-panel text-accent shadow-xl">
-                  <Icon className="size-6" aria-hidden="true" />
+                  <SmoothIcon icon={Icon} className="size-6" />
                   <span className="absolute -top-2 -end-2 grid size-6 place-items-center rounded-full bg-accent font-notation text-[11px] font-bold text-on-accent" aria-hidden="true">
                     {i + 1}
                   </span>

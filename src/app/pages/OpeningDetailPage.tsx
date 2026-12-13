@@ -1,4 +1,5 @@
 import { BookOpen, ChartColumn, ChessKing, ChevronRight, Cpu, ExternalLink, GitBranch, GraduationCap, LibraryBig, Lightbulb, ListTree, Play, Shuffle, Swords, Target, TriangleAlert } from 'lucide-react'
+import { SmoothIcon } from '@/components/ui/SmoothIcon'
 import type { LucideIcon } from 'lucide-react'
 import type { CSSProperties } from 'react'
 import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom'
@@ -71,7 +72,7 @@ function OpeningDetail({ repertoire }: { repertoire: RepertoireService }) {
               <span className="font-semibold text-fg-muted">
                 <bdi dir="ltr">{opening.rootMoves}</bdi>
               </span>
-              <span className="inline-flex items-center gap-1 rounded-full bg-accent/15 px-2.5 py-0.5 text-xs font-semibold text-accent"><ChessKing className="size-3.5" aria-hidden="true" /> {m.detail.trainingSide(opening.trainingSide)}</span>
+              <span className="inline-flex items-center gap-1 rounded-full bg-accent/15 px-2.5 py-0.5 text-xs font-semibold text-accent"><SmoothIcon icon={ChessKing} className="size-3.5" /> {m.detail.trainingSide(opening.trainingSide)}</span>
             </p>
           </div>
           <dl className="grid grid-cols-2 gap-2 sm:grid-cols-4">
@@ -83,13 +84,13 @@ function OpeningDetail({ repertoire }: { repertoire: RepertoireService }) {
           <ScopeProgress repertoire={repertoire} scope={{ kind: 'all' }} name={name} variant="full" className="max-w-md" />
           <div className="flex flex-wrap gap-2">
             <Link to={explorerPath(opening.id)} className="play-start inline-flex h-10 items-center gap-2 rounded-lg bg-accent px-5 text-sm font-bold text-on-accent transition-colors hover:bg-accent-hover">
-              <Play className="size-4 fill-current" aria-hidden="true" /> {m.detail.explore}
+              <SmoothIcon icon={Play} filled className="size-4" /> {m.detail.explore}
             </Link>
             <Link to={trainingPath('learn', opening.id, 'all')} className={HERO_ACTION}>
-              <GraduationCap className="size-4 text-sky-500" aria-hidden="true" /> {m.training.library.learn}
+              <SmoothIcon icon={GraduationCap} className="size-4 text-sky-500" /> {m.training.library.learn}
             </Link>
             <Link to={trainingPath('practice', opening.id, 'all', { strategy: 'random', length: 'all' })} className={HERO_ACTION}>
-              <Shuffle className="size-4 text-amber-500" aria-hidden="true" /> {m.training.library.mixed}
+              <SmoothIcon icon={Shuffle} className="size-4 text-amber-500" /> {m.training.library.mixed}
             </Link>
           </div>
         </div>
@@ -114,7 +115,7 @@ function OpeningDetail({ repertoire }: { repertoire: RepertoireService }) {
               aria-label={m.training.library.practiceGroup(content.categoryName(activeCategory))}
               className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-line bg-elevated px-3 text-xs font-semibold text-fg-muted transition-colors hover:border-accent/40 hover:text-fg"
             >
-              <Target className="size-3.5 text-rose-500" aria-hidden="true" /> {m.detail.practiceCategory(tabLabel(m, content, activeCategory))}
+              <SmoothIcon icon={Target} className="size-3.5 text-rose-500" /> {m.detail.practiceCategory(tabLabel(m, content, activeCategory))}
             </Link>
           )}
         </div>
@@ -133,7 +134,7 @@ function OpeningDetail({ repertoire }: { repertoire: RepertoireService }) {
       {traps.length > 0 && (
         <section aria-labelledby="traps-heading" className="pt-2">
           <h2 id="traps-heading" className="flex items-center gap-2 text-xl font-bold">
-            <TriangleAlert className="size-5 text-fg-muted" aria-hidden="true" /> {m.detail.traps}
+            <SmoothIcon icon={TriangleAlert} className="size-5 text-fg-muted" /> {m.detail.traps}
           </h2>
           <ul className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
             {traps.map((line) => (
@@ -146,7 +147,7 @@ function OpeningDetail({ repertoire }: { repertoire: RepertoireService }) {
                     <span className="block truncate font-semibold">{content.lineName(line)}</span>
                     <span className="block truncate text-xs text-fg-subtle">{variationNameOf(repertoire, content, line.variationId)}</span>
                   </span>
-                  <ChevronRight className="size-4 shrink-0 text-fg-subtle group-hover:text-fg rtl:rotate-180" aria-hidden="true" />
+                  <SmoothIcon icon={ChevronRight} className="size-4 shrink-0 text-fg-subtle group-hover:text-fg rtl:rotate-180" />
                 </Link>
               </li>
             ))}
@@ -178,7 +179,7 @@ function OpeningDetail({ repertoire }: { repertoire: RepertoireService }) {
             {opening.sources.map((source) => (
               <li key={source.id} className="text-fg-muted">
                 <a href={source.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-semibold text-fg hover:text-accent">
-                  {source.title} <ExternalLink className="size-3.5" aria-hidden="true" />
+                  {source.title} <SmoothIcon icon={ExternalLink} className="size-3.5" />
                 </a>
                 {source.license !== undefined && <span className="text-fg-subtle"> · {source.license}</span>}
                 <span className="block text-xs">{content.sourceUsage(source)}</span>
@@ -206,7 +207,7 @@ function HeroStat({ icon: Icon, tint, value, label }: { icon: LucideIcon; tint: 
     <div style={{ '--tint': tint } as CSSProperties} className="flex min-w-0 flex-col-reverse rounded-lg bg-elevated/70 px-3 py-2">
       <dt className="mt-1 truncate text-xs leading-none text-fg-subtle">{label}</dt>
       <dd className="flex items-center gap-1.5 text-xl font-extrabold leading-none tabular-nums">
-        <Icon className="size-4 shrink-0 text-[var(--tint)]" aria-hidden="true" />
+        <SmoothIcon icon={Icon} className="size-4 shrink-0 text-[var(--tint)]" />
         {value}
       </dd>
     </div>
@@ -217,7 +218,7 @@ function IdeaList({ icon: Icon, title, items }: { icon: LucideIcon; title: strin
   return (
     <div className="rounded-lg bg-elevated/50 p-3.5">
       <h3 className="mb-2 flex items-center gap-2 text-sm font-bold">
-        <Icon className="size-4 text-fg-muted" aria-hidden="true" /> {title}
+        <SmoothIcon icon={Icon} className="size-4 text-fg-muted" /> {title}
       </h3>
       <ul className="space-y-1.5 text-sm text-fg-muted">
         {items.map((item) => (
@@ -258,7 +259,7 @@ function FilterTab({ label, icon: Icon, count, active, onClick }: { label: strin
         active ? 'border-accent bg-accent text-on-accent' : 'border-line bg-panel text-fg-muted hover:border-accent/40 hover:text-fg'
       }`}
     >
-      {Icon !== undefined && <Icon className="size-4" aria-hidden="true" />}
+      {Icon !== undefined && <SmoothIcon icon={Icon} className="size-4" />}
       {label}
       <span className={`tabular-nums ${active ? 'opacity-80' : 'text-fg-subtle'}`}>{count}</span>
     </button>

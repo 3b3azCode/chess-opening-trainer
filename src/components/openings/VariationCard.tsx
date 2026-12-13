@@ -1,4 +1,5 @@
 import { ChevronDown, GraduationCap, Target } from 'lucide-react'
+import { SmoothIcon } from '@/components/ui/SmoothIcon'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useI18n } from '@/i18n'
@@ -102,16 +103,16 @@ export function VariationCard({ repertoire, variation, subCount, open, onToggle 
               }`}
             >
               {m.detail.openSub(subCount)}
-              <ChevronDown className={`size-3.5 transition-transform duration-300 ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
+              <SmoothIcon icon={ChevronDown} className={`size-3.5 transition-transform duration-300 ${open ? 'rotate-180' : ''}`} />
             </button>
           )}
           <div className="grid grid-cols-2 gap-1.5">
             <Link to={trainingPath('learn', opening.id, scope)} aria-label={m.training.library.learnVariation(name)} className={ACTION}>
-              <GraduationCap className="size-3.5 shrink-0 text-sky-500" aria-hidden="true" />
+              <SmoothIcon icon={GraduationCap} className="size-3.5 shrink-0 text-sky-500" />
               <span className="truncate">{m.training.library.learn}</span>
             </Link>
             <Link to={trainingPath('practice', opening.id, scope)} aria-label={m.training.library.practiceVariation(name)} className={ACTION}>
-              <Target className="size-3.5 shrink-0 text-rose-500" aria-hidden="true" />
+              <SmoothIcon icon={Target} className="size-3.5 shrink-0 text-rose-500" />
               <span className="truncate">{m.training.library.practice}</span>
             </Link>
           </div>

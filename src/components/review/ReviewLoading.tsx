@@ -1,4 +1,5 @@
 import { AlertTriangle, ArrowLeft, RotateCcw, X } from 'lucide-react'
+import { SmoothIcon } from '@/components/ui/SmoothIcon'
 import { useShallow } from 'zustand/react/shallow'
 import { useI18n } from '@/i18n'
 import { reviewStore, useReviewStore } from '@/review/review.store'
@@ -50,7 +51,7 @@ export function ReviewLoading() {
 
       {failed ? (
         <>
-          <AlertTriangle className="size-8 text-danger" aria-hidden="true" />
+          <SmoothIcon icon={AlertTriangle} className="size-8 text-danger" />
           <h2 className="text-base font-bold">{m.review.loading.errorTitle}</h2>
           <p role="alert" className="max-w-xs text-sm text-fg-muted">
             {error}
@@ -115,18 +116,18 @@ export function ReviewLoading() {
       <div className="flex flex-wrap items-center justify-center gap-2">
         {(phase === 'analyzing' || phase === 'engine-loading') && (
           <button type="button" onClick={() => actions.cancelReview()} className="flex items-center gap-1.5 min-h-10 rounded-sm bg-fg/[0.07] px-3 text-sm font-semibold transition-colors hover:bg-fg/[0.14] max-lg:min-h-11">
-            <X className="size-4" aria-hidden="true" />
+            <SmoothIcon icon={X} className="size-4" />
             {m.review.loading.cancel}
           </button>
         )}
         {(failed || cancelled) && (
           <button type="button" onClick={() => void actions.retryReview()} className="flex items-center gap-1.5 min-h-10 rounded-sm bg-accent px-3 text-sm font-semibold max-lg:min-h-11 text-on-accent hover:bg-accent-hover">
-            <RotateCcw className="size-4" aria-hidden="true" />
+            <SmoothIcon icon={RotateCcw} className="size-4" />
             {cancelled ? m.review.loading.resume : m.review.loading.retry}
           </button>
         )}
         <button type="button" onClick={() => actions.closeReview()} className="flex items-center gap-1.5 min-h-10 rounded-sm bg-fg/[0.07] px-3 text-sm font-semibold transition-colors hover:bg-fg/[0.14] max-lg:min-h-11">
-          <ArrowLeft className="size-4 rtl:rotate-180" aria-hidden="true" />
+          <SmoothIcon icon={ArrowLeft} className="size-4 rtl:rotate-180" />
           {m.review.loading.back}
         </button>
       </div>

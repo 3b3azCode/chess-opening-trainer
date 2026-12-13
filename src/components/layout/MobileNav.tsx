@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react'
 import { useEffect, useRef, useState } from 'react'
 import { Menu, Search, ShieldCheck, X } from 'lucide-react'
+import { SmoothIcon } from '@/components/ui/SmoothIcon'
 import type { LucideIcon } from 'lucide-react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import { NAV_ITEMS } from '@/app/navigation'
@@ -90,7 +91,7 @@ export function MobileNav() {
           aria-label={locale === 'ar' ? 'بحث' : 'Search'}
           className="grid size-10 place-items-center rounded-lg text-fg-muted transition-colors hover:bg-elevated hover:text-fg"
         >
-          <Search className="size-[18px]" aria-hidden="true" />
+          <SmoothIcon icon={Search} className="size-[18px]" />
         </button>
         <MobileAccountButton />
       </header>
@@ -108,7 +109,7 @@ export function MobileNav() {
                 {({ isActive }) => (
                   <>
                     <span className={tabIconClass(isActive)}>
-                      <item.icon className="size-6" aria-hidden="true" />
+                      <SmoothIcon icon={item.icon} className="size-6" />
                     </span>
                     <span className="max-w-full truncate px-0.5">{m.nav[item.path]?.label ?? item.label}</span>
                   </>
@@ -126,7 +127,7 @@ export function MobileNav() {
           className={tabClass(inSheet)}
         >
           <span className={tabIconClass(inSheet)}>
-            <Menu className="size-6" aria-hidden="true" />
+            <SmoothIcon icon={Menu} className="size-6" />
           </span>
           <span className="max-w-full truncate px-0.5">{m.sidebar.menu}</span>
         </button>
@@ -146,7 +147,7 @@ export function MobileNav() {
           <div className="flex items-center justify-between ps-2">
             <h2 className="text-base font-bold">{m.sidebar.menu}</h2>
             <button type="button" onClick={() => setOpen(false)} aria-label={m.sidebar.closeMenu} className="grid size-10 place-items-center rounded-full bg-fg/6 text-fg-muted outline-none transition-colors hover:text-fg focus-visible:ring-2 focus-visible:ring-accent">
-              <X className="size-5" aria-hidden="true" />
+              <SmoothIcon icon={X} className="size-5" />
             </button>
           </div>
           <SheetLinks />
@@ -171,7 +172,7 @@ function SheetLinks() {
     <div className="grid grid-cols-2 gap-2">
       {items.map(({ path, label, icon: Icon }, index) => (
         <NavLink key={path} to={path} style={{ '--i': index } as CSSProperties} className={({ isActive }) => `sheet-item bg-fg/5 last:odd:col-span-2 ${navRow(isActive, 'h-14 px-3 sm:px-4')}`}>
-          <Icon className="size-[22px] shrink-0" aria-hidden="true" />
+          <SmoothIcon icon={Icon} className="size-[22px] shrink-0" />
           <span className="truncate">{label}</span>
         </NavLink>
       ))}

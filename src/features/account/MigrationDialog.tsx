@@ -3,6 +3,7 @@
  * account. Shown once per account and local data (see migration.store); never imports by itself.
  */
 import { CloudUpload, Loader2, ShieldCheck } from 'lucide-react'
+import { SmoothIcon } from '@/components/ui/SmoothIcon'
 import { useEffect, useRef } from 'react'
 import { useI18n } from '@/i18n'
 import { cloudData, useAuthStore } from '@/stores/auth.store'
@@ -43,7 +44,7 @@ function MigrationDialog() {
       <div role="dialog" aria-modal="true" aria-labelledby="migration-title" data-testid="migration-dialog" className="animate-fade-up w-full max-w-md rounded-2xl border border-line bg-panel p-6 shadow-2xl">
         <div className="flex items-start gap-3">
           <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-accent/15 text-accent">
-            <CloudUpload className="size-5" aria-hidden="true" />
+            <SmoothIcon icon={CloudUpload} className="size-5" />
           </span>
           <h2 id="migration-title" className="text-lg font-extrabold leading-snug">
             {phase === 'done' ? t.doneTitle : t.title}
@@ -74,7 +75,7 @@ function MigrationDialog() {
               </ul>
             )}
             <p className="flex items-start gap-2 text-xs leading-relaxed text-fg-subtle">
-              <ShieldCheck className="mt-px size-4 shrink-0 text-success" aria-hidden="true" />
+              <SmoothIcon icon={ShieldCheck} className="mt-px size-4 shrink-0 text-success" />
               <span>
                 {t.safety} {t.settingsNote}
               </span>
@@ -88,7 +89,7 @@ function MigrationDialog() {
               <button ref={primary} type="button" onClick={start} disabled={phase === 'running'} aria-busy={phase === 'running' || undefined} className={`${BUTTON} bg-accent text-on-accent hover:bg-accent-hover`}>
                 {phase === 'running' ? (
                   <>
-                    <Loader2 className="size-4 animate-spin" aria-hidden="true" /> {t.running}
+                    <SmoothIcon icon={Loader2} className="size-4 animate-spin" /> {t.running}
                   </>
                 ) : phase === 'error' ? (
                   t.retry

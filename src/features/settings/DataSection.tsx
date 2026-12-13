@@ -1,5 +1,6 @@
 /** Progress backup, restore and reset (Phase 8.3). */
 import { Download, Trash2, Upload } from 'lucide-react'
+import { SmoothIcon } from '@/components/ui/SmoothIcon'
 import { useEffect, useRef, useState } from 'react'
 import type { ChangeEvent } from 'react'
 import { useI18n } from '@/i18n'
@@ -105,11 +106,11 @@ export function DataSection() {
       <div className="flex flex-col gap-2">
         <div className="flex flex-wrap gap-2.5">
           <button type="button" onClick={exportFile} disabled={empty} className={BUTTON}>
-            <Download className="size-4" aria-hidden="true" />
+            <SmoothIcon icon={Download} className="size-4" />
             {t.export}
           </button>
           <button ref={importButton} type="button" onClick={() => picker.current?.click()} className={BUTTON}>
-            <Upload className="size-4" aria-hidden="true" />
+            <SmoothIcon icon={Upload} className="size-4" />
             {t.import}
           </button>
           <input ref={picker} type="file" accept=".json,application/json" onChange={(event) => void importFile(event)} className="hidden" aria-label={t.import} tabIndex={-1} />
@@ -119,7 +120,7 @@ export function DataSection() {
 
       {step === 'idle' ? (
         <button ref={resetButton} type="button" onClick={() => { setMessage(null); setStep('confirm') }} disabled={empty && !signedIn} className={`${BUTTON} self-start text-danger`}>
-          <Trash2 className="size-4" aria-hidden="true" />
+          <SmoothIcon icon={Trash2} className="size-4" />
           {t.reset}
         </button>
       ) : (

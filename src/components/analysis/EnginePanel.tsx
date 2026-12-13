@@ -1,4 +1,5 @@
 import { Cpu, RefreshCw, RotateCcw, Square as StopIcon } from 'lucide-react'
+import { SmoothIcon } from '@/components/ui/SmoothIcon'
 import { useStore } from 'zustand'
 import { useShallow } from 'zustand/react/shallow'
 import type { StoreApi } from 'zustand/vanilla'
@@ -54,7 +55,7 @@ export function EnginePanel({ engine }: EnginePanelProps) {
     <section aria-label={m.engine.section} className="border-b border-line px-4 py-3">
       <div className="flex items-center justify-between gap-2">
         <h2 className="flex items-center gap-1.5 text-sm font-semibold">
-          <Cpu className="size-4 text-fg-muted" aria-hidden="true" />
+          <SmoothIcon icon={Cpu} className="size-4 text-fg-muted" />
           {state.engineName ?? 'Stockfish 19'}
         </h2>
         <span
@@ -99,7 +100,7 @@ export function EnginePanel({ engine }: EnginePanelProps) {
             onClick={() => actions.retry()}
             className="mt-1.5 inline-flex items-center gap-1 rounded-sm bg-elevated px-2 py-1 font-semibold text-fg hover:bg-line"
           >
-            <RefreshCw className="size-3.5" aria-hidden="true" />
+            <SmoothIcon icon={RefreshCw} className="size-3.5" />
             {m.engine.retry}
           </button>
         </div>
@@ -112,7 +113,7 @@ export function EnginePanel({ engine }: EnginePanelProps) {
           disabled={!busy}
           className="inline-flex items-center gap-1 rounded-sm bg-elevated px-2 py-1 text-xs font-semibold max-lg:min-h-9 max-lg:px-3 text-fg hover:bg-line disabled:cursor-not-allowed disabled:opacity-40"
         >
-          <StopIcon className="size-3.5" aria-hidden="true" />
+          <SmoothIcon icon={StopIcon} className="size-3.5" />
           {m.engine.stop}
         </button>
         <button
@@ -121,7 +122,7 @@ export function EnginePanel({ engine }: EnginePanelProps) {
           disabled={state.terminal !== null || status === 'error' || status === 'loading'}
           className="inline-flex items-center gap-1 rounded-sm bg-elevated px-2 py-1 text-xs font-semibold max-lg:min-h-9 max-lg:px-3 text-fg hover:bg-line disabled:cursor-not-allowed disabled:opacity-40"
         >
-          <RotateCcw className="size-3.5" aria-hidden="true" />
+          <SmoothIcon icon={RotateCcw} className="size-3.5" />
           {m.engine.restart}
         </button>
       </div>

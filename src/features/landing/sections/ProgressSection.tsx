@@ -3,6 +3,7 @@
  * such on the panel. Colours follow the app's mastery scale (one hue, src/components/progress).
  */
 import { ArrowRight, CalendarClock, Target } from 'lucide-react'
+import { SmoothIcon } from '@/components/ui/SmoothIcon'
 import { useMemo } from 'react'
 import type { CSSProperties } from 'react'
 import { LEVEL_FILL, LEVEL_ORDER } from '@/components/progress/progress.colors'
@@ -66,7 +67,7 @@ export function ProgressSection() {
 
             <div className="flex flex-col">
               <p className="flex items-center gap-2 text-sm font-semibold text-fg-muted">
-                <CalendarClock className="size-4" aria-hidden="true" />
+                <SmoothIcon icon={CalendarClock} className="size-4" />
                 {t.due}
               </p>
               <p className="mt-1 text-2xl font-bold">{t.dueCount(DEMO_DUE)}</p>
@@ -100,12 +101,12 @@ export function ProgressSection() {
             </div>
             <div className="flex flex-col justify-center rounded-2xl bg-accent/10 p-4">
               <p className="flex items-center gap-2 text-xs font-bold tracking-wide text-accent uppercase">
-                <Target className="size-3.5" aria-hidden="true" />
+                <SmoothIcon icon={Target} className="size-3.5" />
                 {t.next}
               </p>
               <p className="mt-2 flex items-center gap-2 font-semibold">
                 {t.nextItem}
-                <ArrowRight className="size-4 shrink-0 rtl:-scale-x-100" aria-hidden="true" />
+                <SmoothIcon icon={ArrowRight} className="size-4 shrink-0 rtl:-scale-x-100" />
               </p>
             </div>
           </div>

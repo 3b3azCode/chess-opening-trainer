@@ -1,4 +1,5 @@
 import { Languages, Moon, Sun } from 'lucide-react'
+import { SmoothIcon } from '@/components/ui/SmoothIcon'
 import { useI18n, useLocaleStore } from '@/i18n'
 import { themeStore, useThemeStore } from '@/stores/theme.store'
 
@@ -21,7 +22,7 @@ export function PublicControls({ className = '' }: { className?: string }) {
         lang={locale === 'ar' ? 'en' : 'ar'}
         className={BUTTON}
       >
-        <Languages className="size-4" aria-hidden="true" />
+        <SmoothIcon icon={Languages} className="size-4" />
         <span>{c.otherLanguage}</span>
       </button>
       <button
@@ -31,7 +32,7 @@ export function PublicControls({ className = '' }: { className?: string }) {
         title={theme === 'dark' ? c.toLight : c.toDark}
         className={BUTTON}
       >
-        <ThemeIcon className="size-4" aria-hidden="true" />
+        <SmoothIcon icon={ThemeIcon} className="size-4" />
       </button>
     </div>
   )

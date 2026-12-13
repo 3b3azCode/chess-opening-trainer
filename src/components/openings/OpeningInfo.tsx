@@ -1,4 +1,5 @@
 import { BookOpen, RotateCw } from 'lucide-react'
+import { SmoothIcon } from '@/components/ui/SmoothIcon'
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useStore } from 'zustand'
@@ -52,7 +53,7 @@ export function OpeningInfo({ store }: { store: StoreApi<ChessStore> }) {
   return (
     <section aria-labelledby="opening-info-heading" className="border-b border-line px-4 py-3" data-testid="opening-info">
       <h2 id="opening-info-heading" className="flex items-center gap-1.5 text-sm font-bold">
-        <BookOpen className="size-4 text-accent" aria-hidden="true" /> {m.openingInfo.heading}
+        <SmoothIcon icon={BookOpen} className="size-4 text-accent" /> {m.openingInfo.heading}
       </h2>
       <ClassificationLine state={classifierState} recognition={recognition} snapshot={snapshot} onRetry={() => {
         setClassifierState({ status: 'loading' })
@@ -81,7 +82,7 @@ function ClassificationLine({
       <p className="mt-1 flex flex-wrap items-center gap-2 text-sm text-danger">
         {m.openingInfo.loadFailed}
         <button type="button" onClick={onRetry} className="inline-flex items-center gap-1 text-fg-muted underline hover:text-fg">
-          <RotateCw className="size-3.5" aria-hidden="true" /> {m.openingInfo.retry}
+          <SmoothIcon icon={RotateCw} className="size-3.5" /> {m.openingInfo.retry}
         </button>
       </p>
     )

@@ -1,5 +1,6 @@
 /** 01 Opening library: variation cards drive one board; pieces glide from line to line. */
 import { Check, Swords } from 'lucide-react'
+import { SmoothIcon } from '@/components/ui/SmoothIcon'
 import { useMemo } from 'react'
 import { useI18n } from '@/i18n'
 import { buildFrames } from '../demo/demo-line'
@@ -31,7 +32,7 @@ export function LibrarySection() {
           <ul className="mt-8 flex flex-col gap-3">
             {t.points.map((point) => (
               <li key={point} className="flex items-start gap-3 text-fg-muted">
-                <Check className="mt-1 size-4 shrink-0 text-accent" aria-hidden="true" />
+                <SmoothIcon icon={Check} className="mt-1 size-4 shrink-0 text-accent" />
                 {point}
               </li>
             ))}
@@ -67,7 +68,7 @@ export function LibrarySection() {
                       <span className={`font-semibold ${selected ? 'text-fg' : 'text-fg-muted group-hover:text-fg'}`}>{t.lines[id]}</span>
                       {id === 'shilling' && (
                         <span className="inline-flex items-center gap-1 rounded-full bg-danger/15 px-2 py-0.5 text-[11px] font-bold text-danger">
-                          <Swords className="size-3" aria-hidden="true" />
+                          <SmoothIcon icon={Swords} className="size-3" />
                           {t.trap}
                         </span>
                       )}

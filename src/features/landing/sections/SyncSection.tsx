@@ -1,5 +1,6 @@
 /** 07 Your progress, everywhere: one position on a laptop and a phone, linked by the sync. */
 import { Check, Cloud } from 'lucide-react'
+import { SmoothIcon } from '@/components/ui/SmoothIcon'
 import { useMemo } from 'react'
 import { useI18n } from '@/i18n'
 import { buildFrames } from '../demo/demo-line'
@@ -23,7 +24,7 @@ export function SyncSection() {
             {t.items.map((item) => (
               <li key={item} className="flex items-center gap-2.5 font-medium">
                 <span className="grid size-6 place-items-center rounded-full bg-accent/15 text-accent">
-                  <Check className="size-3.5" aria-hidden="true" />
+                  <SmoothIcon icon={Check} className="size-3.5" />
                 </span>
                 {item}
               </li>
@@ -73,7 +74,7 @@ export function SyncSection() {
 
           {/* Sync link */}
           <span className="land-sync absolute top-[42%] end-[14%] inline-flex items-center gap-1.5 rounded-full border border-accent/40 bg-panel/90 px-3 py-1.5 text-xs font-bold text-accent shadow-xl backdrop-blur">
-            <Cloud className="size-3.5" />
+            <SmoothIcon icon={Cloud} className="size-3.5" />
             {t.synced}
           </span>
         </div>

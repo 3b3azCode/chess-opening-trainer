@@ -84,7 +84,7 @@ export function PlayPanel({ badgeFor, onReview }: PlayPanelProps) {
             <p className="flex items-center gap-2 text-sm font-semibold" data-testid="play-status">
               {thinking ? (
                 <>
-                  <Loader2 className="size-4 animate-spin text-accent" aria-hidden="true" />
+                  <SmoothIcon icon={Loader2} className="size-4 animate-spin text-accent" />
                   <span className="text-fg-muted">{t.game.thinking}</span>
                 </>
               ) : (

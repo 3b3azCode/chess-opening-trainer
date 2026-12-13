@@ -1,7 +1,8 @@
-import { useId } from 'react'
+import { useRef } from 'react'
 import type { ReactNode } from 'react'
+import { usePieceSource } from '@/components/board/usePieceSource'
 
-/** The rook silhouette shared by the logo and the startup splash (48x48 coordinate space). */
+/** The rook silhouette of the logo, for the startup splash (48x48 coordinate space). */
 function RookShape() {
   return (
     <>
@@ -17,35 +18,13 @@ function RookShape() {
 }
 
 /**
- * App logo: a chess rook (castle) on an emerald tile. Original artwork (no third-party assets), drawn as SVG so it
- * stays crisp at any size. `public/favicon.svg` is the same mark.
+ * App logo: a chess rook (castle) on an emerald tile. Original artwork (no third-party assets), the
+ * same file as the browser tab icon, drawn at its exact pixel size so its edges are smooth.
  */
 export function Logo({ size = 40, className }: { size?: number; className?: string }) {
-  const id = useId()
-  return (
-    <svg width={size} height={size} viewBox="0 0 48 48" role="img" aria-label="Opening Trainer" className={className}>
-      <defs>
-        <linearGradient id={`${id}-bg`} x1="8" y1="2" x2="40" y2="46" gradientUnits="userSpaceOnUse">
-          <stop offset="0" stopColor="#7ee8ae" />
-          <stop offset="1" stopColor="#1f9d63" />
-        </linearGradient>
-        <linearGradient id={`${id}-shine`} x1="24" y1="0" x2="24" y2="26" gradientUnits="userSpaceOnUse">
-          <stop offset="0" stopColor="#fff" stopOpacity="0.38" />
-          <stop offset="1" stopColor="#fff" stopOpacity="0" />
-        </linearGradient>
-      </defs>
-      <rect width="48" height="48" rx="13" fill={`url(#${id}-bg)`} />
-      <rect width="48" height="26" rx="13" fill={`url(#${id}-shine)`} />
-      <g fill="#06281a">
-        <RookShape />
-      </g>
-      <g fill="#46c98a">
-        <path d="M21.2 33.8v-5.2a2.8 2.8 0 0 1 5.6 0v5.2Z" />
-        <rect x="15.9" y="23.6" width="16.2" height="1.1" rx=".55" />
-        <rect x="23.45" y="9.2" width="1.1" height="4" rx=".55" opacity="0" />
-      </g>
-    </svg>
-  )
+  const ref = useRef<HTMLImageElement>(null)
+  const src = usePieceSource(ref, '/favicon.svg', 'plain')
+  return <img ref={ref} src={src} width={size} height={size} alt="Opening Trainer" draggable={false} className={className} />
 }
 
 /**

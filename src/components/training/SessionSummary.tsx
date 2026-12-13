@@ -1,4 +1,5 @@
 import { BookOpen, ChevronRight, Microscope, RotateCcw, Shuffle, Target } from 'lucide-react'
+import { SmoothIcon } from '@/components/ui/SmoothIcon'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { useI18n } from '@/i18n'
@@ -51,32 +52,32 @@ export function SessionSummary({ repertoire, state, stats, actions, saved }: Ses
         </div>
       )}
       <div className="grid grid-cols-1 gap-2 px-4 py-3 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
-        <SummaryButton primary onClick={actions.onRetry} icon={<RotateCcw className="size-4" aria-hidden="true" />}>
+        <SummaryButton primary onClick={actions.onRetry} icon={<SmoothIcon icon={RotateCcw} className="size-4" />}>
           {t.retry}
         </SummaryButton>
         {state.config.mode !== 'learn' && (
-          <SummaryButton onClick={actions.onReview ?? undefined} disabled={actions.onReview === null} icon={<Target className="size-4" aria-hidden="true" />}>
+          <SummaryButton onClick={actions.onReview ?? undefined} disabled={actions.onReview === null} icon={<SmoothIcon icon={Target} className="size-4" />}>
             {actions.onReview === null ? t.noMistakes : t.review(actions.reviewCount)}
           </SummaryButton>
         )}
         {actions.onPracticeThis !== null && (
-          <SummaryButton onClick={actions.onPracticeThis} icon={<Target className="size-4" aria-hidden="true" />}>
+          <SummaryButton onClick={actions.onPracticeThis} icon={<SmoothIcon icon={Target} className="size-4" />}>
             {t.practiceThis}
           </SummaryButton>
         )}
-        <SummaryButton onClick={actions.onAnother} icon={<Shuffle className="size-4" aria-hidden="true" />}>
+        <SummaryButton onClick={actions.onAnother} icon={<SmoothIcon icon={Shuffle} className="size-4" />}>
           {t.another}
         </SummaryButton>
-        <SummaryButton onClick={actions.onAnalysis} icon={<Microscope className="size-4" aria-hidden="true" />}>
+        <SummaryButton onClick={actions.onAnalysis} icon={<SmoothIcon icon={Microscope} className="size-4" />}>
           {t.analysis}
         </SummaryButton>
         <Link
           to={`/openings/${repertoire.opening.id}`}
           className="flex h-9 items-center justify-center gap-1.5 rounded-md bg-elevated px-3 text-sm font-semibold text-fg-muted transition-colors hover:bg-line hover:text-fg"
         >
-          <BookOpen className="size-4" aria-hidden="true" />
+          <SmoothIcon icon={BookOpen} className="size-4" />
           {t.library}
-          <ChevronRight className="size-4 rtl:-scale-x-100" aria-hidden="true" />
+          <SmoothIcon icon={ChevronRight} className="size-4 rtl:-scale-x-100" />
         </Link>
       </div>
       {saved && <p className="px-4 pb-3 text-xs text-fg-subtle">{t.saved}</p>}

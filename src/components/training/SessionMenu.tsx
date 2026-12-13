@@ -1,4 +1,5 @@
 import { Compass, Ellipsis, Eye, EyeOff, Flag, Pause, Play, Settings2 } from 'lucide-react'
+import { SmoothIcon } from '@/components/ui/SmoothIcon'
 import type { LucideIcon } from 'lucide-react'
 import { useEffect, useId, useRef, useState } from 'react'
 import { useI18n } from '@/i18n'
@@ -62,7 +63,7 @@ export function SessionMenu({ paused, onPauseToggle, onEnd, onExplore, onSetup }
         onClick={() => setOpen((value) => !value)}
         className="flex size-10 items-center justify-center rounded-lg text-fg-muted transition-colors hover:bg-elevated hover:text-fg aria-expanded:bg-elevated aria-expanded:text-fg"
       >
-        <Ellipsis className="size-5" aria-hidden="true" />
+        <SmoothIcon icon={Ellipsis} className="size-5" />
       </button>
       {open && (
         <ul id={listId} aria-label={c.group} className="dropdown-pop absolute end-0 top-full z-30 mt-1 w-max min-w-56 rounded-xl border border-line bg-panel p-1.5 shadow-xl">
@@ -91,7 +92,7 @@ function Item({ icon: Icon, label, pressed, onClick }: { icon: LucideIcon; label
         onClick={onClick}
         className="flex min-h-11 w-full items-center gap-3 rounded-lg px-3 text-start text-sm font-medium text-fg-muted transition-colors hover:bg-elevated hover:text-fg aria-pressed:text-accent"
       >
-        <Icon className="size-4 shrink-0" aria-hidden="true" />
+        <SmoothIcon icon={Icon} className="size-4 shrink-0" />
         {label}
       </button>
     </li>

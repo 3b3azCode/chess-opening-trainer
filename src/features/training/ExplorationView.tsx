@@ -1,4 +1,5 @@
 import { Compass, Undo2 } from 'lucide-react'
+import { SmoothIcon } from '@/components/ui/SmoothIcon'
 import { useEffect } from 'react'
 import { useStore } from 'zustand'
 import type { StoreApi } from 'zustand/vanilla'
@@ -38,7 +39,7 @@ export function ExplorationView({ store, onReturn }: ExplorationViewProps) {
         <div className="flex min-h-0 flex-1 flex-col lg:overflow-y-auto" data-testid="exploration">
           <header className="border-b border-line px-4 py-3">
             <h1 className="flex items-center gap-2 text-base font-bold">
-              <Compass className="size-4 text-accent" aria-hidden="true" />
+              <SmoothIcon icon={Compass} className="size-4 text-accent" />
               {m.review.explore.title}
             </h1>
             <p className="mt-1 text-sm text-fg-muted">{m.review.explore.banner}</p>
@@ -48,7 +49,7 @@ export function ExplorationView({ store, onReturn }: ExplorationViewProps) {
           <WorkspaceControls store={store} />
           <div className="border-t border-line p-3">
             <button type="button" onClick={onReturn} title={m.review.explore.resumeHint} className="flex w-full items-center justify-center gap-2 rounded-md bg-accent py-2.5 text-sm font-extrabold text-on-accent hover:bg-accent-hover" data-testid="exploration-return">
-              <Undo2 className="size-4" aria-hidden="true" />
+              <SmoothIcon icon={Undo2} className="size-4" />
               {m.review.explore.resumeTraining}
             </button>
           </div>

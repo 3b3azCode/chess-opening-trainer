@@ -1,4 +1,5 @@
 import { BookOpen, ArrowRight, GitBranch, GraduationCap, ListTree, Shuffle, Swords, Target } from 'lucide-react'
+import { SmoothIcon } from '@/components/ui/SmoothIcon'
 import type { LucideIcon } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
@@ -108,18 +109,18 @@ function OpeningCard({ repertoire }: { repertoire: RepertoireService }) {
         <div className="mt-auto grid grid-cols-2 gap-1.5 pt-1 @[40rem]:gap-2 @[52rem]:grid-cols-4">
           <Link to={`/openings/${opening.id}`} className="play-start inline-flex h-9 @[40rem]:h-10 items-center justify-center gap-1.5 rounded-lg bg-accent px-2 text-xs font-bold text-on-accent hover:bg-accent-hover">
             {m.library.explore}
-            <ArrowRight className="size-3.5 rtl:rotate-180" aria-hidden="true" />
+            <SmoothIcon icon={ArrowRight} className="size-3.5 rtl:rotate-180" />
           </Link>
           <Link to={trainingPath('learn', opening.id, 'all')} aria-label={m.training.library.learnVariation(name)} className={ACTION}>
-            <GraduationCap className="size-3.5 shrink-0 text-sky-400" aria-hidden="true" />
+            <SmoothIcon icon={GraduationCap} className="size-3.5 shrink-0 text-sky-400" />
             <span className="truncate">{m.training.library.learn}</span>
           </Link>
           <Link to={trainingPath('practice', opening.id, 'all')} aria-label={m.training.library.practiceVariation(name)} className={ACTION}>
-            <Target className="size-3.5 shrink-0 text-rose-400" aria-hidden="true" />
+            <SmoothIcon icon={Target} className="size-3.5 shrink-0 text-rose-400" />
             <span className="truncate">{m.training.library.practice}</span>
           </Link>
           <Link to={trainingPath('practice', opening.id, 'all', { strategy: 'random', length: 'all' })} className={ACTION}>
-            <Shuffle className="size-3.5 shrink-0 text-amber-400" aria-hidden="true" />
+            <SmoothIcon icon={Shuffle} className="size-3.5 shrink-0 text-amber-400" />
             <span className="truncate">{m.training.library.mixed}</span>
           </Link>
         </div>
@@ -135,7 +136,7 @@ function Stat({ icon: Icon, tint, label, value }: { icon: LucideIcon; tint: stri
     <div style={{ '--tint': tint } as React.CSSProperties} className="flex min-w-0 flex-col-reverse rounded-md bg-elevated/70 px-2 py-1.5 @[40rem]:rounded-lg @[40rem]:px-3 @[40rem]:py-2.5">
       <dt className="mt-1 truncate text-[11px] leading-none text-fg-subtle @[40rem]:mt-1.5 @[40rem]:text-xs">{label}</dt>
       <dd className="flex items-center gap-1.5 text-sm font-extrabold leading-none tabular-nums @[40rem]:text-xl">
-        <Icon className="size-3.5 shrink-0 text-[var(--tint)] @[40rem]:size-4" aria-hidden="true" />
+        <SmoothIcon icon={Icon} className="size-3.5 shrink-0 text-[var(--tint)] @[40rem]:size-4" />
         {value}
       </dd>
     </div>

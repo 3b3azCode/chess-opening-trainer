@@ -5,6 +5,7 @@
  * lead back to it, and signing in returns to the page the visitor was on.
  */
 import { Menu, X } from 'lucide-react'
+import { SmoothIcon } from '@/components/ui/SmoothIcon'
 import { useEffect, useId, useRef, useState } from 'react'
 import type { MouseEvent } from 'react'
 import { Link, useLocation } from 'react-router-dom'
@@ -108,7 +109,7 @@ export function LandingNav({ scrolled }: { scrolled: boolean }) {
           aria-label={open ? nav.closeMenu : nav.openMenu}
           className="ms-auto inline-grid size-11 place-items-center rounded-full text-fg transition-colors hover:bg-fg/8 focus-visible:outline-2 focus-visible:outline-accent lg:hidden"
         >
-          {open ? <X className="size-5" aria-hidden="true" /> : <Menu className="size-5" aria-hidden="true" />}
+          {open ? <SmoothIcon icon={X} className="size-5" /> : <SmoothIcon icon={Menu} className="size-5" />}
         </button>
       </nav>
 

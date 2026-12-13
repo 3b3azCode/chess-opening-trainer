@@ -160,9 +160,9 @@ export function CommandPalette() {
                   onClick={() => choose(command)}
                   className={`flex h-10 w-full items-center gap-3 rounded-md px-3 text-start text-sm ${index === active ? 'bg-elevated text-fg' : 'text-fg-muted'}`}
                 >
-                  <Icon className="size-5 text-fg-muted" aria-hidden="true" />
+                  <SmoothIcon icon={Icon} className="size-5 text-fg-muted" />
                   <span className="flex-1 truncate">{command.label}</span>
-                  {index === active && <CornerDownLeft className="size-3.5 text-fg-subtle" aria-hidden="true" />}
+                  {index === active && <SmoothIcon icon={CornerDownLeft} className="size-3.5 text-fg-subtle" />}
                 </button>
               </li>
             )

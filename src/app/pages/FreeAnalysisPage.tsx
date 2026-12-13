@@ -1,4 +1,5 @@
 import { ArrowLeft } from 'lucide-react'
+import { SmoothIcon } from '@/components/ui/SmoothIcon'
 import { useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { MoveClassificationOverlay } from '@/components/training/MoveClassificationOverlay'
@@ -46,7 +47,7 @@ export function FreeAnalysisPage() {
       panel={
         <div className="flex min-h-0 flex-1 flex-col">
           <Link to="/analysis" className="flex items-center gap-1.5 border-b border-line px-4 py-2 text-xs font-semibold text-accent hover:bg-elevated">
-            <ArrowLeft className="size-3.5 rtl:rotate-180" aria-hidden="true" />
+            <SmoothIcon icon={ArrowLeft} className="size-3.5 rtl:rotate-180" />
             {m.review.free.back}
           </Link>
           <FreeMovementPanel store={chessStore} engine={engineStore} badgeFor={badges.badgeFor} />

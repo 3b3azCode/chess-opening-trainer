@@ -3,6 +3,7 @@
  * moments drive the board, the evaluation bar and the graph; nothing here is invented.
  */
 import { ArrowRight, FileText, Globe } from 'lucide-react'
+import { SmoothIcon } from '@/components/ui/SmoothIcon'
 import { useMemo } from 'react'
 import type { CSSProperties } from 'react'
 import { Link } from 'react-router-dom'
@@ -86,7 +87,7 @@ export function ReviewSection() {
           <SectionIntro index={5} kicker={t.kicker} title={t.title} body={t.body} id="feature-review">
             <Link to="/analysis" className={`${GHOST_CTA} mt-7 h-12 px-6 text-sm`}>
               {t.tryIt}
-              <ArrowRight className="size-4 rtl:-scale-x-100" aria-hidden="true" />
+              <SmoothIcon icon={ArrowRight} className="size-4 rtl:-scale-x-100" />
             </Link>
           </SectionIntro>
         </div>
@@ -97,7 +98,7 @@ export function ReviewSection() {
             { icon: FileText, label: t.sources.pgn },
           ].map(({ icon: Icon, label: name }) => (
             <span key={name} className="inline-flex items-center gap-2 rounded-full border border-line/80 bg-panel/50 px-4 py-2 text-sm font-semibold">
-              <Icon className="size-4 text-fg-subtle" aria-hidden="true" />
+              <SmoothIcon icon={Icon} className="size-4 text-fg-subtle" />
               {name}
             </span>
           ))}

@@ -1,4 +1,5 @@
 import { Activity, ChevronRight, ClipboardPaste, FileUp, FlaskConical, Layers, Loader2, Search } from 'lucide-react'
+import { SmoothIcon } from '@/components/ui/SmoothIcon'
 import type { LucideIcon } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { CSSProperties } from 'react'
@@ -133,7 +134,7 @@ function Landing() {
               <label className="flex min-w-52 flex-1 flex-col gap-2">
                 <span className={FIELD_LABEL}>{t.username(platformLabel)}</span>
                 <span className="relative">
-                  <Search className="pointer-events-none absolute start-3.5 top-1/2 size-4 -translate-y-1/2 text-fg-subtle" aria-hidden="true" />
+                  <SmoothIcon icon={Search} className="pointer-events-none absolute start-3.5 top-1/2 size-4 -translate-y-1/2 text-fg-subtle" />
                   <input
                     value={username}
                     onChange={(event) => actions.setUsername(event.target.value)}
@@ -147,13 +148,13 @@ function Landing() {
               </label>
               {gamesStatus === 'loading' ? (
                 <button type="button" onClick={() => actions.cancelLoadGames()} className="flex h-11 items-center gap-2 rounded-xl border border-line bg-elevated px-5 text-sm font-semibold transition-colors hover:bg-line">
-                  <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+                  <SmoothIcon icon={Loader2} className="size-4 animate-spin" />
                   {t.cancelLoading}
                 </button>
               ) : (
                 <button type="submit" disabled={username.trim() === ''} className="flex h-11 items-center gap-2 rounded-xl bg-accent px-6 text-sm font-bold text-on-accent shadow-sm transition hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-50">
                   {t.getGames}
-                  <ChevronRight className="size-4 rtl:rotate-180" aria-hidden="true" />
+                  <SmoothIcon icon={ChevronRight} className="size-4 rtl:rotate-180" />
                 </button>
               )}
             </div>
@@ -166,9 +167,9 @@ function Landing() {
             <SourceButton icon={FlaskConical} tint="#f59e0b" label={t.trySample} onClick={() => review(gameFromPgn(SAMPLE_GAME_PGN, 'sample', 'opera-game'))} />
           </div>
           <Link to="/analysis/free" className="flex w-fit items-center gap-2 rounded-lg py-1 text-sm font-semibold text-accent transition-colors hover:text-accent-hover">
-            <Layers className="size-4" aria-hidden="true" />
+            <SmoothIcon icon={Layers} className="size-4" />
             {t.freeAnalysis}
-            <ChevronRight className="size-3.5 rtl:rotate-180" aria-hidden="true" />
+            <SmoothIcon icon={ChevronRight} className="size-3.5 rtl:rotate-180" />
           </Link>
 
           {fileError !== null && <p role="alert" className="text-sm text-danger">{fileError}</p>}
@@ -323,7 +324,7 @@ function SourceButton({ icon: Icon, tint, label, onClick }: { icon: LucideIcon; 
       className="lift flex items-center gap-3 rounded-xl border border-line bg-panel px-4 py-3 text-start text-sm font-semibold shadow-sm hover:border-[color-mix(in_srgb,var(--tint)_45%,var(--color-line))]"
     >
       <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-[color-mix(in_srgb,var(--tint)_15%,transparent)] text-[var(--tint)]">
-        <Icon className="size-[18px]" aria-hidden="true" />
+        <SmoothIcon icon={Icon} className="size-[18px]" />
       </span>
       <span className="min-w-0">{label}</span>
     </button>

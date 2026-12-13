@@ -2325,7 +2325,7 @@ line at the end and the accuracy explanation is a closed disclosure. Below 1024p
 - **Move badges** (`src/themes/classification.ts`): original solid artwork, one SVG per category; white on every colour is at
   least 3:1 (`classification-badge.test.ts`). Every screen that shows badges uses them.
 - **Smooth edges**: badges and line icons are drawn by `piece-raster.ts` like the pieces. `SmoothIcon` turns a Lucide icon into
-  a mask in the text colour; it is used in the review, the board navigation and the sidebar, not yet elsewhere.
+  a mask in the text colour; it is used on every page (see below).
 - **Light glass**: `.glass-panel`, `.glass-card`, `.glass-bar` in `index.css`; only the bar over the scrolling list is blurred,
   and it is solid with reduced transparency. `Ring` is a CSS gauge.
 - Arabic names: brilliant عبقرية, great رائعة, excellent ممتازة (great and excellent were nearly the same word).
@@ -2337,3 +2337,11 @@ line at the end and the accuracy explanation is a closed disclosure. Below 1024p
   position, which left the board partly above the screen on phones.
 - Same light glass and `SmoothIcon` as Game Review. `IconTile`, `NavTools`, the search hint and the move list use `SmoothIcon` too.
 - `e2e/engine.spec.ts` checks both phone behaviours.
+
+## Smooth icons everywhere (2026-12-13)
+
+Every Lucide icon in the app, the landing page and the sign-in pages is rendered through `SmoothIcon` (`filled` for the play
+triangle, `color` for data colours); the logo is `public/favicon.svg` drawn the same way. New icons: use `<SmoothIcon icon={X}
+className="size-4" />`, not `<X />`; `src/tests/smooth-icons.test.ts` fails otherwise. `.smooth-icon` has the same default
+display as an `<svg>`. Checked by comparing the position of every icon, button and text with the previous build on 16 pages,
+desktop and phone.

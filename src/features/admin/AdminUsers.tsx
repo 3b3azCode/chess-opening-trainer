@@ -1,4 +1,5 @@
 import { ChevronDown, Loader2, Search } from 'lucide-react'
+import { SmoothIcon } from '@/components/ui/SmoothIcon'
 import { useEffect, useId, useState } from 'react'
 import type { AdminPort, AdminSort, AdminUser, AdminUserPage } from '@/cloud/admin'
 import { USAGE_KINDS } from '@/cloud/usage'
@@ -57,7 +58,7 @@ function PhoneRow({ user, joined, facts }: { user: AdminUser; joined: string; fa
           <span className="sr-only">{m.admin.users.joined} </span>
           {joined}
         </span>
-        <ChevronDown className={`size-4 shrink-0 text-fg-subtle transition-transform duration-300 ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
+        <SmoothIcon icon={ChevronDown} className={`size-4 shrink-0 text-fg-subtle transition-transform duration-300 ${open ? 'rotate-180' : ''}`} />
       </button>
       <div id={id} inert={!open} className={`collapse-body ${open ? 'is-open' : ''}`}>
         <div className="min-h-0 overflow-hidden">
@@ -133,12 +134,12 @@ export function AdminUsers({ port, tz, refresh }: { port: AdminPort; tz: string;
       <header className="flex flex-wrap items-baseline gap-x-3">
         <h2 id="admin-accounts" className="text-lg font-bold">{t.title}</h2>
         {page !== null && <p className="text-sm text-fg-muted" role="status">{t.found(matches)}</p>}
-        {loading && <Loader2 className="size-4 animate-spin self-center text-fg-subtle" aria-hidden="true" />}
+        {loading && <SmoothIcon icon={Loader2} className="size-4 animate-spin self-center text-fg-subtle" />}
       </header>
       <div className="flex flex-wrap items-center gap-2">
         <label className="relative min-w-60 flex-1 sm:max-w-sm">
           <span className="sr-only">{t.search}</span>
-          <Search className="pointer-events-none absolute inset-y-0 start-3 my-auto size-4 text-fg-subtle" aria-hidden="true" />
+          <SmoothIcon icon={Search} className="pointer-events-none absolute inset-y-0 start-3 my-auto size-4 text-fg-subtle" />
           <input
             type="search"
             value={typed}

@@ -1,4 +1,5 @@
 import { Loader2 } from 'lucide-react'
+import { SmoothIcon } from '@/components/ui/SmoothIcon'
 import { Suspense } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
 import { ChessBackdrop } from '@/components/layout/ChessBackdrop'
@@ -14,7 +15,7 @@ function PageLoader() {
   const { m } = useI18n()
   return (
     <div className="grid h-full place-items-center" role="status" aria-label={m.landing.gate.loadingPage}>
-      <Loader2 className="size-6 animate-spin text-fg-subtle" aria-hidden="true" />
+      <SmoothIcon icon={Loader2} className="size-6 animate-spin text-fg-subtle" />
     </div>
   )
 }

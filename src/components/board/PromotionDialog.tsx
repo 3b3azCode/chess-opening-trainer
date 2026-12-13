@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import type { KeyboardEvent } from 'react'
 import { X } from 'lucide-react'
+import { SmoothIcon } from '@/components/ui/SmoothIcon'
 import type { Color, PromotionPiece, Square } from '@/chess'
 import { pieceCode } from '@/themes'
 import type { PieceTheme } from '@/themes'
@@ -101,7 +102,7 @@ export function PromotionDialog({ to, color, orientation, theme, onSelect, onCan
           onClick={onCancel}
           className="flex h-8 w-full items-center justify-center bg-panel text-fg-muted outline-none hover:text-fg focus-visible:ring-2 focus-visible:ring-accent"
         >
-          <X size={16} aria-hidden="true" />
+          <SmoothIcon icon={X} className="size-4" />
         </button>
       </div>
     </div>

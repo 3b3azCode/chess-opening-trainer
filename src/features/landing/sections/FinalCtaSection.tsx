@@ -4,6 +4,7 @@
  * finished position straight away.
  */
 import { ArrowRight } from 'lucide-react'
+import { SmoothIcon } from '@/components/ui/SmoothIcon'
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
@@ -48,7 +49,7 @@ export function FinalCtaSection() {
         <div className="mt-8 flex w-full flex-col items-center justify-center gap-3 sm:w-auto sm:flex-row">
           <Link to="/signup" className={`${PRIMARY_CTA} h-14 w-full max-w-sm px-9 text-lg sm:w-auto`}>
             {t.primary}
-            <ArrowRight className="land-cta-arrow size-5 rtl:-scale-x-100" aria-hidden="true" />
+            <SmoothIcon icon={ArrowRight} className="land-cta-arrow size-5 rtl:-scale-x-100" />
           </Link>
           <Link to="/login" className={`${GHOST_CTA} h-14 w-full max-w-sm px-8 text-lg sm:w-auto`}>
             {t.secondary}
