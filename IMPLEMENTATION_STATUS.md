@@ -765,6 +765,9 @@ counter. Showing best moves on the session's own position while exploring still 
 
 ## Game Review overhaul: algorithm v2 (2026-12-07)
 
+> The expected-points curve, the Great and Miss rules and the accuracy formula below were replaced on 2026-12-13 by
+> algorithm v3 ("Ratings calibrated on Chess.com", end of this file). The pipeline is unchanged.
+
 Goal: analytical correctness first. `CLASSIFICATION_ALGORITHM_VERSION = 2`; every v1 cached review is invalid and
 re-analyzed. Sources were read on 2026-12-07, not recalled from memory:
 - Chess.com classification bands: support.chess.com article 8572705. Chess.com accuracy (CAPS2): article 8708970.
@@ -2274,3 +2277,41 @@ Play and Review show it under the names like the other boards. It follows the di
 
 Sounds are now rendered as samples in `src/audio/wood.ts` (wooden modes, contact tap, short room
 reflections) and played by `synth.ts`. Still original and without audio files. Not judged by ear by Claude.
+
+## Ratings calibrated on Chess.com: algorithm v3 (2026-12-13)
+
+Request: make move verdicts and accuracy agree with Chess.com's Game Review. `CLASSIFICATION_ALGORITHM_VERSION = 3`, so
+reviews saved by v2 are ignored and the game is analysed again when it is opened.
+
+Evidence, collected read-only from the user's own Chess.com account and public games:
+- 24 Game Review screens (1,332 moves, ratings 382 to 3452, mostly 400 to 800): verdict and evaluation of every move and
+  both accuracies. Anonymised in `src/tests/fixtures/chesscom-reviews.json` (no names, ids or moves).
+- 205 public games with the accuracies of Chess.com's API, analysed again with this app's Stockfish at depth 16.
+- The API and the review screen can disagree by 10 points or more on the same game. The screen is the target.
+
+What changed:
+- **Expected points depend on the mover's rating** (`win-probability.ts`): k = max(0.0028, −0.001 + 3.25e−6 · rating), from
+  the `WhiteElo` / `BlackElo` headers. No rating (analysis board, Coach, pasted games without one) = 0.00368208, about 1440.
+  Chess.com's published loss bands stay as they were.
+- **Great**: a gap of 0.10 to the second move is enough right after an opponent's mistake (also in check); otherwise the move
+  must be the only one that holds (gap 0.20, second move at most 0.60 EP).
+- **Miss**: not when the mover is simply losing (EP after below 0.30); tolerance 0.10; missed mates count up to mate in 5; a
+  much slower mate (mate in 3 or less, at least 2 moves longer) is a Miss.
+- **Accuracy**: per move 100 · e^(−11.35 · loss); per player 83.7 % arithmetic + 16.3 % harmonic mean.
+
+Measured with the old and the new code on the same data:
+
+| | v2 | v3 |
+| --- | --- | --- |
+| Accuracy, our Stockfish against the review screen (36 players): mean / largest difference | 7.8 / 24.0 | 3.5 / 10.6 |
+| Accuracy on 187 games NOT used for fitting, against the API (374 players): mean difference / correlation | 8.8 / 0.72 | 5.1 / 0.92 |
+| Same verdict, Chess.com's evaluations (1,177 moves) | 71.7 % | 78.8 % |
+| Same verdict, our Stockfish at depth 16 (882 moves) | 57.6 % | 61.7 % |
+| At most one step apart, our Stockfish | 90.5 % | 93.4 % |
+
+Limits:
+- This is an approximation; Chess.com publishes neither its curve nor CAPS. Verdicts were measured on the data the rules were
+  tuned on. The rest of the difference comes mostly from the engines: verdicts change with a few centipawns at a band edge.
+- One more review screen, kept out of the fit, was worse with v3 (mean difference 6.0 against 4.9). Single games vary.
+- Few players above 1300, so the upper part of the rating curve is the least certain. Book was not compared (different books).
+- The Lichess fixture and its port are gone; they are in the git history (v2).

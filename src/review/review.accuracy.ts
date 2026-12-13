@@ -1,60 +1,26 @@
 /**
- * Accuracy: a faithful TypeScript port of Lichess's published accuracy method.
+ * Accuracy (0–100), calibrated on Chess.com's Game Review.
  *
- * Sources read verbatim on 2026-12-07 (public GitHub):
- *   lila modules/analyse/src/main/AccuracyPercent.scala   fromWinPercents, gameAccuracy
- *   scalachess core/src/main/scala/eval.scala              WinPercent (see win-probability.ts)
- *   scalalib lila/src/main/scala/Maths.scala               weightedMean, harmonicMean,
- *                                                           standardDeviation (population)
- *   lila modules/tree/src/main/Analysis.scala               evals start with the initial position
+ * Per move: 100 · e^(−DECAY · loss), where loss is the expected points the move lost
+ * (win-probability.ts, on the curve of the mover's rating). A move that loses nothing is 100.
  *
- * Per move (mover's win percent before → after):
- *   after >= before → 100
- *   otherwise 103.1668100711649 · e^(−0.04354415386753951 · (before − after)) − 3.166924740191411
- *             + 1 ("uncertainty bonus"), clamped to [0, 100]
+ * Per player: (1 − HARMONIC) · arithmetic mean + HARMONIC · harmonic mean (values floored at 1),
+ * so a few big errors pull the score down more than an arithmetic mean alone would.
  *
- * Per game and color: the mean of
- *   - a volatility-weighted mean: each move is weighted by the population standard deviation of
- *     the win percents in a sliding window around it (window = clamp(⌊(n−1)/10⌋, 2, 8) positions,
- *     the first window repeated to pad the start; weight clamped to [0.5, 12]), and
- *   - the harmonic mean (each value floored at 1),
- * so a few big errors pull the score down much more than an arithmetic mean would.
- *
- * Validated against Lichess's own numbers: feeding Lichess's per-ply evaluations into
- * `gameAccuracy` reproduces the accuracy Lichess reports (see src/tests/review.accuracy.test.ts and
- * IMPLEMENTATION_STATUS.md "Game Review overhaul"). Chess.com's CAPS2 formula is not published,
- * so this is not Chess.com's accuracy; it is a published, reproducible method.
- *
- * This file only imports types so the formula can also be run by the benchmark script.
+ * Chess.com's CAPS formula is not published, so the two constants were fitted to the accuracies its
+ * review screen shows: 48 players in 24 games, on Chess.com's own evaluations. On 187 other games
+ * (374 players), with this app's Stockfish against the accuracies in Chess.com's public API, the mean
+ * difference is 5.1 points; the Lichess method used before gave 8.8.
  */
+import type { Color } from '@/chess'
+import type { WhiteScore } from '@/engine/engine.types'
+import { expectedPointsFor } from './win-probability'
 
-/** Per-move accuracy (0–100) from the mover's win percent before and after the move. */
-export function moveAccuracyFromWin(before: number, after: number): number {
-  if (after >= before) return 100
-  const winDiff = before - after
-  const raw = 103.1668100711649 * Math.exp(-0.04354415386753951 * winDiff) - 3.166924740191411
-  return Math.max(0, Math.min(100, raw + 1))
-}
+export const ACCURACY_MODEL = { decay: 11.35, harmonic: 0.163 } as const
 
-export function populationStdDev(values: readonly number[]): number {
-  const mean = values.reduce((sum, value) => sum + value, 0) / values.length
-  return Math.sqrt(values.reduce((sum, value) => sum + (value - mean) ** 2, 0) / values.length)
-}
-
-export function weightedMean(pairs: readonly (readonly [number, number])[]): number | null {
-  if (pairs.length === 0) return null
-  let value = 0
-  let weight = 0
-  for (const [v, w] of pairs) {
-    value += v * w
-    weight += w
-  }
-  return weight === 0 ? null : value / weight
-}
-
-export function harmonicMean(values: readonly number[]): number | null {
-  if (values.length === 0) return null
-  return values.length / values.reduce((sum, value) => sum + 1 / Math.max(1, value), 0)
+export interface PlayerRatings {
+  readonly w: number | null
+  readonly b: number | null
 }
 
 export interface GameAccuracy {
@@ -64,45 +30,36 @@ export interface GameAccuracy {
   readonly moves: readonly (number | null)[]
 }
 
+export function moveAccuracy(loss: number): number {
+  return 100 * Math.exp(-ACCURACY_MODEL.decay * Math.max(0, loss))
+}
+
+function combine(values: readonly number[]): number | null {
+  if (values.length === 0) return null
+  const mean = values.reduce((sum, value) => sum + value, 0) / values.length
+  const harmonic = values.length / values.reduce((sum, value) => sum + 1 / Math.max(1, value), 0)
+  return (1 - ACCURACY_MODEL.harmonic) * mean + ACCURACY_MODEL.harmonic * harmonic
+}
+
 /**
- * @param whiteWinPercents White's win percent of every position, starting with the position
- *   BEFORE the first move (length = plies + 1); null when that position has no evaluation.
+ * @param evals evaluation of every position, starting with the one BEFORE the first move
+ *   (length = plies + 1); null when that position has no evaluation.
  * @param startColor the side that played the first move.
  */
-export function gameAccuracy(whiteWinPercents: readonly (number | null)[], startColor: 'w' | 'b'): GameAccuracy {
-  const all = whiteWinPercents
-  const n = all.length
-  const windowSize = Math.max(2, Math.min(8, Math.floor((n - 1) / 10)))
-  const windows: (readonly (number | null)[])[] = []
-  const first = all.slice(0, windowSize)
-  for (let i = 0; i < Math.min(windowSize, n) - 2; i += 1) windows.push(first)
-  for (let i = 0; i + windowSize <= n; i += 1) windows.push(all.slice(i, i + windowSize))
-  const weights = windows.map((window) =>
-    window.every((value) => value !== null) ? Math.max(0.5, Math.min(12, populationStdDev(window as number[]))) : null,
-  )
-
-  const perColor = { w: { weighted: [] as [number, number][], plain: [] as number[] }, b: { weighted: [] as [number, number][], plain: [] as number[] } }
+export function gameAccuracy(evals: readonly (WhiteScore | null)[], startColor: Color, ratings: PlayerRatings = { w: null, b: null }): GameAccuracy {
+  const values: Record<Color, number[]> = { w: [], b: [] }
   const moves: (number | null)[] = []
-  for (let i = 0; i + 1 < n; i += 1) {
-    const color: 'w' | 'b' = (i % 2 === 0) === (startColor === 'w') ? 'w' : 'b'
-    const prev = all[i] ?? null
-    const next = all[i + 1] ?? null
-    // Lichess zips the move pairs with the window weights; a missing weight drops the move.
-    const weight = i < weights.length ? weights[i] : undefined
-    if (prev === null || next === null) {
+  for (let i = 0; i + 1 < evals.length; i += 1) {
+    const color: Color = (i % 2 === 0) === (startColor === 'w') ? 'w' : 'b'
+    const before = evals[i] ?? null
+    const after = evals[i + 1] ?? null
+    if (before === null || after === null) {
       moves.push(null)
       continue
     }
-    const accuracy = color === 'w' ? moveAccuracyFromWin(prev, next) : moveAccuracyFromWin(100 - prev, 100 - next)
-    moves.push(accuracy)
-    if (weight === undefined || weight === null) continue
-    perColor[color].weighted.push([accuracy, weight])
-    perColor[color].plain.push(accuracy)
+    const value = moveAccuracy(expectedPointsFor(before, color, ratings[color]) - expectedPointsFor(after, color, ratings[color]))
+    moves.push(value)
+    values[color].push(value)
   }
-  const combine = (color: 'w' | 'b'): number | null => {
-    const weighted = weightedMean(perColor[color].weighted)
-    const harmonic = harmonicMean(perColor[color].plain)
-    return weighted === null || harmonic === null ? null : (weighted + harmonic) / 2
-  }
-  return { w: combine('w'), b: combine('b'), moves }
+  return { w: combine(values.w), b: combine(values.b), moves }
 }

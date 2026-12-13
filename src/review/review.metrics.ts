@@ -1,8 +1,7 @@
 /**
  * Review summary: category counts per player and the player accuracy.
  *
- * Accuracy is computed by review.accuracy.ts (Lichess's published method, validated against
- * Lichess's own numbers) over the whole evaluation sequence. It is shown as unavailable (null)
+ * Accuracy is computed by review.accuracy.ts (calibrated on Chess.com's Game Review) over the whole evaluation sequence. It is shown as unavailable (null)
  * when fewer than MIN_ACCURACY_MOVES of the player's moves have an accuracy value or when fewer
  * than half of the player's moves could be evaluated.
  */

@@ -5,11 +5,10 @@
  *   Best 0.00 · Excellent 0.00–0.02 · Good 0.02–0.05 · Inaccuracy 0.05–0.10 ·
  *   Mistake 0.10–0.20 · Blunder 0.20–1.00         (expected points lost by the move)
  *
- * EP comes from win-probability.ts: the Lichess win-percent curve, a published, fitted model.
- * Chess.com's own EP model is rating-dependent and unpublished, so the categories follow
- * Chess.com's thresholds on a documented approximation of its EP, not its exact numbers.
- * Losses near the end of a decided game are naturally small on this curve (+8 → +5 costs
- * 0.02 EP), so no separate "decided position" cap is needed.
+ * EP comes from win-probability.ts. Its curve depends on the mover's rating and, like the rules
+ * below, was calibrated on 24 Chess.com Game Reviews (IMPLEMENTATION_STATUS.md "Ratings calibrated
+ * on Chess.com"). Losses near the end of a decided game are naturally small on this curve, so no
+ * separate "decided position" cap is needed.
  *
  * Special categories are deliberately conservative: they need positive evidence, and when the
  * evidence is missing the move simply keeps its EP category.
@@ -26,22 +25,22 @@
  *
  * Great (Chess.com: critical to the outcome; losing → equal, equal → winning, or the only good
  * move). All must hold:
- *   - the played move is the engine's best move;
- *   - the second-best move (MultiPV 2, verification depth) loses >= 0.15 EP: every alternative
- *     is at least a clear mistake, so the move is the only good one;
- *   - the outcome is at stake: the second-best move leaves the mover <= 0.80 EP (the
- *     alternatives would not still be winning) and the best move keeps >= 0.30 EP;
- *   - not book, not forced, not an obvious recapture of a piece just taken, and the mover is not in
- *     check (escaping a check is a necessity, not a hard-to-find idea; benchmark finding: king
- *     escapes in a chaotic game were being called Great).
+ *   - the played move is the engine's best move and keeps >= 0.30 EP;
+ *   - not book, not forced, not an obvious recapture of a piece just taken;
+ *   - either it punishes a mistake: the opponent's previous move lost >= 0.10 EP and the
+ *     second-best move (MultiPV 2, verification depth) loses >= 0.10 EP;
+ *   - or it is the only move: the second-best loses >= 0.20 EP and leaves the mover <= 0.60 EP,
+ *     and the mover is not in check (escaping a check is a necessity, not a hard-to-find idea).
  *
  * Miss (Chess.com: failing to capitalize on the opponent's mistake). Either:
- *   - the opponent's previous move lost >= 0.10 EP, this move loses >= 0.10 EP, and it gives
- *     the gift back without making things worse than before the opponent's mistake
- *     (EP after >= EP before the opponent's move − 0.05); or
- *   - a forced mate was available, the move does not keep a forced mate, it loses >= 0.05 EP,
- *     and the mover is still better afterwards (EP after >= 0.50).
- *   Otherwise a big loss stays a Mistake or Blunder.
+ *   - the opponent's previous move lost >= 0.10 EP, this move loses >= 0.10 EP, it gives the gift
+ *     back without making things much worse than before the opponent's mistake (EP after >= EP
+ *     before the opponent's move − 0.10), and the mover is not simply losing (EP after >= 0.30); or
+ *   - a short forced mate (5 moves or less) was available, the move does not keep a forced mate
+ *     and the mover is still better afterwards (EP after >= 0.50); or
+ *   - a mate in 3 or less was available and the move only keeps one at least 2 moves longer.
+ *   Otherwise a big loss stays a Mistake or Blunder. Letting a longer mate go while staying
+ *   completely winning (EP after >= 0.85) is still a Good move.
  *
  * Book: the position after the move is in the verified opening dataset and the move loses
  * < 0.10 EP (a theory move that is a mistake by the engine is still shown as a mistake).
@@ -68,19 +67,28 @@ export const REVIEW_RULES = {
   brilliantMaxLoss: 0.02,
   brilliantMinAfter: 0.45,
   brilliantMaxBefore: 0.9,
-  greatMinGap: 0.15,
   greatMinAfter: 0.3,
-  greatMaxSecond: 0.8,
+  /** After an opponent's mistake. */
+  greatGiftGap: 0.1,
+  /** Without one: the only move that holds. */
+  greatOnlyGap: 0.2,
+  greatOnlyMaxSecond: 0.6,
   missMinOpponentLoss: 0.1,
   missMinLoss: 0.1,
-  missTolerance: 0.05,
-  missedMateMinLoss: 0.05,
+  missTolerance: 0.1,
+  missMinAfter: 0.3,
+  missedMateMaxMoves: 5,
   missedMateMinAfter: 0.5,
+  slowerMateMaxMoves: 3,
+  slowerMateExtraMoves: 2,
+  stillWinning: 0.85,
   bookMaxLoss: 0.1,
 } as const
 
 export interface ReviewMoveFacts {
   readonly mover: Color
+  /** The mover's rating (null = unknown): sets the expected-points curve. */
+  readonly rating: number | null
   readonly uci: string
   readonly fenBefore: string
   readonly legalMoveCount: number
@@ -118,12 +126,12 @@ export function bandOf(loss: number): Exclude<MoveCategory, 'brilliant' | 'great
 const isMateFor = (score: WhiteScore, color: Color): boolean => score.kind === 'mate' && score.winner === color
 
 export function classifyReviewMove(facts: ReviewMoveFacts): ReviewClassification {
-  const { best, played, mover } = facts
+  const { best, played, mover, rating } = facts
   if (best === null || played === null) {
     return { category: 'unclassified', reason: 'There was not enough engine evidence to classify this move.', epLoss: null }
   }
-  const epBefore = expectedPointsFor(best, mover)
-  const epAfter = expectedPointsFor(played, mover)
+  const epBefore = expectedPointsFor(best, mover, rating)
+  const epAfter = expectedPointsFor(played, mover, rating)
   const loss = Math.max(0, epBefore - epAfter)
   const isTop = facts.bestUci !== null && facts.bestUci === facts.uci
   const forced = facts.legalMoveCount <= 1
@@ -151,10 +159,12 @@ export function classifyReviewMove(facts: ReviewMoveFacts): ReviewClassification
     }
   }
 
-  if (isTop && !forced && !facts.bookAfter && !facts.isRecapture && !position.inCheck && facts.second !== null) {
-    const epSecond = expectedPointsFor(facts.second, mover)
+  if (isTop && !forced && !facts.bookAfter && !facts.isRecapture && epAfter >= REVIEW_RULES.greatMinAfter && facts.second !== null) {
+    const epSecond = expectedPointsFor(facts.second, mover, rating)
     const gap = epBefore - epSecond
-    if (gap >= REVIEW_RULES.greatMinGap && epSecond <= REVIEW_RULES.greatMaxSecond && epAfter >= REVIEW_RULES.greatMinAfter) {
+    const punishes = (facts.previousOpponentLoss ?? 0) >= REVIEW_RULES.missMinOpponentLoss && gap >= REVIEW_RULES.greatGiftGap
+    const onlyMove = !position.inCheck && gap >= REVIEW_RULES.greatOnlyGap && epSecond <= REVIEW_RULES.greatOnlyMaxSecond
+    if (punishes || onlyMove) {
       return {
         category: 'great',
         reason: `The only good move: the next best move loses ${percent(gap)} of the expected result.`,
@@ -163,15 +173,24 @@ export function classifyReviewMove(facts: ReviewMoveFacts): ReviewClassification
     }
   }
 
-  if (isMateFor(best, mover) && !isMateFor(played, mover) && loss >= REVIEW_RULES.missedMateMinLoss && epAfter >= REVIEW_RULES.missedMateMinAfter) {
-    return { category: 'miss', reason: 'A forced mate was available and was not played.', epLoss: loss }
+  if (isMateFor(best, mover) && best.kind === 'mate') {
+    if (played.kind === 'mate' && played.winner === mover) {
+      if (best.moves <= REVIEW_RULES.slowerMateMaxMoves && played.moves >= best.moves + REVIEW_RULES.slowerMateExtraMoves) {
+        return { category: 'miss', reason: 'A much faster forced mate was available.', epLoss: loss }
+      }
+    } else if (best.moves <= REVIEW_RULES.missedMateMaxMoves && epAfter >= REVIEW_RULES.missedMateMinAfter) {
+      return { category: 'miss', reason: 'A forced mate was available and was not played.', epLoss: loss }
+    } else if (epAfter >= REVIEW_RULES.stillWinning) {
+      return { category: 'good', reason: 'A long forced mate was available, but this move is still completely winning.', epLoss: loss }
+    }
   }
   if (
     facts.previousOpponentLoss !== null &&
     facts.previousOpponentLoss >= REVIEW_RULES.missMinOpponentLoss &&
     loss >= REVIEW_RULES.missMinLoss &&
     facts.beforeOpponentMove !== null &&
-    epAfter >= expectedPointsFor(facts.beforeOpponentMove, mover) - REVIEW_RULES.missTolerance
+    epAfter >= REVIEW_RULES.missMinAfter &&
+    epAfter >= expectedPointsFor(facts.beforeOpponentMove, mover, rating) - REVIEW_RULES.missTolerance
   ) {
     return { category: 'miss', reason: `Did not make use of the opponent’s mistake: gives back ${percent(loss)} of the expected result.`, epLoss: loss }
   }

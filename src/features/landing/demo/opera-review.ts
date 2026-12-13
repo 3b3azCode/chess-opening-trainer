@@ -1,7 +1,7 @@
 /**
  * Recorded result of a REAL review, shown by the landing page's Game Review demo: the app's own
- * review pipeline (src/review, algorithm version 2) and its Stockfish build analysed Morphy's
- * "Opera Game" (Paris 1858, public domain; SAMPLE_GAME_PGN) on 2026-12-11. Nothing here is
+ * review pipeline (src/review, algorithm version 3) and its Stockfish build analysed Morphy's
+ * "Opera Game" (Paris 1858, public domain; SAMPLE_GAME_PGN) on 2026-12-13. Nothing here is
  * invented or tuned: re-running the review in the app gives the same kind of result (small
  * differences between runs come from multi-threaded search).
  */
@@ -14,12 +14,12 @@ export const OPERA_REVIEW_META = {
   hashMb: 128,
   depth: 16,
   verifyDepth: 20,
-  algorithmVersion: 2,
-  date: '2026-12-11',
+  algorithmVersion: 3,
+  date: '2026-12-13',
 } as const
 
-/** Game accuracy (Lichess method) as reported by the review summary. */
-export const OPERA_ACCURACY = { w: 96, b: 78.2 } as const
+/** Game accuracy as reported by the review summary. */
+export const OPERA_ACCURACY = { w: 94.8, b: 74.6 } as const
 
 /** [played SAN, category, engine's best SAN] per ply, in game order. */
 export const OPERA_MOVES: readonly (readonly [string, MoveCategory, string])[] = [
@@ -33,7 +33,7 @@ export const OPERA_MOVES: readonly (readonly [string, MoveCategory, string])[] =
   ['Bxf3', 'inaccuracy', 'Nc6'],
   ['Qxf3', 'best', 'Qxf3'],
   ['dxe5', 'best', 'dxe5'],
-  ['Bc4', 'inaccuracy', 'Qb3'],
+  ['Bc4', 'good', 'Qb3'],
   ['Nf6', 'mistake', 'Qf6'],
   ['Qb3', 'great', 'Qb3'],
   ['Qe7', 'best', 'Bc5'],
@@ -46,13 +46,13 @@ export const OPERA_MOVES: readonly (readonly [string, MoveCategory, string])[] =
   ['Bxb5+', 'best', 'Bxb5+'],
   ['Nbd7', 'best', 'Nbd7'],
   ['O-O-O', 'best', 'O-O-O'],
-  ['Rd8', 'excellent', 'Rb8'],
+  ['Rd8', 'excellent', 'Qc5'],
   ['Rxd7', 'best', 'Rxd7'],
-  ['Rxd7', 'excellent', 'Nxd7'],
+  ['Rxd7', 'best', 'Nxd7'],
   ['Rd1', 'best', 'Rd1'],
-  ['Qe6', 'excellent', 'Qb4'],
+  ['Qe6', 'good', 'Qb4'],
   ['Bxd7+', 'best', 'Bxd7+'],
-  ['Nxd7', 'good', 'Qxd7'],
+  ['Nxd7', 'excellent', 'Qxd7'],
   ['Qb8+', 'best', 'Qb8+'],
   ['Nxb8', 'best', 'Nxb8'],
   ['Rd8#', 'best', 'Rd8#'],
@@ -60,36 +60,36 @@ export const OPERA_MOVES: readonly (readonly [string, MoveCategory, string])[] =
 
 /** Evaluation after k plies (index 0 = start), White's perspective. */
 export const OPERA_EVALS: readonly WhiteScore[] = [
-  { kind: 'cp', cp: 31 },
-  { kind: 'cp', cp: 24 },
-  { kind: 'cp', cp: 18 },
-  { kind: 'cp', cp: 24 },
-  { kind: 'cp', cp: 59 },
-  { kind: 'cp', cp: 62 },
-  { kind: 'cp', cp: 96 },
-  { kind: 'cp', cp: 126 },
-  { kind: 'cp', cp: 215 },
-  { kind: 'cp', cp: 192 },
-  { kind: 'cp', cp: 225 },
-  { kind: 'cp', cp: 132 },
-  { kind: 'cp', cp: 319 },
-  { kind: 'cp', cp: 341 },
-  { kind: 'cp', cp: 323 },
-  { kind: 'cp', cp: 275 },
+  { kind: 'cp', cp: 30 },
+  { kind: 'cp', cp: 34 },
+  { kind: 'cp', cp: 39 },
+  { kind: 'cp', cp: 29 },
+  { kind: 'cp', cp: 58 },
+  { kind: 'cp', cp: 65 },
+  { kind: 'cp', cp: 93 },
+  { kind: 'cp', cp: 120 },
+  { kind: 'cp', cp: 218 },
+  { kind: 'cp', cp: 204 },
+  { kind: 'cp', cp: 197 },
+  { kind: 'cp', cp: 146 },
+  { kind: 'cp', cp: 301 },
+  { kind: 'cp', cp: 351 },
+  { kind: 'cp', cp: 311 },
+  { kind: 'cp', cp: 280 },
+  { kind: 'cp', cp: 286 },
   { kind: 'cp', cp: 295 },
-  { kind: 'cp', cp: 298 },
-  { kind: 'cp', cp: 565 },
-  { kind: 'cp', cp: 581 },
-  { kind: 'cp', cp: 848 },
-  { kind: 'cp', cp: 798 },
-  { kind: 'cp', cp: 830 },
-  { kind: 'cp', cp: 858 },
-  { kind: 'cp', cp: 881 },
-  { kind: 'cp', cp: 861 },
-  { kind: 'cp', cp: 878 },
-  { kind: 'cp', cp: 883 },
-  { kind: 'cp', cp: 1228 },
-  { kind: 'cp', cp: 1194 },
+  { kind: 'cp', cp: 564 },
+  { kind: 'cp', cp: 582 },
+  { kind: 'cp', cp: 822 },
+  { kind: 'cp', cp: 812 },
+  { kind: 'cp', cp: 810 },
+  { kind: 'cp', cp: 823 },
+  { kind: 'cp', cp: 829 },
+  { kind: 'cp', cp: 880 },
+  { kind: 'cp', cp: 849 },
+  { kind: 'cp', cp: 871 },
+  { kind: 'cp', cp: 1264 },
+  { kind: 'cp', cp: 1344 },
   { kind: 'mate', moves: 2, winner: 'w' },
   { kind: 'mate', moves: 1, winner: 'w' },
   { kind: 'mate', moves: 1, winner: 'w' },

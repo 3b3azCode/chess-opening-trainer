@@ -130,7 +130,7 @@ export const landingAr: LandingMessages = {
       game: 'مباراة الأوبرا · باريس 1858',
       provenance: (depth: string) => `مراجعة حقيقية أجراها Stockfish الخاص بالتطبيق (عمق ${depth}) لمباراة في الملك العام.`,
       accuracy: 'الدقة',
-      accuracyNote: 'طريقة الدقة المنشورة من Lichess، وليست نتيجة Chess.com.',
+      accuracyNote: 'طريقتنا الخاصة لحساب الدقة، مضبوطة لتقارب مراجعة Chess.com.',
       graph: 'رسم تقييم المباراة',
       moveLabel: (move: string, verdict: string) => `${move}: ${verdict}`,
     },

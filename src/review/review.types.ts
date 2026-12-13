@@ -24,7 +24,7 @@ export type ReviewCategory = (typeof REVIEW_CATEGORIES)[number]
 export type MoveCategory = ReviewCategory | 'unclassified'
 
 /** Bump whenever classification or accuracy rules change: invalidates cached reviews. */
-export const CLASSIFICATION_ALGORITHM_VERSION = 2
+export const CLASSIFICATION_ALGORITHM_VERSION = 3
 
 export interface ReviewCandidate {
   readonly uci: string
@@ -74,7 +74,7 @@ export type CategoryCounts = Readonly<Record<ReviewCategory, number>>
 export interface PlayerSummary {
   readonly counts: CategoryCounts
   readonly unclassified: number
-  /** 0–100 (Lichess method, see review.accuracy.ts), or null when it cannot be computed reliably. */
+  /** 0–100 (see review.accuracy.ts), or null when it cannot be computed reliably. */
   readonly accuracy: number | null
   /** Moves of this player with an accuracy value. */
   readonly accuracyMoves: number

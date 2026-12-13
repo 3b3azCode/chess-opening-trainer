@@ -85,6 +85,7 @@ export function createClassificationTracker(options: TrackerOptions): Classifica
         const second = evidence?.candidates?.[1]
         const verdict = classifyReviewMove({
           mover: record.color,
+          rating: null,
           uci: record.uci,
           fenBefore: record.fenBefore,
           legalMoveCount: countLegalMoves(record.fenBefore),

@@ -1,5 +1,5 @@
 /**
- * Full-game review pipeline (algorithm version 2). Validates and replays the PGN, then analyzes
+ * Full-game review pipeline (algorithm version 3). Validates and replays the PGN, then analyzes
  * every POSITION of the main line with the shared full-strength Stockfish on a low-priority
  * scheduler client (live analysis and training classification always win the single worker).
  *
@@ -18,8 +18,8 @@
  * Searches are cached per position (PositionEvalCache), so a retry after an engine failure or a
  * cancellation only searches what is missing.
  *
- * Accuracy: Lichess's published method on the evaluation sequence (review.accuracy.ts).
- * Classification: Expected Points bands (review.classification.ts).
+ * Accuracy (review.accuracy.ts) and classification (review.classification.ts) use Expected Points
+ * on the curve of each player's rating, read from the game's WhiteElo / BlackElo headers.
  */
 import { ChessService, countLegalMoves } from '@/chess'
 import type { Color, MoveRecord } from '@/chess'
@@ -36,7 +36,7 @@ import { summarize } from './review.metrics'
 import { CLASSIFICATION_ALGORITHM_VERSION } from './review.types'
 import type { ReviewCandidate, ReviewEngineInfo, ReviewProgress, ReviewResult, ReviewSettings, ReviewedMove } from './review.types'
 import { materialInvested } from './sacrifice'
-import { expectedPointsFor, whiteWinPercent } from './win-probability'
+import { expectedPointsFor } from './win-probability'
 
 export const REVIEW_DEFAULTS = {
   depth: 16,
@@ -90,6 +90,12 @@ export function loadReviewGame(pgn: string): ReviewGame {
   return { startFen: loaded.value.startFen, records, headers: loaded.value.headers }
 }
 
+/** A player's rating from the game headers (null when missing, '?' or not a real rating). */
+export function ratingOf(headers: Readonly<Record<string, string>>, color: Color): number | null {
+  const value = Number(headers[color === 'w' ? 'WhiteElo' : 'BlackElo'])
+  return Number.isFinite(value) && value >= 100 ? value : null
+}
+
 export function moverToWhite(score: MoverScore, mover: Color): WhiteScore {
   if (score.kind === 'cp') return { kind: 'cp', cp: mover === 'w' ? score.cp : -score.cp }
   const other: Color = mover === 'w' ? 'b' : 'w'
@@ -141,6 +147,7 @@ export async function runReview(game: ReviewGame, options: ReviewRunOptions): Pr
   const settings = resolveReviewSettings(options.settings)
   const { depth, verifyDepth, verifyMs } = settings
   const info = options.engineInfo()
+  const ratings = { w: ratingOf(game.headers, 'w'), b: ratingOf(game.headers, 'b') }
   const analyzer = new PositionAnalyzer(options.client, {
     engineId: `${info.name}|${info.buildId}`,
     cache: options.cache ?? new PositionEvalCache(),
@@ -198,6 +205,7 @@ export async function runReview(game: ReviewGame, options: ReviewRunOptions): Pr
     const before2 = i >= 1 ? evalOf(i - 1) : null
     const facts: ReviewMoveFacts = {
       mover: record.color,
+      rating: ratings[record.color],
       uci: record.uci,
       fenBefore: record.fenBefore,
       legalMoveCount: ply.legalMoveCount,
@@ -265,12 +273,13 @@ export async function runReview(game: ReviewGame, options: ReviewRunOptions): Pr
       const ply = plies[i] as PlyState
       if (move.evalBefore === null || move.evalAfter === null || move.forced) continue
       const loss = move.epLoss ?? 0
-      const epBefore = expectedPointsFor(move.evalBefore, ply.record.color)
-      const epAfter = expectedPointsFor(move.evalAfter, ply.record.color)
+      const epBefore = expectedPointsFor(move.evalBefore, ply.record.color, ratings[ply.record.color])
+      const epAfter = expectedPointsFor(move.evalAfter, ply.record.color, ratings[ply.record.color])
       const sacrifice = !ply.bookAfter && loss <= EP_BANDS.good && epBefore <= REVIEW_RULES.brilliantMaxBefore + 0.05 && materialInvested(ply.record.fenBefore, ply.record.uci) >= REVIEW_RULES.brilliantMinInvested
-      const missChance = (losses[i - 1] ?? 0) >= REVIEW_RULES.missMinOpponentLoss && loss >= REVIEW_RULES.missedMateMinLoss
+      const punishes = (losses[i - 1] ?? 0) >= REVIEW_RULES.missMinOpponentLoss
+      const missChance = punishes && loss >= EP_BANDS.good
       if ((!ply.bookAfter && loss >= EP_BANDS.good) || sacrifice || missChance) verify.add(i)
-      if (move.bestUci === ply.record.uci && !ply.bookAfter && !ply.isRecapture && epAfter >= REVIEW_RULES.greatMinAfter && epBefore <= 0.97) great.add(i)
+      if (move.bestUci === ply.record.uci && !ply.bookAfter && !ply.isRecapture && epAfter >= REVIEW_RULES.greatMinAfter && (epBefore <= 0.97 || punishes)) great.add(i)
     }
     const jobs = verify.size + great.size
     let done = 0
@@ -292,7 +301,7 @@ export async function runReview(game: ReviewGame, options: ReviewRunOptions): Pr
       const scan = await run(positions[i] as ReviewPosition, Math.min(depth, GREAT_SCREEN_DEPTH), 2)
       const scanSecond = scan.lines[1]
       if (scanSecond !== undefined && scan.lines[0]?.uci === ply.record.uci) {
-        const scanGap = expectedPointsFor(scan.score, ply.record.color) - expectedPointsFor(scanSecond.score, ply.record.color)
+        const scanGap = expectedPointsFor(scan.score, ply.record.color, ratings[ply.record.color]) - expectedPointsFor(scanSecond.score, ply.record.color, ratings[ply.record.color])
         if (scanGap >= GREAT_SCREEN_GAP) {
           const deep = await run(positions[i] as ReviewPosition, verifyDepth, 2)
           const second = deep.lines[1]
@@ -312,10 +321,7 @@ export async function runReview(game: ReviewGame, options: ReviewRunOptions): Pr
 
   // ------------------------------------------------------------ final verdicts and accuracy
   const evals: (WhiteScore | null)[] = positions.map((_, k) => evalOf(k)?.score ?? null)
-  const accuracy = gameAccuracy(
-    evals.map((score) => (score === null ? null : whiteWinPercent(score))),
-    game.records[0]?.color ?? 'w',
-  )
+  const accuracy = gameAccuracy(evals, game.records[0]?.color ?? 'w', ratings)
   const moves: ReviewedMove[] = []
   for (let i = 0; i < total; i += 1) {
     const move = { ...buildMove(i), accuracy: accuracy.moves[i] ?? null }

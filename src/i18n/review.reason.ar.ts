@@ -21,6 +21,8 @@ const RULES: readonly (readonly [RegExp, (...groups: string[]) => string])[] = [
   ],
   [/^The only good move: the next best move loses (\d+%) of the expected result\.$/, (loss) => `النقلة الجيدة الوحيدة: النقلة التالية لها في الجودة تخسر ${loss} من النتيجة المتوقعة.`],
   [/^A forced mate was available and was not played\.$/, () => 'كان هناك كش مات إجباري ولم يُلعب.'],
+  [/^A much faster forced mate was available\.$/, () => 'كان هناك كش مات أسرع بكثير.'],
+  [/^A long forced mate was available, but this move is still completely winning\.$/, () => 'كان هناك كش مات إجباري طويل، لكن هذه النقلة ما زالت تكسب بوضوح.'],
   [/^Did not make use of the opponent’s mistake: gives back (\d+%) of the expected result\.$/, (loss) => `لم تستغل خطأ الخصم: تعيد إليه ${loss} من النتيجة المتوقعة.`],
   [/^This is the engine’s first choice\.$/, () => 'هذه اختيار المحرك الأول.'],
   [/^As good as the engine’s first choice\.$/, () => 'بجودة اختيار المحرك الأول.'],

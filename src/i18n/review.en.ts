@@ -94,7 +94,7 @@ export const reviewEn = {
   summary: {
     accuracy: 'Accuracy',
     accuracyUnavailable: 'n/a',
-    accuracyNote: 'Accuracy uses Lichess’s published method on Stockfish’s evaluation of every position. It is not Chess.com’s CAPS score, which is not published.',
+    accuracyNote: 'Calculated from Stockfish’s evaluation of every move and the player’s rating, and tuned to match Chess.com’s Game Review. Chess.com’s exact formula is not published, so a difference of a few points is normal.',
     classification: 'Move classification',
     notEvaluated: '—',
     notEvaluatedTitle: 'This category is not evaluated for this review.',

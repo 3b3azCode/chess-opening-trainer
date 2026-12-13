@@ -1,61 +1,80 @@
 import { describe, expect, it } from 'vitest'
-import { gameAccuracy, harmonicMean, moveAccuracyFromWin, populationStdDev, weightedMean } from '@/review/review.accuracy'
-import { expectedPoints, winPercent, winPercentFromCp } from '@/review/win-probability'
-import fixture from './fixtures/lichess-accuracy.json'
+import type { WhiteScore } from '@/engine/engine.types'
+import { gameAccuracy, moveAccuracy } from '@/review/review.accuracy'
+import { bandOf } from '@/review/review.classification'
+import { DEFAULT_MULTIPLIER, expectedPointsFor, multiplierFor } from '@/review/win-probability'
+import fixture from './fixtures/chesscom-reviews.json'
 
-describe('win percent (scalachess WinPercent, verified source)', () => {
-  it('logistic curve with a ±1000 cp ceiling; mates use the ceiling', () => {
-    expect(winPercentFromCp(0)).toBe(50)
-    expect(winPercentFromCp(100)).toBeCloseTo(59.1, 1)
-    expect(winPercentFromCp(-100)).toBeCloseTo(40.9, 1)
-    expect(winPercentFromCp(5000)).toBe(winPercentFromCp(1000))
-    expect(winPercent({ kind: 'mate', moves: 3 })).toBe(winPercentFromCp(1000))
-    expect(winPercent({ kind: 'mate', moves: -3 })).toBe(winPercentFromCp(-1000))
+const cp = (value: number): WhiteScore => ({ kind: 'cp', cp: value })
+
+describe('expected points', () => {
+  it('an equal position is 0.5, both players add up to 1 and a forced mate is certain', () => {
+    expect(expectedPointsFor(cp(0), 'w', 700)).toBe(0.5)
+    expect(expectedPointsFor(cp(120), 'w', 700) + expectedPointsFor(cp(120), 'b', 700)).toBeCloseTo(1)
+    expect(expectedPointsFor({ kind: 'mate', moves: 4, winner: 'b' }, 'b', 700)).toBe(1)
+    expect(expectedPointsFor({ kind: 'mate', moves: 4, winner: 'b' }, 'w', 700)).toBe(0)
   })
-  it('expected points treat a forced mate as certain', () => {
-    expect(expectedPoints({ kind: 'mate', moves: 4 })).toBe(1)
-    expect(expectedPoints({ kind: 'mate', moves: -4 })).toBe(0)
-    expect(expectedPoints({ kind: 'cp', cp: 0 })).toBe(0.5)
+  it('the same advantage is worth more to a stronger player; without a rating the curve is the middle one', () => {
+    expect(multiplierFor(400)).toBe(multiplierFor(1000))
+    expect(multiplierFor(2500)).toBeGreaterThan(multiplierFor(1500))
+    expect(multiplierFor(null)).toBe(DEFAULT_MULTIPLIER)
+    expect(expectedPointsFor(cp(200), 'w', 2500)).toBeGreaterThan(expectedPointsFor(cp(200), 'w', 700))
   })
 })
 
-describe('Lichess accuracy formula (AccuracyPercent.scala)', () => {
-  it('per move', () => {
-    expect(moveAccuracyFromWin(50, 50)).toBe(100)
-    expect(moveAccuracyFromWin(50, 70)).toBe(100)
-    expect(moveAccuracyFromWin(50, 40)).toBeCloseTo(64.58, 2)
-    expect(moveAccuracyFromWin(50, 0)).toBeCloseTo(9.53, 2)
-    expect(moveAccuracyFromWin(97.5, 2.5)).toBe(0)
+describe('accuracy', () => {
+  it('a move that loses nothing is 100 and a bigger loss always scores lower', () => {
+    expect(moveAccuracy(0)).toBe(100)
+    expect(moveAccuracy(-0.1)).toBe(100)
+    expect(moveAccuracy(0.05)).toBeGreaterThan(moveAccuracy(0.1))
+    expect(moveAccuracy(1)).toBeLessThan(1)
   })
-  it('statistics helpers match scalalib Maths', () => {
-    expect(populationStdDev([2, 4, 4, 4, 5, 5, 7, 9])).toBe(2)
-    expect(weightedMean([[100, 1], [50, 3]])).toBeCloseTo(62.5)
-    expect(weightedMean([])).toBeNull()
-    // Values are floored at 1 (a 0 % move does not make the mean 0).
-    expect(harmonicMean([0, 100])).toBeCloseTo(2 / (1 + 0.01))
+  it('a flawless game is 100 for both; an error costs only the player who made it', () => {
+    const flat = Array.from({ length: 41 }, () => cp(0))
+    expect(gameAccuracy(flat, 'w').w).toBeCloseTo(100)
+    expect(gameAccuracy(flat, 'w').b).toBeCloseTo(100)
+    const whiteDrop = [...flat.slice(0, 21), ...Array.from({ length: 20 }, () => cp(-300))]
+    const result = gameAccuracy(whiteDrop, 'w')
+    expect(result.b).toBeCloseTo(100)
+    expect(result.w).toBeLessThan(95)
+    // The same evaluations when Black moved first: the error is Black's, and it is no error.
+    expect(gameAccuracy(whiteDrop, 'b').w).toBeCloseTo(100)
   })
-  it('a flawless sequence is 100 for both players; a lost piece costs the mover only', () => {
-    const flat = Array.from({ length: 41 }, () => 50)
-    expect(gameAccuracy(flat, 'w')).toMatchObject({ w: 100, b: 100 })
-    const drop = [...flat.slice(0, 20), ...Array.from({ length: 21 }, () => winPercentFromCp(-300))]
-    const result = gameAccuracy(drop, 'w')
-    // Position 19 → 20 is ply 20, a Black move: Black's win percent rose, White's did not drop.
-    expect(result.w).toBe(100)
-    expect(result.b).toBe(100)
-    const whiteDrop = [...flat.slice(0, 21), ...Array.from({ length: 20 }, () => winPercentFromCp(-300))]
-    const r2 = gameAccuracy(whiteDrop, 'w')
-    expect(r2.b).toBe(100)
-    // One blunder (−0.25 EP) in 20 moves: the harmonic mean pulls the score well below 95.
-    expect(r2.w).toBeLessThan(90)
+  it('positions without an evaluation are skipped; no evaluated move means no accuracy', () => {
+    expect(gameAccuracy([cp(0), null, cp(0), cp(0)], 'w')).toMatchObject({ w: 100, b: null, moves: [null, null, 100] })
+  })
+})
+
+describe('calibration on 24 anonymised Chess.com Game Reviews', () => {
+  const score = (value: number): WhiteScore =>
+    Math.abs(value) > 5000 ? { kind: 'mate', moves: 10_000 - Math.abs(value), winner: value > 0 ? 'w' : 'b' } : cp(value)
+  const games = fixture.games.map((game) => ({ ...game, scores: game.evals.map(score), w: game.ratings[0]!, b: game.ratings[1]! }))
+
+  it('accuracy is within 4 points of the one Chess.com shows, on average, and not biased', () => {
+    const errors = games.flatMap((game) => {
+      const result = gameAccuracy(game.scores, 'w', { w: game.w, b: game.b })
+      return [result.w! - game.accuracy[0]!, result.b! - game.accuracy[1]!]
+    })
+    expect(errors).toHaveLength(48)
+    expect(errors.reduce((sum, e) => sum + Math.abs(e), 0) / errors.length).toBeLessThan(4)
+    expect(Math.abs(errors.reduce((sum, e) => sum + e, 0) / errors.length)).toBeLessThan(1)
   })
 
-  it.each(fixture.games)('reproduces Lichess’s reported accuracy for game $id', (game) => {
-    const cps = [15, ...game.evals.map((e) => ('cp' in e ? (e.cp as number) : (e.mate as number) > 0 ? 1000 : -1000))]
-    const result = gameAccuracy(
-      cps.map((cp) => winPercentFromCp(cp)),
-      'w',
-    )
-    expect(Math.round(result.w as number)).toBe(game.accuracy.w)
-    expect(Math.round(result.b as number)).toBe(game.accuracy.b)
+  it('the loss bands reproduce at least 80 % of its Excellent to Blunder verdicts', () => {
+    const letters = { excellent: 'e', good: 'g', inaccuracy: 'i', mistake: 'm', blunder: 'B' } as const
+    let total = 0
+    let same = 0
+    for (const game of games) {
+      for (const [i, label] of [...game.labels].entries()) {
+        const before = game.scores[i]!
+        const after = game.scores[i + 1]!
+        if (!'egimB'.includes(label) || before.kind === 'mate' || after.kind === 'mate') continue
+        const color = i % 2 === 0 ? 'w' : 'b'
+        total += 1
+        if (letters[bandOf(expectedPointsFor(before, color, game[color]) - expectedPointsFor(after, color, game[color])) as keyof typeof letters] === label) same += 1
+      }
+    }
+    expect(total).toBeGreaterThan(600)
+    expect(same / total).toBeGreaterThan(0.8)
   })
 })

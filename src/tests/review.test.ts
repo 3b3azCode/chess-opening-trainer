@@ -19,6 +19,7 @@ const mate = (moves: number, winner: 'w' | 'b'): WhiteScore => ({ kind: 'mate', 
 function facts(over: Partial<ReviewMoveFacts>): ReviewMoveFacts {
   return {
     mover: 'w',
+    rating: null,
     uci: 'a2a3',
     fenBefore: STARTING_FEN,
     legalMoveCount: 20,
@@ -35,7 +36,7 @@ function facts(over: Partial<ReviewMoveFacts>): ReviewMoveFacts {
 }
 const category = (over: Partial<ReviewMoveFacts>) => classifyReviewMove(facts(over)).category
 
-describe('Expected Points bands (Chess.com thresholds on the Lichess win-percent curve)', () => {
+describe('Expected Points bands (Chess.com thresholds; no rating = the default curve)', () => {
   it('band edges: 0.02 / 0.05 / 0.10 / 0.20', () => {
     expect(bandOf(0.0199)).toBe('excellent')
     expect(bandOf(0.02)).toBe('good')
@@ -66,9 +67,17 @@ describe('Expected Points bands (Chess.com thresholds on the Lichess win-percent
     expect(category({ best: cp(300), played: cp(100) })).toBe('mistake') // 0.160 at a playable position
   })
 
-  it('a move at least as good as the best one is Best; mate-saturated alternatives are Excellent', () => {
+  it('the verdict depends on the rating of the player who moves', () => {
+    const drop = { best: cp(200), played: cp(80) }
+    expect(category({ ...drop, rating: 600 })).toBe('inaccuracy') // 0.080
+    expect(category({ ...drop, rating: 2600 })).toBe('mistake') // 0.170
+  })
+
+  it('a move at least as good as the best one is Best; a slightly slower mate is Excellent', () => {
     expect(category({ played: cp(20) })).toBe('best')
-    expect(category({ best: mate(2, 'w'), played: mate(5, 'w') })).toBe('excellent')
+    expect(category({ best: mate(2, 'w'), played: mate(3, 'w') })).toBe('excellent')
+    expect(category({ best: mate(5, 'w'), played: mate(9, 'w') })).toBe('excellent')
+    expect(category({ best: mate(2, 'w'), played: mate(5, 'w') })).toBe('miss') // much slower
     expect(category({ best: mate(2, 'w'), played: mate(1, 'w'), uci: 'e2e4' })).toBe('best')
   })
 
@@ -124,6 +133,10 @@ describe('Book, Brilliant, Great and Miss need positive evidence', () => {
     expect(category({ ...top, second: cp(-200), isRecapture: true })).toBe('best')
     expect(category({ ...top, second: cp(-200), legalMoveCount: 1 })).toBe('best')
     expect(category({ uci: 'a2a3', best: cp(50), played: cp(50), second: cp(-200) })).toBe('best') // not the engine's move
+    // Punishing a mistake: a smaller gap is enough, also while answering a check.
+    expect(category({ ...top, second: cp(-70) })).toBe('best') // gap 0.11
+    expect(category({ ...top, second: cp(-70), previousOpponentLoss: 0.15 })).toBe('great')
+    expect(category({ ...top, second: cp(-70), previousOpponentLoss: 0.15, isRecapture: true })).toBe('best')
     // Already won either way: the alternative still wins, so the move is not critical.
     expect(category({ uci: 'e2e4', best: mate(3, 'w'), played: mate(2, 'w'), second: cp(500) })).toBe('best')
     // Still lost after the best move.
@@ -135,7 +148,9 @@ describe('Book, Brilliant, Great and Miss need positive evidence', () => {
     expect(category({ ...gift, played: cp(20) })).toBe('miss')
     expect(category({ ...gift, played: cp(-150) })).toBe('blunder') // worse than before the gift
     expect(category({ ...gift, previousOpponentLoss: 0.05, played: cp(20) })).toBe('blunder')
+    expect(category({ ...gift, beforeOpponentMove: cp(-600), best: cp(-100), played: cp(-500) })).toBe('blunder') // simply losing
     expect(category({ best: mate(3, 'w'), played: cp(300) })).toBe('miss')
+    expect(category({ best: mate(12, 'w'), played: cp(900) })).toBe('good') // a long mate, still winning
     expect(category({ best: mate(3, 'w'), played: cp(-100) })).toBe('blunder')
   })
 })
@@ -181,7 +196,7 @@ describe('review pipeline (fake engine plumbing, not Stockfish results)', () => 
     const result = await runReview(game, { ...base, client: fake, onProgress: (p) => progress.push(p) })
     expect(result.moves).toHaveLength(33)
     expect(result.evals).toHaveLength(34)
-    expect(result.algorithmVersion).toBe(2)
+    expect(result.algorithmVersion).toBe(3)
     expect(result.settings).toEqual({ depth: 16, verifyDepth: 20, verifyMs: 3000, multiPv: 1 })
     // One scan search per non-terminal position (the last position is mate: scored from the rules).
     const scan = fake.requests.filter((r) => r.limits.depth === 16 && r.multiPv === 1)

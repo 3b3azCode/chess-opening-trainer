@@ -129,7 +129,7 @@ export const landingEn = {
       game: 'Opera Game · Paris 1858',
       provenance: (depth: string) => `A real review by the app's Stockfish (depth ${depth}) of a public-domain game.`,
       accuracy: 'Accuracy',
-      accuracyNote: 'Lichess’s published accuracy method, not Chess.com’s score.',
+      accuracyNote: 'Our own accuracy method, tuned to match Chess.com’s Game Review.',
       graph: 'Evaluation graph of the game',
       moveLabel: (move: string, verdict: string) => `${move} is ${verdict}`,
     },

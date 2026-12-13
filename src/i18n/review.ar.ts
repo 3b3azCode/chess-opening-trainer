@@ -99,7 +99,7 @@ export const reviewAr: ReviewMessages = {
   summary: {
     accuracy: 'الدقة',
     accuracyUnavailable: 'غير متاحة',
-    accuracyNote: 'الدقة محسوبة بطريقة Lichess المنشورة من تقييم Stockfish لكل وضعية. وهي ليست درجة CAPS الخاصة بـ Chess.com لأن طريقتها غير منشورة.',
+    accuracyNote: 'محسوبة من تقييم Stockfish لكل نقلة ومن تصنيف اللاعب، ومضبوطة لتقارب مراجعة Chess.com. معادلتهم الدقيقة غير منشورة، لذلك فرق بضع نقاط أمر طبيعي.',
     classification: 'تصنيف النقلات',
     notEvaluated: '—',
     notEvaluatedTitle: 'هذا التصنيف غير مُقيَّم في هذه المراجعة.',
