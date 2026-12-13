@@ -1,8 +1,7 @@
-import { BookOpen, ChessPawn, Compass, ChevronFirst, ChevronLast, ChevronLeft, ChevronRight, Flag, Pause, Play, RefreshCcw, Settings2, SkipForward } from 'lucide-react'
+import { BookOpen, ChartNoAxesColumn, ChessPawn, ChevronFirst, ChevronLast, ChevronLeft, ChevronRight, Microscope, Play, RefreshCcw, SkipForward } from 'lucide-react'
 import { useStore } from 'zustand'
 import { useShallow } from 'zustand/react/shallow'
 import type { StoreApi } from 'zustand/vanilla'
-import { ShowBestMovesToggle } from '@/components/analysis/ShowBestMovesToggle'
 import { Collapsible } from '@/components/ui/Collapsible'
 import { StudyProgress } from '@/components/ui/StudyProgress'
 import { MoveHistory } from '@/components/workspace/MoveHistory'
@@ -23,6 +22,7 @@ import type { TrainingState } from '@/training/training.types'
 import { ClassificationDetails } from './ClassificationDetails'
 import { HintPanel } from './HintPanel'
 import { LearnCard } from './LearnCard'
+import { SessionMenu } from './SessionMenu'
 import { SessionStatsView } from './SessionStatsView'
 import { SessionSummary } from './SessionSummary'
 import type { SummaryActions } from './SessionSummary'
@@ -40,7 +40,11 @@ interface TrainingPanelProps {
   onExplore?: () => void
 }
 
-/** Right panel of a training session: status, teaching / feedback, hints, moves, statistics, summary. */
+/**
+ * Right panel of a training session, in reading order: what to do now (status, feedback, one
+ * action), then the moves. Move details and session statistics are closed until asked for, and
+ * everything else about the session lives in its menu.
+ */
 export function TrainingPanel({ session, state, store, repertoire, summaryActions, saved, onSetup, onExplore }: TrainingPanelProps) {
   const { m } = useI18n()
   const content = useContent(repertoire.opening.id)
@@ -77,17 +81,9 @@ export function TrainingPanel({ session, state, store, repertoire, summaryAction
 
   return (
     <div className="flex min-h-0 flex-1 flex-col lg:overflow-y-auto" role="region" aria-label={m.training.panel.region} data-compact={compact || undefined}>
-      {!compact && (
-        <div className="flex justify-end border-b border-line px-4 py-1.5">
-          <ShowBestMovesToggle />
-        </div>
-      )}
-      <header className="flex items-start gap-2 border-b border-line px-4 py-3">
+      <header className="flex items-center gap-2 border-b border-line py-2.5 ps-5 pe-3">
         <div className="min-w-0 flex-1">
-          <h1 className="text-base font-bold">{modeLabel(m, config.mode, config.reviewSource)}</h1>
-          <p className="line-clamp-2 text-sm text-fg-muted" data-testid="training-scope">
-            {contextLabel(state, repertoire, content, m)}
-          </p>
+          <h1 className="text-sm font-semibold">{modeLabel(m, config.mode, config.reviewSource)}</h1>
           {compact && lessonStep !== null && state.lesson !== null ? (
             <StudyProgress
               current={lessonStep}
@@ -95,43 +91,39 @@ export function TrainingPanel({ session, state, store, repertoire, summaryAction
               label={m.mobileStudy.lessonProgressLabel}
               text={m.training.panel.lessonStep(lessonStep, state.lesson.total)}
             />
-          ) : (
-            <p className="mt-0.5 text-xs text-fg-subtle">
-              {lessonStep !== null && state.lesson !== null
-                ? m.training.panel.lessonStep(lessonStep, state.lesson.total)
-                : config.mode !== 'review'
-                  ? m.training.panel.round(state.round, state.targetRounds)
-                  : m.training.panel.round(state.round, config.reviewItems?.length ?? null)}
-            </p>
-          )}
+          ) : null}
+          <p className="mt-0.5 truncate text-xs text-fg-subtle" title={contextLabel(state, repertoire, content, m)}>
+            {!(compact && lessonStep !== null) && (
+              <span className="tabular-nums">
+                {lessonStep !== null && state.lesson !== null
+                  ? m.training.panel.lessonStep(lessonStep, state.lesson.total)
+                  : m.training.panel.round(state.round, config.mode !== 'review' ? state.targetRounds : (config.reviewItems?.length ?? null))}
+                {' · '}
+              </span>
+            )}
+            <span data-testid="training-scope">{contextLabel(state, repertoire, content, m)}</span>
+          </p>
         </div>
-        <div className="flex shrink-0 gap-1">
-          {!finished && (
-            <IconButton
-              label={phase === 'paused' ? m.training.controls.resume : m.training.controls.pause}
-              onClick={() => (phase === 'paused' ? session.resume() : session.pause())}
-              icon={phase === 'paused' ? Play : Pause}
-            />
-          )}
-          {!finished && <IconButton label={m.training.controls.end} onClick={() => session.end()} icon={Flag} />}
-          {onExplore !== undefined && <IconButton label={m.review.explore.button} onClick={onExplore} icon={Compass} />}
-          <IconButton label={m.training.controls.setup} onClick={onSetup} icon={Settings2} />
-        </div>
+        <SessionMenu
+          paused={phase === 'paused'}
+          onPauseToggle={finished ? null : () => (phase === 'paused' ? session.resume() : session.pause())}
+          onEnd={finished ? null : () => session.end()}
+          onExplore={onExplore}
+          onSetup={onSetup}
+        />
       </header>
 
       <PhaseStatus state={state} isLive={snapshot.isLive} m={m} lastMove={compact ? (lastMove?.san ?? null) : null} />
 
+      {phase === 'paused' && (
+        <div className="px-5 pb-4">
+          <PrimaryButton onClick={() => session.resume()} icon={Play} label={m.training.controls.resume} />
+        </div>
+      )}
       {phase === 'round-complete' && lastRound !== undefined && (
-        <div className="mx-4 my-3 flex flex-col gap-2 rounded-md border border-accent/40 bg-accent/10 px-3 py-2.5 text-sm" data-testid="round-complete">
+        <div className="flex flex-col gap-4 px-5 pb-4 text-sm" data-testid="round-complete">
           <RoundEndText round={lastRound} repertoire={repertoire} content={content} m={m} />
-          <button
-            type="button"
-            onClick={() => session.nextRound()}
-            className="flex h-9 items-center justify-center gap-1.5 rounded-md bg-accent px-3 font-semibold text-on-accent hover:bg-accent-hover"
-          >
-            <SkipForward className="size-4 rtl:-scale-x-100" aria-hidden="true" />
-            {m.training.controls.nextRound}
-          </button>
+          <PrimaryButton onClick={() => session.nextRound()} icon={SkipForward} label={m.training.controls.nextRound} />
         </div>
       )}
 
@@ -146,11 +138,11 @@ export function TrainingPanel({ session, state, store, repertoire, summaryAction
         </>
       )}
 
-      {!finished && state.feedback !== null && (
+      {/* While an answer is revealed the hint panel already says it. */}
+      {!finished && state.feedback !== null && !(state.feedback.kind === 'revealed' && (state.hint?.level ?? 0) > 0) && (
         <TrainingFeedback
           repertoire={repertoire}
           feedback={state.feedback}
-          mode={config.mode}
           open={phase === 'feedback'}
           onRetry={() => session.dismissFeedback()}
           onFollow={() => session.followAlternative()}
@@ -179,63 +171,62 @@ export function TrainingPanel({ session, state, store, repertoire, summaryAction
         />
       )}
 
-      {compact ? (
-        <div className="flex flex-col gap-2 px-3 py-3">
-          {learnDetails || classification !== null ? (
-            <Collapsible title={m.mobileStudy.explanation} icon={BookOpen} level={3}>
-              <div className="space-y-3">
-                {learnDetails && (
-                  <LearnCard
-                    repertoire={repertoire}
-                    decision={state.decision}
-                    canAct={canAct}
-                    canRepeat={false}
-                    onDemonstrate={() => session.demonstrate()}
-                    onRepeat={() => session.repeatDecision()}
-                    variant="details"
-                  />
-                )}
-                {classification !== null && <div className="-mx-4">{classification}</div>}
-              </div>
-            </Collapsible>
-          ) : null}
-          <Collapsible title={m.mobileStudy.moveList} icon={ChessPawn} hint={snapshot.moves.length > 0 ? String(snapshot.moves.length) : undefined} level={3}>
-            {history('-mx-4 max-h-56')}
-          </Collapsible>
-          <Collapsible title={m.mobileStudy.session} icon={Settings2} level={3}>
-            <ShowBestMovesToggle />
-          </Collapsible>
-        </div>
-      ) : (
+      {!compact && (
         <>
-          {classification}
-          {history('max-h-64 min-h-20 lg:max-h-none lg:min-h-28 lg:flex-1')}
+          {history('max-h-64 min-h-20 border-t border-line pt-2 lg:max-h-none lg:min-h-28 lg:flex-1')}
+          <div role="group" aria-label={m.controls.moveNavigation} dir="ltr" className="flex gap-1.5 px-4 pt-2.5">
+            <ControlButton label={m.controls.first} shortcut="Home" icon={ChevronFirst} onClick={() => store.getState().goToStart()} disabled={snapshot.cursor === 0} />
+            <ControlButton label={m.controls.previous} shortcut="ArrowLeft" icon={ChevronLeft} onClick={() => store.getState().goToPrevious()} disabled={snapshot.cursor === 0} />
+            <ControlButton label={m.controls.next} shortcut="ArrowRight" icon={ChevronRight} onClick={() => store.getState().goToNext()} disabled={snapshot.isLive} />
+            <ControlButton label={m.controls.last} shortcut="End" icon={ChevronLast} onClick={() => store.getState().goToLive()} disabled={snapshot.isLive} />
+            <ControlButton label={m.controls.flip} shortcut="F" icon={RefreshCcw} onClick={() => store.getState().flipBoard()} />
+          </div>
         </>
       )}
 
-      {!compact && <div role="group" aria-label={m.controls.moveNavigation} dir="ltr" className="flex gap-1.5 border-t border-line px-4 py-2.5">
-        <ControlButton label={m.controls.first} shortcut="Home" icon={ChevronFirst} onClick={() => store.getState().goToStart()} disabled={snapshot.cursor === 0} />
-        <ControlButton label={m.controls.previous} shortcut="ArrowLeft" icon={ChevronLeft} onClick={() => store.getState().goToPrevious()} disabled={snapshot.cursor === 0} />
-        <ControlButton label={m.controls.next} shortcut="ArrowRight" icon={ChevronRight} onClick={() => store.getState().goToNext()} disabled={snapshot.isLive} />
-        <ControlButton label={m.controls.last} shortcut="End" icon={ChevronLast} onClick={() => store.getState().goToLive()} disabled={snapshot.isLive} />
-        <ControlButton label={m.controls.flip} shortcut="F" icon={RefreshCcw} onClick={() => store.getState().flipBoard()} />
-      </div>}
-
-      {!finished && !learn && <SessionStatsView stats={stats} engineFeedback={config.engineFeedback} />}
+      <div className="flex flex-col gap-2 px-3 py-3 lg:px-4">
+        {compact && learnDetails && (
+          <Collapsible title={m.mobileStudy.explanation} icon={BookOpen} level={3} className="text-sm">
+            <LearnCard
+              repertoire={repertoire}
+              decision={state.decision}
+              canAct={canAct}
+              canRepeat={false}
+              onDemonstrate={() => session.demonstrate()}
+              onRepeat={() => session.repeatDecision()}
+              variant="details"
+            />
+          </Collapsible>
+        )}
+        {compact && (
+          <Collapsible title={m.mobileStudy.moveList} icon={ChessPawn} className="text-sm" hint={snapshot.moves.length > 0 ? String(snapshot.moves.length) : undefined} level={3}>
+            {history('-mx-4 max-h-56')}
+          </Collapsible>
+        )}
+        {classification !== null && focused !== null && (
+          <Collapsible title={m.training.details.toggle} icon={Microscope} className="text-sm" hint={<bdi dir="ltr">{focused.san}</bdi>} level={3}>
+            <div className="-mx-4 -my-3">{classification}</div>
+          </Collapsible>
+        )}
+        {!finished && !learn && (
+          <Collapsible title={m.training.stats.recall} icon={ChartNoAxesColumn} className="text-sm" hint={stats.recallAccuracy === null ? undefined : `${Math.round(stats.recallAccuracy * 100)}%`} level={3}>
+            <div className="-mx-4 -my-3"><SessionStatsView stats={stats} engineFeedback={config.engineFeedback} /></div>
+          </Collapsible>
+        )}
+      </div>
     </div>
   )
 }
 
-function IconButton({ label, onClick, icon: Icon }: { label: string; onClick: () => void; icon: typeof Pause }) {
+function PrimaryButton({ label, onClick, icon: Icon }: { label: string; onClick: () => void; icon: typeof Play }) {
   return (
     <button
       type="button"
       onClick={onClick}
-      aria-label={label}
-      title={label}
-      className="flex size-8 items-center justify-center rounded-md bg-elevated text-fg-muted transition-colors hover:bg-line hover:text-fg"
+      className="flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-accent px-4 text-sm font-bold text-on-accent transition-colors hover:bg-accent-hover"
     >
-      <Icon className="size-4" aria-hidden="true" />
+      <Icon className="size-4 rtl:-scale-x-100" aria-hidden="true" />
+      {label}
     </button>
   )
 }
@@ -266,6 +257,7 @@ function contextLabel(state: TrainingState, repertoire: RepertoireService, conte
 function PhaseStatus({ state, isLive, m, lastMove = null }: { state: TrainingState; isLive: boolean; m: Messages; lastMove?: string | null }) {
   const t = m.training.panel
   let text: string | null = null
+  let hint: string | null = null
   switch (state.phase) {
     case 'idle':
     case 'initializing':
@@ -273,7 +265,8 @@ function PhaseStatus({ state, isLive, m, lastMove = null }: { state: TrainingSta
       break
     case 'awaiting-move':
     case 'feedback':
-      text = isLive ? `${t.yourMove(state.config.side)}${state.config.mode === 'learn' ? '' : ` · ${t.findMove}`}` : t.viewingHistory
+      text = isLive ? t.yourMove(state.config.side) : t.viewingHistory
+      if (isLive && state.config.mode !== 'learn' && state.feedback === null) hint = t.findMove
       break
     case 'opponent-thinking':
       text = t.opponentThinking
@@ -292,15 +285,18 @@ function PhaseStatus({ state, isLive, m, lastMove = null }: { state: TrainingSta
       break
   }
   return (
-    <div className="flex items-center gap-2 border-b border-line px-4 py-2">
-      <p
-        className={`min-w-0 flex-1 text-sm font-semibold ${state.phase === 'error' ? 'text-danger' : 'text-fg'}`}
-        aria-live="polite"
-        data-testid="training-status"
-        data-phase={state.phase}
-      >
-        {text}
-      </p>
+    <div className="flex items-start gap-2 px-5 pt-4 pb-3">
+      <div className="min-w-0 flex-1">
+        <p
+          className={`${isLive ? 'text-xl' : 'text-base'} font-bold leading-tight ${state.phase === 'error' ? 'text-danger' : 'text-fg'}`}
+          aria-live="polite"
+          data-testid="training-status"
+          data-phase={state.phase}
+        >
+          {text}
+        </p>
+        {hint !== null && <p className="mt-1 text-sm text-fg-muted">{hint}</p>}
+      </div>
       {lastMove !== null && (
         <span className="shrink-0 rounded-md bg-elevated px-2 py-0.5 font-mono text-sm font-bold" dir="ltr" title={m.explorer.currentMove} data-testid="current-move">
           <span className="sr-only">{m.explorer.currentMove}: </span>

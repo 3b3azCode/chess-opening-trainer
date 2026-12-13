@@ -5,7 +5,7 @@
  */
 import type { Square } from 'chess.js'
 import { useActiveBoardTheme, useActivePieceTheme } from '@/hooks/useActiveThemes'
-import { pieceAssetUrl } from '@/themes'
+import { PieceImage } from '@/components/board/PieceImage'
 import type { DemoPiece } from './demo-line'
 import { squareXY } from './demo-line'
 
@@ -99,13 +99,13 @@ export function DemoBoard({ pieces, label, highlights = [], arrows = [], coordin
       {pieces.map((piece) => {
         const [x, y] = squareXY(piece.square)
         return (
-          <img
+          <PieceImage
             key={piece.id}
-            src={pieceAssetUrl(pieceTheme, piece.code)}
+            code={piece.code}
+            theme={pieceTheme}
             alt=""
-            draggable={false}
-            className="demo-piece absolute top-0 left-0 h-[12.5%] w-[12.5%]"
-            style={{ transform: `translate(${x * 100}%, ${y * 100}%)` }}
+            className="demo-piece absolute top-0 left-0"
+            style={{ width: '12.5%', height: '12.5%', transform: `translate(${x * 100}%, ${y * 100}%)` }}
           />
         )
       })}

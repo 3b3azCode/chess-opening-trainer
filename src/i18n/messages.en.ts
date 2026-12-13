@@ -636,7 +636,7 @@ export const en = {
       round: (round: number, total: number | null) => (total === null ? `Round ${round}` : `Round ${round} of ${total}`),
       lessonStep: (step: number, total: number) => `Step ${step} of ${total}`,
       yourMove: (side: Color) => `Your move (${SIDE[side]})`,
-      findMove: 'Find the repertoire move.',
+      findMove: 'Find the next move of your opening.',
       opponentThinking: 'Opponent is replying…',
       paused: 'Paused',
       roundComplete: 'Round complete',
@@ -647,7 +647,7 @@ export const en = {
       opponentPlayed: (san: string) => `Opponent played ${san}`,
       line: (name: string) => `Line: ${name}`,
       endpointReached: (title: string) => `Endpoint reached: ${title}`,
-      noContinuation: 'The repertoire has no prepared continuation here. This round ends without an endpoint.',
+      noContinuation: 'The prepared moves end here.',
       reviewSolved: 'Position solved.',
     },
     learn: {
@@ -664,7 +664,6 @@ export const en = {
     },
     feedback: {
       correct: (san: string) => `${san} is the repertoire move.`,
-      correctFirst: 'Correct on the first try.',
       alternative: (san: string) => `${san} is an accepted alternative.`,
       mainWas: (san: string) => `The main move here is ${san}.`,
       alternativeLearn: (san: string) => `${san} is also playable, but this lesson follows another move.`,
@@ -703,6 +702,7 @@ export const en = {
       used: (n: number) => plural(n, 'hint used', 'hints used'),
     },
     controls: {
+      menu: 'Session menu',
       group: 'Session controls',
       nextRound: 'Next round',
       pause: 'Pause',
@@ -739,6 +739,7 @@ export const en = {
       illegal: 'Illegal move',
     } as Record<RepertoireVerdict, string>,
     details: {
+      toggle: 'Move details',
       heading: 'Move feedback',
       repertoire: 'Repertoire',
       engine: 'Engine',

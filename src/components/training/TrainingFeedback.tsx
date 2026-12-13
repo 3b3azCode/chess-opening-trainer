@@ -4,12 +4,11 @@ import { useI18n } from '@/i18n'
 import { useContent } from '@/i18n/content'
 import type { MoveNote } from '@/openings/opening.types'
 import type { RepertoireService } from '@/openings/repertoire.service'
-import type { Feedback, TrainingMode } from '@/training/training.types'
+import type { Feedback } from '@/training/training.types'
 
 interface TrainingFeedbackProps {
   repertoire: RepertoireService
   feedback: Feedback
-  mode: TrainingMode
   /** The attempt is waiting for a decision (phase "feedback"). */
   open: boolean
   onRetry: () => void
@@ -26,7 +25,7 @@ const TONE_CLASS: Record<Tone, string> = {
 }
 
 /** Structured feedback for the latest attempt. Explanations come only from authored repertoire notes. */
-export function TrainingFeedback({ repertoire, feedback, mode, open, onRetry, onFollow }: TrainingFeedbackProps) {
+export function TrainingFeedback({ repertoire, feedback, open, onRetry, onFollow }: TrainingFeedbackProps) {
   const { m } = useI18n()
   const content = useContent(repertoire.opening.id)
   const t = m.training.feedback
@@ -52,7 +51,6 @@ export function TrainingFeedback({ repertoire, feedback, mode, open, onRetry, on
     case 'correct':
       tone = 'success'
       title = t.correct(feedback.san)
-      if (feedback.independent && mode !== 'learn') lines.push(t.correctFirst)
       lines.push(noteText(feedback.note))
       break
     case 'alternative':
@@ -109,7 +107,7 @@ export function TrainingFeedback({ repertoire, feedback, mode, open, onRetry, on
   const iconColor = tone === 'success' ? 'text-success' : tone === 'danger' ? 'text-danger' : tone === 'warning' ? 'text-warning' : 'text-fg-subtle'
 
   return (
-    <div role="status" aria-live="polite" className={`mx-4 my-3 animate-fade-in rounded-md border px-3 py-2.5 text-sm ${TONE_CLASS[tone]}`} data-testid="training-feedback" data-feedback={feedback.kind}>
+    <div role="status" aria-live="polite" className={`mx-4 mb-4 animate-fade-in rounded-xl border px-4 py-3 text-sm ${TONE_CLASS[tone]}`} data-testid="training-feedback" data-feedback={feedback.kind}>
       <p className="flex items-start gap-2 font-semibold">
         <Icon className={`mt-0.5 size-4 shrink-0 ${iconColor}`} aria-hidden="true" />
         <span>{title}</span>
@@ -131,7 +129,7 @@ function ActionButton({ onClick, icon, children }: { onClick: () => void; icon?:
     <button
       type="button"
       onClick={onClick}
-      className="flex h-8 items-center gap-1.5 rounded-md bg-elevated px-3 text-xs font-semibold text-fg transition-colors hover:bg-line"
+      className="flex h-10 items-center gap-1.5 rounded-lg bg-elevated px-4 text-sm font-semibold text-fg transition-colors hover:bg-line"
     >
       {icon}
       {children}

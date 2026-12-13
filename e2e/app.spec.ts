@@ -93,3 +93,10 @@ test('phones: the tab bar slides away while scrolling down and returns on the wa
   await page.mouse.wheel(0, -60)
   await expect(bar).toBeInViewport({ ratio: 1 })
 })
+
+test('board pieces are drawn at their exact size, not scaled from the SVG', async ({ page }) => {
+  await page.goto('/analysis/free')
+  const piece = page.getByTestId('chess-board').locator('img').first()
+  await expect(piece).toHaveAttribute('src', /^data:image\/png/)
+  expect(await piece.evaluate((image: HTMLImageElement) => image.naturalWidth / (image.offsetWidth * devicePixelRatio))).toBeCloseTo(1, 1)
+})

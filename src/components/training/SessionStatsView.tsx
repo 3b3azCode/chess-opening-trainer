@@ -57,7 +57,7 @@ export function SessionStatsView({ stats, engineFeedback, variant = 'compact' }:
         ))}
       </dl>
       <div>
-        <p className="text-xs font-bold uppercase tracking-wide text-fg-subtle">{t.engineHeading}</p>
+        <p className="text-xs font-semibold text-fg-subtle">{t.engineHeading}</p>
         {!engineFeedback ? (
           <p className="mt-1 text-xs text-fg-subtle">{t.engineOff}</p>
         ) : stats.engineClassified === 0 && stats.enginePending === 0 ? (

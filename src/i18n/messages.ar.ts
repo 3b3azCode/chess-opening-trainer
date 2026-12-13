@@ -676,7 +676,7 @@ export const ar: Messages = {
       round: (round, total) => (total === null ? `الجولة ${round}` : `الجولة ${round} من ${total}`),
       lessonStep: (step, total) => `الخطوة ${step} من ${total}`,
       yourMove: (side) => `دورك (${SIDE[side]})`,
-      findMove: 'اعثر على نقلة الذخيرة.',
+      findMove: 'اعثر على النقلة التالية في افتتاحك.',
       opponentThinking: 'الخصم يرد…',
       paused: 'متوقفة مؤقتًا',
       roundComplete: 'انتهت الجولة',
@@ -687,7 +687,7 @@ export const ar: Messages = {
       opponentPlayed: (san) => `الخصم لعب ${ltr(san)}`,
       line: (name) => `الخط: ${name}`,
       endpointReached: (title) => `تم الوصول إلى نهاية الخط: ${title}`,
-      noContinuation: 'لا توجد متابعة مُعدّة في الذخيرة هنا. تنتهي هذه الجولة دون نقطة نهاية.',
+      noContinuation: 'تنتهي النقلات المُعدّة هنا.',
       reviewSolved: 'تم حل الموقف.',
     },
     learn: {
@@ -704,7 +704,6 @@ export const ar: Messages = {
     },
     feedback: {
       correct: (san) => `${ltr(san)} هي نقلة الذخيرة.`,
-      correctFirst: 'صحيحة من المحاولة الأولى.',
       alternative: (san) => `${ltr(san)} بديل مقبول.`,
       mainWas: (san) => `النقلة الرئيسية هنا هي ${ltr(san)}.`,
       alternativeLearn: (san) => `${ltr(san)} يمكن لعبها أيضًا، لكن هذا الدرس يتبع نقلة أخرى.`,
@@ -743,6 +742,7 @@ export const ar: Messages = {
       used: (n) => count(n, 'تلميح مستخدم', 'تلميحان مستخدمان', 'تلميحات مستخدمة'),
     },
     controls: {
+      menu: 'قائمة الجلسة',
       group: 'أزرار الجلسة',
       nextRound: 'الجولة التالية',
       pause: 'إيقاف مؤقت',
@@ -779,6 +779,7 @@ export const ar: Messages = {
       illegal: 'نقلة غير قانونية',
     },
     details: {
+      toggle: 'تفاصيل النقلة',
       heading: 'تقييم النقلة',
       repertoire: 'الذخيرة',
       engine: 'المحرك',

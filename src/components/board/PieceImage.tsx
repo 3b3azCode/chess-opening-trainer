@@ -1,8 +1,10 @@
+import { useRef } from 'react'
 import type { CSSProperties } from 'react'
 import { useI18n } from '@/i18n'
 import { pieceAssetUrl } from '@/themes'
 import type { PieceCode, PieceTheme } from '@/themes'
 import { pieceLabel } from './pieceLabel'
+import { usePieceSource } from './usePieceSource'
 
 interface PieceImageProps {
   code: PieceCode
@@ -16,9 +18,12 @@ interface PieceImageProps {
 /** The one way to render a piece image: always resolved through the piece theme. */
 export function PieceImage({ code, theme, alt, className, style }: PieceImageProps) {
   const { m } = useI18n()
+  const ref = useRef<HTMLImageElement>(null)
+  const src = usePieceSource(ref, pieceAssetUrl(theme, code))
   return (
     <img
-      src={pieceAssetUrl(theme, code)}
+      ref={ref}
+      src={src}
       alt={alt ?? pieceLabel(code, m)}
       draggable={false}
       className={className}

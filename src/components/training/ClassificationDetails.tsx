@@ -28,7 +28,7 @@ export function ClassificationDetails({ move, hideBestMove, engineOff }: Classif
   const quality = engine.status === 'classified' ? engine.quality : null
 
   return (
-    <section aria-label={t.heading} className="flex flex-col gap-2 border-b border-line px-4 py-3 text-sm" data-testid="classification-details">
+    <section aria-label={t.heading} className="flex flex-col gap-2 px-4 py-3 text-sm" data-testid="classification-details">
       <header className="flex items-center gap-2">
         <MoveClassificationBadge kind={kind} label={m.training.badges[kind]} size={22} attempt={!move.committed} />
         <h2 className="font-bold">

@@ -227,6 +227,7 @@ describe('training screen', () => {
     play('e4')
     reply()
     play('a3')
+    fireEvent.click(screen.getByRole('button', { name: 'Session menu' }))
     fireEvent.click(screen.getByRole('button', { name: 'End session' }))
     const summary = screen.getByTestId('session-summary')
     expect(within(summary).getByText('You ended the session.')).toBeInTheDocument()
@@ -342,8 +343,31 @@ describe('training routes', () => {
     expect(screen.getByRole('alert')).toHaveTextContent('Unknown opening')
   })
 
+  it('keeps session actions in one menu and shows the newest hint only', () => {
+    renderRoute('/practice?opening=italian-game&scope=variation:italian.giuoco-piano.pianissimo&engine=0&run=1')
+    expect(screen.queryByRole('button', { name: 'Pause' })).not.toBeInTheDocument()
+    const menu = screen.getByRole('button', { name: 'Session menu' })
+    fireEvent.click(menu)
+    fireEvent.keyDown(document, { key: 'Escape' })
+    expect(menu).toHaveAttribute('aria-expanded', 'false')
+    fireEvent.click(menu)
+    fireEvent.click(screen.getByRole('button', { name: 'Pause' }))
+    expect(screen.getByTestId('training-status')).toHaveTextContent('Paused')
+    // Resuming does not need the menu.
+    fireEvent.click(screen.getByRole('button', { name: 'Resume' }))
+    expect(screen.getByTestId('training-status')).toHaveTextContent('Your move (White)')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Hint 1/3' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Hint 2/3' }))
+    expect(within(screen.getByTestId('hint-list')).getAllByRole('listitem')).toHaveLength(1)
+    fireEvent.click(screen.getByRole('button', { name: 'Show the answer' }))
+    expect(screen.getByTestId('hint-list')).toHaveTextContent(/Play e4\..*From e2 to e4/)
+    expect(screen.queryByTestId('training-feedback')).not.toBeInTheDocument()
+  })
+
   it('saves a finished practice session to local history', () => {
     renderRoute('/practice?opening=italian-game&scope=variation:italian.giuoco-piano.pianissimo&engine=0&length=1&run=1')
+    fireEvent.click(screen.getByRole('button', { name: 'Session menu' }))
     fireEvent.click(screen.getByRole('button', { name: 'End session' }))
     expect(screen.getByTestId('session-summary')).toBeInTheDocument()
     expect(loadSessionResults()).toHaveLength(1)
@@ -353,6 +377,7 @@ describe('training routes', () => {
   it('opens the final position in the analysis board', () => {
     renderRoute('/practice?opening=italian-game&scope=variation:italian.giuoco-piano.pianissimo&engine=0&run=1')
     fireEvent.click(screen.getByRole('button', { name: 'Show the answer' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Session menu' }))
     fireEvent.click(screen.getByRole('button', { name: 'End session' }))
     fireEvent.click(screen.getByRole('button', { name: 'Open in Analysis' }))
     expect(screen.getByTestId('location')).toHaveTextContent('/analysis/free')

@@ -2254,3 +2254,15 @@ switch that explains the chosen mode only. Everything else has defaults behind "
 opening field appears once a second opening is registered, the start position only for a single variation,
 and the board preview is hidden on phones. `ReviewQueuePanel` is one line for the whole opening (no longer
 for the selected scope; `?mode=smart&scope=...` links still narrow it) and is absent when nothing waits.
+
+## Training session panel and smooth pieces (2026-12-13)
+
+`TrainingPanel` reads top to bottom: status, feedback, one action, moves. "Move details" (classification)
+and "Recall accuracy" (session statistics) are closed disclosures; pause, best moves, explore, settings and
+end live in `SessionMenu`. `HintPanel` shows the newest hint only, and a reveal replaces the feedback card
+instead of repeating it.
+
+Pieces: Chrome on a graphics card smooths SVG edges with four levels, which looks jagged at 1x.
+`src/components/board/piece-raster.ts` draws each piece once per pixel size on a software canvas (full edge
+smoothing, light from above, soft shadow); `PieceImage` uses it everywhere and keeps the SVG until it is
+ready or when there is no canvas. The artwork files are unchanged.

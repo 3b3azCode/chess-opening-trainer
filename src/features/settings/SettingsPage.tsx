@@ -8,7 +8,8 @@ import { backdropStore, useBackdropStore } from '@/stores/backdrop.store'
 import { boardPrefsStore, useBoardPrefs } from '@/stores/board-prefs.store'
 import { useSoundStore } from '@/stores/sound.store'
 import { themeStore, useThemeStore } from '@/stores/theme.store'
-import { ANNOTATION_COLORS, BOARD_THEMES, PIECE_THEMES, pieceAssetUrl } from '@/themes'
+import { PieceImage } from '@/components/board/PieceImage'
+import { ANNOTATION_COLORS, BOARD_THEMES, PIECE_THEMES } from '@/themes'
 import type { BoardTheme, PieceTheme } from '@/themes'
 import { BoardLookPreview } from './BoardLookPreview'
 import { DataSection } from './DataSection'
@@ -30,7 +31,7 @@ function PieceSample({ theme, background }: { theme: PieceTheme; background: str
   return (
     <span className="flex rounded-md px-1" style={{ background }} dir="ltr" aria-hidden="true">
       {SAMPLE_PIECES.map((code) => (
-        <img key={code} src={pieceAssetUrl(theme, code)} alt="" className="size-9" />
+        <span key={code} className="size-9"><PieceImage code={code} theme={theme} alt="" /></span>
       ))}
     </span>
   )

@@ -36,7 +36,7 @@ export function LearnCard({ repertoire, decision, canAct, canRepeat, onDemonstra
 
   return (
     <section
-      className={variant === 'details' ? 'flex flex-col gap-3 text-sm' : `flex flex-col gap-3 px-4 py-3 text-sm ${variant === 'full' ? 'border-b border-line' : ''}`}
+      className={variant === 'details' ? 'flex flex-col gap-3 text-sm' : 'flex flex-col gap-3 px-5 pb-4 text-sm'}
       aria-label={variant === 'details' ? m.mobileStudy.explanation : t.recommended}
       data-testid={variant === 'details' ? 'learn-details' : 'learn-card'}
     >
@@ -52,7 +52,7 @@ export function LearnCard({ repertoire, decision, canAct, canRepeat, onDemonstra
       )}
       {essential && decision !== null && (
         <div>
-          <p className="text-xs font-bold uppercase tracking-wide text-fg-subtle">{t.recommended}</p>
+          <p className="text-xs font-semibold text-fg-subtle">{t.recommended}</p>
           <p className="mt-1 flex items-center gap-2 text-xl font-bold">
             <MoveRight className="size-5 text-accent rtl:-scale-x-100" aria-hidden="true" />
             <span dir="ltr" data-testid="recommended-move">{decision.recommended.san}</span>
@@ -67,7 +67,7 @@ export function LearnCard({ repertoire, decision, canAct, canRepeat, onDemonstra
       {variant === 'details' && note?.warning !== undefined && <p className="text-warning">{note.warning}</p>}
       {details && alternatives.length > 0 && (
         <div>
-          <p className="text-xs font-bold uppercase tracking-wide text-fg-subtle">{t.alternatives}</p>
+          <p className="text-xs font-semibold text-fg-subtle">{t.alternatives}</p>
           <ul className="mt-1 flex flex-col gap-1">
             {alternatives.map((move) => {
               const altNote = move.note === null ? null : content.note(move.note)
