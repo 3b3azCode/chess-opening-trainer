@@ -89,7 +89,7 @@ describe('progress indicators', () => {
   it('shows the selected scope in the Practice setup and studied lines in the Learn setup', () => {
     seed()
     const practice = renderAt('/practice?opening=italian-game&scope=all&engine=0')
-    expect(screen.getByTestId('scope-progress')).toHaveTextContent(en.progress.due(2))
+    expect(screen.getByTestId('scope-progress')).toHaveTextContent(/^2 of \d+ positions practised$/)
     practice.unmount()
 
     renderAt('/learn?opening=italian-game&scope=all&engine=0')

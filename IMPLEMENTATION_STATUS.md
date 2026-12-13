@@ -2246,3 +2246,11 @@ Lucide line icon (chess pieces where they fit), and `IconTile` draws section ico
 pictures (`public/icons/nav`) are gone. `src/tests/no-emoji.test.ts` keeps emojis out of `src`.
 The unslop skill (heydamir/unslop, CC BY 4.0) is in `.claude/skills/unslop`; only its icon rules were applied. It is a
 development tool and is not part of the built site.
+
+## Practice and Learn setup simplified (2026-12-13)
+
+`TrainingSetup` asks one question (what to train) and has one filled button; Practice adds a guided/drill
+switch that explains the chosen mode only. Everything else has defaults behind "More options". The
+opening field appears once a second opening is registered, the start position only for a single variation,
+and the board preview is hidden on phones. `ReviewQueuePanel` is one line for the whole opening (no longer
+for the selected scope; `?mode=smart&scope=...` links still narrow it) and is absent when nothing waits.

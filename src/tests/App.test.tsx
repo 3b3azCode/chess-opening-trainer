@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { preloadAppRoutes } from '@/app/routing/lazy-pages'
@@ -30,8 +30,12 @@ describe('App shell', () => {
 
   it('renders the practice setup on the practice route', () => {
     renderAt('/practice')
-    expect(screen.getByRole('heading', { name: 'Guided practice' })).toBeInTheDocument()
-    expect(screen.getByRole('radio', { name: /Repertoire drill/ })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: 'Practice' })).toBeInTheDocument()
+    expect(screen.getByRole('radio', { name: 'Guided practice' })).toBeChecked()
+    fireEvent.click(screen.getByRole('radio', { name: 'Repertoire drill' }))
+    expect(screen.getByText(/memory test without hints/)).toBeInTheDocument()
+    // One registered opening is not a choice.
+    expect(screen.queryByRole('combobox', { name: 'Opening' })).not.toBeInTheDocument()
   })
 
   it('renders the settings page on the settings route', () => {

@@ -1,5 +1,4 @@
-import { GraduationCap, Target, Brain, ChevronDown, Lightbulb, Play } from 'lucide-react'
-import type { LucideIcon } from 'lucide-react'
+import { ChevronDown, GraduationCap, Play, Target } from 'lucide-react'
 import { useId, useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
 import { PageHeader } from '@/components/ui/PageHeader'
@@ -36,7 +35,8 @@ interface TrainingSetupProps {
 }
 
 /**
- * Session configuration form. Every option maps to real data: scopes are variations and
+ * Session configuration form: one question (what to train) and one button; the rest has good
+ * defaults and waits behind "More options". Every option maps to real data: scopes are variations and
  * categories of the registered opening, lesson lines are its repertoire lines. Invalid
  * combinations are reported and block the start button.
  */
@@ -44,227 +44,201 @@ export function TrainingSetup({ initial, modes, onStart, onStartQueue }: Trainin
   const { m } = useI18n()
   const [config, setConfig] = useState<TrainingConfig>(initial)
   const repertoire = getRepertoire(config.openingId)
+  const openings = listOpenings()
+  const learning = config.mode === 'learn'
   const issues = validateConfig(config, repertoire)
   const update = (patch: Partial<TrainingConfig>): void => setConfig((current) => ({ ...current, ...patch }))
 
   return (
-    <div className="mx-auto grid max-w-5xl items-start gap-x-6 gap-y-5 p-4 sm:p-6 lg:grid-cols-[minmax(0,1fr)_300px] lg:p-8">
-    <div className="lg:col-span-2">
+    <div className="mx-auto flex max-w-4xl flex-col gap-6 p-4 sm:p-6 lg:p-8">
       <PageHeader
-        icon={config.mode === 'learn' ? GraduationCap : Target}
-        title={m.training.modes[config.mode]}
-        subtitle={m.training.modeDescriptions[config.mode]}
+        icon={learning ? GraduationCap : Target}
+        title={m.nav[learning ? '/learn' : '/practice']?.label ?? ''}
+        subtitle={learning ? m.training.modeDescriptions.learn : m.training.setup.practiceSubtitle}
       />
-    </div>
-    <form
-      className="stagger flex min-w-0 flex-col gap-5"
-      onSubmit={(event) => {
-        event.preventDefault()
-        if (issues.length === 0) onStart(config)
-      }}
-    >
+
       {onStartQueue !== undefined && repertoire !== null && (
-        <ReviewQueuePanel repertoire={repertoire} scope={config.scope} onStart={(kind) => onStartQueue(kind, config)} />
+        <ReviewQueuePanel repertoire={repertoire} onStart={(kind) => onStartQueue(kind, { ...config, scope: { kind: 'all' } })} />
       )}
 
-      <div className="flex flex-col gap-5 rounded-xl border border-line bg-panel p-5 shadow-sm sm:p-6">
-
-        {modes.length > 1 && (
-          <fieldset className="flex flex-col gap-2">
-            <legend className="sr-only">{m.nav['/practice']?.label}</legend>
-            <div className="grid gap-3 sm:grid-cols-2">
-              {modes.map((mode) => {
-                const Icon = MODE_ICONS[mode]
-                const selected = config.mode === mode
-                return (
-                  <label
-                    key={mode}
-                    className={`relative flex cursor-pointer flex-col gap-2 rounded-lg border p-4 transition duration-200 focus-within:ring-2 focus-within:ring-accent/40 ${
-                      selected ? 'border-accent/60 bg-accent/10 shadow-sm' : 'border-line bg-app/40 hover:border-line hover:bg-elevated'
-                    }`}
-                  >
-                    <input
-                      type="radio"
-                      name="training-mode"
-                      value={mode}
-                      checked={selected}
-                      onChange={() => {
-                        const base = defaultConfig(config.openingId, mode, config.side)
-                        update({ mode, hintsEnabled: base.hintsEnabled })
-                      }}
-                      className="sr-only"
-                    />
-                    <span className={`grid size-10 place-items-center rounded-lg ${selected ? 'bg-accent text-on-accent' : 'bg-fg/5 text-fg-muted'}`}>
-                      <Icon className="size-5" aria-hidden="true" />
-                    </span>
-                    <span className="text-base font-bold">{m.training.modes[mode]}</span>
-                    <span className="text-xs leading-relaxed text-fg-muted">{m.training.modeDescriptions[mode]}</span>
-                  </label>
-                )
-              })}
-            </div>
-          </fieldset>
-        )}
-
-        <Field label={m.training.setup.opening} hint={repertoire === null ? undefined : m.training.setup.sideOnly(repertoire.opening.trainingSide)}>
-          {(id) => (
-            <select
-              id={id}
-              value={config.openingId}
-              onChange={(event) => {
-                const next = defaultConfig(event.target.value, config.mode, config.side)
-                setConfig({ ...next, hintsEnabled: config.hintsEnabled && config.mode !== 'drill' })
-              }}
-              className={SELECT}
-            >
-              {listOpenings().map((opening) => (
-                <OpeningOption key={opening.id} id={opening.id} name={opening.name} />
-              ))}
-            </select>
-          )}
-        </Field>
-
-        {repertoire !== null && (
-          <>
-            <ScopeField
-              repertoire={repertoire}
-              scope={config.scope}
-              onChange={(scope) =>
-                setConfig((current) => withoutLine({
-                  ...current,
-                  scope,
-                  startFrom: scope.kind === 'variation' ? current.startFrom : 'standard',
-                }))
-              }
-            />
-
-            <ScopeProgress repertoire={repertoire} scope={config.scope} name={m.training.setup.scope} variant="full" showLines={config.mode === 'learn'} className="-mt-1" />
-
-            {config.mode === 'learn' && <LessonLineField repertoire={repertoire} config={config} onChange={(lineId) => update({ lineId })} />}
-
-            <details className="group rounded-lg border border-line bg-app/40">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-2 rounded-lg px-4 py-3 text-sm font-semibold text-fg-muted transition-colors hover:text-fg [&::-webkit-details-marker]:hidden">
-                {m.training.setup.advanced}
-                <ChevronDown className="size-4 transition-transform group-open:rotate-180" aria-hidden="true" />
-              </summary>
-              <div className="flex flex-col gap-4 border-t border-line px-4 py-4">
-                {config.mode !== 'learn' && (
-                  <>
-                <Field label={m.training.setup.strategy} hint={m.training.strategyDescriptions[config.strategy]}>
-                  {(id) => (
-                    <select
-                      id={id}
-                      value={config.strategy}
-                      onChange={(event) => update({ strategy: event.target.value as OpponentStrategyId })}
-                      className={SELECT}
-                    >
-                      {STRATEGIES.map((strategy) => (
-                        <option key={strategy} value={strategy}>
-                          {m.training.strategies[strategy]}
-                        </option>
-                      ))}
-                    </select>
-                  )}
-                </Field>
-                <Field label={m.training.setup.length}>
-                  {(id) => (
-                    <select
-                      id={id}
-                      value={config.length.kind === 'all-lines' ? 'all' : String(config.length.count)}
-                      onChange={(event) =>
-                        update({
-                          length:
-                            event.target.value === 'all'
-                              ? { kind: 'all-lines' }
-                              : { kind: 'rounds', count: Number(event.target.value) },
-                        })
-                      }
-                      className={SELECT}
-                    >
-                      {ROUND_OPTIONS.map((count) => (
-                        <option key={count} value={count}>
-                          {m.training.setup.rounds(count)}
-                        </option>
-                      ))}
-                      <option value="all">{m.training.setup.allLines}</option>
-                    </select>
-                  )}
-                </Field>
-                <Toggle
-                  label={m.training.setup.traps}
-                  checked={config.includeTraps}
-                  onChange={(includeTraps) => update({ includeTraps })}
-                />
-                  </>
-                )}
-            <Field label={m.training.setup.startFrom}>
+      <div className="grid animate-fade-up items-start gap-8 rounded-2xl border border-line bg-panel p-5 shadow-sm sm:p-6 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-10 lg:p-8">
+        <form
+          className="flex min-w-0 flex-col gap-6"
+          onSubmit={(event) => {
+            event.preventDefault()
+            if (issues.length === 0) onStart(config)
+          }}
+        >
+          {/* One registered opening is not a choice: the field appears with the second one. */}
+          {(openings.length > 1 || repertoire === null) && (
+            <Field label={m.training.setup.opening}>
               {(id) => (
                 <select
                   id={id}
-                  value={config.startFrom}
-                  disabled={config.scope.kind !== 'variation'}
-                  onChange={(event) => update({ startFrom: event.target.value === 'variation-start' ? 'variation-start' : 'standard' })}
+                  value={config.openingId}
+                  onChange={(event) => {
+                    const next = defaultConfig(event.target.value, config.mode, config.side)
+                    setConfig({ ...next, hintsEnabled: config.hintsEnabled && config.mode !== 'drill' })
+                  }}
                   className={SELECT}
                 >
-                  <option value="standard">{m.training.setup.startStandard}</option>
-                  <option value="variation-start">{m.training.setup.startVariation}</option>
-                </select>
-              )}
-            </Field>
-
-            <Field label={m.training.setup.delay}>
-              {(id) => (
-                <select
-                  id={id}
-                  value={config.opponentDelayMs}
-                  onChange={(event) => update({ opponentDelayMs: Number(event.target.value) })}
-                  className={SELECT}
-                >
-                  {OPPONENT_DELAY_OPTIONS.map((delay) => (
-                    <option key={delay} value={delay}>
-                      {m.training.setup.delayValue(delay)}
-                    </option>
+                  {openings.map((opening) => (
+                    <OpeningOption key={opening.id} id={opening.id} name={opening.name} />
                   ))}
                 </select>
               )}
             </Field>
+          )}
 
-            <div className="flex flex-col gap-2.5">
-              {config.mode === 'guided' && (
-                <Toggle label={m.training.setup.hints} checked={config.hintsEnabled} onChange={(hintsEnabled) => update({ hintsEnabled })} />
-              )}
-              <Toggle label={m.training.setup.badges} checked={config.showBadges} onChange={(showBadges) => update({ showBadges })} />
-              <Toggle
-                label={m.training.setup.engine}
-                hint={m.training.setup.engineNote}
-                checked={config.engineFeedback}
-                onChange={(engineFeedback) => update({ engineFeedback })}
+          {repertoire !== null && (
+            <>
+              <div className="flex flex-col gap-2">
+              <ScopeField
+                repertoire={repertoire}
+                scope={config.scope}
+                onChange={(scope) =>
+                  setConfig((current) => withoutLine({
+                    ...current,
+                    scope,
+                    startFrom: scope.kind === 'variation' ? current.startFrom : 'standard',
+                  }))
+                }
               />
-            </div>
+
+                <ScopeProgress repertoire={repertoire} scope={config.scope} name={m.training.setup.scope} variant="text" showLines={learning} />
               </div>
-            </details>
-          </>
-        )}
 
-        {issues.length > 0 && (
-          <ul role="alert" className="flex flex-col gap-1 rounded-md border border-danger/40 bg-danger/10 px-3 py-2 text-sm text-danger">
-            {issues.map((issue) => (
-              <li key={issue}>{m.training.setup.issues[issue]}</li>
-            ))}
-          </ul>
-        )}
+              {modes.length > 1 && <ModeField modes={modes} value={config.mode} onChange={(mode) => update({ mode, hintsEnabled: defaultConfig(config.openingId, mode, config.side).hintsEnabled })} />}
 
-        <button
-          type="submit"
-          disabled={issues.length > 0}
-          className="flex h-12 items-center justify-center gap-2 rounded-lg bg-accent px-5 text-base font-bold text-on-accent shadow-sm transition hover:bg-accent-hover active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-40"
-        >
-          <Play className="size-4 fill-current" aria-hidden="true" />
-          {m.training.setup.start}
-        </button>
+              {learning && <LessonLineField repertoire={repertoire} config={config} onChange={(lineId) => update({ lineId })} />}
+            </>
+          )}
+
+          {issues.length > 0 && (
+            <ul role="alert" className="flex flex-col gap-1 rounded-md border border-danger/40 bg-danger/10 px-3 py-2 text-sm text-danger">
+              {issues.map((issue) => (
+                <li key={issue}>{m.training.setup.issues[issue]}</li>
+              ))}
+            </ul>
+          )}
+
+          <button
+            type="submit"
+            disabled={issues.length > 0}
+            className="flex h-12 items-center justify-center gap-2 rounded-lg bg-accent px-5 text-base font-bold text-on-accent shadow-sm transition hover:bg-accent-hover active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            <Play className="size-4 fill-current" aria-hidden="true" />
+            {m.training.setup.start}
+          </button>
+
+          {repertoire !== null && (
+              <details className="group -mt-2">
+                <summary className="mx-auto flex min-h-11 w-fit cursor-pointer list-none items-center gap-1.5 rounded-lg px-3 text-sm font-semibold text-fg-muted transition-colors hover:text-fg [&::-webkit-details-marker]:hidden">
+                  {m.training.setup.advanced}
+                  <ChevronDown className="size-4 transition-transform group-open:rotate-180" aria-hidden="true" />
+                </summary>
+                <div className="mt-2 flex flex-col gap-5 border-t border-line pt-5">
+                  {config.mode !== 'learn' && (
+                    <>
+                  <Field label={m.training.setup.strategy} hint={m.training.strategyDescriptions[config.strategy]}>
+                    {(id) => (
+                      <select
+                        id={id}
+                        value={config.strategy}
+                        onChange={(event) => update({ strategy: event.target.value as OpponentStrategyId })}
+                        className={SELECT}
+                      >
+                        {STRATEGIES.map((strategy) => (
+                          <option key={strategy} value={strategy}>
+                            {m.training.strategies[strategy]}
+                          </option>
+                        ))}
+                      </select>
+                    )}
+                  </Field>
+                  <Field label={m.training.setup.length}>
+                    {(id) => (
+                      <select
+                        id={id}
+                        value={config.length.kind === 'all-lines' ? 'all' : String(config.length.count)}
+                        onChange={(event) =>
+                          update({
+                            length:
+                              event.target.value === 'all'
+                                ? { kind: 'all-lines' }
+                                : { kind: 'rounds', count: Number(event.target.value) },
+                          })
+                        }
+                        className={SELECT}
+                      >
+                        {ROUND_OPTIONS.map((count) => (
+                          <option key={count} value={count}>
+                            {m.training.setup.rounds(count)}
+                          </option>
+                        ))}
+                        <option value="all">{m.training.setup.allLines}</option>
+                      </select>
+                    )}
+                  </Field>
+                  <Toggle
+                    label={m.training.setup.traps}
+                    checked={config.includeTraps}
+                    onChange={(includeTraps) => update({ includeTraps })}
+                  />
+                    </>
+                  )}
+              {/* Only a single variation has a start of its own. */}
+              {config.scope.kind === 'variation' && (
+                <Field label={m.training.setup.startFrom}>
+                  {(id) => (
+                    <select
+                      id={id}
+                      value={config.startFrom}
+                      onChange={(event) => update({ startFrom: event.target.value === 'variation-start' ? 'variation-start' : 'standard' })}
+                      className={SELECT}
+                    >
+                      <option value="standard">{m.training.setup.startStandard}</option>
+                      <option value="variation-start">{m.training.setup.startVariation}</option>
+                    </select>
+                  )}
+                </Field>
+              )}
+
+              <Field label={m.training.setup.delay}>
+                {(id) => (
+                  <select
+                    id={id}
+                    value={config.opponentDelayMs}
+                    onChange={(event) => update({ opponentDelayMs: Number(event.target.value) })}
+                    className={SELECT}
+                  >
+                    {OPPONENT_DELAY_OPTIONS.map((delay) => (
+                      <option key={delay} value={delay}>
+                        {m.training.setup.delayValue(delay)}
+                      </option>
+                    ))}
+                  </select>
+                )}
+              </Field>
+
+              <div className="flex flex-col gap-2.5">
+                {config.mode === 'guided' && (
+                  <Toggle label={m.training.setup.hints} checked={config.hintsEnabled} onChange={(hintsEnabled) => update({ hintsEnabled })} />
+                )}
+                <Toggle label={m.training.setup.badges} checked={config.showBadges} onChange={(showBadges) => update({ showBadges })} />
+                <Toggle
+                  label={m.training.setup.engine}
+                  hint={m.training.setup.engineNote}
+                  checked={config.engineFeedback}
+                  onChange={(engineFeedback) => update({ engineFeedback })}
+                />
+              </div>
+                </div>
+              </details>
+          )}
+        </form>
+        {repertoire !== null && <SetupPreview repertoire={repertoire} config={config} />}
       </div>
-    </form>
-    {repertoire !== null && <SetupPreview repertoire={repertoire} config={config} />}
     </div>
   )
 }
@@ -280,19 +254,16 @@ function SetupPreview({ repertoire, config }: { repertoire: RepertoireService; c
   const first = line.plies[0]
   const name = content.lineName(line)
   return (
-    <aside className="animate-fade-up rounded-xl border border-line bg-panel p-4 shadow-sm [animation-delay:120ms] lg:sticky lg:top-6" data-testid="setup-preview">
-      <div className="mb-3 flex items-baseline justify-between gap-2">
-        <h2 className="text-xs font-bold uppercase tracking-wider text-fg-subtle">{m.training.setup.previewTitle}</h2>
-        <span className="text-xs text-fg-subtle">{m.training.setup.previewMoves(line.plies.length)}</span>
-      </div>
-      <p className="mb-3 line-clamp-2 text-sm font-bold">{name}</p>
+    <aside className="mx-auto w-full max-w-80 max-sm:hidden lg:max-w-none" data-testid="setup-preview">
       <LinePlayback
         id="setup-preview-board"
         startFen={keyToFen(first?.fromKey ?? line.startKey)}
         plies={line.plies}
         orientation={config.side}
         label={m.training.setup.previewLabel(name)}
+        hideCaption
       />
+      <p className="mt-3 line-clamp-2 text-center text-sm text-fg-muted">{name}</p>
     </aside>
   )
 }
@@ -304,15 +275,31 @@ function withoutLine(config: TrainingConfig): TrainingConfig {
   return copy
 }
 
-const MODE_ICONS: Readonly<Record<TrainingMode, LucideIcon>> = {
-  guided: Lightbulb,
-  drill: Brain,
-  learn: Lightbulb,
-  review: Brain,
-}
-
 const SELECT =
-  'h-10 w-full rounded-md border border-line bg-elevated ps-3 pe-9 text-sm text-fg focus:border-accent focus:outline-none disabled:cursor-not-allowed disabled:opacity-50'
+  'h-12 w-full rounded-xl border border-line bg-elevated ps-3 pe-9 text-sm text-fg focus:border-accent focus:outline-none disabled:cursor-not-allowed disabled:opacity-50'
+
+/** Guided or drill: one quiet switch, and one sentence about the chosen one only. */
+function ModeField({ modes, value, onChange }: { modes: readonly TrainingMode[]; value: TrainingMode; onChange: (mode: TrainingMode) => void }) {
+  const { m } = useI18n()
+  const name = useId()
+  return (
+    <fieldset>
+      <legend className="mb-1.5 text-sm font-semibold">{m.training.setup.mode}</legend>
+      <div className="grid auto-cols-fr grid-flow-col gap-1 rounded-xl border border-line bg-app/50 p-1">
+        {modes.map((mode) => (
+          <label
+            key={mode}
+            className="relative flex min-h-11 cursor-pointer items-center justify-center rounded-lg px-2 text-center text-sm font-semibold text-fg-muted transition-colors hover:text-fg has-checked:bg-elevated has-checked:text-fg has-checked:shadow-sm has-focus-visible:outline-2 has-focus-visible:outline-accent"
+          >
+            <input type="radio" name={name} value={mode} checked={mode === value} onChange={() => onChange(mode)} className="sr-only" />
+            {m.training.modes[mode]}
+          </label>
+        ))}
+      </div>
+      <p className="mt-2 text-sm text-fg-muted" aria-live="polite">{m.training.modeDescriptions[value]}</p>
+    </fieldset>
+  )
+}
 
 function Field({ label, hint, children }: { label: string; hint?: string; children: (id: string) => ReactNode }) {
   const id = useId()

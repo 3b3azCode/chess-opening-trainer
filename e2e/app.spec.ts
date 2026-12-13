@@ -4,7 +4,7 @@ import { expect, expectNoHorizontalOverflow, test } from './fixtures'
 const SECTIONS = [
   ['Openings', '/openings', 'Opening Library'],
   ['Learn', '/learn', 'Learn'],
-  ['Practice', '/practice', 'Guided practice'],
+  ['Practice', '/practice', 'Practice'],
   ['Play', '/play', 'Play vs Computer'],
   ['Analysis', '/analysis', 'Understand every move you play'],
   ['My Progress', '/progress', 'My Progress'],

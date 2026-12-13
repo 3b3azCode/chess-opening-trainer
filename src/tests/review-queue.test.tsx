@@ -100,23 +100,21 @@ describe('practice page queues', () => {
     useProgressStore.getState().reload()
   }
 
-  it('explains that queues need practice first', () => {
+  it('shows no review line before anything was practised', () => {
     saveProgress(EMPTY_PROGRESS)
     useProgressStore.getState().reload()
     renderRoute('/practice?opening=italian-game&engine=0')
-    const panel = screen.getByTestId('review-queue')
-    expect(panel).toHaveTextContent(en.training.queue.noProgress)
-    expect(within(panel).queryByRole('button')).not.toBeInTheDocument()
+    expect(screen.queryByTestId('review-queue')).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Start session' })).toBeEnabled()
   })
 
   it('shows queue counts and starts a Smart Practice session from saved progress', () => {
     withProgress()
     renderRoute('/practice?opening=italian-game&engine=0')
-    const smart = screen.getByTestId('queue-smart')
-    expect(smart).toHaveTextContent('3 positions waiting')
-    expect(smart).toHaveTextContent('1 forgotten · 2 due')
-    expect(screen.getByTestId('queue-mistakes')).toHaveTextContent('2 positions waiting')
-    fireEvent.click(within(smart).getByRole('button', { name: 'Start Smart practice' }))
+    const queue = screen.getByTestId('review-queue')
+    expect(queue).toHaveTextContent('3 positions to review')
+    expect(within(queue).getByRole('button', { name: 'Fix 2 mistakes' })).toBeInTheDocument()
+    fireEvent.click(within(queue).getByRole('button', { name: 'Review now' }))
     expect(screen.getByTestId('location')).toHaveTextContent('mode=smart')
     expect(screen.getByTestId('location')).toHaveTextContent('run=1')
     expect(screen.getByRole('heading', { name: 'Smart practice' })).toBeInTheDocument()
@@ -139,6 +137,6 @@ describe('practice page queues', () => {
     fireEvent.click(within(empty).getByRole('button', { name: en.training.queue.backToSetup }))
     expect(screen.getByTestId('location')).not.toHaveTextContent('run=1')
     expect(screen.getByTestId('location')).not.toHaveTextContent('mode=smart')
-    expect(screen.getByTestId('review-queue')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Start session' })).toBeInTheDocument()
   })
 })

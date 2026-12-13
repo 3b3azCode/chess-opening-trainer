@@ -10,8 +10,8 @@ interface ScopeProgressProps {
   scope: ScopeSelection
   /** Accessible name of the scope (opening or variation name). */
   name: string
-  /** `compact`: bar + percent + due badge, for cards. `full`: adds counts, for the training setup. */
-  variant?: 'compact' | 'full'
+  /** `compact`: bar + percent + due badge, for cards. `full`: adds counts. `text`: the count only, for the training setup. */
+  variant?: 'compact' | 'full' | 'text'
   /** Learn setup: show studied lines instead of the due count. */
   showLines?: boolean
   className?: string
@@ -20,7 +20,7 @@ interface ScopeProgressProps {
 /**
  * Quiet progress indicator for library cards, the opening page and the training setup.
  * Compact: renders nothing until a position of the scope was practised (no empty bars on every card).
- * Full: says "not practised yet" instead, so the setup always tells where the trainee stands.
+ * Full and text: say "not practised yet" instead, so they always tell where the trainee stands.
  */
 export function ScopeProgress({ repertoire, scope, name, variant = 'compact', showLines = false, className = '' }: ScopeProgressProps) {
   const { m } = useI18n()
@@ -30,10 +30,11 @@ export function ScopeProgress({ repertoire, scope, name, variant = 'compact', sh
   if (!practised && variant === 'compact') return null
   const value = percent(summary.mastery)
 
-  if (!practised) {
+  const counts = showLines ? p.indicator.linesLearned(linesLearned, lines) : p.practised(summary.seen, summary.total)
+  if (!practised || variant === 'text') {
     return (
-      <p data-testid="scope-progress" data-state="new" className={`text-xs text-fg-subtle ${className}`}>
-        {p.indicator.none}
+      <p data-testid="scope-progress" data-state={practised ? undefined : 'new'} className={`text-sm text-fg-muted ${className}`}>
+        {practised ? counts : p.indicator.none}
       </p>
     )
   }
@@ -52,11 +53,7 @@ export function ScopeProgress({ repertoire, scope, name, variant = 'compact', sh
           </span>
         )}
       </div>
-      {variant === 'full' && (
-        <p className="text-xs text-fg-subtle">
-          {showLines ? p.indicator.linesLearned(linesLearned, lines) : p.practised(summary.seen, summary.total)}
-        </p>
-      )}
+      {variant === 'full' && <p className="text-xs text-fg-subtle">{counts}</p>}
     </div>
   )
 }
