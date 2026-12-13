@@ -4,6 +4,7 @@ import { NAV_GROUPS, NAV_ITEMS } from '@/app/navigation'
 import type { NavItem } from '@/app/navigation'
 import { AdminLink, SidebarAccount } from '@/components/layout/AccountEntry'
 import { PaletteHint } from '@/components/layout/CommandPalette'
+import { SmoothIcon } from '@/components/ui/SmoothIcon'
 import { sidebarIcon, sidebarRow } from '@/components/layout/nav.styles'
 import { NavTools } from '@/components/layout/NavTools'
 import { Logo } from '@/components/ui/Logo'
@@ -25,7 +26,7 @@ export function Sidebar() {
     const text = m.nav[item.path]?.label ?? item.label
     return (
       <NavLink key={item.path} to={item.path} end={item.path === '/'} aria-label={text} title={text} className={({ isActive }) => sidebarRow(isActive, wide)}>
-        <item.icon className={sidebarIcon(wide)} aria-hidden="true" />
+        <SmoothIcon icon={item.icon} className={sidebarIcon(wide)} />
         {wide && <span className="hidden truncate lg:inline">{text}</span>}
       </NavLink>
     )
@@ -57,7 +58,7 @@ export function Sidebar() {
           aria-expanded={!collapsed}
           className="hidden size-9 shrink-0 place-items-center rounded-md text-fg-subtle outline-none transition-colors hover:bg-fg/8 hover:text-fg focus-visible:ring-2 focus-visible:ring-accent lg:grid"
         >
-          {collapsed ? <OpenIcon className="size-[18px]" aria-hidden="true" /> : <CloseIcon className="size-[18px]" aria-hidden="true" />}
+          {collapsed ? <SmoothIcon icon={OpenIcon} className="size-[18px]" /> : <SmoothIcon icon={CloseIcon} className="size-[18px]" />}
         </button>
       </div>
 

@@ -18,22 +18,22 @@ export function KeyMoments({ result, onOpen }: KeyMomentsProps) {
   const moments = pickKeyMoments(result)
   if (moments.length === 0) return null
   return (
-    <section className="rounded-lg border border-line bg-panel p-3" data-testid="key-moments">
-      <h3 className="px-1 text-xs font-bold uppercase tracking-wider text-fg-subtle">{m.review.summary.keyMoments}</h3>
+    <section className="glass-card p-3" data-testid="key-moments">
+      <h3 className="px-1 text-sm font-semibold">{m.review.summary.keyMoments}</h3>
       <ul className="mt-2 grid grid-cols-2 gap-2">
         {moments.map((move, index) => {
           const label = m.review.summary.categories[move.category]
           return (
-            <li key={move.ply} className="animate-fade-up" style={{ animationDelay: `${index * 70}ms` }}>
+            <li key={move.ply} className="animate-fade-up last:odd:col-span-2" style={{ animationDelay: `${index * 70}ms` }}>
               <button
                 type="button"
                 onClick={() => onOpen(move.ply)}
                 aria-label={m.review.summary.keyMomentOpen(move.san)}
-                className="flex w-full flex-col gap-1.5 rounded-md border border-line bg-app/40 p-2.5 text-start transition-colors hover:border-fg-subtle hover:bg-elevated"
+                className="flex w-full flex-col gap-1.5 rounded-md bg-fg/[0.045] p-2.5 text-start transition-colors hover:bg-fg/10"
               >
                 <span className="flex items-center gap-2">
-                  <MoveClassificationBadge kind={badgeKindOf(move.category)} label={label} size={20} />
-                  <span className="font-bold" dir="ltr">
+                  <MoveClassificationBadge kind={badgeKindOf(move.category)} label={label} size={22} />
+                  <span className="font-semibold" dir="ltr">
                     {move.moveNumber}
                     {move.color === 'w' ? '. ' : '… '}
                     {move.san}

@@ -8,6 +8,7 @@ import { MoveClassificationBadge } from '@/components/training/MoveClassificatio
 import { badgeKindOf } from '@/review/badges'
 import { Avatar } from './Avatar'
 import { EvalGraph } from './EvalGraph'
+import { Ring } from './Ring'
 
 /** Genuine loading screen: every number here is real analysis progress, never a timer. */
 export function ReviewLoading() {
@@ -99,13 +100,13 @@ export function ReviewLoading() {
           {recent.map((move, index) => (
             <li
               key={move.ply}
-              className={`flex items-center gap-2 rounded-md px-3 py-1.5 text-sm ${index === 0 ? 'animate-fade-up bg-elevated' : 'text-fg-muted'}`}
+              className={`flex items-center gap-2 rounded-md px-3 py-1.5 text-sm ${index === 0 ? 'animate-fade-up bg-fg/[0.06]' : 'text-fg-muted'}`}
               style={{ opacity: 1 - index * 0.2 }}
             >
               <span className="w-10 text-start text-xs tabular-nums text-fg-subtle">{move.moveNumber}{move.color === 'w' ? '.' : '…'}</span>
               <span className="flex-1 text-start font-semibold" dir="ltr">{move.san}</span>
               <span className="text-xs">{m.review.summary.categories[move.category]}</span>
-              <MoveClassificationBadge kind={badgeKindOf(move.category)} label={m.review.summary.categories[move.category]} size={18} />
+              <MoveClassificationBadge kind={badgeKindOf(move.category)} label={m.review.summary.categories[move.category]} size={20} />
             </li>
           ))}
         </ul>
@@ -113,18 +114,18 @@ export function ReviewLoading() {
 
       <div className="flex flex-wrap items-center justify-center gap-2">
         {(phase === 'analyzing' || phase === 'engine-loading') && (
-          <button type="button" onClick={() => actions.cancelReview()} className="flex items-center gap-1.5 rounded-md bg-elevated px-3 py-1.5 text-sm font-semibold hover:bg-line">
+          <button type="button" onClick={() => actions.cancelReview()} className="flex items-center gap-1.5 min-h-10 rounded-sm bg-fg/[0.07] px-3 text-sm font-semibold transition-colors hover:bg-fg/[0.14] max-lg:min-h-11">
             <X className="size-4" aria-hidden="true" />
             {m.review.loading.cancel}
           </button>
         )}
         {(failed || cancelled) && (
-          <button type="button" onClick={() => void actions.retryReview()} className="flex items-center gap-1.5 rounded-md bg-accent px-3 py-1.5 text-sm font-bold text-on-accent hover:bg-accent-hover">
+          <button type="button" onClick={() => void actions.retryReview()} className="flex items-center gap-1.5 min-h-10 rounded-sm bg-accent px-3 text-sm font-semibold max-lg:min-h-11 text-on-accent hover:bg-accent-hover">
             <RotateCcw className="size-4" aria-hidden="true" />
             {cancelled ? m.review.loading.resume : m.review.loading.retry}
           </button>
         )}
-        <button type="button" onClick={() => actions.closeReview()} className="flex items-center gap-1.5 rounded-md bg-elevated px-3 py-1.5 text-sm font-semibold hover:bg-line">
+        <button type="button" onClick={() => actions.closeReview()} className="flex items-center gap-1.5 min-h-10 rounded-sm bg-fg/[0.07] px-3 text-sm font-semibold transition-colors hover:bg-fg/[0.14] max-lg:min-h-11">
           <ArrowLeft className="size-4 rtl:rotate-180" aria-hidden="true" />
           {m.review.loading.back}
         </button>
@@ -135,27 +136,9 @@ export function ReviewLoading() {
 
 /** Real progress (completed half-moves / total). null = the engine is still starting. */
 function ProgressRing({ percent }: { percent: number | null }) {
-  const radius = 34
-  const circumference = 2 * Math.PI * radius
-  const value = percent ?? 0
   return (
-    <span className="relative grid size-[84px] place-items-center">
-      <svg viewBox="0 0 84 84" className={`absolute inset-0 -rotate-90 ${percent === null ? 'animate-spin motion-reduce:animate-none' : ''}`} aria-hidden="true">
-        <circle cx="42" cy="42" r={radius} fill="none" stroke="var(--color-elevated)" strokeWidth="6" />
-        <circle
-          cx="42"
-          cy="42"
-          r={radius}
-          fill="none"
-          stroke="var(--color-accent)"
-          strokeWidth="6"
-          strokeLinecap="round"
-          strokeDasharray={circumference}
-          strokeDashoffset={percent === null ? circumference * 0.75 : circumference * (1 - value / 100)}
-          style={{ transition: 'stroke-dashoffset 400ms ease-out' }}
-        />
-      </svg>
-      {percent !== null && <span className="relative text-lg font-extrabold tabular-nums">{percent}%</span>}
-    </span>
+    <Ring value={percent ?? 0} size={92} color="var(--color-accent)" busy={percent === null}>
+      {percent !== null && <span className="relative text-xl font-semibold tabular-nums">{percent}%</span>}
+    </Ring>
   )
 }

@@ -1,6 +1,7 @@
 import { Eye, EyeOff } from 'lucide-react'
 import { useEngineStore } from '@/stores/engine.store'
 import { engineStore } from '@/stores/engine.store'
+import { SmoothIcon } from '@/components/ui/SmoothIcon'
 import { useI18n } from '@/i18n'
 
 /**
@@ -16,11 +17,11 @@ export function ShowBestMovesToggle() {
       type="button"
       aria-pressed={show}
       onClick={() => engineStore.getState().setShowBestMoves(!show)}
-      className={`flex items-center gap-1.5 rounded-md px-2 py-1 text-xs font-semibold max-lg:min-h-9 max-lg:px-3 transition-colors ${
+      className={`flex items-center gap-1.5 min-h-9 rounded-sm px-3 text-xs font-semibold max-lg:min-h-11 transition-colors ${
         show ? 'bg-accent/12 text-accent' : 'bg-elevated text-fg-muted hover:bg-line hover:text-fg'
       }`}
     >
-      <Icon className="size-4" aria-hidden="true" />
+      <SmoothIcon icon={Icon} className="size-4" />
       {m.engine.showBestMoves}
     </button>
   )

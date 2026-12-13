@@ -2315,3 +2315,17 @@ Limits:
 - One more review screen, kept out of the fit, was worse with v3 (mean difference 6.0 against 4.9). Single games vary.
 - Few players above 1300, so the upper part of the rating curve is the least certain. Book was not compared (different books).
 - The Lichess fixture and its port are gone; they are in the git history (v2).
+
+## Game Review page refined (2026-12-13)
+
+Order of the summary: players, result, accuracy and counts first, then graph, key moments and notes. Engine details are one
+line at the end and the accuracy explanation is a closed disclosure. Below 1024px "Start Review" comes first, and
+`ReviewWorkspace` scrolls the page back to the board when the moves open or a kind of move is picked (it used to stay out of view).
+
+- **Move badges** (`src/themes/classification.ts`): original solid artwork, one SVG per category; white on every colour is at
+  least 3:1 (`classification-badge.test.ts`). Every screen that shows badges uses them.
+- **Smooth edges**: badges and line icons are drawn by `piece-raster.ts` like the pieces. `SmoothIcon` turns a Lucide icon into
+  a mask in the text colour; it is used in the review, the board navigation and the sidebar, not yet elsewhere.
+- **Light glass**: `.glass-panel`, `.glass-card`, `.glass-bar` in `index.css`; only the bar over the scrolling list is blurred,
+  and it is solid with reduced transparency. `Ring` is a CSS gauge.
+- Arabic names: brilliant عبقرية, great رائعة, excellent ممتازة (great and excellent were nearly the same word).

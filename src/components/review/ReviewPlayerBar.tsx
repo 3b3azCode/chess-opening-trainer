@@ -26,14 +26,14 @@ export function ReviewPlayerBar({ color, player, turn, reviewed, isGameOver, cap
         <div className="flex min-w-0 items-center gap-2 leading-tight">
           <span
             aria-hidden="true"
-            className={`size-3 shrink-0 rounded-[2px] border ${color === 'w' ? 'border-fg-muted bg-white' : 'border-line bg-[#1f1e1b]'}`}
+            className={`size-3 shrink-0 rounded-[4px] border ${color === 'w' ? 'border-fg-muted bg-white' : 'border-line bg-[#1f1e1b]'}`}
           />
-          <span className={`truncate text-sm ${reviewed ? 'font-bold' : 'font-semibold text-fg-muted'}`} dir="ltr">
+          <span className={`truncate text-sm ${reviewed ? 'font-semibold' : 'font-medium text-fg-muted'}`} dir="ltr">
             {player.username}
           </span>
           {player.rating !== null && <span className="text-sm text-fg-subtle tabular-nums">({player.rating})</span>}
           {color === turn && !isGameOver && (
-            <span className="ms-1 flex items-center gap-1 text-[11px] font-semibold text-accent">
+            <span className="ms-1 flex items-center gap-1 text-xs font-semibold text-accent">
               <span className="size-1.5 rounded-full bg-accent" aria-hidden="true" />
               {m.review.game.toMove}
             </span>

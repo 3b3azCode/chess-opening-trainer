@@ -14,6 +14,7 @@ import type { MoveCategory } from '@/review/review.types'
 import { buildFrames, moveLabel, squareXY } from '../demo/demo-line'
 import { DemoBoard } from '../demo/DemoBoard'
 import { DemoEvalBar } from '../demo/DemoEvalBar'
+import { CLASSIFICATION_BADGES } from '@/themes/classification'
 import { REVIEW_MOMENTS } from '../demo/lines'
 import { OPERA_ACCURACY, OPERA_EVALS, OPERA_MOVES, OPERA_REVIEW_META } from '../demo/opera-review'
 import { useAutoCycle } from '../demo/useAutoCycle'
@@ -182,7 +183,7 @@ export function ReviewSection() {
               {REVIEW_MOMENTS.map((moment) => {
                 const x = (moment / (OPERA_EVALS.length - 1)) * GRAPH_W
                 const [, c] = OPERA_MOVES[moment - 1]!
-                const color = c === 'mistake' ? '#e68f2d' : c === 'inaccuracy' ? '#f2b82f' : c === 'great' ? '#5b8baf' : 'var(--color-accent)'
+                const color = CLASSIFICATION_BADGES[badgeKindOf(c)].background
                 return <line key={moment} x1={x} x2={x} y1="0" y2={GRAPH_H} stroke={color} strokeWidth={moment === ply ? 3 : 1.5} opacity={moment === ply ? 1 : 0.55} vectorEffect="non-scaling-stroke" />
               })}
             </svg>

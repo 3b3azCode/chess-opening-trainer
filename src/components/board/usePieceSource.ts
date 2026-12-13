@@ -1,9 +1,10 @@
 import { useLayoutEffect, useState } from 'react'
 import type { RefObject } from 'react'
 import { rasterizedPiece, rasterizePiece } from './piece-raster'
+import type { Finish } from './piece-raster'
 
-/** Source for a piece <img>: its smooth picture at the size it is shown, the SVG until that is ready. */
-export function usePieceSource(ref: RefObject<HTMLImageElement | null>, url: string): string {
+/** Source for a piece or badge <img>: its smooth picture at the size it is shown, the SVG until that is ready. */
+export function usePieceSource(ref: RefObject<HTMLImageElement | null>, url: string, finish: Finish = 'piece'): string {
   const [picture, setPicture] = useState<{ url: string; src: string } | null>(null)
 
   useLayoutEffect(() => {
@@ -21,7 +22,7 @@ export function usePieceSource(ref: RefObject<HTMLImageElement | null>, url: str
         setPicture({ url, src: done })
         return
       }
-      void rasterizePiece(url, size).then((src) => {
+      void rasterizePiece(url, size, finish).then((src) => {
         if (alive && src !== null && size === shown) setPicture({ url, src })
       })
     }
@@ -32,7 +33,7 @@ export function usePieceSource(ref: RefObject<HTMLImageElement | null>, url: str
       alive = false
       observer.disconnect()
     }
-  }, [ref, url])
+  }, [ref, url, finish])
 
   return picture !== null && picture.url === url ? picture.src : url
 }

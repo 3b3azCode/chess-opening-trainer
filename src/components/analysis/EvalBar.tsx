@@ -39,25 +39,25 @@ export function EvalBar({ height, orientation, state }: EvalBarProps) {
       aria-label={m.evalBar.aria(description)}
       title={description}
       data-testid="eval-bar"
-      className="relative shrink-0 overflow-hidden rounded-sm border border-line bg-elevated/60"
+      className="relative shrink-0 overflow-hidden rounded-[6px] bg-elevated/60 ring-1 ring-fg/10"
       style={{ height, width: EVAL_BAR_WIDTH }}
     >
       {hasFill && (
         <>
-          <div className="absolute inset-0 bg-[#403d39]" aria-hidden="true" />
+          <div className="absolute inset-0 bg-[#2b303a]" aria-hidden="true" />
           <div
             className="absolute inset-x-0 bg-[#f0f0f0] transition-[height] duration-300 ease-out"
             style={{ height: `${share * 100}%`, [whiteAtBottom ? 'bottom' : 'top']: 0 }}
             aria-hidden="true"
           />
-          <div className="absolute inset-x-0 top-1/2 h-px bg-accent/70" aria-hidden="true" />
+          <div className="absolute inset-x-0 top-1/2 h-px bg-[#7f8898]" aria-hidden="true" />
         </>
       )}
       {label !== null && (
         <span
           aria-hidden="true"
-          className={`absolute inset-x-0 text-center text-[9px] font-bold leading-none ${
-            labelSide === 'w' ? 'text-[#312e2b]' : 'text-[#f0f0f0]'
+          className={`absolute inset-x-0 text-center text-[10px] font-semibold tracking-tight leading-none ${
+            labelSide === 'w' ? 'text-[#22262e]' : 'text-[#f0f0f0]'
           }`}
           style={{
             [(labelSide === 'w') === whiteAtBottom ? 'bottom' : 'top']: 3,

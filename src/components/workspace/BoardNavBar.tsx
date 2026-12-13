@@ -1,9 +1,10 @@
-import { ChevronFirst, ChevronLast, ChevronLeft, ChevronRight, RefreshCcw } from 'lucide-react'
+import { ChevronFirst, ChevronLast, ChevronLeft, ChevronRight, FlipVertical2 } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useStore } from 'zustand'
 import { useShallow } from 'zustand/react/shallow'
 import type { StoreApi } from 'zustand/vanilla'
 import { useI18n } from '@/i18n'
+import { SmoothIcon } from '@/components/ui/SmoothIcon'
 import type { ChessStore } from '@/stores/chess.store'
 
 const BUTTON =
@@ -36,20 +37,20 @@ export function BoardNavBar({ store, extra }: BoardNavBarProps) {
   return (
     <div role="group" aria-label={m.controls.moveNavigation} dir="ltr" className="flex gap-1" data-testid="board-nav-bar">
       <NavBarButton label={m.controls.first} onClick={actions.goToStart} disabled={s.cursor === 0}>
-        <ChevronFirst className="size-5" aria-hidden="true" />
+        <SmoothIcon icon={ChevronFirst} className="size-5" />
       </NavBarButton>
       <NavBarButton label={m.controls.previous} onClick={actions.goToPrevious} disabled={s.cursor === 0}>
-        <ChevronLeft className="size-6" aria-hidden="true" />
+        <SmoothIcon icon={ChevronLeft} className="size-6" />
       </NavBarButton>
       <NavBarButton label={m.controls.next} onClick={actions.goToNext} disabled={s.isLive}>
-        <ChevronRight className="size-6" aria-hidden="true" />
+        <SmoothIcon icon={ChevronRight} className="size-6" />
       </NavBarButton>
       <NavBarButton label={m.controls.last} onClick={actions.goToLive} disabled={s.isLive}>
-        <ChevronLast className="size-5" aria-hidden="true" />
+        <SmoothIcon icon={ChevronLast} className="size-5" />
       </NavBarButton>
       {extra}
       <NavBarButton label={m.controls.flip} onClick={actions.flipBoard}>
-        <RefreshCcw className="size-[18px]" aria-hidden="true" />
+        <SmoothIcon icon={FlipVertical2} className="size-[18px]" />
       </NavBarButton>
     </div>
   )

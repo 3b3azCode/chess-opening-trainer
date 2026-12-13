@@ -48,8 +48,7 @@ export function EvalGraph({ evals, moves, currentPly, inVariation = false, onSel
     const first = points[0]
     const last = points[points.length - 1]
     if (first === undefined || last === undefined) return ''
-    const line = points.map((p) => `L${x(p.ply).toFixed(1)},${y(p.score).toFixed(1)}`).join(' ')
-    return `M${x(first.ply).toFixed(1)},${height} ${line} L${x(last.ply).toFixed(1)},${height} Z`
+    return `M${x(first.ply).toFixed(1)},${height} L${linePath(points).slice(1)} L${x(last.ply).toFixed(1)},${height} Z`
   }
   const linePath = (points: { ply: number; score: WhiteScore }[]): string =>
     points.map((p, i) => `${i === 0 ? 'M' : 'L'}${x(p.ply).toFixed(1)},${y(p.score).toFixed(1)}`).join(' ')
@@ -60,7 +59,7 @@ export function EvalGraph({ evals, moves, currentPly, inVariation = false, onSel
   }
 
   return (
-    <div className="px-3">
+    <div>
       <svg
         role="slider"
         tabIndex={0}
@@ -72,7 +71,7 @@ export function EvalGraph({ evals, moves, currentPly, inVariation = false, onSel
         data-testid="eval-graph"
         viewBox={`0 0 ${WIDTH} ${height}`}
         preserveAspectRatio="none"
-        className="block w-full cursor-pointer overflow-hidden rounded-lg border border-line bg-[#2a2e37] focus-visible:outline-2 focus-visible:outline-accent"
+        className="block w-full cursor-pointer overflow-hidden rounded-md bg-[#2b303a] ring-1 ring-fg/10 focus-visible:outline-2 focus-visible:outline-accent"
         style={{ height }}
         onClick={(event) => select(event.clientX, event.currentTarget.getBoundingClientRect())}
         onKeyDown={(event) => {
@@ -86,14 +85,18 @@ export function EvalGraph({ evals, moves, currentPly, inVariation = false, onSel
           <clipPath id={`${id}-clip`}>
             <rect x="0" y="0" width={WIDTH} height={height} />
           </clipPath>
+          <linearGradient id={`${id}-fill`} x2="0" y2="1">
+            <stop stopColor="#f4f6f9" />
+            <stop offset="1" stopColor="#d3d9e2" />
+          </linearGradient>
         </defs>
         <g clipPath={`url(#${id}-clip)`}>
           {segments.map((points, index) => (
-            <path key={`a${index}`} d={areaPath(points)} fill="#e8ecf1" />
+            <path key={`a${index}`} d={areaPath(points)} fill={`url(#${id}-fill)`} />
           ))}
-          <line x1="0" x2={WIDTH} y1={height / 2} y2={height / 2} stroke="#81b64c" strokeOpacity="0.6" strokeWidth="1" vectorEffect="non-scaling-stroke" />
+          <line x1="0" x2={WIDTH} y1={height / 2} y2={height / 2} stroke="#7f8898" strokeOpacity="0.7" strokeDasharray="3 4" strokeWidth="1" vectorEffect="non-scaling-stroke" />
           {segments.map((points, index) => (
-            <path key={`l${index}`} d={linePath(points)} fill="none" stroke="#bababa" strokeWidth="1" vectorEffect="non-scaling-stroke" />
+            <path key={`l${index}`} d={linePath(points)} fill="none" stroke="#ffffff" strokeWidth="1.5" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
           ))}
           <line
             data-testid="graph-current"
@@ -101,7 +104,7 @@ export function EvalGraph({ evals, moves, currentPly, inVariation = false, onSel
             x2={x(currentPly)}
             y1="0"
             y2={height}
-            stroke={inVariation ? '#81b64c' : '#ffffff'}
+            stroke="#2f9e68"
             strokeWidth="2"
             strokeDasharray={inVariation ? '3 3' : undefined}
             vectorEffect="non-scaling-stroke"
@@ -121,8 +124,8 @@ export function EvalGraph({ evals, moves, currentPly, inVariation = false, onSel
                 aria-hidden="true"
                 data-testid="graph-marker"
                 data-ply={move.ply}
-                className="pointer-events-none absolute size-2 -translate-x-1/2 -translate-y-1/2 rounded-full border border-black/40"
-                style={{ left: `${(move.ply / total) * 100}%`, top: -height + y(score), backgroundColor: categoryColor(move.category) }}
+                className="pointer-events-none absolute size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full ring-2 ring-white"
+                style={{ left: `${(move.ply / total) * 100}%`, top: Math.min(-7, Math.max(7 - height, -height + y(score))), backgroundColor: categoryColor(move.category) }}
               />
             )
           })}

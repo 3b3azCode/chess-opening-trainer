@@ -1,5 +1,4 @@
-import type { CSSProperties } from 'react'
-import { useEffect, useState } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 import type { Color } from '@/chess'
 import type { ImportedPlayer } from '@/games/game.types'
 import { useI18n } from '@/i18n'
@@ -10,6 +9,7 @@ import type { ReviewCategory, ReviewSummary } from '@/review/review.types'
 import { CLASSIFICATION_BADGES } from '@/themes/classification'
 import { MoveClassificationBadge } from '@/components/training/MoveClassificationBadge'
 import { Avatar } from './Avatar'
+import { Ring } from './Ring'
 
 /**
  * ONE shared grid for the player headers and every classification row, so usernames, avatars,
@@ -24,9 +24,11 @@ interface ClassificationTableProps {
   opponent: { color: Color; player: ImportedPlayer }
   selection: Selection | null
   onSelect: (color: Color, category: ReviewCategory) => void
+  /** The game's result, shown in the free corner beside the players. */
+  result?: ReactNode
 }
 
-export function ClassificationTable({ summary, reviewed, opponent, selection, onSelect }: ClassificationTableProps) {
+export function ClassificationTable({ summary, reviewed, opponent, selection, onSelect, result }: ClassificationTableProps) {
   const { m } = useI18n()
   const columns = [reviewed, opponent] as const
 
@@ -34,18 +36,19 @@ export function ClassificationTable({ summary, reviewed, opponent, selection, on
     <div role="table" aria-label={m.review.summary.tableLabel} data-testid="classification-table" className="text-sm">
       {/* Player header: avatar + name directly above each count column. */}
       <div role="row" className={`${TABLE_GRID} pb-1`}>
-        <span role="columnheader" className="sr-only">
-          {m.review.summary.classification}
-        </span>
+        <div role="columnheader" className="min-w-0 ps-2">
+          <span className="sr-only">{m.review.summary.classification}</span>
+          {result}
+        </div>
         {columns.map((column, index) => (
           <div
             key={column.color}
             role="columnheader"
             data-testid={index === 0 ? 'header-reviewed' : 'header-opponent'}
             style={{ gridColumn: index === 0 ? 2 : 4 }}
-            className="flex min-w-0 flex-col items-center gap-1 px-1"
+            className="flex min-w-0 flex-col items-center gap-1.5 px-1"
           >
-            <Avatar name={column.player.username} size={32} />
+            <Avatar name={column.player.username} size={36} />
             <span className="w-full truncate text-center text-xs font-semibold" dir="ltr" title={column.player.username}>
               {column.player.username}
             </span>
@@ -55,7 +58,7 @@ export function ClassificationTable({ summary, reviewed, opponent, selection, on
 
       {/* Accuracy row. */}
       <div role="row" className={`${TABLE_GRID} py-1`}>
-        <span role="rowheader" className="text-xs font-semibold text-fg-muted" title={m.review.summary.accuracyNote}>
+        <span role="rowheader" className="ps-2 text-sm font-semibold" title={m.review.summary.accuracyNote}>
           {m.review.summary.accuracy}
         </span>
         {columns.map((column, index) => {
@@ -73,20 +76,20 @@ export function ClassificationTable({ summary, reviewed, opponent, selection, on
         })}
       </div>
 
-      <div className="my-2 border-t border-line/70" />
+      <div className="glass-rule my-2" />
 
       {REVIEW_CATEGORIES.map((category) => {
         const kind = badgeKindOf(category)
         const label = m.review.summary.categories[category]
         const color = CLASSIFICATION_BADGES[kind].background
         return (
-          <div key={category} role="row" data-testid={`row-${category}`} className={`${TABLE_GRID} h-9 rounded-md transition-colors hover:bg-fg/[0.03]`}>
+          <div key={category} role="row" data-testid={`row-${category}`} className={`${TABLE_GRID} h-8 rounded-sm transition-colors hover:bg-fg/[0.04] max-lg:h-11`}>
             <span role="rowheader" className="truncate ps-2 badge-text text-[13px] font-semibold" style={{ '--badge': color } as CSSProperties}>
               {label}
             </span>
             <Count summary={summary} selection={selection} onSelect={onSelect} category={category} column={reviewed} index={0} />
             <span role="cell" className="flex justify-center" data-testid="row-icon">
-              <MoveClassificationBadge kind={kind} label={label} size={20} />
+              <MoveClassificationBadge kind={kind} label={label} size={22} />
             </span>
             <Count summary={summary} selection={selection} onSelect={onSelect} category={category} column={opponent} index={1} />
           </div>
@@ -142,8 +145,8 @@ function Count({ summary, selection, onSelect, category, column, index }: CountP
         aria-label={m.review.summary.countAria(count, label, column.player.username)}
         aria-pressed={active}
         data-testid={`count-${column.color}-${category}`}
-        className={`min-w-10 rounded-md px-2 py-0.5 text-center font-bold tabular-nums transition-colors ${
-          active ? 'bg-accent text-on-accent' : 'bg-fg/5 text-fg hover:bg-fg/10'
+        className={`h-7 min-w-11 rounded-sm px-2 text-center font-semibold tabular-nums transition-colors max-lg:h-10 ${
+          active ? 'bg-accent text-on-accent' : 'bg-fg/[0.07] text-fg hover:bg-fg/15'
         }`}
       >
         {count}
@@ -152,36 +155,14 @@ function Count({ summary, selection, onSelect, category, column, index }: CountP
   )
 }
 
-/** Circular accuracy gauge that sweeps in on mount. The number stays real text for tests and screen readers. */
+/** Accuracy gauge. The number stays real text for tests and screen readers. */
 function AccuracyRing({ value, unavailable, testId }: { value: number | null; unavailable: string; testId: string }) {
-  const [shown, setShown] = useState(0)
-  useEffect(() => {
-    const id = requestAnimationFrame(() => setShown(value ?? 0))
-    return () => cancelAnimationFrame(id)
-  }, [value])
-  const radius = 24
-  const circumference = 2 * Math.PI * radius
-  const color = value === null ? 'var(--color-line)' : value >= 90 ? 'var(--color-success)' : value >= 75 ? 'var(--color-accent)' : value >= 55 ? 'var(--color-warning)' : 'var(--color-danger)'
+  const color = value === null ? 'var(--color-line)' : value >= 75 ? 'var(--color-success)' : value >= 55 ? 'var(--color-warning)' : 'var(--color-danger)'
   return (
-    <span className="relative grid size-[60px] place-items-center">
-      <svg viewBox="0 0 60 60" className="absolute inset-0 -rotate-90" aria-hidden="true">
-        <circle cx="30" cy="30" r={radius} fill="none" stroke="var(--color-elevated)" strokeWidth="5" />
-        <circle
-          cx="30"
-          cy="30"
-          r={radius}
-          fill="none"
-          stroke={color}
-          strokeWidth="5"
-          strokeLinecap="round"
-          strokeDasharray={circumference}
-          strokeDashoffset={circumference * (1 - shown / 100)}
-          style={{ transition: 'stroke-dashoffset 900ms cubic-bezier(0.2, 0.7, 0.3, 1)' }}
-        />
-      </svg>
-      <span data-testid={testId} className="relative text-[13px] font-bold tabular-nums">
+    <Ring value={value ?? 0} size={68} color={color}>
+      <span data-testid={testId} className={`relative tabular-nums ${value === null ? 'text-xs text-fg-subtle' : 'text-lg font-semibold'}`}>
         {value === null ? unavailable : value.toFixed(1)}
       </span>
-    </span>
+    </Ring>
   )
 }

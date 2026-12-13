@@ -2,6 +2,7 @@ import { ChevronLeft, ChevronRight, TriangleAlert } from 'lucide-react'
 import { useState } from 'react'
 import type { StoreApi } from 'zustand/vanilla'
 import { BoardNavBar, NavBarButton } from '@/components/workspace/BoardNavBar'
+import { SmoothIcon } from '@/components/ui/SmoothIcon'
 import { useI18n } from '@/i18n'
 import { reviewStore } from '@/review/review.store'
 import type { ChessStore } from '@/stores/chess.store'
@@ -19,14 +20,14 @@ export function ReviewNavBar({ chess }: { chess: StoreApi<ChessStore> }) {
           <>
             <NavBarButton label={m.review.moves.previousCritical} onClick={() => critical(-1)}>
               <span aria-hidden="true" className="flex items-center">
-                <ChevronLeft className="size-3.5" />
-                <TriangleAlert className="size-4 text-warning" />
+                <SmoothIcon icon={ChevronLeft} className="size-3.5" />
+                <SmoothIcon icon={TriangleAlert} className="size-4 text-warning" />
               </span>
             </NavBarButton>
             <NavBarButton label={m.review.moves.nextCritical} onClick={() => critical(1)}>
               <span aria-hidden="true" className="flex items-center">
-                <TriangleAlert className="size-4 text-warning" />
-                <ChevronRight className="size-3.5" />
+                <SmoothIcon icon={TriangleAlert} className="size-4 text-warning" />
+                <SmoothIcon icon={ChevronRight} className="size-3.5" />
               </span>
             </NavBarButton>
           </>

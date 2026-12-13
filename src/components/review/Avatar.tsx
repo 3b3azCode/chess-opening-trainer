@@ -1,5 +1,5 @@
 /** Original local avatar: a rounded square with the player's initial on a stable, name-based tint. No remote images. */
-const TINTS = ['#5d7fa3', '#8a6bb0', '#b0736b', '#6b9a7d', '#a38a5d', '#5d9a9a', '#9a5d7f', '#7f8a5d']
+const TINTS = ['#4a6c90', '#7a5aa0', '#9c5c54', '#47785a', '#80683a', '#3c7979', '#8a4d6f', '#646f3d']
 
 function tintFor(name: string): string {
   let h = 0
@@ -13,8 +13,8 @@ export function Avatar({ name, size = 28 }: { name: string; size?: number }) {
     <span
       aria-hidden="true"
       data-testid="avatar"
-      className="inline-flex shrink-0 select-none items-center justify-center rounded-sm font-bold text-white"
-      style={{ width: size, height: size, backgroundColor: tintFor(name), fontSize: size * 0.5 }}
+      className="inline-flex shrink-0 select-none items-center justify-center rounded-[30%] font-semibold text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.22)]"
+      style={{ width: size, height: size, backgroundColor: tintFor(name), fontSize: size * 0.46 }}
     >
       {initial}
     </span>
