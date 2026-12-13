@@ -25,7 +25,7 @@ export function PlayerBar({ color, turn, isGameOver = false, captured, materialB
   const advantage = color === 'w' ? materialBalance : -materialBalance
 
   return (
-    <div className="flex h-9 min-w-0 items-center gap-2.5" data-testid={`player-bar-${color}`}>
+    <div className="flex h-10 min-w-0 items-center gap-2.5" data-testid={`player-bar-${color}`}>
       <div
         className={`size-8 shrink-0 rounded-sm p-0.5 ${color === 'w' ? 'bg-fg-muted' : 'bg-elevated'}`}
         aria-hidden="true"

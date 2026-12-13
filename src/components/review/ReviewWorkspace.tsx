@@ -77,8 +77,8 @@ export function ReviewWorkspace({ chess }: Props) {
       evalBarState={evalBar}
       panelClassName="lg:w-[26rem] xl:w-[27rem]"
       mobileControls={ready && view === 'moves' ? <ReviewNavBar chess={chess} /> : undefined}
-      renderPlayerBar={(color) => (
-        <ReviewPlayerBar color={color} player={color === 'w' ? game.white : game.black} turn={turn} reviewed={color === reviewedColor} isGameOver={isGameOver} />
+      renderPlayerBar={(color, captures) => (
+        <ReviewPlayerBar color={color} player={color === 'w' ? game.white : game.black} turn={turn} reviewed={color === reviewedColor} isGameOver={isGameOver} captures={captures} />
       )}
       panel={
         <div className="flex min-h-0 flex-1 flex-col">

@@ -1,5 +1,6 @@
 import { Cpu } from 'lucide-react'
 import { useEffect } from 'react'
+import type { ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useShallow } from 'zustand/react/shallow'
 import { useStore } from 'zustand'
@@ -53,12 +54,12 @@ function PlayGame() {
     }
   }
 
-  const bar = (color: 'w' | 'b') => {
+  const bar = (color: 'w' | 'b', captures: ReactNode) => {
     const mine = color === userColor
     const name = mine ? m.play.game.you : m.play.game.computer(m.play.setup.levels[level].name)
     const toMove = snapshot.turn === color && phase === 'playing'
     return (
-      <div className="flex h-9 min-w-0 items-center gap-2" data-testid={`player-bar-${color}`}>
+      <div className="flex h-10 min-w-0 items-center gap-2.5" data-testid={`player-bar-${color}`}>
         {mine ? (
           <Avatar name={m.play.game.you} size={30} />
         ) : (
@@ -66,13 +67,18 @@ function PlayGame() {
             <Cpu className="size-[18px] text-fg-muted" aria-hidden="true" />
           </span>
         )}
-        <span aria-hidden="true" className={`size-3 shrink-0 rounded-[2px] border ${color === 'w' ? 'border-fg-muted bg-white' : 'border-line bg-[#1f1e1b]'}`} />
-        <span className={`truncate text-sm ${mine ? 'font-bold' : 'font-semibold text-fg-muted'}`}>{name}</span>
-        {toMove && (
-          <span className="ms-1 flex items-center gap-1 text-[11px] font-semibold text-accent">
-            <span className={`size-1.5 rounded-full bg-accent ${thinking && !mine ? 'animate-pulse' : ''}`} aria-hidden="true" />
-          </span>
-        )}
+        <div className="flex min-w-0 flex-col justify-center">
+          <div className="flex min-w-0 items-center gap-2 leading-tight">
+            <span aria-hidden="true" className={`size-3 shrink-0 rounded-[2px] border ${color === 'w' ? 'border-fg-muted bg-white' : 'border-line bg-[#1f1e1b]'}`} />
+            <span className={`truncate text-sm ${mine ? 'font-bold' : 'font-semibold text-fg-muted'}`}>{name}</span>
+            {toMove && (
+              <span className="ms-1 flex items-center gap-1 text-[11px] font-semibold text-accent">
+                <span className={`size-1.5 rounded-full bg-accent ${thinking && !mine ? 'animate-pulse' : ''}`} aria-hidden="true" />
+              </span>
+            )}
+          </div>
+          {captures}
+        </div>
       </div>
     )
   }

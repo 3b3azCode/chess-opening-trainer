@@ -7,6 +7,7 @@ import { EvalBar, EVAL_BAR_WIDTH } from '@/components/analysis/EvalBar'
 import type { EvalBarState } from '@/components/analysis/EvalBar'
 import { EvalBarPlaceholder } from '@/components/analysis/EvalBarPlaceholder'
 import { evalBarStateOf } from '@/components/analysis/evalBarState'
+import { CapturedPieces } from '@/components/board/CapturedPieces'
 import { ChessBoard } from '@/components/board/ChessBoard'
 import { useActivePieceTheme } from '@/hooks/useActiveThemes'
 import { useBoardSize } from '@/hooks/useBoardSize'
@@ -19,7 +20,7 @@ import type { ChessStore } from '@/stores/chess.store'
 import type { EngineStore } from '@/stores/engine.store'
 import { PlayerBar } from './PlayerBar'
 
-const PLAYER_BAR_HEIGHT = 36
+const PLAYER_BAR_HEIGHT = 40
 const GAP = 8
 /** Largest useful stage width on wide screens: the board size the height allows, plus the eval bar. */
 const STAGE_MAX = `calc(100cqh - ${2 * 20 + 2 * (PLAYER_BAR_HEIGHT + GAP)}px + ${EVAL_BAR_WIDTH + GAP}px)`
@@ -35,8 +36,11 @@ interface ChessWorkspaceProps {
   boardInteractive?: boolean
   /** Optional layer drawn over the board (e.g. move classification badges). Must not take pointer events. */
   boardOverlay?: ReactNode
-  /** Custom player strip (names, ratings). Default: the neutral White / Black strip. */
-  renderPlayerBar?: (color: 'w' | 'b') => ReactNode
+  /**
+   * Custom player strip (names, ratings). Default: the neutral White / Black strip. `captures` is
+   * the row of pieces that side has taken, ready to place under the name.
+   */
+  renderPlayerBar?: (color: 'w' | 'b', captures: ReactNode) => ReactNode
   /** Forces the evaluation bar state (stored review evaluations). null/undefined = live engine. */
   evalBarState?: EvalBarState | null
   /** Replaces the default right-panel width classes. */
@@ -107,7 +111,15 @@ export function ChessWorkspace({
 
   const playerBar = (color: 'w' | 'b') =>
     renderPlayerBar !== undefined ? (
-      renderPlayerBar(color)
+      renderPlayerBar(
+        color,
+        <CapturedPieces
+          pieces={color === 'w' ? captured.byWhite : captured.byBlack}
+          capturedColor={color === 'w' ? 'b' : 'w'}
+          advantage={color === 'w' ? materialBalance : -materialBalance}
+          theme={pieceTheme}
+        />,
+      )
     ) : (
     <PlayerBar
       color={color}

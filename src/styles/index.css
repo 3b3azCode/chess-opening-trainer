@@ -1118,3 +1118,11 @@
 /* Move-quality names in the colour of their badge; those colours are too pale to read on white. */
 .badge-text { color: color-mix(in srgb, var(--badge) 75%, var(--color-fg)); }
 :root[data-theme="light"] .badge-text { color: color-mix(in srgb, var(--badge) 55%, var(--color-fg)); }
+
+/* Taken black pieces: black on a near-black page disappears, so dark themes show them in grey. */
+.captured-dark {
+  filter: invert(0.6);
+}
+:root[data-theme='light'] .captured-dark {
+  filter: none;
+}

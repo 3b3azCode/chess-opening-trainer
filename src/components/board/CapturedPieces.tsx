@@ -27,7 +27,7 @@ export function CapturedPieces({ pieces, capturedColor, advantage, theme }: Capt
 
   return (
     <div className="flex min-w-0 items-center gap-1.5" aria-label={summary.length > 0 ? m.pieces.captured(summary) : m.pieces.noCaptures}>
-      <div className="flex min-w-0 items-center gap-1" aria-hidden="true">
+      <div className="-ms-0.5 flex min-w-0 items-center" aria-hidden="true">
         {groups.map(({ type, count }) => (
           <span key={type} className="flex items-center">
             {Array.from({ length: count }, (_, index) => (
@@ -36,13 +36,8 @@ export function CapturedPieces({ pieces, capturedColor, advantage, theme }: Capt
                 code={pieceCode(capturedColor, type)}
                 theme={theme}
                 alt=""
-                className={index > 0 ? '-ms-2.5' : undefined}
-                style={{
-                  width: 20,
-                  height: 20,
-                  // Dark pieces need a light edge to stay readable on the dark UI.
-                  filter: capturedColor === 'b' ? 'drop-shadow(0 0 1px rgba(255, 255, 255, 0.7))' : undefined,
-                }}
+                className={`${index > 0 ? '-ms-2' : ''} ${capturedColor === 'b' ? 'captured-dark' : ''}`}
+                style={{ width: 20, height: 20 }}
               />
             ))}
           </span>

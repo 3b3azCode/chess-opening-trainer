@@ -2266,3 +2266,11 @@ Pieces: Chrome on a graphics card smooths SVG edges with four levels, which look
 `src/components/board/piece-raster.ts` draws each piece once per pixel size on a software canvas (full edge
 smoothing, light from above, soft shadow); `PieceImage` uses it everywhere and keeps the SVG until it is
 ready or when there is no canvas. The artwork files are unchanged.
+
+## Taken pieces in every game, new wooden sounds (2026-12-13)
+
+`ChessWorkspace` hands each custom player bar a `captures` row (taken pieces and material difference), so
+Play and Review show it under the names like the other boards. It follows the displayed position.
+
+Sounds are now rendered as samples in `src/audio/wood.ts` (wooden modes, contact tap, short room
+reflections) and played by `synth.ts`. Still original and without audio files. Not judged by ear by Claude.

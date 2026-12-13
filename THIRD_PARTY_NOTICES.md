@@ -71,7 +71,7 @@ The bundled sample game is Morphy's Opera Game (1858), a public-domain game reco
 ## Piece sounds
 
 There are no third-party sounds. The move, capture, castle, check and game-end sounds are
-synthesized at runtime with the Web Audio API (`src/audio/synth.ts`). The project ships no audio
+synthesized at runtime with the Web Audio API (`src/audio/wood.ts`, `src/audio/synth.ts`). The project ships no audio
 files.
 
 ## Reference sources for opening content (no material copied)

@@ -99,6 +99,15 @@ describe('ChessWorkspace', () => {
     expect(bars.map((bar) => bar.dataset.testid)).toEqual(['player-bar-w', 'player-bar-b'])
   })
 
+  it('hands the taken pieces of each side to a custom player bar', () => {
+    const store = createChessStore()
+    store.getState().loadPgn('1. e4 d5 2. exd5 Qxd5 3. Nc3 Qxg2 4. Bxg2 *')
+    render(<ChessWorkspace store={store} panel={null} renderPlayerBar={(color, captures) => <div data-testid={`bar-${color}`}>{captures}</div>} />)
+    expect(within(screen.getByTestId('bar-w')).getByLabelText('Captured: 1 pawn, 1 queen')).toBeInTheDocument()
+    expect(within(screen.getByTestId('bar-w')).getByText('+8')).toBeInTheDocument()
+    expect(within(screen.getByTestId('bar-b')).getByLabelText('Captured: 2 pawns')).toBeInTheDocument()
+  })
+
   it('evaluation bar shows no numbers', () => {
     render(<ChessWorkspace store={createChessStore()} panel={null} />)
     const evalBar = screen.getByRole('img', { name: /Evaluation bar inactive/ })

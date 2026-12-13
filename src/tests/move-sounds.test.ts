@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { soundForMove, soundForTransition } from '@/audio/move-sounds'
 import { playSound } from '@/audio/synth'
+import { renderSound } from '@/audio/wood'
 import { ChessService } from '@/chess'
 import type { GameSnapshot, Square } from '@/chess'
 
@@ -61,6 +62,22 @@ describe('soundForTransition', () => {
     const undone = undo.undo()
     if (!undone.ok) throw new Error('undo')
     expect(soundForTransition(before, undone.value)).toBe('move')
+  })
+})
+
+describe('renderSound', () => {
+  it.each(['move', 'capture', 'castle', 'check', 'game-end'] as const)('%s is clean: no clipping, starts and ends in silence', (name) => {
+    const samples = renderSound(name, 48000)
+    const peak = samples.reduce((top, value) => Math.max(top, Math.abs(value)), 0)
+    expect(peak).toBeGreaterThan(0.6)
+    expect(peak).toBeLessThanOrEqual(0.9)
+    expect(samples[0]).toBeCloseTo(0, 5)
+    expect(samples.at(-1)).toBeCloseTo(0, 5)
+  })
+
+  it('a move is a short knock', () => {
+    const tail = renderSound('move', 48000).slice(48000 * 0.15)
+    expect(tail.every((value) => Math.abs(value) < 0.02)).toBe(true)
   })
 })
 
