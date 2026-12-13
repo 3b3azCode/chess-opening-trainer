@@ -1,13 +1,13 @@
 /**
- * Full-game review pipeline (algorithm version 3). Validates and replays the PGN, then analyzes
+ * Full-game review pipeline (algorithm version 4). Validates and replays the PGN, then analyzes
  * every POSITION of the main line with the shared full-strength Stockfish on a low-priority
  * scheduler client (live analysis and training classification always win the single worker).
  *
  * Adaptive passes:
- *   1. Scan      every position once, MultiPV 1, at `depth` (16; deep mode 20). The score of
+ *   1. Scan      every position once, MultiPV 1, at `depth` (16; deep mode 20; at most 6 s / 20 s). The score of
  *                ply k's played move IS the evaluation of the position after it, so the graph,
  *                the losses and the accuracy come from one consistent sequence.
- *   2. Verify    critical plies are searched again at `verifyDepth` (20; deep mode 24; each
+ *   2. Verify    critical plies are searched again at `verifyDepth` (18; deep mode 24; each
  *                search capped at 3 s / 10 s, the depth it reached is recorded), both the
  *                position before and after the move: every move that loses >= 0.05 EP
  *                (inaccuracy or worse), every possible sacrifice (Brilliant candidate) and every
@@ -18,8 +18,10 @@
  * Searches are cached per position (PositionEvalCache), so a retry after an engine failure or a
  * cancellation only searches what is missing.
  *
- * Accuracy (review.accuracy.ts) and classification (review.classification.ts) use Expected Points
- * on the curve of each player's rating, read from the game's WhiteElo / BlackElo headers.
+ * Accuracy (review.accuracy.ts) uses the scan evaluations only: one depth for the whole game. Mixing
+ * in the verification depth adds losses that are only the difference between two depths.
+ * Classification (review.classification.ts) uses Expected Points on the curve of each player's
+ * rating, read from the game's WhiteElo / BlackElo headers.
  */
 import { ChessService, countLegalMoves } from '@/chess'
 import type { Color, MoveRecord } from '@/chess'
@@ -40,10 +42,13 @@ import { expectedPointsFor } from './win-probability'
 
 export const REVIEW_DEFAULTS = {
   depth: 16,
-  verifyDepth: 20,
-  /** Time cap of one verification search (ms): depth 20 or 3 s, whichever comes first. */
+  /** Time cap of one scan search (ms): a rare position needs minutes for its last depths. */
+  scanMs: 6000,
+  verifyDepth: 18,
+  /** Time cap of one verification search (ms): depth 18 or 3 s, whichever comes first. Depth 20 agreed no better with Chess.com (62.8 % against 62.7 %). */
   verifyMs: 3000,
   deepDepth: 20,
+  deepScanMs: 20_000,
   deepVerifyDepth: 24,
   deepVerifyMs: 10_000,
   multiPv: 1,
@@ -146,6 +151,7 @@ interface PlyState {
 export async function runReview(game: ReviewGame, options: ReviewRunOptions): Promise<ReviewResult> {
   const settings = resolveReviewSettings(options.settings)
   const { depth, verifyDepth, verifyMs } = settings
+  const scanMs = options.settings?.deep === true ? REVIEW_DEFAULTS.deepScanMs : REVIEW_DEFAULTS.scanMs
   const info = options.engineInfo()
   const ratings = { w: ratingOf(game.headers, 'w'), b: ratingOf(game.headers, 'b') }
   const analyzer = new PositionAnalyzer(options.client, {
@@ -172,8 +178,7 @@ export async function runReview(game: ReviewGame, options: ReviewRunOptions): Pr
   options.signal?.addEventListener('abort', abort)
 
   const run = async (position: ReviewPosition, searchDepth: number, multiPv = 1): Promise<PositionEval> => {
-    // Verification searches are time-capped; the scan always completes its depth.
-    const cap = searchDepth === verifyDepth && verifyDepth > depth ? verifyMs : undefined
+    const cap = searchDepth === verifyDepth && verifyDepth > depth ? verifyMs : scanMs
     if (isAborted()) throw new ReviewError('cancelled', 'The review was cancelled.')
     try {
       return await analyzer.evaluate(position, searchDepth, multiPv, cap)
@@ -193,7 +198,7 @@ export async function runReview(game: ReviewGame, options: ReviewRunOptions): Pr
     }
     return null
   }
-  /** Deepest MultiPV 1 evaluation of one position (for the graph and accuracy). */
+  /** Deepest MultiPV 1 evaluation of one position (for the graph). */
   const evalOf = (k: number): PositionEval | null =>
     analyzer.peek(positions[k] as ReviewPosition, verifyDepth) ?? analyzer.peek(positions[k] as ReviewPosition, depth)
 
@@ -321,7 +326,10 @@ export async function runReview(game: ReviewGame, options: ReviewRunOptions): Pr
 
   // ------------------------------------------------------------ final verdicts and accuracy
   const evals: (WhiteScore | null)[] = positions.map((_, k) => evalOf(k)?.score ?? null)
-  const accuracy = gameAccuracy(evals, game.records[0]?.color ?? 'w', ratings)
+  const accuracy = gameAccuracy(
+    positions.map((position) => analyzer.peek(position, depth)?.score ?? null),
+    game.records[0]?.color ?? 'w',
+  )
   const moves: ReviewedMove[] = []
   for (let i = 0; i < total; i += 1) {
     const move = { ...buildMove(i), accuracy: accuracy.moves[i] ?? null }

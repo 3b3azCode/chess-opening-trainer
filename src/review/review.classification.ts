@@ -7,7 +7,7 @@
  *
  * EP comes from win-probability.ts. Its curve depends on the mover's rating and, like the rules
  * below, was calibrated on 24 Chess.com Game Reviews (IMPLEMENTATION_STATUS.md "Ratings calibrated
- * on Chess.com"). Losses near the end of a decided game are naturally small on this curve, so no
+ * on Chess.com" and "Accuracy closer to Chess.com"). Losses near the end of a decided game are naturally small on this curve, so no
  * separate "decided position" cap is needed.
  *
  * Special categories are deliberately conservative: they need positive evidence, and when the

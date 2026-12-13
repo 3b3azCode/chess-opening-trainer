@@ -14,8 +14,8 @@
  *   given depth). MultiPV 2 is requested only to measure the gap to the second-best move.
  * - Game-over positions are scored from the rules (checkmate / stalemate), never searched.
  * - Cache key: engine identity + exact position (start FEN + move history, so repetition and
- *   50-move state are part of it) + MultiPV. An entry answers any request of the same or a
- *   lower depth. Bounded LRU.
+ *   50-move state are part of it) + MultiPV + requested depth, so a repeated review always uses the same
+ *   depths and gives the same numbers. Bounded LRU.
  * - Stale protection: every search waits for the result with ITS OWN search id; `cancel()` bumps
  *   a generation so late answers are dropped.
  */
@@ -48,7 +48,7 @@ export interface PositionEval {
   readonly lines: readonly EvalLine[]
   /** Depth reached; for terminal positions the requested depth (exact by the rules). */
   readonly depth: number
-  /** Depth that was requested (the cache answers requests up to this depth). */
+  /** Depth that was requested. */
   readonly requestedDepth: number
   readonly terminal: boolean
 }
@@ -66,21 +66,19 @@ export class PositionEvalCache {
   private readonly map = new Map<string, PositionEval>()
   constructor(readonly maxEntries = 4000) {}
 
-  static key(engineId: string, position: Pick<ReviewPosition, 'startFen' | 'moves'>, multiPv: number): string {
-    return `${engineId}#${positionKey(position)}#pv${multiPv}`
+  static key(engineId: string, position: Pick<ReviewPosition, 'startFen' | 'moves'>, multiPv: number, depth: number): string {
+    return `${engineId}#${positionKey(position)}#pv${multiPv}#d${depth}`
   }
 
-  get(key: string, depth: number): PositionEval | null {
+  get(key: string): PositionEval | null {
     const entry = this.map.get(key)
-    if (entry === undefined || entry.requestedDepth < depth) return null
+    if (entry === undefined) return null
     this.map.delete(key)
     this.map.set(key, entry)
     return entry
   }
 
   set(key: string, value: PositionEval): void {
-    const existing = this.map.get(key)
-    if (existing !== undefined && existing.requestedDepth > value.requestedDepth) return
     this.map.delete(key)
     this.map.set(key, value)
     while (this.map.size > this.maxEntries) {
@@ -122,19 +120,19 @@ export class PositionAnalyzer {
     this.unsubscribe = engine.subscribe((event) => this.onEvent(event))
   }
 
-  /** Cached evaluation at >= depth, or null (never searches). */
+  /** Cached evaluation of exactly this requested depth, or null (never searches). */
   peek(position: ReviewPosition, depth: number, multiPv = 1): PositionEval | null {
     const terminal = terminalEval(position.fen, depth)
     if (terminal !== null) return terminal
-    return this.options.cache.get(PositionEvalCache.key(this.options.engineId, position, multiPv), depth)
+    return this.options.cache.get(PositionEvalCache.key(this.options.engineId, position, multiPv, depth))
   }
 
   /** `movetimeMs` caps the search time; the search ends at `depth` or the cap, whichever comes first. */
   async evaluate(position: ReviewPosition, depth: number, multiPv = 1, movetimeMs?: number): Promise<PositionEval> {
     const terminal = terminalEval(position.fen, depth)
     if (terminal !== null) return terminal
-    const key = PositionEvalCache.key(this.options.engineId, position, multiPv)
-    const cached = this.options.cache.get(key, depth)
+    const key = PositionEvalCache.key(this.options.engineId, position, multiPv, depth)
+    const cached = this.options.cache.get(key)
     if (cached !== null) return cached
     const status = this.engine.getState().status
     if (status === 'error' || status === 'disposed') throw new AnalyzerFailure('engine-error')

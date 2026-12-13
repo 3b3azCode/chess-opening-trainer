@@ -105,11 +105,12 @@ describe('FeaturesSection', () => {
 
   it('review moments drive the board label and show the best move', () => {
     renderFeatures()
-    const moment = screen.getByRole('button', { name: f.review.moveLabel('6… Nf6', en.review.summary.categories.mistake) })
+    const [, category, best] = OPERA_MOVES[11]!
+    const moment = screen.getByRole('button', { name: f.review.moveLabel('6… Nf6', en.review.summary.categories[category as keyof typeof en.review.summary.categories]) })
     act(() => moment.click())
     expect(moment).toHaveAttribute('aria-pressed', 'true')
     expect(screen.getByRole('img', { name: f.review.boardLabel('6… Nf6') })).toBeInTheDocument()
-    expect(screen.getByText(en.review.moves.bestWas('Qf6'))).toBeInTheDocument()
+    expect(screen.getByText(en.review.moves.bestWas(best))).toBeInTheDocument()
   })
 
   it('progress numbers are labelled as demonstration data', () => {

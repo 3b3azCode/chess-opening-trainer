@@ -2280,6 +2280,8 @@ reflections) and played by `synth.ts`. Still original and without audio files. N
 
 ## Ratings calibrated on Chess.com: algorithm v3 (2026-12-13)
 
+> The accuracy formula, the score scale and the verification depth were replaced by v4 ("Accuracy closer to Chess.com").
+
 Request: make move verdicts and accuracy agree with Chess.com's Game Review. `CLASSIFICATION_ALGORITHM_VERSION = 3`, so
 reviews saved by v2 are ignored and the game is analysed again when it is opened.
 
@@ -2345,3 +2347,42 @@ triangle, `color` for data colours); the logo is `public/favicon.svg` drawn the 
 className="size-4" />`, not `<X />`; `src/tests/smooth-icons.test.ts` fails otherwise. `.smooth-icon` has the same default
 display as an `<svg>`. Checked by comparing the position of every icon, button and text with the previous build on 16 pages,
 desktop and phone.
+
+## Accuracy closer to Chess.com: algorithm v4 (2026-12-13)
+
+Request: the accuracy was still not close enough to Chess.com's Game Review. `CLASSIFICATION_ALGORITHM_VERSION = 4`, so a saved
+v3 review is ignored and the game is analysed again when it is opened.
+
+Evidence: 52 more review screens from the user's own account (both accuracies and the count of every verdict), 38 of them also
+move by move (verdict and evaluation). The fixture now holds 62 games, 61 of them with this app's Stockfish scores too.
+
+Causes found, and what changed:
+- **Two engines, two scales.** In the same position our Stockfish 19 says +6.2 where Chess.com says about +4.0. All constants come
+  from Chess.com's numbers, so winning positions looked more final than they do there. `calibratedCp` (`win-probability.ts`)
+  converts first; the mean difference in expected points falls from 0.039 to 0.013. Displayed evaluations stay Stockfish's own.
+- **Accuracy does not follow the rating, verdicts do.** One curve (k = 0.00257) fits accuracies better than the rating curve, which
+  stays for the verdicts. Accuracy = 100 − 2.31 · (100 − mean of 100 · e^(−4.85 · loss)), limited to 0 to 100.
+- **One depth per game.** Accuracy used depth 20 on critical moves and 16 elsewhere, and the gap between the two counted as a loss. It
+  now uses the scan only. The cache key includes the requested depth, so a repeated review cannot mix depths either.
+- **Verification depth 18 instead of 20** (deep mode still 24): the same agreement with Chess.com's verdicts, less waiting.
+- **Scan searches stop at 6 s** (deep mode 20 s). A rare position needed minutes for depth 16; one 36-ply game went from
+  348 s to 106 s. (Added after the 13-game run below; three of those games were run again: 3.8 against 4.1 with v3.)
+
+Measured:
+
+| | v3 | v4 |
+| --- | --- | --- |
+| Formula on Chess.com's own evaluations, 38 games read after the formula was chosen (76 players): mean / largest difference | 3.9 / 25.0 | 2.0 / 7.5 |
+| Our Stockfish on those games, every constant still from the first 24 games (72 players) | 3.9 / 23.4 | 3.2 / 10.2 |
+| Same verdict, Excellent to Blunder, our Stockfish (1,803 moves) | 59 % | 62 % |
+| The real app, 13 games used for nothing else (26 players): mean / largest difference | 3.7 / 14.9 | 2.7 / 6.9 |
+
+The shipped constants were refitted on all 62 games afterwards (mean 2.0 cross-validated on Chess.com's evaluations, 2.8 on our engine).
+The landing page sample review (`demo/opera-review.ts`) was recorded again with v4.
+
+Limits:
+- About 2 points come from the formula (not published) and about 1 from the different engine. A deeper scan (18 or 20) did not bring
+  the accuracy closer.
+- Chess.com changes its own number: opening a review there recomputes it, and 15 points between the old game-list value and the
+  review screen were seen. Compare with the review screen.
+- Few players above 1300.

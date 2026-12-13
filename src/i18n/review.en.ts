@@ -94,7 +94,7 @@ export const reviewEn = {
   summary: {
     accuracy: 'Accuracy',
     accuracyUnavailable: 'n/a',
-    accuracyNote: 'Calculated from Stockfish’s evaluation of every move and the player’s rating, and tuned to match Chess.com’s Game Review. Chess.com’s exact formula is not published, so a difference of a few points is normal.',
+    accuracyNote: 'Calculated from Stockfish’s evaluation of every move, and tuned to match Chess.com’s Game Review. Chess.com’s exact formula is not published, so a difference of a few points is normal.',
     classification: 'Move classification',
     notEvaluated: '—',
     notEvaluatedTitle: 'This category is not evaluated for this review.',

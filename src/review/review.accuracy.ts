@@ -1,27 +1,22 @@
 /**
  * Accuracy (0–100), calibrated on Chess.com's Game Review.
  *
- * Per move: 100 · e^(−DECAY · loss), where loss is the expected points the move lost
- * (win-probability.ts, on the curve of the mover's rating). A move that loses nothing is 100.
+ * Per move: points = 100 · e^(−decay · loss), where loss is the expected points the move lost. The
+ * expected-points curve is the same for every rating here (win-probability.ts explains the scale):
+ * Chess.com's accuracies follow one curve, only its verdicts follow the rating.
  *
- * Per player: (1 − HARMONIC) · arithmetic mean + HARMONIC · harmonic mean (values floored at 1),
- * so a few big errors pull the score down more than an arithmetic mean alone would.
+ * Accuracy = 100 − stretch · (100 − mean points), limited to 0–100. A move that loses nothing is 100.
  *
- * Chess.com's CAPS formula is not published, so the two constants were fitted to the accuracies its
- * review screen shows: 48 players in 24 games, on Chess.com's own evaluations. On 187 other games
- * (374 players), with this app's Stockfish against the accuracies in Chess.com's public API, the mean
- * difference is 5.1 points; the Lichess method used before gave 8.8.
+ * Chess.com's formula is not published, so the three constants were fitted to the accuracies its
+ * review screen shows, on Chess.com's own evaluations: 124 players in 62 games, mean difference 2.0
+ * points (games left out of each fit). With this app's Stockfish the mean difference is about 3.
+ * Details: IMPLEMENTATION_STATUS.md "Accuracy closer to Chess.com: algorithm v4".
  */
 import type { Color } from '@/chess'
 import type { WhiteScore } from '@/engine/engine.types'
-import { expectedPointsFor } from './win-probability'
+import { calibrated, expectedPointsAt } from './win-probability'
 
-export const ACCURACY_MODEL = { decay: 11.35, harmonic: 0.163 } as const
-
-export interface PlayerRatings {
-  readonly w: number | null
-  readonly b: number | null
-}
+export const ACCURACY_MODEL = { multiplier: 0.00257, decay: 4.85, stretch: 2.31 } as const
 
 export interface GameAccuracy {
   readonly w: number | null
@@ -30,23 +25,35 @@ export interface GameAccuracy {
   readonly moves: readonly (number | null)[]
 }
 
+const stretched = (points: number): number => Math.max(0, 100 - ACCURACY_MODEL.stretch * (100 - points))
+const movePoints = (loss: number): number => 100 * Math.exp(-ACCURACY_MODEL.decay * Math.max(0, loss))
+
+/** Accuracy of one move from the expected points it lost. */
 export function moveAccuracy(loss: number): number {
-  return 100 * Math.exp(-ACCURACY_MODEL.decay * Math.max(0, loss))
+  return stretched(movePoints(loss))
 }
 
-function combine(values: readonly number[]): number | null {
-  if (values.length === 0) return null
-  const mean = values.reduce((sum, value) => sum + value, 0) / values.length
-  const harmonic = values.length / values.reduce((sum, value) => sum + 1 / Math.max(1, value), 0)
-  return (1 - ACCURACY_MODEL.harmonic) * mean + ACCURACY_MODEL.harmonic * harmonic
+/** The mean is taken before the 0 limit, so a blunder costs its full weight. */
+function combine(points: readonly number[]): number | null {
+  if (points.length === 0) return null
+  return stretched(points.reduce((sum, value) => sum + value, 0) / points.length)
+}
+
+/** Accuracy of both players from the engine's evaluations. */
+export function gameAccuracy(evals: readonly (WhiteScore | null)[], startColor: Color): GameAccuracy {
+  return accuracyOnScale(
+    evals.map((score) => (score === null ? null : calibrated(score))),
+    startColor,
+  )
 }
 
 /**
+ * The same for scores already on the calibrated scale.
  * @param evals evaluation of every position, starting with the one BEFORE the first move
  *   (length = plies + 1); null when that position has no evaluation.
  * @param startColor the side that played the first move.
  */
-export function gameAccuracy(evals: readonly (WhiteScore | null)[], startColor: Color, ratings: PlayerRatings = { w: null, b: null }): GameAccuracy {
+export function accuracyOnScale(evals: readonly (WhiteScore | null)[], startColor: Color): GameAccuracy {
   const values: Record<Color, number[]> = { w: [], b: [] }
   const moves: (number | null)[] = []
   for (let i = 0; i + 1 < evals.length; i += 1) {
@@ -57,9 +64,10 @@ export function gameAccuracy(evals: readonly (WhiteScore | null)[], startColor: 
       moves.push(null)
       continue
     }
-    const value = moveAccuracy(expectedPointsFor(before, color, ratings[color]) - expectedPointsFor(after, color, ratings[color]))
-    moves.push(value)
-    values[color].push(value)
+    const k = ACCURACY_MODEL.multiplier
+    const points = movePoints(expectedPointsAt(before, color, k) - expectedPointsAt(after, color, k))
+    moves.push(stretched(points))
+    values[color].push(points)
   }
   return { w: combine(values.w), b: combine(values.b), moves }
 }
