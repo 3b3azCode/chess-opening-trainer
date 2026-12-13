@@ -285,8 +285,8 @@
 :root[data-theme="light"] .lvl-maximum { --lvl: #b01a1a; }
 
 .level-card {
-  border-color: var(--color-line);
-  background: color-mix(in srgb, var(--color-app) 40%, transparent);
+  border-color: color-mix(in srgb, var(--color-fg) 8%, transparent);
+  background: color-mix(in srgb, var(--color-fg) 4%, transparent);
   transition: transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1), border-color 180ms, background-color 180ms, box-shadow 220ms;
 }
 .level-card:hover {
@@ -308,12 +308,12 @@
 }
 .level-card:hover .level-icon { transform: scale(1.08) rotate(-6deg); }
 .level-card[aria-checked="true"] .level-icon {
-  color: #fff;
+  color: #12161c;
   background: var(--lvl);
   box-shadow: 0 0 16px -2px color-mix(in srgb, var(--lvl) 70%, transparent);
   animation: level-pop 420ms cubic-bezier(0.34, 1.56, 0.64, 1);
 }
-:root[data-theme="light"] .level-card[aria-checked="true"] .level-icon { box-shadow: 0 4px 12px -4px var(--lvl); }
+:root[data-theme="light"] .level-card[aria-checked="true"] .level-icon { color: #fff; box-shadow: 0 4px 12px -4px var(--lvl); }
 .level-radio {
   border-color: var(--color-fg-subtle);
   transition: border-color 180ms;
@@ -372,6 +372,8 @@
 /* Coach: a pink brain that springs, pulses and glows when it is switched on. */
 .coach-card {
   --coach: #f472b6;
+  border-color: color-mix(in srgb, var(--color-fg) 8%, transparent);
+  background: color-mix(in srgb, var(--color-fg) 4%, transparent);
   transition: border-color 200ms, background-color 200ms, box-shadow 260ms;
 }
 :root[data-theme="light"] .coach-card { --coach: #db2777; }
@@ -404,7 +406,7 @@
   animation: brain-ring 700ms ease-out forwards;
   pointer-events: none;
 }
-.coach-track { background: var(--color-elevated); transition: background-color 220ms; }
+.coach-track { background: color-mix(in srgb, var(--color-fg) 24%, transparent); transition: background-color 220ms; }
 .coach-card[data-on="true"] .coach-track { background: var(--coach); }
 .coach-knob { transition: translate 320ms cubic-bezier(0.34, 1.56, 0.64, 1); }
 

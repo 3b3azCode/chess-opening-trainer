@@ -1,4 +1,5 @@
 import { Languages, Moon, Sun, Volume2, VolumeX } from 'lucide-react'
+import { SmoothIcon } from '@/components/ui/SmoothIcon'
 import { useI18n, useLocaleStore } from '@/i18n'
 import { useSoundStore } from '@/stores/sound.store'
 import { themeStore, useThemeStore } from '@/stores/theme.store'
@@ -19,14 +20,14 @@ export function NavTools({ className = '', labelClass = '', iconClass = 'size-4'
   return (
     <div className={`flex gap-0.5 rounded-md bg-fg/5 p-1 ${className}`}>
       <button type="button" onClick={() => setLocale(locale === 'ar' ? 'en' : 'ar')} aria-label={language} title={language} lang={locale === 'ar' ? 'en' : 'ar'} className={TOOL}>
-        <Languages className={`${iconClass} shrink-0`} aria-hidden="true" />
+        <SmoothIcon icon={Languages} className={`${iconClass} shrink-0`} />
         <span className={`text-xs font-semibold ${labelClass}`}>{m.sidebar.otherLanguage}</span>
       </button>
       <button type="button" onClick={() => themeStore.getState().toggle()} aria-label={m.sidebar.theme} title={theme === 'dark' ? m.sidebar.themeToLight : m.sidebar.themeToDark} className={TOOL}>
-        <ThemeIcon className={iconClass} aria-hidden="true" />
+        <SmoothIcon icon={ThemeIcon} className={iconClass} />
       </button>
       <button type="button" onClick={toggleSound} aria-pressed={soundOn} aria-label={m.sidebar.sound} title={soundOn ? m.sidebar.soundOnTitle : m.sidebar.soundOffTitle} className={TOOL}>
-        <SoundIcon className={iconClass} aria-hidden="true" />
+        <SmoothIcon icon={SoundIcon} className={iconClass} />
       </button>
     </div>
   )

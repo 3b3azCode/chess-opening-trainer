@@ -2329,3 +2329,11 @@ line at the end and the accuracy explanation is a closed disclosure. Below 1024p
 - **Light glass**: `.glass-panel`, `.glass-card`, `.glass-bar` in `index.css`; only the bar over the scrolling list is blurred,
   and it is solid with reduced transparency. `Ring` is a CSS gauge.
 - Arabic names: brilliant عبقرية, great رائعة, excellent ممتازة (great and excellent were nearly the same word).
+
+## Play page refined (2026-12-13)
+
+- The start button is a sticky bar, so it is on screen at every size; the levels scroll behind it.
+- `PlayPage` scrolls `main` to the top for the setup, a new game and a rematch. The page used to keep the start button's scroll
+  position, which left the board partly above the screen on phones.
+- Same light glass and `SmoothIcon` as Game Review. `IconTile`, `NavTools`, the search hint and the move list use `SmoothIcon` too.
+- `e2e/engine.spec.ts` checks both phone behaviours.

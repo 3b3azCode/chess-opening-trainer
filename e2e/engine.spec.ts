@@ -13,6 +13,16 @@ test('Stockfish answers a move in Play and the game can be resigned', async ({ p
   await expect(page.getByTestId('play-result')).toContainText('You lost')
 })
 
+test('on a phone the start button is on screen and a game starts with the whole board in view', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 664 })
+  await page.goto('/play')
+  const start = page.getByRole('button', { name: 'Start game' })
+  await expect(start).toBeInViewport({ ratio: 1 })
+  await page.locator('main').evaluate((main) => main.scrollTo(0, main.scrollHeight))
+  await start.click()
+  await expect(page.getByTestId('chess-board')).toBeInViewport({ ratio: 1 })
+})
+
 test('reviews a pasted game with Stockfish and opens it again from the saved games', async ({ page }) => {
   test.setTimeout(150_000)
   await page.goto('/analysis')

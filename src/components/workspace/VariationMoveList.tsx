@@ -5,6 +5,7 @@ import { useStore } from 'zustand'
 import type { StoreApi } from 'zustand/vanilla'
 import type { MoveTreeView, TreeNodeView } from '@/chess'
 import { MoveClassificationBadge } from '@/components/training/MoveClassificationBadge'
+import { SmoothIcon } from '@/components/ui/SmoothIcon'
 import { useI18n } from '@/i18n'
 import { scrollIntoContainer } from '@/utils/scroll'
 import type { ChessStore } from '@/stores/chess.store'
@@ -168,7 +169,7 @@ export function VariationMoveList({ store, badgeFor, className, variationKind = 
             }
             className="me-0.5 text-fg-subtle hover:text-fg"
           >
-            {isCollapsed ? <ChevronRight className="size-3.5" aria-hidden="true" /> : <ChevronDown className="size-3.5" aria-hidden="true" />}
+            {isCollapsed ? <SmoothIcon icon={ChevronRight} className="size-3.5" /> : <SmoothIcon icon={ChevronDown} className="size-3.5" />}
           </button>
           {isCollapsed ? (
             <>
@@ -192,7 +193,7 @@ export function VariationMoveList({ store, badgeFor, className, variationKind = 
   return (
     <div className={`flex min-h-0 flex-col ${className ?? ''}`}>
       <div className="flex items-center gap-1.5 border-b border-line px-3 py-1 text-xs">
-        <GitBranch className="size-3.5 text-fg-subtle" aria-hidden="true" />
+        <SmoothIcon icon={GitBranch} className="size-3.5 text-fg-subtle" />
         <span data-testid="line-kind" data-kind={snapshot.lineKind} className={`font-semibold ${onMain ? 'text-fg-muted' : 'text-accent'}`}>
           {kindLabel}
         </span>
@@ -208,7 +209,7 @@ export function VariationMoveList({ store, badgeFor, className, variationKind = 
             onClick={() => actions.goToNode(mainAncestor)}
             className="inline-flex items-center gap-1 rounded-sm px-1.5 py-0.5 font-semibold text-fg-muted hover:bg-elevated hover:text-fg"
           >
-            <CornerUpLeft className="size-3.5" aria-hidden="true" />
+            <SmoothIcon icon={CornerUpLeft} className="size-3.5" />
             {m.moves.returnToMain}
           </button>
         )}
@@ -220,7 +221,7 @@ export function VariationMoveList({ store, badgeFor, className, variationKind = 
             onClick={() => setConfirming(variationRoot)}
             className="rounded-sm p-1 text-fg-muted hover:bg-elevated hover:text-danger"
           >
-            <Trash2 className="size-3.5" aria-hidden="true" />
+            <SmoothIcon icon={Trash2} className="size-3.5" />
           </button>
         )}
       </div>

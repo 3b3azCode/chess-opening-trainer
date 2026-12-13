@@ -1,4 +1,5 @@
 import type { LucideIcon } from 'lucide-react'
+import { SmoothIcon } from './SmoothIcon'
 
 const SIZES = {
   sm: { tile: 'size-8 rounded-lg', icon: 'size-4' },
@@ -7,10 +8,10 @@ const SIZES = {
 } as const
 
 /** The app's one way to show a picture-like icon: a line icon on a quiet accent tile. Decorative. */
-export function IconTile({ icon: Icon, size = 'lg' }: { icon: LucideIcon; size?: keyof typeof SIZES }) {
+export function IconTile({ icon, size = 'lg' }: { icon: LucideIcon; size?: keyof typeof SIZES }) {
   return (
     <span aria-hidden="true" className={`grid shrink-0 place-items-center border border-accent/20 bg-accent/10 text-accent ${SIZES[size].tile}`}>
-      <Icon className={SIZES[size].icon} strokeWidth={1.75} />
+      <SmoothIcon icon={icon} className={SIZES[size].icon} strokeWidth={1.75} />
     </span>
   )
 }

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Activity, CornerDownLeft, Languages, Moon, Search, Sparkles, Sun, Volume2, type LucideIcon } from 'lucide-react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { NAV_ITEMS } from '@/app/navigation'
+import { SmoothIcon } from '@/components/ui/SmoothIcon'
 import { useI18n, useLocaleStore } from '@/i18n'
 import { backdropStore } from '@/stores/backdrop.store'
 import { useSoundStore } from '@/stores/sound.store'
@@ -127,7 +128,7 @@ export function CommandPalette() {
     <div role="dialog" aria-modal="true" aria-label={t.label} className="fixed inset-0 z-50 flex items-start justify-center bg-black/50 px-4 pt-[14vh] backdrop-blur-sm" onMouseDown={() => setOpen(false)}>
       <div className="w-full max-w-lg animate-pop overflow-hidden rounded-xl border border-line bg-panel shadow-lg" onMouseDown={(e) => e.stopPropagation()}>
         <div className="flex items-center gap-3 border-b border-line px-4">
-          <Search className="size-4 shrink-0 text-fg-subtle" aria-hidden="true" />
+          <SmoothIcon icon={Search} className="size-4 shrink-0 text-fg-subtle" />
           <input
             ref={inputRef}
             value={query}
@@ -180,7 +181,7 @@ export function PaletteHint({ label }: { label: string }) {
       onClick={() => window.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', ctrlKey: true }))}
       className="hidden h-10 w-full items-center gap-2.5 rounded-md bg-fg/5 px-3 text-sm text-fg-subtle outline-none transition-colors hover:bg-fg/8 hover:text-fg focus-visible:ring-2 focus-visible:ring-accent lg:flex"
     >
-      <Search className="size-4" aria-hidden="true" />
+      <SmoothIcon icon={Search} className="size-4" />
       <span className="flex-1 text-start">{label}</span>
       <kbd className="rounded bg-fg/8 px-1.5 py-0.5 font-sans text-[11px] font-medium">Ctrl K</kbd>
     </button>

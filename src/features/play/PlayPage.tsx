@@ -1,5 +1,5 @@
 import { Cpu } from 'lucide-react'
-import { useEffect } from 'react'
+import { useEffect, useLayoutEffect } from 'react'
 import type { ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useShallow } from 'zustand/react/shallow'
@@ -9,6 +9,7 @@ import { Avatar } from '@/components/review/Avatar'
 import { MoveClassificationOverlay } from '@/components/training/MoveClassificationOverlay'
 import { PlayPanel } from '@/components/play/PlayPanel'
 import { PlaySetup } from '@/components/play/PlaySetup'
+import { SmoothIcon } from '@/components/ui/SmoothIcon'
 import { ChessWorkspace } from '@/components/workspace/ChessWorkspace'
 import { useClassificationBadges } from '@/features/review/useClassificationBadges'
 import { gameFromPgn } from '@/games/game-import.service'
@@ -24,6 +25,14 @@ const idleChess = createChessStore()
 /** /play: setup screen, then the game workspace. The game survives leaving and returning to the page. */
 export function PlayPage() {
   const phase = usePlayStore((s) => s.phase)
+  const chess = usePlayStore((s) => s.chess)
+  const inSetup = phase === 'setup'
+  // The setup, a game and a rematch each start at the top: the page kept the scroll position of the
+  // start button, which left the board partly above the screen on phones.
+  useLayoutEffect(() => {
+    const page = document.querySelector('main')
+    if (page !== null) page.scrollTop = 0
+  }, [inSetup, chess])
   return phase === 'setup' ? <PlaySetup /> : <PlayGame />
 }
 
@@ -63,14 +72,14 @@ function PlayGame() {
         {mine ? (
           <Avatar name={m.play.game.you} size={30} />
         ) : (
-          <span className="grid size-[30px] shrink-0 place-items-center rounded-sm bg-elevated">
-            <Cpu className="size-[18px] text-fg-muted" aria-hidden="true" />
+          <span className="grid size-[30px] shrink-0 place-items-center rounded-[30%] bg-elevated">
+            <SmoothIcon icon={Cpu} className="size-[18px] text-fg-muted" />
           </span>
         )}
         <div className="flex min-w-0 flex-col justify-center">
           <div className="flex min-w-0 items-center gap-2 leading-tight">
-            <span aria-hidden="true" className={`size-3 shrink-0 rounded-[2px] border ${color === 'w' ? 'border-fg-muted bg-white' : 'border-line bg-[#1f1e1b]'}`} />
-            <span className={`truncate text-sm ${mine ? 'font-bold' : 'font-semibold text-fg-muted'}`}>{name}</span>
+            <span aria-hidden="true" className={`size-3 shrink-0 rounded-[4px] border ${color === 'w' ? 'border-fg-muted bg-white' : 'border-fg-subtle bg-[#1f1e1b]'}`} />
+            <span className={`truncate text-sm ${mine ? 'font-semibold' : 'font-medium text-fg-muted'}`}>{name}</span>
             {toMove && (
               <span className="ms-1 flex items-center gap-1 text-[11px] font-semibold text-accent">
                 <span className={`size-1.5 rounded-full bg-accent ${thinking && !mine ? 'animate-pulse' : ''}`} aria-hidden="true" />
@@ -96,6 +105,7 @@ function PlayGame() {
           <MoveClassificationOverlay square={badges.current.square as Square} orientation={orientation} kind={badges.current.badge.kind} label={badges.current.badge.label} />
         )
       }
+      panelClassName="glass-panel lg:w-80 xl:w-96"
       panel={<PlayPanel badgeFor={badges.badgeFor} onReview={review} />}
     />
   )
