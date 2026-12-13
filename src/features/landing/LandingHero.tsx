@@ -26,7 +26,7 @@ export function LandingHero() {
   const { ref: stageRef, index, reduced } = useDemoPlayer<HTMLDivElement>({ count: frames.length, stepMs: 2300, holdMs: 2400, staticIndex: STATIC_FRAME })
   const frame = frames[index]!
   const next = frames[index + 1]?.move ?? null
-  const sectionRef = useRef<HTMLElement>(null)
+  const tiltRef = useRef<HTMLDivElement>(null)
 
   const highlights: DemoHighlight[] = []
   const arrows: DemoArrow[] = []
@@ -38,23 +38,24 @@ export function LandingHero() {
   }
   if (next !== null && !reduced) arrows.push({ from: next.from, to: next.to, tone: 'hint' })
 
-  // The stage tilts a few degrees (fine pointers only, never for reduced motion).
+  // The stage tilts a few degrees (fine pointers only, never for reduced motion). The angles are set
+  // on the stage itself and measured against the window: styling the section restyled the whole hero,
+  // and reading its box forced a layout, on every mouse move, which made the pointer light stutter.
   const onPointerMove = (event: PointerEvent<HTMLElement>): void => {
     if (event.pointerType !== 'mouse' || reduced) return
-    const section = sectionRef.current
-    if (section === null) return
-    const rect = section.getBoundingClientRect()
-    const x = (event.clientX - rect.left) / rect.width
-    const y = (event.clientY - rect.top) / rect.height
-    section.style.setProperty('--tilt-x', `${((0.5 - y) * 6).toFixed(2)}deg`)
-    section.style.setProperty('--tilt-y', `${((x - 0.5) * 8).toFixed(2)}deg`)
+    const stage = tiltRef.current
+    if (stage === null) return
+    const x = event.clientX / window.innerWidth
+    const y = event.clientY / window.innerHeight
+    stage.style.setProperty('--tilt-x', `${((0.5 - y) * 6).toFixed(2)}deg`)
+    stage.style.setProperty('--tilt-y', `${((x - 0.5) * 8).toFixed(2)}deg`)
   }
 
   const note = hero.demo.notes[frame.ply] ?? ''
   const label = frame.move === null ? hero.demo.start : moveLabel(frame.ply, frame.move.san)
 
   return (
-    <section ref={sectionRef} onPointerMove={onPointerMove} aria-labelledby="hero-title" className="land-hero relative isolate overflow-hidden">
+    <section onPointerMove={onPointerMove} aria-labelledby="hero-title" className="land-hero relative isolate overflow-hidden">
       <div className="land-hero-light" aria-hidden="true" />
       <div className="mx-auto grid min-h-[calc(100svh-64px)] max-w-7xl items-center gap-14 px-4 pt-10 pb-20 sm:px-8 lg:min-h-[calc(100svh-72px)] lg:grid-cols-[1.08fr_0.92fr] lg:gap-10 lg:pt-6">
         <div className="relative z-10 flex flex-col items-start">
@@ -107,7 +108,7 @@ export function LandingHero() {
         </div>
 
         <div ref={stageRef} className="land-stage relative z-0 mx-auto w-full max-w-[560px] lg:max-w-none">
-          <div className="land-stage-inner relative">
+          <div ref={tiltRef} className="land-stage-inner relative">
             <div className="land-board-glow" aria-hidden="true" />
             <div className="land-board-frame relative rounded-[22px] border border-white/10 bg-gradient-to-b from-white/10 to-white/[0.02] p-2.5 shadow-2xl sm:p-3">
               <DemoBoard pieces={frame.pieces} highlights={highlights} arrows={arrows} label={hero.demo.boardLabel} className="overflow-hidden rounded-[14px]" />

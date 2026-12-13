@@ -107,6 +107,16 @@ describe('pointer light', () => {
       expect(layer.style.getPropertyValue('--light-y')).toBe('240px')
     }
   })
+
+  it('tilts the hero board without restyling the whole hero', () => {
+    renderLanding()
+    const hero = document.querySelector<HTMLElement>('.land-hero')!
+    const move = new MouseEvent('pointermove', { bubbles: true, clientX: 0, clientY: 0 })
+    Object.defineProperty(move, 'pointerType', { value: 'mouse' })
+    fireEvent(hero, move)
+    expect(hero.getAttribute('style')).toBeNull()
+    expect(hero.querySelector<HTMLElement>('.land-stage-inner')!.style.getPropertyValue('--tilt-x')).toBe('3.00deg')
+  })
 })
 
 describe('page metadata', () => {

@@ -751,18 +751,43 @@
 :root[data-theme="light"] .land-light {
   background-image: radial-gradient(600px circle at var(--light-x) var(--light-y), rgb(26 154 95 / 0.12), transparent 60%);
 }
+/* The page's own layer is one circle that the compositor slides: repainting a screen-sized gradient
+   on every frame stuttered over the hero. The layer is as big as the screen, so percentages match. */
+.land-light.land-light-page {
+  background: none;
+  transform: translate(var(--light-x), var(--light-y));
+  transition: transform 140ms ease-out;
+  will-change: transform;
+}
+.land-light-page::before {
+  content: "";
+  position: absolute;
+  top: -360px;
+  left: -360px;
+  width: 720px;
+  height: 720px;
+  background: radial-gradient(closest-side, rgb(76 208 138 / 0.13), transparent);
+}
+:root[data-theme="light"] .land-light-page::before {
+  background: radial-gradient(closest-side, rgb(26 154 95 / 0.12), transparent);
+}
 .land-hero-light {
   position: absolute;
   inset: 0;
   z-index: -1;
   pointer-events: none;
   background: radial-gradient(900px circle at 85% 30%, rgb(99 102 241 / 0.08), transparent 65%);
+  /* The hero starts below the navigation: without the fade the light ends there in a hard line. */
+  mask-image: linear-gradient(180deg, transparent, #000 240px);
 }
 :root[data-theme="light"] .land-hero-light {
   background: radial-gradient(900px circle at 85% 30%, rgb(99 102 241 / 0.07), transparent 65%);
 }
 
-/* The board stage: a gentle 3D tilt that leans toward the pointer. */
+/* The board stage: a gentle 3D tilt that leans toward the pointer. Not inherited, so a mouse move
+   restyles the stage only and not every piece on it. */
+@property --tilt-x { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+@property --tilt-y { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
 .land-stage { perspective: 1600px; }
 .land-stage-inner {
   transform: rotateX(calc(9deg + var(--tilt-x, 0deg))) rotateY(calc(-11deg + var(--tilt-y, 0deg)));
