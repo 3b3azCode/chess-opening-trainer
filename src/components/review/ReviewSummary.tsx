@@ -5,40 +5,11 @@ import type { Color } from '@/chess'
 import { useI18n } from '@/i18n'
 import { matchingMoves } from '@/review/review.metrics'
 import { reviewStore, useReviewStore } from '@/review/review.store'
-import type { ReviewResult } from '@/review/review.types'
-import { evalToCp, useTimelinePosition } from '@/features/review/reviewView'
+import { useTimelinePosition } from '@/features/review/reviewView'
 import { SmoothIcon } from '@/components/ui/SmoothIcon'
 import { ClassificationTable } from './ClassificationTable'
 import { EvalGraph } from './EvalGraph'
 import { KeyMoments } from './KeyMoments'
-
-/** Coach notes: plain sentences assembled only from real review data. */
-function coachNotes(result: ReviewResult, name: (color: Color) => string, perspective: Color, m: ReturnType<typeof useI18n>['m']): string[] {
-  const t = m.review.summary
-  const notes: string[] = []
-  let swing: { ply: number; delta: number } | null = null
-  for (const move of result.moves) {
-    const previous = result.evals[move.ply - 1] ?? null
-    const next = result.evals[move.ply] ?? null
-    // Swings into or out of a forced mate have no meaningful pawn size: skip them.
-    if (previous?.kind !== 'cp' || next?.kind !== 'cp') continue
-    const before = evalToCp(previous)
-    const after = evalToCp(next)
-    if (before === null || after === null) continue
-    const delta = Math.abs(after - before)
-    if (swing === null || delta > swing.delta) swing = { ply: move.ply, delta }
-  }
-  if (swing !== null && swing.delta >= 150) {
-    const move = result.moves[swing.ply - 1]
-    if (move !== undefined) notes.push(t.coachBigSwing(move.san, move.moveNumber, move.color, `${move.color === 'w' ? '+' : '−'}${(swing.delta / 100).toFixed(1)}`))
-  }
-  for (const color of [perspective, perspective === 'w' ? 'b' : 'w'] as Color[]) {
-    const counts = result.summary[color].counts
-    if (counts.blunder + counts.mistake + counts.miss > 0) notes.push(t.coachErrors(name(color), counts.blunder, counts.mistake, counts.miss))
-    else if (counts.best > 0) notes.push(t.coachBest(name(color), counts.best))
-  }
-  return notes
-}
 
 export function ReviewSummary() {
   const { m } = useI18n()
@@ -52,7 +23,6 @@ export function ReviewSummary() {
   const player = (color: Color) => (color === 'w' ? game.white : game.black)
   const matches = selection === null ? [] : matchingMoves(result.moves, selection.color, selection.category)
   const unclassified = result.summary.w.unclassified + result.summary.b.unclassified
-  const notes = coachNotes(result, (color) => player(color).username, perspective, m)
 
   return (
     <div className="relative flex min-h-0 flex-1 flex-col" data-testid="review-summary">
@@ -77,41 +47,29 @@ export function ReviewSummary() {
 
         <div className="glass-card p-3">
           <EvalGraph evals={result.evals} moves={result.moves} currentPly={position.ply} inVariation={!position.onMain} onSelect={(ply) => actions.goToOriginalPly(ply)} />
-        </div>
-
-        <KeyMoments
+          <KeyMoments
           result={result}
           onOpen={(ply) => {
             reviewStore.setState({ view: 'moves' })
             actions.goToOriginalPly(ply)
           }}
         />
-
-        {notes.length > 0 && (
-          <section className="glass-card p-4" data-testid="coach">
-            <h3 className="text-sm font-semibold">{m.review.summary.coachTitle}</h3>
-            <ul className="mt-2 space-y-1.5 text-sm leading-snug text-fg-muted">
-              {notes.map((note) => (
-                <li key={note}>{note}</li>
-              ))}
-            </ul>
-          </section>
-        )}
+        </div>
 
         {unclassified > 0 && <p className="px-1 text-xs text-fg-subtle">{m.review.summary.unclassifiedNote(unclassified)}</p>}
-        <details className="group px-1 text-xs text-fg-subtle">
-          <summary className="flex min-h-8 cursor-pointer list-none items-center gap-1 hover:text-fg max-lg:min-h-11 [&::-webkit-details-marker]:hidden">
-            <SmoothIcon icon={ChevronRight} className="size-3.5 transition-transform group-open:rotate-90 rtl:rotate-180 rtl:group-open:rotate-90" />
-            {m.review.summary.accuracyHow}
-          </summary>
-          <p className="pb-2 leading-relaxed">{m.review.summary.accuracyNote}</p>
-        </details>
-        <div className="flex items-center justify-between gap-2 px-1 text-xs text-fg-subtle">
-          <span>
-            {m.review.summary.engineLine(result.engine.name.replace(/^(Stockfish [\d.]+).*/, '$1'), result.settings.depth)}
-            {fromCache && ` · ${m.review.summary.savedBadge}`}
-          </span>
-          <button type="button" title={m.review.summary.reanalyzeTitle} onClick={() => void actions.reanalyze()} className="flex min-h-8 items-center gap-1.5 rounded-sm px-2 font-semibold text-fg-muted transition-colors hover:bg-fg/[0.07] hover:text-fg max-lg:min-h-11">
+        <div className="relative px-1 text-xs text-fg-subtle">
+          <details className="group">
+            <summary className="flex min-h-8 w-fit cursor-pointer list-none items-center gap-1 hover:text-fg max-lg:min-h-11 [&::-webkit-details-marker]:hidden">
+              <SmoothIcon icon={ChevronRight} className="size-3.5 transition-transform group-open:rotate-90 rtl:rotate-180 rtl:group-open:rotate-90" />
+              {m.review.summary.accuracyHow}
+            </summary>
+            <p className="pb-2 leading-relaxed">{m.review.summary.accuracyNote}</p>
+            <p className="pb-2">
+              {m.review.summary.engineLine(result.engine.name.replace(/^(Stockfish [\d.]+).*/, '$1'), result.settings.depth)}
+              {fromCache && ` · ${m.review.summary.savedBadge}`}
+            </p>
+          </details>
+          <button type="button" title={m.review.summary.reanalyzeTitle} onClick={() => void actions.reanalyze()} className="absolute end-1 top-0 flex min-h-8 items-center gap-1.5 rounded-sm px-2 font-semibold text-fg-muted transition-colors hover:bg-fg/[0.07] hover:text-fg max-lg:min-h-11">
             <SmoothIcon icon={RefreshCw} className="size-3.5" />
             {m.review.summary.reanalyze}
           </button>

@@ -29,10 +29,10 @@ describe('ClassificationTable', () => {
     onSelect: () => undefined,
   }
 
-  it('renders the ten categories in the required order with ONE shared icon per row', () => {
+  it('keeps the required order with ONE shared icon per row and leaves out categories nobody played', () => {
     render(<ClassificationTable summary={summary()} {...props} />)
     const rows = screen.getAllByRole('row').filter((row) => row.dataset.testid?.startsWith('row-'))
-    expect(rows.map((row) => row.dataset.testid)).toEqual(REVIEW_CATEGORIES.map((c) => `row-${c}`))
+    expect(rows.map((row) => row.dataset.testid)).toEqual(REVIEW_CATEGORIES.filter((c) => ['best', 'mistake', 'blunder'].includes(c)).map((c) => `row-${c}`))
     for (const row of rows) {
       expect(row.querySelectorAll('[data-testid="row-icon"]')).toHaveLength(1)
       expect(row.className).toContain(TABLE_GRID)

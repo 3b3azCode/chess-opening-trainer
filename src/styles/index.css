@@ -1135,6 +1135,14 @@
 /* Move-quality names in the colour of their badge; those colours are too pale to read on white. */
 .badge-text { color: color-mix(in srgb, var(--badge) 75%, var(--color-fg)); }
 :root[data-theme="light"] .badge-text { color: color-mix(in srgb, var(--badge) 55%, var(--color-fg)); }
+/* Review counts: the number wears its category colour, and a soft pill appears on hover or selection. */
+.count-badge { color: color-mix(in srgb, var(--badge) 75%, var(--color-fg)); }
+:root[data-theme="light"] .count-badge { color: color-mix(in srgb, var(--badge) 55%, var(--color-fg)); }
+@media (hover: hover) { .count-badge:hover { background: color-mix(in srgb, var(--badge) 14%, transparent); } }
+.count-badge.is-active {
+  background: color-mix(in srgb, var(--badge) 22%, transparent);
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--badge) 70%, transparent);
+}
 
 /* Taken black pieces: black on a near-black page disappears, so dark themes show them in grey. */
 .captured-dark {

@@ -2408,3 +2408,13 @@ words light up on scroll); no MotionSites media, text or code is in the project.
 - Footer links and review move buttons are 44 px high on touch screens.
 - Light theme: the moving light layer no longer paints a second background whose edge showed as a vertical line
   (`.land-light:not(.land-light-page)`).
+
+## Review summary, simpler (2026-12-14)
+
+User request: less crowded, no boxes behind the counts.
+
+- Counts have no box: the number wears its category colour (`.count-badge`), zeros are faint, the selected count gets a soft pill.
+- Categories that neither player has are left out (a "not evaluated" category keeps its row).
+- The graph and the key moments share one card; each key moment is one line.
+- "Review notes" was removed: it repeated the table and the key moments. The engine line and the saved state moved into
+  "How accuracy is calculated".

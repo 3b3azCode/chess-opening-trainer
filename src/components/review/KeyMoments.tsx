@@ -18,36 +18,35 @@ export function KeyMoments({ result, onOpen }: KeyMomentsProps) {
   const moments = pickKeyMoments(result)
   if (moments.length === 0) return null
   return (
-    <section className="glass-card p-3" data-testid="key-moments">
-      <h3 className="px-1 text-sm font-semibold">{m.review.summary.keyMoments}</h3>
-      <ul className="mt-2 grid grid-cols-2 gap-2">
+    <section className="mt-3 border-t border-fg/10 pt-3" data-testid="key-moments">
+      <h3 className="px-2 text-sm font-semibold">{m.review.summary.keyMoments}</h3>
+      <ul className="mt-1">
         {moments.map((move, index) => {
           const label = m.review.summary.categories[move.category]
           return (
-            <li key={move.ply} className="animate-fade-up last:odd:col-span-2" style={{ animationDelay: `${index * 70}ms` }}>
+            <li key={move.ply} className="animate-fade-up" style={{ animationDelay: `${index * 70}ms` }}>
               <button
                 type="button"
                 onClick={() => onOpen(move.ply)}
                 aria-label={m.review.summary.keyMomentOpen(move.san)}
-                className="flex w-full flex-col gap-1.5 rounded-md bg-fg/[0.045] p-2.5 text-start transition-colors hover:bg-fg/10"
+                className="flex h-10 w-full items-center gap-2.5 rounded-md px-2 text-start text-sm transition-colors hover:bg-fg/[0.06] max-lg:h-11"
               >
-                <span className="flex items-center gap-2">
-                  <MoveClassificationBadge kind={badgeKindOf(move.category)} label={label} size={22} />
-                  <span className="font-semibold" dir="ltr">
-                    {move.moveNumber}
-                    {move.color === 'w' ? '. ' : '… '}
-                    {move.san}
-                  </span>
+                <MoveClassificationBadge kind={badgeKindOf(move.category)} label={label} size={22} />
+                <span className="font-semibold" dir="ltr">
+                  {move.moveNumber}
+                  {move.color === 'w' ? '. ' : '… '}
+                  {move.san}
                 </span>
-                <span className="flex items-center justify-between gap-2 text-xs">
-                  <span className="text-fg-muted">{label}</span>
-                  {move.evalAfter !== null && (
-                    <span className="tabular-nums text-fg-subtle" dir="ltr">
+                <span className="min-w-0 truncate text-xs text-fg-subtle">{label}</span>
+                {move.evalAfter !== null && (
+                  // The margin sits outside the left-to-right score, so it follows the page direction.
+                  <span className="ms-auto shrink-0 text-xs tabular-nums text-fg-muted">
+                    <bdi dir="ltr">
                       {ERRORS.has(move.category) && move.evalBefore !== null ? `${formatScore(move.evalBefore)} → ` : ''}
                       {formatScore(move.evalAfter)}
-                    </span>
-                  )}
-                </span>
+                    </bdi>
+                  </span>
+                )}
               </button>
             </li>
           )

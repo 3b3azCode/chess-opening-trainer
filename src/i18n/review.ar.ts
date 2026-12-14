@@ -1,5 +1,4 @@
 import { reviewReasonAr } from './review.reason.ar'
-import type { Color } from '@/chess'
 import { ltr } from './bidi'
 import type { reviewEn } from './review.en'
 
@@ -131,14 +130,10 @@ export const reviewAr: ReviewMessages = {
     tableLabel: 'مقارنة تصنيف النقلات',
     perspective: 'اللاعب المُراجَع',
     swapSides: 'تبديل اللاعب المُراجَع',
-    coachTitle: 'ملاحظات المراجعة',
     keyMoments: 'اللحظات الحاسمة',
     keyMomentOpen: (san: string) => `افتح ${san} في مراجعة النقلات`,
     engineLine: (engine, depth) => `${engine}، العمق ${depth}`,
     accuracyHow: 'كيف تُحسب الدقة',
-    coachBigSwing: (san, moveNumber, color: Color, swing) => `أكبر تحوّل في المباراة عند ${ltr(`${moveNumber}${color === 'w' ? '.' : '...'} ${san}`)} (${ltr(swing)} بيدق).`,
-    coachBest: (player, count) => `${ltr(player)} لعب ${count} ${noun(count, 'نقلة', 'نقلات')} من الأفضل.`,
-    coachErrors: (player, blunders, mistakes, misses) => `${ltr(player)}: ${blunders} أخطاء فادحة، ${mistakes} أخطاء، ${misses} فرص ضائعة.`,
   },
   moves: {
     returnToSummary: 'العودة إلى الملخص',

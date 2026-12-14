@@ -18,6 +18,11 @@ import { Ring } from './Ring'
  */
 export const TABLE_GRID = 'grid grid-cols-[minmax(0,1fr)_6rem_1.75rem_6rem] items-center'
 
+/** A category nobody played says nothing, so its row is left out. "Not evaluated" is information and stays. */
+function isShown(summary: ReviewSummary, category: ReviewCategory): boolean {
+  return !summary.supported[category] || summary.w.counts[category] + summary.b.counts[category] > 0
+}
+
 interface ClassificationTableProps {
   summary: ReviewSummary
   reviewed: { color: Color; player: ImportedPlayer }
@@ -78,13 +83,13 @@ export function ClassificationTable({ summary, reviewed, opponent, selection, on
 
       <div className="glass-rule my-2" />
 
-      {REVIEW_CATEGORIES.map((category) => {
+      {REVIEW_CATEGORIES.filter((category) => isShown(summary, category)).map((category) => {
         const kind = badgeKindOf(category)
         const label = m.review.summary.categories[category]
         const color = CLASSIFICATION_BADGES[kind].background
         return (
-          <div key={category} role="row" data-testid={`row-${category}`} className={`${TABLE_GRID} h-8 rounded-sm transition-colors hover:bg-fg/[0.04] max-lg:h-11`}>
-            <span role="rowheader" className="truncate ps-2 badge-text text-[13px] font-semibold" style={{ '--badge': color } as CSSProperties}>
+          <div key={category} role="row" data-testid={`row-${category}`} className={`${TABLE_GRID} h-9 max-lg:h-11`} style={{ '--badge': color } as CSSProperties}>
+            <span role="rowheader" className="truncate ps-2 text-sm text-fg-muted">
               {label}
             </span>
             <Count summary={summary} selection={selection} onSelect={onSelect} category={category} column={reviewed} index={0} />
@@ -131,7 +136,7 @@ function Count({ summary, selection, onSelect, category, column, index }: CountP
         aria-disabled="true"
         style={{ gridColumn }}
         data-testid={`count-${column.color}-${category}`}
-        className="mx-1 text-center tabular-nums text-fg-subtle"
+        className="mx-1 text-center text-base tabular-nums text-fg-subtle/60"
       >
         0
       </span>
@@ -145,9 +150,7 @@ function Count({ summary, selection, onSelect, category, column, index }: CountP
         aria-label={m.review.summary.countAria(count, label, column.player.username)}
         aria-pressed={active}
         data-testid={`count-${column.color}-${category}`}
-        className={`h-7 min-w-11 rounded-sm px-2 text-center font-semibold tabular-nums transition-colors max-lg:h-10 ${
-          active ? 'bg-accent text-on-accent' : 'bg-fg/[0.07] text-fg hover:bg-fg/15'
-        }`}
+        className={`count-badge h-8 min-w-12 rounded-full px-3 text-center text-base font-bold tabular-nums transition-colors max-lg:h-11 ${active ? 'is-active' : ''}`}
       >
         {count}
       </button>

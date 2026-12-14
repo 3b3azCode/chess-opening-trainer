@@ -1,4 +1,3 @@
-import type { Color } from '@/chess'
 import type { GameCategory } from '@/games/game.types'
 import type { MoveCategory } from '@/review/review.types'
 
@@ -126,14 +125,10 @@ export const reviewEn = {
     tableLabel: 'Move classification comparison',
     perspective: 'Reviewed player',
     swapSides: 'Switch the reviewed player',
-    coachTitle: 'Review notes',
     keyMoments: 'Key moments',
     keyMomentOpen: (san: string) => `Open ${san} in the move review`,
     engineLine: (engine: string, depth: number) => `${engine}, depth ${depth}`,
     accuracyHow: 'How accuracy is calculated',
-    coachBigSwing: (san: string, moveNumber: number, color: Color, swing: string) => `The game turned most on ${moveNumber}${color === 'w' ? '.' : '...'} ${san} (${swing} pawns).`,
-    coachBest: (player: string, count: number) => `${player} played ${count} best ${count === 1 ? 'move' : 'moves'}.`,
-    coachErrors: (player: string, blunders: number, mistakes: number, misses: number) => `${player}: ${blunders} ${blunders === 1 ? 'blunder' : 'blunders'}, ${mistakes} ${mistakes === 1 ? 'mistake' : 'mistakes'}, ${misses} ${misses === 1 ? 'miss' : 'misses'}.`,
   },
   moves: {
     returnToSummary: 'Return to Summary',
