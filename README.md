@@ -79,6 +79,22 @@ The site is in `dist/` (preview: http://localhost:4173). Any static host works i
 
 With accounts, also add the site's address to the Supabase redirect URLs.
 
+### Vercel
+
+`vercel.json` holds the build command, the headers and the single-page routing. Deploy through a Git
+repository: the engine files are created during the build, and an upload from this computer would pass the
+free plan's 100 MB source limit.
+
+1. Push the project to a GitHub repository, then on Vercel: Add New > Project > Import that repository.
+2. Under Environment Variables add `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` (the same public
+   values as `.env.local`, never a secret key). Without them the site is a guest app. Changing them later
+   needs a new deployment.
+3. Deploy. In Supabase > Authentication > URL Configuration, set the Site URL to the new address and add
+   `https://<project>.vercel.app/**` to the Redirect URLs.
+
+Every push to the production branch updates the site. The free plan is for non-commercial use and includes
+100 GB of transfer a month; a first engine start downloads up to 99 MB.
+
 ## Checks
 
 ```powershell
