@@ -2386,3 +2386,10 @@ Limits:
 - Chess.com changes its own number: opening a review there recomputes it, and 15 points between the old game-list value and the
   review screen were seen. Compare with the review screen.
 - Few players above 1300.
+
+## Hosting on Vercel (2026-12-14)
+
+Live at https://chess-opening-trainer-five.vercel.app, deployed from the `main` branch of
+https://github.com/3b3azCode/chess-opening-trainer (local `master` tracks it). Setup: README "Vercel" and `vercel.json`.
+Checked on the live site: cross-origin isolation, the engine file's SHA-256, and a depth-16 analysis with the
+multithreaded Stockfish. The landing footer links to the source code (GPLv3).

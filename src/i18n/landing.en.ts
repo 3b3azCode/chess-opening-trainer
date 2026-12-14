@@ -181,6 +181,7 @@ export const landingEn = {
     engine: 'Analysis by Stockfish 19 (GPLv3), running in your browser.',
     openings: 'Opening names and ECO codes from lichess-org/chess-openings (CC0).',
     pieces: 'Cburnett pieces (GPLv2+).',
+    sourceCode: 'Source code (GPLv3)',
     rights: (year: number) => `© ${year} Opening Trainer`,
   },
   auth: {

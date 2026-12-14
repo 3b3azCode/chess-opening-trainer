@@ -90,6 +90,7 @@ describe('final call to action and footer', () => {
     fireEvent.click(within(within(footer).getByRole('navigation', { name: l.footer.product })).getByRole('link', { name: l.nav.features }))
     expect(document.activeElement).toBe(document.getElementById('features'))
     expect(within(footer).getByText(l.footer.engine)).toBeInTheDocument()
+    expect(within(footer).getByRole('link', { name: l.footer.sourceCode })).toHaveAttribute('href', expect.stringContaining('github.com/'))
     expect(within(footer).getByText(l.footer.rights(new Date().getFullYear()))).toBeInTheDocument()
   })
 })

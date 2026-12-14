@@ -6,6 +6,9 @@ import { useI18n } from '@/i18n'
 import { PublicControls } from './PublicControls'
 import { SECTION_IDS, scrollToSection } from './scroll'
 
+/** GPLv3: visitors of a published site must be able to get its source code. */
+const SOURCE_CODE_URL = 'https://github.com/3b3azCode/chess-opening-trainer'
+
 const LINK = 'rounded text-fg-muted transition-colors hover:text-fg focus-visible:outline-2 focus-visible:outline-accent'
 
 export function LandingFooter() {
@@ -75,7 +78,12 @@ export function LandingFooter() {
         </div>
       </div>
       <div className="border-t border-line/60">
-        <p className="mx-auto max-w-7xl px-4 py-5 text-xs text-fg-subtle sm:px-8">{t.rights(new Date().getFullYear())}</p>
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-5 text-xs text-fg-subtle sm:px-8">
+          <p>{t.rights(new Date().getFullYear())}</p>
+          <a href={SOURCE_CODE_URL} target="_blank" rel="noreferrer" className={LINK}>
+            {t.sourceCode}
+          </a>
+        </div>
       </div>
     </footer>
   )

@@ -182,6 +182,7 @@ export const landingAr: LandingMessages = {
     engine: 'التحليل بواسطة ⁦Stockfish 19 (GPLv3)⁩، ويعمل داخل متصفحك.',
     openings: 'أسماء الافتتاحات ورموز ECO من ⁦lichess-org/chess-openings (CC0)⁩.',
     pieces: 'قطع ⁦Cburnett (GPLv2+)⁩.',
+    sourceCode: 'الكود المصدري ⁦(GPLv3)⁩',
     rights: (year: number) => `© ${year} مدرّب الافتتاحات`,
   },
   auth: {
