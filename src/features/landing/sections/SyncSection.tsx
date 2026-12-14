@@ -17,7 +17,7 @@ export function SyncSection() {
   const highlights = [{ square: last.from, tone: 'move' as const }, { square: last.to, tone: 'move' as const }]
 
   return (
-    <div className="grid grid-cols-1 items-center gap-14 lg:grid-cols-12 lg:gap-12">
+    <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-12">
       <div className="lg:order-2 lg:col-span-5">
         <SectionIntro index={7} kicker={t.kicker} title={t.title} body={t.body} id="feature-sync">
           <ul className="mt-8 grid gap-2.5 sm:grid-cols-2">

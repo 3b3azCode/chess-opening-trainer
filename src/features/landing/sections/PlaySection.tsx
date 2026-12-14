@@ -43,7 +43,7 @@ export function PlaySection() {
     rating.kind === 'approximate' ? setup.rating.approximate(rating.min, rating.max) : rating.kind === 'calibrated' ? setup.rating.calibrated(rating.elo) : setup.rating.full
 
   return (
-    <div className="grid grid-cols-1 items-center gap-14 lg:grid-cols-12 lg:gap-12">
+    <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-12">
       <div className="flex flex-col gap-8 lg:col-span-5">
         <SectionIntro index={4} kicker={t.kicker} title={t.title} body={t.body} id="feature-play" />
         <Reveal delay={80}>
@@ -96,22 +96,22 @@ export function PlaySection() {
               className="min-w-0 flex-1 overflow-hidden rounded-2xl"
             />
           </div>
-          <div className="land-float-b relative mt-4 rounded-2xl border border-line/80 bg-panel/90 p-4 shadow-2xl backdrop-blur-xl lg:absolute lg:-bottom-10 lg:-end-8 lg:mt-0 lg:w-72">
-            <p className="flex items-center justify-between text-xs font-bold tracking-wider text-fg-subtle uppercase">
+          <div className="mx-auto mt-4 grid max-w-[540px] gap-x-8 gap-y-3 rounded-2xl border border-line/80 bg-panel/90 p-4 sm:grid-cols-2">
+            <p className="flex items-center justify-between sm:col-span-2 text-xs font-bold tracking-wider text-fg-subtle uppercase">
               {t.coach}
               <span className="inline-flex items-center gap-1.5 rounded-full bg-accent/12 px-2 py-0.5 text-[10px] text-accent normal-case">
                 <span className="land-pulse size-1.5 rounded-full bg-accent" aria-hidden="true" />
                 {t.coachOn}
               </span>
             </p>
-            <div className="mt-3 flex items-center gap-3">
+            <div className="flex items-center gap-3">
               <MoveClassificationBadge kind={kind} label={m.review.summary.categories[verdict as keyof typeof m.review.summary.categories]} size={26} />
               <bdi dir="ltr" className="font-notation font-bold">
                 6. {last.san}
               </bdi>
               <span className="text-sm text-fg-muted">{m.review.summary.categories[verdict as keyof typeof m.review.summary.categories]}</span>
             </div>
-            <div className="mt-3 flex items-center gap-3 border-t border-line/70 pt-3">
+            <div className="flex items-center gap-3 border-t border-line/70 pt-3 sm:border-t-0 sm:pt-0">
               <MoveClassificationBadge kind="best" label={t.bestMove} size={26} />
               <span className="text-sm text-fg-muted">{t.bestMove}</span>
               <bdi dir="ltr" className="ms-auto font-notation font-bold text-accent">

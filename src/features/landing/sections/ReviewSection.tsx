@@ -123,7 +123,7 @@ export function ReviewSection() {
               </div>
             </div>
 
-            <div className="flex min-w-0 flex-col gap-6">
+            <div className="flex min-w-0 flex-col justify-center gap-6">
               <div>
                 <p className="text-sm font-semibold text-fg-muted">{t.game}</p>
                 <div className="mt-4 grid grid-cols-2 gap-4">
@@ -163,7 +163,7 @@ export function ReviewSection() {
                       onClick={() => select(i)}
                       aria-pressed={i === index}
                       aria-label={t.moveLabel(moveLabel(moment, momentSan), label(momentCategory))}
-                      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 transition-colors ${i === index ? 'border-accent/60 bg-accent/10' : 'border-line/70 hover:bg-panel/60'}`}
+                      className={`inline-flex items-center gap-1.5 min-h-9 rounded-full border px-3 py-1 transition-colors pointer-coarse:min-h-11 ${i === index ? 'border-accent/60 bg-accent/10' : 'border-line/70 hover:bg-panel/60'}`}
                     >
                       <MoveClassificationBadge kind={badgeKindOf(momentCategory)} label="" size={16} />
                       <bdi dir="ltr" className="font-notation text-xs font-semibold">

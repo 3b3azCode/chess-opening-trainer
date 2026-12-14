@@ -47,8 +47,8 @@ export function PracticeSection() {
   const StatusIcon = status.icon
 
   return (
-    <div className="flex flex-col gap-14">
-      <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
+    <div className="flex flex-col gap-8 lg:gap-12">
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-10">
         <div className="lg:col-span-6">
           <SectionIntro index={3} kicker={t.kicker} title={t.title} body={t.body} id="feature-practice" />
         </div>

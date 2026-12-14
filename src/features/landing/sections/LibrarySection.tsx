@@ -26,7 +26,7 @@ export function LibrarySection() {
   const frame = finals[index]!
 
   return (
-    <div className="grid grid-cols-1 items-center gap-14 lg:grid-cols-12 lg:gap-10">
+    <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-10">
       <div className="lg:col-span-5">
         <SectionIntro index={1} kicker={t.kicker} title={t.title} body={t.body} id="feature-library">
           <ul className="mt-8 flex flex-col gap-3">

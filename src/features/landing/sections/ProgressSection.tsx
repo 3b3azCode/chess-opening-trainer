@@ -32,7 +32,7 @@ export function ProgressSection() {
   const peak = Math.max(...DEMO_ACTIVITY)
 
   return (
-    <div className="grid grid-cols-1 items-center gap-14 lg:grid-cols-12 lg:gap-12">
+    <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-12">
       <div className="lg:col-span-5">
         <SectionIntro index={6} kicker={t.kicker} title={t.title} body={t.body} id="feature-progress" />
       </div>

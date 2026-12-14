@@ -2393,3 +2393,18 @@ Live at https://chess-opening-trainer-five.vercel.app, deployed from the `main` 
 https://github.com/3b3azCode/chess-opening-trainer (local `master` tracks it). Setup: README "Vercel" and `vercel.json`.
 Checked on the live site: cross-origin isolation, the engine file's SHA-256, and a depth-16 analysis with the
 multithreaded Stockfish. The landing footer links to the source code (GPLv3).
+
+## Landing page polish (2026-12-14)
+
+Request: use the MotionSites skill to improve the site. One idea was taken from its "Orvante Agency" example (a sentence whose
+words light up on scroll); no MotionSites media, text or code is in the project.
+
+- Hero: the explanation card sits under the board instead of covering White's pieces, the board size follows the window height
+  (1366x768 shows everything), the descender of "game" is no longer cut, and the headline gradient no longer moves.
+- Play section: the Coach card is under the board too.
+- `ScrollFillText` (`.land-fill`, CSS `view()` timeline): fully lit without browser support or with reduced motion.
+- Feature list with links to the seven sections (`#part-<id>`), mainly for phones.
+- Backdrop pieces fade behind the copy on the landing page (mask on `.landing .backdrop-canvas`); less empty space between sections.
+- Footer links and review move buttons are 44 px high on touch screens.
+- Light theme: the moving light layer no longer paints a second background whose edge showed as a vertical line
+  (`.land-light:not(.land-light-page)`).

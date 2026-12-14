@@ -60,6 +60,7 @@ export const landingEn = {
     kicker: 'Features',
     title: 'From the first move of a line to the review of a real game.',
     body: 'Each part of Opening Trainer feeds the next: what you study becomes what you practise, what you play becomes what you review.',
+    index: 'Feature list',
     demo: 'Demo',
     demoData: 'Demonstration data',
     library: {

@@ -9,7 +9,7 @@ import { SECTION_IDS, scrollToSection } from './scroll'
 /** GPLv3: visitors of a published site must be able to get its source code. */
 const SOURCE_CODE_URL = 'https://github.com/3b3azCode/chess-opening-trainer'
 
-const LINK = 'rounded text-fg-muted transition-colors hover:text-fg focus-visible:outline-2 focus-visible:outline-accent'
+const LINK = 'inline-flex min-h-8 items-center rounded pointer-coarse:min-h-11 text-fg-muted transition-colors hover:text-fg focus-visible:outline-2 focus-visible:outline-accent'
 
 export function LandingFooter() {
   const { m } = useI18n()
@@ -35,7 +35,7 @@ export function LandingFooter() {
         </div>
         <nav aria-label={t.product}>
           <h2 className="text-xs font-bold tracking-wider text-fg-subtle uppercase">{t.product}</h2>
-          <ul className="mt-4 flex flex-col gap-2.5 text-sm">
+          <ul className="mt-4 flex flex-col gap-0.5 text-sm">
             <li>
               <a href={`#${SECTION_IDS.features}`} onClick={(e) => onSection(e, SECTION_IDS.features)} className={LINK}>
                 {nav.features}
@@ -55,7 +55,7 @@ export function LandingFooter() {
         </nav>
         <nav aria-label={t.account}>
           <h2 className="text-xs font-bold tracking-wider text-fg-subtle uppercase">{t.account}</h2>
-          <ul className="mt-4 flex flex-col gap-2.5 text-sm">
+          <ul className="mt-4 flex flex-col gap-0.5 text-sm">
             <li>
               <Link to="/login" className={LINK}>
                 {nav.signIn}

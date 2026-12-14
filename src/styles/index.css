@@ -714,15 +714,30 @@
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  animation: land-sheen 9s ease-in-out infinite;
 }
 :root[data-theme="light"] .land-gradient-text {
   background-image: linear-gradient(100deg, var(--color-accent) 10%, #0d5c37 50%, var(--color-accent) 85%);
 }
-@keyframes land-sheen {
-  0%, 100% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
+
+/* The backdrop pieces drift at the page edges; behind the copy they fade, so text stays readable. */
+.landing .backdrop-canvas {
+  mask-image: linear-gradient(90deg, #000, rgb(0 0 0 / 0.22) 12%, rgb(0 0 0 / 0.22) 88%, #000);
 }
+
+/* Words light up in reading order as the sentence scrolls in (ScrollFillText). */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .land-fill { display: block; view-timeline: --land-fill block; }
+    .land-fill > span {
+      animation: land-fill linear both;
+      animation-timeline: --land-fill;
+      animation-range:
+        cover calc(16% + 30% * var(--i) / var(--n))
+        cover calc(24% + 30% * var(--i) / var(--n));
+    }
+  }
+}
+@keyframes land-fill { from { opacity: 0.22; } }
 
 .land-rise {
   animation: land-rise 900ms cubic-bezier(0.16, 1, 0.3, 1) both;
@@ -750,7 +765,7 @@
   background: radial-gradient(600px circle at var(--light-x) var(--light-y), rgb(76 208 138 / 0.13), transparent 60%) fixed;
   transition: --light-x 140ms ease-out, --light-y 140ms ease-out;
 }
-:root[data-theme="light"] .land-light {
+:root[data-theme="light"] .land-light:not(.land-light-page) {
   background-image: radial-gradient(600px circle at var(--light-x) var(--light-y), rgb(26 154 95 / 0.12), transparent 60%);
 }
 /* The page's own layer is one circle that the compositor slides: repainting a screen-sized gradient

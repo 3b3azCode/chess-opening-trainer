@@ -66,6 +66,17 @@ describe('landing demo data', () => {
 })
 
 describe('FeaturesSection', () => {
+  it('the feature list links to every section and moves focus there', () => {
+    renderFeatures()
+    const links = within(screen.getByRole('navigation', { name: f.index })).getAllByRole('link')
+    expect(links).toHaveLength(7)
+    for (const link of links) expect(document.getElementById(link.getAttribute('href')!.slice(1)), link.textContent!).not.toBeNull()
+    const target = document.getElementById('part-review')!
+    target.scrollIntoView = () => undefined
+    fireEvent.click(links[4]!)
+    expect(target).toHaveFocus()
+  })
+
   it('renders the features anchor and all seven sections in order', () => {
     renderFeatures()
     const section = document.getElementById('features')!

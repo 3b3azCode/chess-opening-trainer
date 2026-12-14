@@ -58,24 +58,24 @@ export function LandingHero() {
   return (
     <section onPointerMove={onPointerMove} aria-labelledby="hero-title" className="land-hero relative isolate overflow-hidden">
       <div className="land-hero-light" aria-hidden="true" />
-      <div className="mx-auto grid min-h-[calc(100svh-64px)] max-w-7xl items-center gap-14 px-4 pt-10 pb-20 sm:px-8 lg:min-h-[calc(100svh-72px)] lg:grid-cols-[1.08fr_0.92fr] lg:gap-10 lg:pt-6">
+      <div className="mx-auto grid min-h-[calc(100svh-64px)] max-w-7xl items-center gap-12 px-4 pt-8 pb-14 sm:px-8 lg:min-h-[calc(100svh-72px)] lg:grid-cols-[1.08fr_0.92fr] lg:gap-14 lg:pt-4 lg:pb-10">
         <div className="relative z-10 flex flex-col items-start">
           <p className="land-rise inline-flex items-center gap-2.5 rounded-full border border-line/80 bg-panel/50 px-3.5 py-1.5 text-xs font-semibold tracking-wide text-fg-muted backdrop-blur" style={{ '--d': '0ms' } as CSSProperties}>
             <span className="land-pulse size-1.5 rounded-full bg-accent" aria-hidden="true" />
             {hero.eyebrow}
           </p>
-          <h1 id="hero-title" className="land-display mt-7 text-[clamp(2.75rem,7.4vw,6.4rem)]">
+          <h1 id="hero-title" className="land-display mt-6 text-[clamp(2.75rem,min(6.4vw,10.4svh),5.75rem)]">
             <span className="land-rise block" style={{ '--d': '90ms' } as CSSProperties}>
               {hero.titleTop}
             </span>
-            <span className="land-rise land-gradient-text block pb-[0.08em]" style={{ '--d': '200ms' } as CSSProperties}>
+            <span className="land-rise land-gradient-text -mb-[0.22em] block pb-[0.22em]" style={{ '--d': '200ms' } as CSSProperties}>
               {hero.titleBottom}
             </span>
           </h1>
-          <p className="land-rise mt-7 max-w-[34rem] text-lg leading-relaxed text-fg-muted sm:text-xl" style={{ '--d': '320ms' } as CSSProperties}>
+          <p className="land-rise mt-8 max-w-[34rem] text-lg leading-relaxed text-fg-muted sm:text-xl" style={{ '--d': '320ms' } as CSSProperties}>
             {hero.body}
           </p>
-          <div className="land-rise mt-9 flex w-full flex-col gap-3 sm:w-auto sm:flex-row" style={{ '--d': '420ms' } as CSSProperties}>
+          <div className="land-rise mt-8 flex w-full flex-col gap-3 sm:w-auto sm:flex-row" style={{ '--d': '420ms' } as CSSProperties}>
             <Link to="/signup" className={`${PRIMARY_CTA} h-13 px-7 text-base`}>
               {hero.primary}
               <SmoothIcon icon={ArrowRight} className="land-cta-arrow size-4 rtl:-scale-x-100" />
@@ -92,7 +92,7 @@ export function LandingHero() {
               <SmoothIcon icon={ChevronDown} className="size-4" />
             </a>
           </div>
-          <ul className="land-rise mt-12 grid gap-x-7 gap-y-3 text-sm text-fg-muted sm:grid-cols-[auto_auto] xl:grid-cols-3" style={{ '--d': '540ms' } as CSSProperties}>
+          <ul className="land-rise mt-8 grid lg:mt-10 gap-x-7 gap-y-3 text-sm text-fg-muted sm:grid-cols-[auto_auto] xl:grid-cols-3" style={{ '--d': '540ms' } as CSSProperties}>
             {[
               { icon: Cpu, text: hero.facts.engine },
               { icon: Repeat, text: hero.facts.memory },
@@ -108,7 +108,7 @@ export function LandingHero() {
           </ul>
         </div>
 
-        <div ref={stageRef} className="land-stage relative z-0 mx-auto w-full max-w-[560px] lg:max-w-none">
+        <div ref={stageRef} className="land-stage relative z-0 mx-auto w-full max-w-[560px] lg:me-0 lg:max-w-[min(100%,calc(100svh-22rem))]">
           <div ref={tiltRef} className="land-stage-inner relative">
             <div className="land-board-glow" aria-hidden="true" />
             <div className="land-board-frame relative rounded-[22px] border border-white/10 bg-gradient-to-b from-white/10 to-white/[0.02] p-2.5 shadow-2xl sm:p-3">
@@ -120,7 +120,7 @@ export function LandingHero() {
               {hero.demo.line}
             </div>
 
-            <div className="land-float-b relative mt-5 w-full rounded-2xl border border-line/80 bg-panel/85 p-4 shadow-2xl backdrop-blur-xl lg:absolute lg:-bottom-16 lg:-end-6 lg:mt-0 lg:w-[310px] min-[1360px]:-end-12" aria-live="off">
+            <div className="land-float-b relative mt-4 w-full rounded-2xl border border-line/80 bg-panel/85 p-4 shadow-2xl backdrop-blur-xl" aria-live="off">
               <div key={frame.ply} className="land-card-swap">
                 <div className="flex items-center justify-between gap-3">
                   <bdi dir="ltr" className="font-notation text-lg font-bold tracking-tight">
@@ -133,7 +133,8 @@ export function LandingHero() {
                     </span>
                   )}
                 </div>
-                <p className="mt-2 text-sm leading-snug text-fg-muted">{note}</p>
+                {/* Two lines are reserved, so the card keeps its height from move to move. */}
+                <p className="mt-2 min-h-10 text-sm leading-snug text-fg-muted">{note}</p>
               </div>
               <ol dir="ltr" className="mt-3 flex flex-wrap gap-x-1.5 gap-y-1 border-t border-line/70 pt-3 font-notation text-xs text-fg-subtle" aria-hidden="true">
                 {HERO_LINE.map((san, i) => (
