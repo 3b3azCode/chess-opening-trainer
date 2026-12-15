@@ -60,6 +60,28 @@ export function checkmateMarks(fen: string): CheckmateMarks | null {
   return { winner, winnerKing, loserKing, blockedSquares, checks }
 }
 
+export interface CheckMarks {
+  /** The king in check. */
+  readonly king: Square
+  readonly checks: readonly CheckLine[]
+}
+
+/** null unless the side to move in `fen` is in check (checkmate included). */
+export function checkLines(fen: string): CheckMarks | null {
+  let chess: Chess
+  try {
+    chess = new Chess(fen)
+  } catch {
+    return null
+  }
+  if (!chess.inCheck()) return null
+  const side = chess.turn()
+  const king = findKingSquare(fen, side)
+  if (king === null) return null
+  const checks = chess.attackers(king, side === 'w' ? 'b' : 'w').map((from) => ({ from, path: between(from, king) }))
+  return { king, checks }
+}
+
 /** Squares strictly between two squares on one rank, file or diagonal (empty otherwise). */
 function between(from: Square, to: Square): Square[] {
   const df = FILES.indexOf(to[0]!) - FILES.indexOf(from[0]!)

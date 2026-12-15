@@ -9,10 +9,10 @@ import { MATE_BEATS, SPRING_SOFT, lineTiming } from './mate.timing'
  * position only. Keyed by the position, so it plays once on entering the mate and is removed when the
  * position changes (stepping back, a retry, a new game).
  *
- * 1. The line: red runs along the squares from the mating piece to the king (ChessBoard paints them
- *    under the pieces), then the king's square turns red.
+ * 1. The line: a soft red runs along the squares from the mating piece to the king (ChessBoard paints
+ *    it under the pieces), then lights the king's square.
  * 2. The hit: the king itself turns deep red and trembles, and a crimson ring leaves it.
- * 3. The winner: its square lights emerald with one outward ring, and the king rises a little.
+ * 3. The winner: its square lights a soft emerald (ChessBoard) and the king rises a little.
  *
  * Decorative (the status text says checkmate): aria-hidden, no pointer events.
  */
@@ -30,12 +30,6 @@ export function MateSequence({ mate, orientation, boardId }: { mate: CheckmateMa
         </At>
       </div>
 
-      {/* The winner */}
-      <div className="absolute inset-0 overflow-hidden">
-        <At square={mate.winnerKing} orientation={orientation} testId="mate-winner">
-          <span className="mate-victor-ring" style={{ animationDelay: `${MATE_BEATS.winnerLight}ms` }} />
-        </At>
-      </div>
     </div>
   )
 }

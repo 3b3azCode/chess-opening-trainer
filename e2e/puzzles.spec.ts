@@ -105,9 +105,9 @@ test('a checkmate that solves the puzzle shows the win; no engine bar on this pa
   await expect(page.getByTestId('puzzle-status')).toHaveAttribute('data-phase', 'solved')
   await expect(page.getByTestId('mate-sequence')).toBeVisible()
   await expect(page.getByTestId('confetti')).toHaveCount(0)
-  // The marks sit on the two kings' squares.
-  for (const id of ['mate-winner', 'mate-loser']) {
-    const mark = page.getByTestId(id)
+  // The mark sits on the mated king's square.
+  {
+    const mark = page.getByTestId('mate-loser')
     const at = (await mark.getAttribute('data-square'))!
     const box = (await mark.boundingBox())!
     const squareBox = (await page.getByTestId('chess-board').locator(`[data-square="${at}"]`).first().boundingBox())!

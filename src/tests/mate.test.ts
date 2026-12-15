@@ -1,6 +1,6 @@
 import { Chess } from 'chess.js'
 import { describe, expect, it } from 'vitest'
-import { checkmateMarks, STARTING_FEN } from '@/chess'
+import { checkLines, checkmateMarks, STARTING_FEN } from '@/chess'
 import { PUZZLES } from '@/puzzles/puzzles'
 
 const play = (fen: string, uci: readonly string[]): string => {
@@ -59,5 +59,24 @@ describe('checkmateMarks', () => {
       mates++
     }
     expect(mates).toBe(158)
+  })
+})
+
+describe('checkLines', () => {
+  it('is null when nobody is in check', () => {
+    expect(checkLines(STARTING_FEN)).toBeNull()
+  })
+
+  it('gives the checking line of a plain check', () => {
+    // 1. e4 f6 2. Qh5+
+    expect(checkLines('rnbqkbnr/ppppp1pp/5p2/7Q/4P3/8/PPPP1PPP/RNB1KBNR b KQkq - 1 2')).toEqual({
+      king: 'e8',
+      checks: [{ from: 'h5', path: ['g6', 'f7'] }],
+    })
+  })
+
+  it('agrees with checkmateMarks on a mate', () => {
+    const fen = 'rnb1kbnr/pppp1ppp/8/4p3/6Pq/5P2/PPPPP2P/RNBQKBNR w KQkq - 1 3'
+    expect(checkLines(fen)?.checks).toEqual(checkmateMarks(fen)?.checks)
   })
 })

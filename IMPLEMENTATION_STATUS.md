@@ -2578,16 +2578,20 @@ a time on the standard workspace (no engine; the evaluation bar shows "Engine of
   when the position changes (stepping back, Retry, a new game). About 1.2 to 1.6 s, timing in
   src/components/board/mate.timing.ts:
   1. the line (reworked the same day from the user's reference video: only the effect on the squares,
-     no marker on the mating piece): red runs along the squares from each mating piece to the king,
-     one square at a time, then the king's square turns red (`checks` in checkmateMarks gives each
-     checker and the squares between; a knight or a piece next to the king has none). Painted under
-     the pieces, nearly opaque, so it stays red and never browns on green squares. The board's check
-     glow is hidden during a mate. The trapped-square marks of the first version are gone;
+     no marker on the mating piece; then made lighter at the user's request): a soft rose-red glow
+     runs along the squares from each mating piece to the king, one square at a time, then lights the
+     king's square (`checks` in checkmateMarks gives each checker and the squares between; a knight or
+     a piece next to the king has none). The glow is a radial background layer under the pieces,
+     strongest in the middle and fainter toward the corners, so no square gets a border; its strength
+     is the registered CSS property --mate-glow, which the animations move. A plain check shows the
+     same line (checkLines in src/chess/mate.ts) for about two seconds and then it goes, the king
+     keeping the board's usual check glow; on checkmate it stays. The board's check glow is hidden
+     during a mate. The trapped-square marks of the first version are gone;
   2. the hit: the mated king turns deep red (a red copy of its own image as a CSS mask on the piece,
      multiplied on a white king, slightly see-through on a black one, so its inner lines stay),
      trembles and sinks a little, and two crimson rings leave it (clipped to the board);
-  3. the winner's square lights emerald (inset light under the pieces) with one outward ring (clipped
-     to the board), and the king rises a little with an emerald glow.
+  3. the winner's square gets the same soft glow in emerald, and the king rises a little with an
+     emerald glow.
   The crowns over the kings (a golden one and a cracking iron one, our own SVGs) were removed the same
   day at the user's request. Springs use a CSS linear() easing computed from a damped spring
   (cubic-bezier fallback); no animation library was added.
@@ -2595,7 +2599,8 @@ a time on the standard workspace (no engine; the evaluation bar shows "Engine of
   only that end state. Reviewed frame by frame in Chrome (animations paused at set times through the
   Web Animations API): desktop, flipped board, six trapped squares, phone, light theme; after the
   rework: Fool's Mate (white king), a back-rank mate (black king, a five-square line), a puzzle.
-  Tests: src/tests/mate.test.ts (all 158 mate puzzles), e2e/mate.spec.ts, the puzzles checkmate e2e.
+  Tests: src/tests/mate.test.ts (all 158 mate puzzles, checkLines), e2e/mate.spec.ts (mate and a plain
+  check), the puzzles checkmate e2e.
 - Bigger board (2026-12-15, user request, compared with Chess.com puzzles): `ChessWorkspace` takes
   `playerBars={false}`; Puzzles drops them (the goal card names the side to move), so on wide screens
   the board takes the full height. Also fixed for every board page: the stage cap subtracted the page
