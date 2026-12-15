@@ -100,6 +100,22 @@ describe('puzzle session', () => {
     session.dispose()
   })
 
+  it('an earlier position takes no move, and the opponent reply returns to the end', () => {
+    const session = createPuzzleSession(longer, { delayMs: DELAY })
+    vi.advanceTimersByTime(DELAY)
+    session.board.getState().goToPrevious()
+    expect(session.board.getState().snapshot.isLive).toBe(false)
+    expect(drop(session, longer.moves[1]!)).toBe('rejected')
+    expect(session.state.getState().mistakes).toBe(0)
+    session.board.getState().goToLive()
+    expect(drop(session, longer.moves[1]!)).not.toBe('rejected')
+    session.board.getState().goToStart()
+    vi.advanceTimersByTime(DELAY)
+    expect(session.state.getState()).toMatchObject({ phase: 'solving', ply: 3 })
+    expect(session.board.getState().snapshot.isLive).toBe(true)
+    session.dispose()
+  })
+
   it('reveal plays the rest of the solution', () => {
     const onFinish = vi.fn()
     const session = createPuzzleSession(longer, { delayMs: DELAY, onFinish })

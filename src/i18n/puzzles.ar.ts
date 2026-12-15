@@ -36,6 +36,8 @@ export const puzzlesAr: PuzzleMessages = {
     solvedHelped: 'تم الحل بمساعدة',
     revealed: 'تم عرض الحل',
   },
+  start: 'بداية اللغز',
+  earlier: 'هذا موقف سابق. انتقل إلى آخر نقلة لتلعب',
   hint: 'تلميح',
   solution: 'اعرض الحل',
   next: 'اللغز التالي',

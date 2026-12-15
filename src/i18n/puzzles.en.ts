@@ -35,6 +35,8 @@ export const puzzlesEn = {
     solvedHelped: 'Solved, with help',
     revealed: 'Solution shown',
   },
+  start: 'Puzzle start',
+  earlier: 'An earlier position. Go to the last move to play',
   hint: 'Hint',
   solution: 'Show solution',
   next: 'Next puzzle',

@@ -96,6 +96,8 @@ export function createPuzzleSession(puzzle: Puzzle, options: PuzzleSessionOption
   const play = (uci: string): boolean => {
     const parsed = parseUci(uci)
     if (!parsed.ok) return false
+    // The solver may be looking at an earlier move; a new move always lands on the live position.
+    if (!service.getSnapshot().isLive) service.goToLive()
     const result = service.move(parsed.value)
     if (!result.ok) return false
     board.getState().sync()

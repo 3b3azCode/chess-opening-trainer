@@ -2561,6 +2561,10 @@ a time on the standard workspace (no engine; the evaluation bar shows "Engine of
   Lichess; a wrong move snaps back and counts; Hint marks the piece to move; Show solution plays
   the rest), `src/puzzles/puzzle.progress.ts` (results on this device, key `cot.puzzles` v1, per
   account through `scopedKey`; not synced to the cloud yet).
+- Move navigation (2026-12-15, user request): first / previous / next / last buttons and Left / Right /
+  Home / End under the status, with the move that led to the shown board (e.g. `14... Bf5`), so the
+  opponent's last move (a capture or not) can be checked. An earlier position takes no move; the
+  next opponent move returns the board to the end.
 - Panel: difficulty and theme filters, "solved / tried / in this selection", status line, Hint,
   Show solution, Next puzzle; after the end the opening name, the matching themes and a link to the
   puzzle on Lichess.

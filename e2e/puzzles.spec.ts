@@ -16,6 +16,15 @@ test('plays a puzzle: opponent move, solution, next puzzle', async ({ page }) =>
   await expect(status).toContainText(/Find the best move for (White|Black)/)
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/puzzle-desktop.png` })
 
+  const shown = page.getByTestId('puzzle-move')
+  await expect(shown).toHaveText(/\d+\.(\.\.)? \S+/)
+  await page.getByRole('button', { name: 'Previous move' }).click()
+  await expect(shown).toHaveText('Puzzle start')
+  await expect(page.getByText('An earlier position')).toBeVisible()
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/puzzle-earlier.png` })
+  await page.keyboard.press('ArrowRight')
+  await expect(shown).toHaveText(/\d+\.(\.\.)? \S+/)
+
   await page.getByRole('button', { name: 'Show solution' }).click()
   await expect(status).toHaveAttribute('data-phase', 'revealed')
   await expect(page.getByRole('link', { name: 'View on Lichess' })).toHaveAttribute('href', /^https:\/\/lichess\.org\/training\//)

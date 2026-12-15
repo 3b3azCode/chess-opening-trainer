@@ -1,4 +1,5 @@
-import { ArrowRight, Check, ExternalLink, Eye, Lightbulb, Puzzle as PuzzleIcon, X } from 'lucide-react'
+import { ArrowRight, Check, ChevronFirst, ChevronLast, ChevronLeft, ChevronRight, ExternalLink, Eye, Lightbulb, Puzzle as PuzzleIcon, X } from 'lucide-react'
+import type { LucideIcon } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
 import { useStore } from 'zustand'
@@ -7,6 +8,7 @@ import { Dropdown } from '@/components/ui/Dropdown'
 import { IconTile } from '@/components/ui/IconTile'
 import { SmoothIcon } from '@/components/ui/SmoothIcon'
 import { ChessWorkspace } from '@/components/workspace/ChessWorkspace'
+import { useBoardShortcuts } from '@/hooks/useBoardShortcuts'
 import { useI18n } from '@/i18n'
 import { puzzleProgress, usePuzzleProgress } from '@/puzzles/puzzle.progress'
 import { createPuzzleSession } from '@/puzzles/puzzle.session'
@@ -130,6 +132,7 @@ function PuzzleBody({ session, onNext }: { session: PuzzleSession; onNext: () =>
   const state = useStore(session.state)
   const { puzzle, phase, wrong, clean, ply } = state
   const done = phase === 'solved' || phase === 'revealed'
+  useBoardShortcuts(session.board)
 
   const status = done
     ? phase === 'revealed'
@@ -156,6 +159,8 @@ function PuzzleBody({ session, onNext }: { session: PuzzleSession; onNext: () =>
         {status.icon !== null && <SmoothIcon icon={status.icon} className="size-4 shrink-0" />}
         {status.text}
       </p>
+
+      <MoveNavigation session={session} />
 
       {done ? (
         <>
@@ -198,5 +203,39 @@ function PuzzleBody({ session, onNext }: { session: PuzzleSession; onNext: () =>
         </div>
       )}
     </div>
+  )
+}
+
+/**
+ * Back and forward through the puzzle's moves (also Left / Right, Home / End), to see what the
+ * opponent just played. The move shown is the one that led to the board on screen. While an
+ * earlier position is shown the board takes no move; the next opponent move returns to the end.
+ */
+function MoveNavigation({ session }: { session: PuzzleSession }) {
+  const { m } = useI18n()
+  const { cursor, isLive, moves } = useStore(session.board, (s) => s.snapshot)
+  const board = session.board.getState()
+  const shown = cursor > 0 ? moves[cursor - 1] : undefined
+  return (
+    <div className="flex flex-col gap-1.5">
+      <div role="group" aria-label={m.controls.moveNavigation} dir="ltr" className="flex items-center gap-1.5">
+        <NavButton label={m.controls.first} icon={ChevronFirst} onClick={board.goToStart} disabled={cursor === 0} />
+        <NavButton label={m.controls.previous} icon={ChevronLeft} onClick={board.goToPrevious} disabled={cursor === 0} />
+        <span className="min-w-0 flex-1 truncate text-center font-mono text-sm tabular-nums" data-testid="puzzle-move">
+          {shown === undefined ? m.puzzles.start : `${shown.moveNumber}${shown.color === 'w' ? '.' : '...'} ${shown.san}`}
+        </span>
+        <NavButton label={m.controls.next} icon={ChevronRight} onClick={board.goToNext} disabled={isLive} />
+        <NavButton label={m.controls.last} icon={ChevronLast} onClick={board.goToLive} disabled={isLive} />
+      </div>
+      {!isLive && <p className="text-xs text-fg-muted">{m.puzzles.earlier}</p>}
+    </div>
+  )
+}
+
+function NavButton({ label, icon, onClick, disabled }: { label: string; icon: LucideIcon; onClick: () => void; disabled: boolean }) {
+  return (
+    <button type="button" aria-label={label} title={label} onClick={onClick} disabled={disabled} className={`${BTN} w-11 shrink-0 px-0`}>
+      <SmoothIcon icon={icon} className="size-4" />
+    </button>
   )
 }
