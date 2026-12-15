@@ -9,6 +9,7 @@ import { LinePlayback } from '@/components/openings/LinePlayback'
 import { trainingPath } from '@/components/openings/labels'
 import { modeLabel } from '@/features/training/reviewQueue'
 import { IconTile } from '@/components/ui/IconTile'
+import { featureTint } from '@/app/feature-colors'
 import { Logo } from '@/components/ui/Logo'
 import { computeHomeStats } from '@/features/home/homeStats'
 import { useI18n } from '@/i18n'
@@ -161,7 +162,7 @@ export function HomePage() {
                   to={path}
                   className="lift group flex h-full items-start gap-4 rounded-xl border border-line bg-panel p-4 shadow-sm hover:border-fg-subtle/40"
                 >
-                  <IconTile icon={icon} />
+                  <IconTile icon={icon} tint={featureTint(path)} />
                   <span className="min-w-0 flex-1">
                     <span className="block text-base font-bold">{nav?.label}</span>
                     <span className="mt-1 block text-sm leading-snug text-fg-muted">{nav?.description}</span>
@@ -240,7 +241,7 @@ function RecentItem({ result }: { result: SessionResult }) {
   return (
     <li>
       <Link to={againPath(result)} className="lift group flex items-center gap-3 rounded-lg border border-line bg-panel p-3 hover:border-fg-subtle/40">
-        <IconTile icon={result.mode === 'learn' ? GraduationCap : Target} size="sm" />
+        <IconTile icon={result.mode === 'learn' ? GraduationCap : Target} size="sm" tint={featureTint(result.mode === 'learn' ? '/learn' : '/practice')} />
         <span className="min-w-0 flex-1">
           <span className="block truncate text-sm font-bold">{scopeName(result, m, locale)}</span>
           <span className="block truncate text-xs text-fg-muted">

@@ -4,6 +4,7 @@ import { useStore } from 'zustand'
 import { Confetti } from '@/components/ui/Confetti'
 import { SmoothIcon } from '@/components/ui/SmoothIcon'
 import { IconTile } from '@/components/ui/IconTile'
+import { featureTint } from '@/app/feature-colors'
 import { useShallow } from 'zustand/react/shallow'
 import { ShowBestMovesToggle } from '@/components/analysis/ShowBestMovesToggle'
 import type { MoveBadge } from '@/components/workspace/MoveHistory'
@@ -37,7 +38,7 @@ export function PlayPanel({ badgeFor, onReview }: PlayPanelProps) {
   return (
     <div className="flex min-h-0 flex-1 flex-col lg:overflow-y-auto">
       <header className="flex items-center gap-3 border-b border-fg/[0.08] px-4 py-3">
-        <IconTile icon={Swords} size="md" />
+        <IconTile icon={Swords} size="md" tint={featureTint('/play')} />
         <div className="min-w-0">
           <h1 className="text-base font-semibold">{t.title}</h1>
           <p className="truncate text-xs text-fg-muted">{t.game.computer(levelName)}</p>

@@ -2518,3 +2518,13 @@ Three small fixes followed:
 
 The practice demo's side column was tried stretched to the board's height and kept centred: the
 spread version left wider gaps between its three blocks.
+
+## Green page headers, a colour per section (2026-12-15)
+
+At the user's request the icon tile of every page header (`PageHeader` through `IconTile`) is green
+again (the accent, as before the 60/30/10 change). `IconTile` takes an optional `tint`; the
+section colours live in `src/app/feature-colors.ts` (`FEATURE_TINT`: Openings violet, Learn sky,
+Practice rose, Play orange, Analysis teal, Progress amber, Settings slate; Learn and Practice match
+the buttons of the opening pages). The home quick-action cards, the review queue card on Practice,
+the Play panel and the last-session card on Home use them, so sections can be told apart at a
+glance. The tints are for icons only, never for text or buttons.

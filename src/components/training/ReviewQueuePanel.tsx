@@ -1,6 +1,7 @@
 import { Brain } from 'lucide-react'
 import { useMemo } from 'react'
 import { IconTile } from '@/components/ui/IconTile'
+import { featureTint } from '@/app/feature-colors'
 import { planQueue } from '@/features/training/reviewQueue'
 import type { QueueKind } from '@/features/training/reviewQueue'
 import { useI18n } from '@/i18n'
@@ -29,7 +30,7 @@ export function ReviewQueuePanel({ repertoire, onStart }: ReviewQueuePanelProps)
 
   return (
     <section aria-labelledby="review-queue-title" data-testid="review-queue" className="flex animate-fade-up flex-wrap items-center gap-x-4 gap-y-3 rounded-2xl border border-line bg-panel px-5 py-4 shadow-sm sm:px-6">
-      <IconTile icon={Brain} size="md" />
+      <IconTile icon={Brain} size="md" tint={featureTint('/practice')} />
       <h2 id="review-queue-title" className="min-w-0 flex-1 text-base font-bold">
         {smart > 0 ? q.toReview(smart) : q.toFix(mistakes)}
       </h2>
