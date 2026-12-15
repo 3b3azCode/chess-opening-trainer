@@ -29,23 +29,32 @@ const LINEAR_SUPPORTED = typeof CSS !== 'undefined' && typeof CSS.supports === '
 export const SPRING_SOFT = LINEAR_SUPPORTED ? springEasing(0.62) : 'cubic-bezier(0.34, 1.3, 0.64, 1)'
 export const SPRING_FIRM = LINEAR_SUPPORTED ? springEasing(0.48, 15) : 'cubic-bezier(0.34, 1.5, 0.64, 1)'
 
-/** Start times (ms) of each beat. */
+/** Start times (ms) of the fixed beats. */
 export const MATE_BEATS = {
-  impact: 0,
-  shockwave: 0,
-  collapse: 0,
-  collapseDuration: 980,
-  escapeStart: 150,
-  escapeWindow: 380,
-  defeatEmblem: 420,
-  defeatCrack: 760,
-  winnerLight: 780,
-  victoryEmblem: 920,
-  shine: 1420,
+  defeatAfterHit: 300,
+  crackAfterHit: 640,
+  winnerLight: 820,
+  victoryEmblem: 960,
+  shine: 1460,
 } as const
 
-/** Escape squares share a fixed window, so the sequence keeps its length however many there are. */
-export function escapeDelays(count: number): number[] {
-  const step = count > 1 ? Math.min(60, MATE_BEATS.escapeWindow / (count - 1)) : 0
-  return Array.from({ length: count }, (_, index) => Math.round(MATE_BEATS.escapeStart + index * step))
+export interface LineTiming {
+  /** Each square on the mating lines with its start, from the checking piece toward the king. */
+  readonly squares: readonly { readonly square: string; readonly delay: number }[]
+  /** When the red reaches the king. */
+  readonly hit: number
+}
+
+/**
+ * The red runs along the mating lines one square at a time, from the checking piece to the king,
+ * inside a fixed window so a long line stays quick. Squares of several lines at the same distance
+ * light together.
+ */
+export function lineTiming(lines: readonly { readonly path: readonly string[] }[]): LineTiming {
+  const longest = Math.max(0, ...lines.map((line) => line.path.length))
+  const step = longest > 1 ? Math.min(80, 300 / (longest - 1)) : 80
+  const squares = lines.flatMap((line) =>
+    line.path.map((square, index) => ({ square, delay: Math.round((longest - line.path.length + index) * step) })),
+  )
+  return { squares, hit: Math.round(longest * step) + 40 }
 }

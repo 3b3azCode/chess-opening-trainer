@@ -1,7 +1,7 @@
 /**
  * What a checkmate looks like on the board, computed from the position itself: the winner's king,
  * the mated king, and the empty squares around the mated king that it cannot go to because the
- * winner attacks them. Framework-free.
+ * winner attacks them, and the line of each checking piece to the mated king. Framework-free.
  */
 import { Chess } from 'chess.js'
 import type { Color, Square } from './chess.types'
@@ -13,6 +13,13 @@ export interface CheckmateMarks {
   readonly loserKing: Square
   /** Empty neighbours of the mated king attacked by the winner, nearest file first (a to h, rank 1 to 8 order). */
   readonly blockedSquares: readonly Square[]
+  /** Each piece giving the mate and the squares strictly between it and the king, from it toward the king (none for a knight, a pawn or a piece next to the king). */
+  readonly checks: readonly CheckLine[]
+}
+
+export interface CheckLine {
+  readonly from: Square
+  readonly path: readonly Square[]
 }
 
 const FILES = 'abcdefgh'
@@ -32,6 +39,8 @@ export function checkmateMarks(fen: string): CheckmateMarks | null {
   const loserKing = findKingSquare(fen, loser)
   if (winnerKing === null || loserKing === null) return null
 
+  const checks = chess.attackers(loserKing, winner).map((from) => ({ from, path: between(from, loserKing) }))
+
   // Without the mated king on the board, so a square behind it on the checking line counts too.
   chess.remove(loserKing)
   const file = FILES.indexOf(loserKing[0]!)
@@ -48,5 +57,19 @@ export function checkmateMarks(fen: string): CheckmateMarks | null {
       if (chess.isAttacked(square, winner)) blockedSquares.push(square)
     }
   }
-  return { winner, winnerKing, loserKing, blockedSquares }
+  return { winner, winnerKing, loserKing, blockedSquares, checks }
+}
+
+/** Squares strictly between two squares on one rank, file or diagonal (empty otherwise). */
+function between(from: Square, to: Square): Square[] {
+  const df = FILES.indexOf(to[0]!) - FILES.indexOf(from[0]!)
+  const dr = Number(to[1]) - Number(from[1])
+  const aligned = df === 0 || dr === 0 || Math.abs(df) === Math.abs(dr)
+  const steps = Math.max(Math.abs(df), Math.abs(dr))
+  if (!aligned || steps < 2) return []
+  const squares: Square[] = []
+  for (let i = 1; i < steps; i++) {
+    squares.push(`${FILES[FILES.indexOf(from[0]!) + i * Math.sign(df)]}${Number(from[1]) + i * Math.sign(dr)}` as Square)
+  }
+  return squares
 }

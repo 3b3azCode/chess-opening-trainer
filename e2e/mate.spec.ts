@@ -3,7 +3,7 @@ import { clickMove, expect, square, test } from './fixtures'
 
 const SHOTS = process.env.PUZZLE_SHOTS
 
-test("fool's mate on the analysis board: crimson blocked square, emerald king, badges", async ({ page }) => {
+test("fool's mate on the analysis board: the red line to the king, emerald winner, crowns", async ({ page }) => {
   await page.goto('/analysis/free')
   for (const [from, to] of [['f2', 'f3'], ['e7', 'e5'], ['g2', 'g4'], ['d8', 'h4']] as const) await clickMove(page, from, to)
   const badges = page.getByTestId('mate-sequence')
@@ -11,12 +11,13 @@ test("fool's mate on the analysis board: crimson blocked square, emerald king, b
   await expect(page.getByTestId('mate-winner')).toHaveAttribute('data-square', 'e8')
   await expect(page.getByTestId('mate-loser')).toHaveAttribute('data-square', 'e1')
   // Only the empty f2 is marked around the white king, never an occupied square.
-  // Only the empty f2 is trapped around the white king, never an occupied square.
-  await expect(page.getByTestId('mate-escape')).toHaveCount(1)
-  await expect(page.getByTestId('mate-escape')).toHaveAttribute('data-square', 'f2')
-  // The winner's square lights under the pieces; the kings' pieces animate; the crowns are our own SVGs.
+  // Red runs along the queen's line (g3, f2) to the king's square; nothing else turns red.
   const squareAnimation = (sq: string) =>
     square(page, sq).evaluate((el) => [el, ...el.querySelectorAll('*')].map((node) => (node as HTMLElement).style.animationName).find((name) => name) ?? '')
+  for (const sq of ['g3', 'f2']) expect(await squareAnimation(sq)).toBe('mate-line-in')
+  expect(await squareAnimation('e1')).toBe('mate-king-hit')
+  for (const sq of ['d1', 'f1', 'd2', 'e2', 'h4']) expect(await squareAnimation(sq)).toBe('')
+  // The winner's square lights emerald; the kings' pieces animate; the crowns are our own SVGs.
   expect(await squareAnimation('e8')).toBe('mate-winner-light')
   const pieceAnimation = (sq: string) => square(page, sq).locator('[data-piece]').evaluate((el) => getComputedStyle(el).animationName)
   expect(await pieceAnimation('e1')).toBe('mate-collapse')
@@ -43,6 +44,7 @@ test("fool's mate on the analysis board: crimson blocked square, emerald king, b
   await page.keyboard.press('ArrowLeft')
   await expect(badges).toHaveCount(0)
   expect(await pieceAnimation('e1')).toBe('none')
+  expect(await squareAnimation('f2')).toBe('')
   await page.keyboard.press('ArrowRight')
   await expect(badges).toBeVisible()
 })

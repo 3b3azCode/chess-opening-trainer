@@ -2575,14 +2575,17 @@ a time on the standard workspace (no engine; the evaluation bar shows "Engine of
   the square behind it on the checking line counts; occupied squares are never marked).
   "The King's Collapse" (2026-12-15, user request, a full redesign): MateSequence.tsx draws it over
   the board, inside ChessBoard, keyed by the position, so it plays once on entering a mate and goes
-  when the position changes (stepping back, Retry, a new game). About 1.7 s, timing in
+  when the position changes (stepping back, Retry, a new game). About 1.4 to 1.8 s, timing in
   src/components/board/mate.timing.ts:
-  1. impact: a white-hot flash and two crimson rings leave the mated king (clipped to the board);
-     the king's piece trembles (decaying), then sinks and loses its colour (grayscale, dimmed);
-  2. the trap: its empty escape squares lock on clockwise from the top, crimson corner brackets
-     closing in and an X drawing itself. Line work and light only, never a translucent red fill,
-     so nothing turns brown on green squares. The board's check glow is hidden during a mate,
-     a crimson frame takes its place;
+  1. the line (reworked the same day from the user's reference video: only the effect on the squares,
+     no marker on the mating piece): red runs along the squares from each mating piece to the king,
+     one square at a time, then the king's square turns red (`checks` in checkmateMarks gives each
+     checker and the squares between; a knight or a piece next to the king has none). Painted under
+     the pieces, nearly opaque, so it stays red and never browns on green squares. The board's check
+     glow is hidden during a mate. The trapped-square marks of the first version are gone;
+  2. the hit: the mated king turns deep red (a red copy of its own image as a CSS mask on the piece,
+     multiplied on a white king, slightly see-through on a black one, so its inner lines stay),
+     trembles and sinks a little, and two crimson rings leave it (clipped to the board);
   3. a dark iron crown with a crimson gem falls onto the mated king and cracks in two;
   4. the winner's square lights emerald (inset light under the pieces) with one outward ring, the
      king rises a little with an emerald glow, and a faceted golden crown with an emerald springs
@@ -2592,7 +2595,8 @@ a time on the standard workspace (no engine; the evaluation bar shows "Engine of
   easing computed from a damped spring (cubic-bezier fallback); no animation library was added.
   Nothing loops, the end state stays until the position changes, and prefers-reduced-motion shows
   only that end state. Reviewed frame by frame in Chrome (animations paused at set times through the
-  Web Animations API): desktop, flipped board, six trapped squares, phone, light theme.
+  Web Animations API): desktop, flipped board, six trapped squares, phone, light theme; after the
+  rework: Fool's Mate (white king), a back-rank mate (black king, a five-square line), a puzzle.
   Tests: src/tests/mate.test.ts (all 158 mate puzzles), e2e/mate.spec.ts, the puzzles checkmate e2e.
 - Bigger board (2026-12-15, user request, compared with Chess.com puzzles): `ChessWorkspace` takes
   `playerBars={false}`; Puzzles drops them (the goal card names the side to move), so on wide screens

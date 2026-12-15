@@ -1,53 +1,44 @@
 import { useId } from 'react'
 import type { CSSProperties, ReactNode } from 'react'
 import type { CheckmateMarks, Color, Square } from '@/chess'
-import { MATE_BEATS, SPRING_FIRM, SPRING_SOFT, escapeDelays } from './mate.timing'
+import { useActivePieceTheme } from '@/hooks/useActiveThemes'
+import { pieceAssetUrl, pieceCode } from '@/themes'
+import { MATE_BEATS, SPRING_FIRM, SPRING_SOFT, lineTiming } from './mate.timing'
 
 /**
- * "The King's Collapse": the checkmate sequence drawn over the board, for a real checkmate in the
- * displayed position only. Keyed by the position, so it plays once on entering the mate and is
- * removed when the position changes (stepping back, a retry, a new game).
+ * "The King's Collapse": the checkmate sequence over the board, for a real checkmate in the displayed
+ * position only. Keyed by the position, so it plays once on entering the mate and is removed when the
+ * position changes (stepping back, a retry, a new game).
  *
- * 1. Impact: a crimson shockwave leaves the mated king, which trembles, sinks and loses its colour.
- * 2. Its empty escape squares the winner attacks lock on one after another, clockwise: crimson
- *    corner brackets and a struck-out mark, line work only, so the board colour never turns muddy.
- * 3. A crown falls onto the mated king and cracks apart.
- * 4. The winner's square lights emerald with one outward ring, the king rises a little, and a golden
+ * 1. The line: red runs along the squares from the mating piece to the king (ChessBoard paints them
+ *    under the pieces), then the king's square turns red.
+ * 2. The hit: the king itself turns deep red and trembles, a crimson ring leaves it, and a crown falls
+ *    onto it and cracks apart.
+ * 3. The winner: its square lights emerald with one outward ring, the king rises a little, and a golden
  *    crown springs up beside it, then catches the light once.
  *
  * Decorative (the status text says checkmate): aria-hidden, no pointer events.
  */
 export function MateSequence({ mate, orientation, boardId }: { mate: CheckmateMarks; orientation: Color; boardId: string }) {
-  const loser = squareBox(mate.loserKing, orientation)
-  const escapes = orderClockwise(mate.blockedSquares, loser, orientation)
-  const delays = escapeDelays(escapes.length)
+  const { hit } = lineTiming(mate.checks)
   return (
     <div aria-hidden="true" className="mate-sequence pointer-events-none absolute inset-0 z-10" data-testid="mate-sequence">
-      <PieceMotion boardId={boardId} mate={mate} />
+      <PieceMotion boardId={boardId} mate={mate} hit={hit} />
 
-      {/* 1. Impact, kept inside the board */}
+      {/* The hit, kept inside the board */}
       <div className="absolute inset-0 overflow-hidden">
         <At square={mate.loserKing} orientation={orientation}>
-          <span className="mate-flash" />
-          <span className="mate-wave" style={{ animationDelay: `${MATE_BEATS.shockwave}ms` }} />
-          <span className="mate-wave mate-wave--echo" style={{ animationDelay: `${MATE_BEATS.shockwave + 110}ms` }} />
+          <span className="mate-wave" style={{ animationDelay: `${hit}ms` }} />
+          <span className="mate-wave mate-wave--echo" style={{ animationDelay: `${hit + 110}ms` }} />
         </At>
       </div>
-
-      {/* 2. The trap */}
-      {escapes.map((square, index) => (
-        <At key={square} square={square} orientation={orientation} testId="mate-escape">
-          <EscapeMark delay={delays[index] ?? MATE_BEATS.escapeStart} />
-        </At>
-      ))}
       <At square={mate.loserKing} orientation={orientation} testId="mate-loser">
-        <LoserFrame />
-        <Emblem side="defeat" at={loser} style={{ animation: `mate-emblem-fall 620ms ${SPRING_FIRM} ${MATE_BEATS.defeatEmblem}ms both` }}>
-          <DefeatCrown />
+        <Emblem side="defeat" at={squareBox(mate.loserKing, orientation)} style={{ animation: `mate-emblem-fall 620ms ${SPRING_FIRM} ${hit + MATE_BEATS.defeatAfterHit}ms both` }}>
+          <DefeatCrown crackAt={hit + MATE_BEATS.crackAfterHit} />
         </Emblem>
       </At>
 
-      {/* 4. The winner */}
+      {/* The winner */}
       <div className="absolute inset-0 overflow-hidden">
         <At square={mate.winnerKing} orientation={orientation}>
           <span className="mate-victor-ring" style={{ animationDelay: `${MATE_BEATS.winnerLight}ms` }} />
@@ -62,12 +53,20 @@ export function MateSequence({ mate, orientation, boardId }: { mate: CheckmateMa
   )
 }
 
-/** The kings' own pieces: the mated king collapses, the winner rises a little and glows. */
-function PieceMotion({ boardId, mate }: { boardId: string; mate: CheckmateMarks }) {
+/**
+ * The kings' own pieces. The mated king turns deep red: a red copy of its own image (a mask) laid
+ * over it so its inner lines stay (multiplied on a white piece, slightly see-through on a black one); it
+ * trembles and sinks a little. The winner rises a little and glows.
+ */
+function PieceMotion({ boardId, mate, hit }: { boardId: string; mate: CheckmateMarks; hit: number }) {
+  const theme = useActivePieceTheme()
+  const loser: Color = mate.winner === 'w' ? 'b' : 'w'
+  const image = pieceAssetUrl(theme, pieceCode(loser, 'k'))
   const on = (square: Square) => `[data-board-id="${boardId}"] [data-square="${square}"] [data-piece]`
   return (
     <style>
-      {`${on(mate.loserKing)} { animation: mate-collapse ${MATE_BEATS.collapseDuration}ms linear ${MATE_BEATS.collapse}ms forwards; transform-origin: 50% 85%; }
+      {`${on(mate.loserKing)} { position: relative; animation: mate-collapse 900ms linear ${hit}ms forwards; transform-origin: 50% 85%; }
+${on(mate.loserKing)}::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: ${loser === 'w' ? '#b3001e' : 'rgb(128 0 22 / 0.86)'}; -webkit-mask: url("${image}") center / 100% 100% no-repeat; mask: url("${image}") center / 100% 100% no-repeat; mix-blend-mode: ${loser === 'w' ? 'multiply' : 'normal'}; animation: mate-king-red 360ms ease-out ${hit}ms both; }
 ${on(mate.winnerKing)} { animation: mate-victor 900ms ${SPRING_SOFT} ${MATE_BEATS.winnerLight}ms forwards; transform-origin: 50% 85%; }`}
     </style>
   )
@@ -84,15 +83,6 @@ function squareBox(square: Square, orientation: Color): Box {
   return { column: orientation === 'w' ? file : 7 - file, row: orientation === 'w' ? 8 - rank : rank - 1 }
 }
 
-/** Clockwise on screen, starting straight above the king. */
-function orderClockwise(squares: readonly Square[], center: Box, orientation: Color): Square[] {
-  const angle = (square: Square) => {
-    const box = squareBox(square, orientation)
-    const turn = Math.atan2(box.column - center.column, center.row - box.row)
-    return turn < 0 ? turn + 2 * Math.PI : turn
-  }
-  return [...squares].sort((a, b) => angle(a) - angle(b))
-}
 
 function At({ square, orientation, testId, children }: { square: Square; orientation: Color; testId?: string; children: ReactNode }) {
   const box = squareBox(square, orientation)
@@ -108,25 +98,8 @@ function At({ square, orientation, testId, children }: { square: Square; orienta
   )
 }
 
-const BRACKETS = 'M7 29 V7 H29 M71 7 H93 V29 M93 71 V93 H71 M29 93 H7 V71'
 
-function EscapeMark({ delay }: { delay: number }) {
-  return (
-    <svg viewBox="0 0 100 100" className="mate-escape absolute inset-0 size-full overflow-visible" style={{ '--d': `${delay}ms` } as CSSProperties}>
-      <path className="mate-escape__brackets" d={BRACKETS} />
-      <path className="mate-escape__cross" d="M41 41 L59 59 M59 41 L41 59" pathLength={1} />
-    </svg>
-  )
-}
 
-function LoserFrame() {
-  return (
-    <svg viewBox="0 0 100 100" className="mate-loser-frame absolute inset-0 size-full overflow-visible">
-      <rect x="4" y="4" width="92" height="92" rx="4" />
-      <path d="M4 26 V4 H26 M74 4 H96 V26 M96 74 V96 H74 M26 96 H4 V74" />
-    </svg>
-  )
-}
 
 /** On the square's top right corner, or the inner corner when the king stands on the board's edge. */
 function Emblem({ side, at, style, children }: { side: 'victory' | 'defeat'; at: Box; style: CSSProperties; children: ReactNode }) {
@@ -194,7 +167,7 @@ function VictoryCrown() {
 }
 
 /** The same crown in dark iron, its crimson gem shattered, the crown split along a crack. */
-function DefeatCrown() {
+function DefeatCrown({ crackAt }: { crackAt: number }) {
   const id = useId()
   const url = (name: string) => `url(#${id}-${name})`
   const crack = '32,8 30.2,15 33.6,22 29.8,30.5 33.4,40.6 31.6,48.4'
@@ -237,14 +210,14 @@ function DefeatCrown() {
           <polygon points={`32,-4 64,-4 64,56 31.6,56 ${crackBack}`} />
         </clipPath>
       </defs>
-      <g className="mate-crack-left" clipPath={url('left')} style={{ animationDelay: `${MATE_BEATS.defeatCrack}ms` }}>
+      <g className="mate-crack-left" clipPath={url('left')} style={{ animationDelay: `${crackAt}ms` }}>
         {crown}
       </g>
-      <g className="mate-crack-right" clipPath={url('right')} style={{ animationDelay: `${MATE_BEATS.defeatCrack}ms` }}>
+      <g className="mate-crack-right" clipPath={url('right')} style={{ animationDelay: `${crackAt}ms` }}>
         {crown}
       </g>
-      <polyline className="mate-crack-glow" points={crack} style={{ animationDelay: `${MATE_BEATS.defeatCrack}ms` }} />
-      <path className="mate-shard" d="M36.5 19 L40.5 22.5 L36 25.5 Z" fill="#4b525c" stroke="#ff4d6a" strokeWidth="0.7" style={{ animationDelay: `${MATE_BEATS.defeatCrack}ms` }} />
+      <polyline className="mate-crack-glow" points={crack} style={{ animationDelay: `${crackAt}ms` }} />
+      <path className="mate-shard" d="M36.5 19 L40.5 22.5 L36 25.5 Z" fill="#4b525c" stroke="#ff4d6a" strokeWidth="0.7" style={{ animationDelay: `${crackAt}ms` }} />
     </svg>
   )
 }

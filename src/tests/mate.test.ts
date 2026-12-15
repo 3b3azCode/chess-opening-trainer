@@ -19,12 +19,18 @@ describe('checkmateMarks', () => {
 
   it("marks fool's mate: only the empty square the queen covers", () => {
     const mate = checkmateMarks('rnb1kbnr/pppp1ppp/8/4p3/6Pq/5P2/PPPPP2P/RNBQKBNR w KQkq - 1 3')
-    expect(mate).toEqual({ winner: 'b', winnerKing: 'e8', loserKing: 'e1', blockedSquares: ['f2'] })
+    expect(mate).toEqual({ winner: 'b', winnerKing: 'e8', loserKing: 'e1', blockedSquares: ['f2'], checks: [{ from: 'h4', path: ['g3', 'f2'] }] })
+  })
+
+  it('finds a knight check with no line', () => {
+    // Smothered mate: Nf7#.
+    const mate = checkmateMarks('6rk/5Npp/8/8/8/8/8/6K1 b - - 0 1')
+    expect(mate?.checks).toEqual([{ from: 'f7', path: [] }])
   })
 
   it('counts the square behind the king on the checking line (back-rank mate)', () => {
     const mate = checkmateMarks('R5k1/5ppp/8/8/8/8/8/6K1 b - - 1 1')
-    expect(mate).toEqual({ winner: 'w', winnerKing: 'g1', loserKing: 'g8', blockedSquares: ['f8', 'h8'] })
+    expect(mate).toEqual({ winner: 'w', winnerKing: 'g1', loserKing: 'g8', blockedSquares: ['f8', 'h8'], checks: [{ from: 'a8', path: ['b8', 'c8', 'd8', 'e8', 'f8'] }] })
   })
 
   it('in every mate puzzle, every empty square next to the mated king is marked', () => {
@@ -47,6 +53,9 @@ describe('checkmateMarks', () => {
         }
       expect(mate!.blockedSquares, puzzle.id).toEqual(empty)
       expect(mate!.winner).toBe(puzzle.solver)
+      // The line from each checker is empty squares only.
+      expect(mate!.checks.length, puzzle.id).toBeGreaterThan(0)
+      for (const line of mate!.checks) for (const sq of line.path) expect(chess.get(sq as never), puzzle.id).toBeUndefined()
       mates++
     }
     expect(mates).toBe(158)

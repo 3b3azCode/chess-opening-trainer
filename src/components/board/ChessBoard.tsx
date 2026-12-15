@@ -20,7 +20,7 @@ import {
 } from './board.mapping'
 import { buildAnnotationLayers } from './annotation.shapes'
 import { BoardAnnotations } from './BoardAnnotations'
-import { EASE_OUT, MATE_BEATS } from './mate.timing'
+import { EASE_OUT, MATE_BEATS, lineTiming } from './mate.timing'
 import { MateSequence } from './MateSequence'
 import { createPieceRenderer } from './pieceRenderer'
 import { PromotionDialog } from './PromotionDialog'
@@ -221,13 +221,19 @@ export function ChessBoard({ store = chessStore, id = 'chess-board', interactive
 }
 
 /**
- * The winner's king square lights emerald under the pieces (inset shadows paint above the square
- * colour and below its content). Everything else of the checkmate sequence is in MateSequence.
+ * Checkmate light under the pieces (inset shadows paint above the square colour and below its
+ * content): red runs along the mating lines to the king, whose square then turns red; the winner's
+ * king square lights emerald. Nearly opaque, so the red stays red on any board colour. The rest of
+ * the sequence is in MateSequence.
  */
 function withMateStyles(styles: Record<string, CSSProperties>, mate: CheckmateMarks | null): Record<string, CSSProperties> {
   if (mate === null) return styles
-  return {
-    ...styles,
-    [mate.winnerKing]: { ...styles[mate.winnerKing], animation: `mate-winner-light 700ms ${EASE_OUT} ${MATE_BEATS.winnerLight}ms both` },
+  const line = lineTiming(mate.checks)
+  const next = { ...styles }
+  for (const { square, delay } of line.squares) {
+    next[square] = { ...next[square], animation: `mate-line-in 420ms ${EASE_OUT} ${delay}ms both` }
   }
+  next[mate.loserKing] = { ...next[mate.loserKing], animation: `mate-king-hit 520ms ${EASE_OUT} ${line.hit}ms both` }
+  next[mate.winnerKing] = { ...next[mate.winnerKing], animation: `mate-winner-light 700ms ${EASE_OUT} ${MATE_BEATS.winnerLight}ms both` }
+  return next
 }
