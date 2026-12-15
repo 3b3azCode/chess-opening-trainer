@@ -2561,6 +2561,14 @@ a time on the standard workspace (no engine; the evaluation bar shows "Engine of
   Lichess; a wrong move snaps back and counts; Hint marks the piece to move; Show solution plays
   the rest), `src/puzzles/puzzle.progress.ts` (results on this device, key `cot.puzzles` v1, per
   account through `scopedKey`; not synced to the cloud yet).
+- Goal and Retry (2026-12-15, user request): `src/puzzles/puzzle.goal.ts` names what each puzzle asks
+  for, from the data only: a Lichess mateInN theme gives "Checkmate in N moves"; otherwise a chess.js
+  replay of the solution gives "Win the queen" (solver takes the queen, gains 5 or more) or "Win
+  material" (gains 2 or more); the rest is "Find the best move". This selection: 158 mate, 146 queen,
+  243 material, 53 best. The goal leads the panel with side to move and rating; the subtitle, the
+  colour square and the theme chips were removed; the opening name and the Lichess link share one
+  line after the end. Retry restarts the same puzzle from its first move (results keep the first
+  outcome, upgraded to solved when solved later).
 - Move navigation (2026-12-15, user request): first / previous / next / last buttons and Left / Right /
   Home / End under the status, with the move that led to the shown board (e.g. `14... Bf5`), so the
   opponent's last move (a capture or not) can be checked. An earlier position takes no move; the

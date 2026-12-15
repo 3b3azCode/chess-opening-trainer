@@ -1,4 +1,4 @@
-import { ArrowRight, Check, ChevronFirst, ChevronLast, ChevronLeft, ChevronRight, ExternalLink, Eye, Lightbulb, Puzzle as PuzzleIcon, X } from 'lucide-react'
+import { ArrowRight, Check, ChevronFirst, ChevronLast, ChevronLeft, ChevronRight, ExternalLink, Eye, Lightbulb, Puzzle as PuzzleIcon, RotateCcw, X } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
@@ -11,6 +11,7 @@ import { ChessWorkspace } from '@/components/workspace/ChessWorkspace'
 import { useBoardShortcuts } from '@/hooks/useBoardShortcuts'
 import { useI18n } from '@/i18n'
 import { puzzleProgress, usePuzzleProgress } from '@/puzzles/puzzle.progress'
+import { puzzleGoal } from '@/puzzles/puzzle.goal'
 import { createPuzzleSession } from '@/puzzles/puzzle.session'
 import type { PuzzleSession } from '@/puzzles/puzzle.session'
 import { filterPuzzles, lichessPuzzleUrl, openingName, pickNextPuzzle, THEME_FILTERS } from '@/puzzles/puzzles'
@@ -28,6 +29,8 @@ export function PuzzlesPage() {
   const [filter, setFilter] = useState<PuzzleFilter>(lastFilter)
   const candidates = useMemo(() => filterPuzzles(filter), [filter])
   const [puzzle, setPuzzle] = useState<Puzzle | null>(() => next(candidates, null))
+  /** Bumped by Retry: the same puzzle again from its first move. */
+  const [round, setRound] = useState(0)
 
   const changeFilter = (patch: Partial<PuzzleFilter>): void => {
     const updated = { ...filter, ...patch }
@@ -41,7 +44,8 @@ export function PuzzlesPage() {
       puzzle === null
         ? null
         : createPuzzleSession(puzzle, { onFinish: (clean) => puzzleProgress.getState().record(puzzle.id, clean ? 'solved' : 'failed') }),
-    [puzzle],
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `round` restarts the same puzzle
+    [puzzle, round],
   )
   useEffect(() => () => session?.dispose(), [session])
 
@@ -52,10 +56,11 @@ export function PuzzlesPage() {
       candidates={candidates}
       session={session}
       onNext={() => setPuzzle(next(candidates, puzzle?.id ?? null))}
+      onRetry={() => setRound((value) => value + 1)}
     />
   )
   if (session === null) return <EmptyState panel={panel} />
-  return <ChessWorkspace key={session.state.getState().puzzle.id} store={session.board} panel={panel} panelClassName="glass-panel lg:w-80 xl:w-96" />
+  return <ChessWorkspace key={`${session.state.getState().puzzle.id}:${round}`} store={session.board} panel={panel} panelClassName="glass-panel lg:w-80 xl:w-96" />
 }
 
 function next(candidates: readonly Puzzle[], currentId: string | null): Puzzle | null {
@@ -73,9 +78,10 @@ interface PuzzlePanelProps {
   candidates: readonly Puzzle[]
   session: PuzzleSession | null
   onNext: () => void
+  onRetry: () => void
 }
 
-function PuzzlePanel({ filter, onFilter, candidates, session, onNext }: PuzzlePanelProps) {
+function PuzzlePanel({ filter, onFilter, candidates, session, onNext, onRetry }: PuzzlePanelProps) {
   const { m } = useI18n()
   const t = m.puzzles
   const results = usePuzzleProgress((s) => s.results)
@@ -87,10 +93,7 @@ function PuzzlePanel({ filter, onFilter, candidates, session, onNext }: PuzzlePa
     <div className="flex min-h-0 flex-1 flex-col lg:overflow-y-auto">
       <header className="flex items-center gap-3 border-b border-fg/[0.08] px-4 py-3">
         <IconTile icon={PuzzleIcon} size="md" tint={featureTint('/puzzles')} />
-        <div className="min-w-0">
-          <h1 className="text-base font-semibold">{t.title}</h1>
-          <p className="text-xs text-fg-muted">{t.subtitle}</p>
-        </div>
+        <h1 className="text-base font-semibold">{t.title}</h1>
       </header>
 
       <div className="flex flex-col gap-3 border-b border-fg/[0.08] p-4">
@@ -119,19 +122,20 @@ function PuzzlePanel({ filter, onFilter, candidates, session, onNext }: PuzzlePa
         </p>
       </div>
 
-      {session === null ? <p className="p-4 text-sm text-fg-muted">{t.empty}</p> : <PuzzleBody session={session} onNext={onNext} />}
+      {session === null ? <p className="p-4 text-sm text-fg-muted">{t.empty}</p> : <PuzzleBody session={session} onNext={onNext} onRetry={onRetry} />}
 
       <p className="mt-auto px-4 py-3 text-[11px] text-fg-subtle">{t.source}</p>
     </div>
   )
 }
 
-function PuzzleBody({ session, onNext }: { session: PuzzleSession; onNext: () => void }) {
+function PuzzleBody({ session, onNext, onRetry }: { session: PuzzleSession; onNext: () => void; onRetry: () => void }) {
   const { m } = useI18n()
   const t = m.puzzles
   const state = useStore(session.state)
   const { puzzle, phase, wrong, clean, ply } = state
   const done = phase === 'solved' || phase === 'revealed'
+  const goal = puzzleGoal(puzzle)
   useBoardShortcuts(session.board)
 
   const status = done
@@ -143,22 +147,21 @@ function PuzzleBody({ session, onNext }: { session: PuzzleSession; onNext: () =>
     : wrong
       ? { text: t.status.wrong, tone: 'text-danger', icon: X }
       : phase === 'opponent'
-        ? { text: ply > 1 ? t.status.keepGoing : t.status.opponent, tone: ply > 1 ? 'text-success' : 'text-fg-muted', icon: null }
-        : { text: t.status.solving(puzzle.solver === 'w'), tone: 'text-fg', icon: null }
+        ? { text: ply > 1 ? t.status.keepGoing : t.status.opponent, tone: ply > 1 ? 'text-success' : 'text-fg-muted', icon: ply > 1 ? Check : null }
+        : { text: t.status.yourMove, tone: 'text-fg-muted', icon: null }
 
   return (
     <div className="flex flex-col gap-3 p-4">
-      <div className="flex items-center justify-between gap-2 text-xs text-fg-muted">
-        <span className="flex items-center gap-2">
-          <span aria-hidden="true" className={`size-3 rounded-[4px] border ${puzzle.solver === 'w' ? 'border-fg-muted bg-white' : 'border-fg-subtle bg-[#1f1e1b]'}`} />
-          <span className="tabular-nums">{t.rating(puzzle.rating)}</span>
-        </span>
+      <div className="rounded-md bg-fg/[0.05] px-3 py-3">
+        <p className="text-lg font-semibold" data-testid="puzzle-goal" data-goal={goal.kind}>
+          {goal.kind === 'mate' ? t.goal.mate(goal.moves) : t.goal[goal.kind]}
+        </p>
+        <p className="mt-0.5 text-xs text-fg-muted tabular-nums">{t.toMove(puzzle.solver === 'w', puzzle.rating)}</p>
+        <p className={`mt-2 flex min-h-5 items-center gap-1.5 text-sm font-semibold ${status.tone}`} aria-live="polite" data-testid="puzzle-status" data-phase={phase}>
+          {status.icon !== null && <SmoothIcon icon={status.icon} className="size-4 shrink-0" />}
+          {status.text}
+        </p>
       </div>
-
-      <p className={`flex min-h-12 items-center gap-2 rounded-md bg-fg/[0.05] px-3 py-2.5 text-sm font-semibold ${status.tone}`} aria-live="polite" data-testid="puzzle-status" data-phase={phase}>
-        {status.icon !== null && <SmoothIcon icon={status.icon} className="size-4 shrink-0" />}
-        {status.text}
-      </p>
 
       <MoveNavigation session={session} />
 
@@ -168,23 +171,17 @@ function PuzzleBody({ session, onNext }: { session: PuzzleSession; onNext: () =>
             {t.next}
             <SmoothIcon icon={ArrowRight} className="size-4 rtl:-scale-x-100" />
           </button>
-          <dl className="flex flex-col gap-1 text-sm">
-            <dt className="text-xs text-fg-subtle">{t.opening}</dt>
-            <dd dir="ltr" className="text-start">{openingName(puzzle.opening)}</dd>
-          </dl>
-          <ul className="flex flex-wrap gap-1.5">
-            {puzzle.themes
-              .filter((theme): theme is (typeof THEME_FILTERS)[number] => (THEME_FILTERS as readonly string[]).includes(theme))
-              .map((theme) => (
-                <li key={theme} className="rounded-full border border-line px-2.5 py-1 text-xs text-fg-muted">
-                  {t.themes[theme]}
-                </li>
-              ))}
-          </ul>
-          <a href={lichessPuzzleUrl(puzzle.id)} target="_blank" rel="noreferrer" className="flex items-center gap-1.5 text-sm font-semibold text-fg-muted hover:text-fg">
-            <SmoothIcon icon={ExternalLink} className="size-4" />
-            {t.onLichess}
-          </a>
+          <button type="button" onClick={onRetry} className={BTN}>
+            <SmoothIcon icon={RotateCcw} className="size-4" />
+            {t.retry}
+          </button>
+          <p className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs text-fg-muted">
+            <span dir="ltr">{openingName(puzzle.opening)}</span>
+            <a href={lichessPuzzleUrl(puzzle.id)} target="_blank" rel="noreferrer" className="flex items-center gap-1 font-semibold hover:text-fg">
+              <SmoothIcon icon={ExternalLink} className="size-3.5" />
+              {t.onLichess}
+            </a>
+          </p>
         </>
       ) : (
         <div className="grid grid-cols-2 gap-2">
@@ -196,7 +193,11 @@ function PuzzleBody({ session, onNext }: { session: PuzzleSession; onNext: () =>
             <SmoothIcon icon={Eye} className="size-4" />
             {t.solution}
           </button>
-          <button type="button" onClick={onNext} className={`${BTN} col-span-2`}>
+          <button type="button" onClick={onRetry} disabled={ply <= 1} className={BTN}>
+            <SmoothIcon icon={RotateCcw} className="size-4" />
+            {t.retry}
+          </button>
+          <button type="button" onClick={onNext} className={BTN}>
             {t.next}
             <SmoothIcon icon={ArrowRight} className="size-4 rtl:-scale-x-100" />
           </button>

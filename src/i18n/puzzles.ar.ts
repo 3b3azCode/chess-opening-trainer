@@ -4,7 +4,6 @@ type PuzzleMessages = typeof puzzlesEn
 
 export const puzzlesAr: PuzzleMessages = {
   title: 'الألغاز',
-  subtitle: 'مواقف من الافتتاح الإيطالي في مباريات حقيقية، من قاعدة ألغاز Lichess',
   difficultyLabel: 'الصعوبة',
   difficulty: {
     all: 'الكل',
@@ -26,10 +25,16 @@ export const puzzlesAr: PuzzleMessages = {
     attraction: 'جذب',
     trappedPiece: 'قطعة محاصرة',
   },
-  rating: (value) => `التقييم ${value}`,
+  goal: {
+    mate: (moves) => `كش مات في ${moves === 1 ? 'نقلة واحدة' : moves === 2 ? 'نقلتين' : `${moves} نقلات`}`,
+    queen: 'اكسب الوزير',
+    material: 'اكسب أفضلية مادية',
+    best: 'ابحث عن أفضل نقلة',
+  },
+  toMove: (white, rating) => `الدور ${white ? 'للأبيض' : 'للأسود'} · التقييم ${rating}`,
   status: {
     opponent: 'الخصم يلعب…',
-    solving: (white) => `ابحث عن أفضل نقلة ${white ? 'للأبيض' : 'للأسود'}`,
+    yourMove: 'دورك',
     wrong: 'ليست هذه النقلة. حاول مرة أخرى',
     keepGoing: 'صحيح. تابع',
     solvedClean: 'تم الحل',
@@ -41,7 +46,7 @@ export const puzzlesAr: PuzzleMessages = {
   hint: 'تلميح',
   solution: 'اعرض الحل',
   next: 'اللغز التالي',
-  opening: 'الافتتاح',
+  retry: 'أعد المحاولة',
   onLichess: 'افتحه على Lichess',
   stats: (solved, attempted, total) => `${solved} محلول · ${attempted} تمت تجربته · ${total} في هذا الاختيار`,
   empty: 'لا يوجد لغز بهذا الاختيار. اختر صعوبة أو فكرة أخرى.',

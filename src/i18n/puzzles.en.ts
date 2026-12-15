@@ -3,7 +3,6 @@ import type { Difficulty, ThemeFilter } from '@/puzzles/puzzles'
 /** Puzzles page. The shape is the contract for other locales. */
 export const puzzlesEn = {
   title: 'Puzzles',
-  subtitle: 'Italian Game positions from real games, from the Lichess puzzle database',
   difficultyLabel: 'Difficulty',
   difficulty: {
     all: 'All',
@@ -25,10 +24,16 @@ export const puzzlesEn = {
     attraction: 'Attraction',
     trappedPiece: 'Trapped piece',
   } as Record<ThemeFilter, string>,
-  rating: (value: number) => `Rating ${value}`,
+  goal: {
+    mate: (moves: number) => (moves === 1 ? 'Checkmate in one move' : `Checkmate in ${moves} moves`),
+    queen: 'Win the queen',
+    material: 'Win material',
+    best: 'Find the best move',
+  },
+  toMove: (white: boolean, rating: number) => `${white ? 'White' : 'Black'} to move · Rating ${rating}`,
   status: {
     opponent: 'Your opponent moves…',
-    solving: (white: boolean) => `Find the best move for ${white ? 'White' : 'Black'}`,
+    yourMove: 'Your move',
     wrong: 'Not this move. Try again',
     keepGoing: 'Correct. Keep going',
     solvedClean: 'Solved',
@@ -40,7 +45,7 @@ export const puzzlesEn = {
   hint: 'Hint',
   solution: 'Show solution',
   next: 'Next puzzle',
-  opening: 'Opening',
+  retry: 'Retry',
   onLichess: 'View on Lichess',
   stats: (solved: number, attempted: number, total: number) => `${solved} solved · ${attempted} tried · ${total} in this selection`,
   empty: 'No puzzle matches this choice. Pick another difficulty or theme.',

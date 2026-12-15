@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Square } from '@/chess'
 import { puzzleProgress } from '@/puzzles/puzzle.progress'
+import { puzzleGoal } from '@/puzzles/puzzle.goal'
 import { createPuzzleSession } from '@/puzzles/puzzle.session'
 import { filterPuzzles, lichessPuzzleUrl, openingName, pickNextPuzzle, PUZZLES } from '@/puzzles/puzzles'
 import type { Puzzle } from '@/puzzles/puzzles'
@@ -39,6 +40,17 @@ describe('puzzle data helpers', () => {
     const all = new Set(three.map((p) => p.id))
     expect(pickNextPuzzle(three, all, three[0]!.id, () => 0)!.id).toBe(three[1]!.id)
     expect(pickNextPuzzle([], all, null)).toBeNull()
+  })
+
+  it('works out each puzzle goal from the data', () => {
+    expect(puzzleGoal(mateInOne)).toEqual({ kind: 'mate', moves: 1 })
+    const counts: Record<string, number> = {}
+    for (const p of PUZZLES) {
+      const goal = puzzleGoal(p)
+      counts[goal.kind] = (counts[goal.kind] ?? 0) + 1
+      if (goal.kind === 'mate') expect(goal.moves).toBe((p.moves.length) / 2)
+    }
+    expect(counts).toEqual({ mate: 158, queen: 146, material: 243, best: 53 })
   })
 
   it('names the opening and links the Lichess puzzle', () => {
