@@ -2528,3 +2528,24 @@ Practice rose, Play orange, Analysis teal, Progress amber, Settings slate; Learn
 the buttons of the opening pages). The home quick-action cards, the review queue card on Practice,
 the Play panel and the last-session card on Home use them, so sections can be told apart at a
 glance. The tints are for icons only, never for text or buttons.
+
+## Puzzles, batch P1: data (2026-12-15)
+
+The user asked for a Puzzles page built on Lichess puzzles, licence checked first. The Lichess
+database page (https://database.lichess.org/) states that database exports are released under
+CC0, for any use including commercial, without asking; the puzzle file has no other licence.
+
+- `scripts/import-lichess-puzzles.mjs <lichess_db_puzzle.csv.zst>` reads the downloaded file
+  (311 MB, 6,217,718 puzzles, updated 2026-12-01; not kept, not in git) and writes
+  `src/puzzles/data/italian-game.json` (110 KB).
+- Selection: an `Italian_Game*` opening tag (70,240 puzzles), popularity >= 85, at least 500 plays,
+  rating deviation <= 90; the 60 most played in each 200-point band from 600 to 2599, so 600
+  puzzles, 310 solved as White and 290 as Black.
+- Row: `[id, fen, uciMoves, rating, themes, openingTag]`. As in the Lichess file, `fen` is the
+  position before the opponent's move; the first move is the opponent's, the solution starts at
+  the second. Game links and play counts are dropped.
+- Every puzzle is replayed with chess.js twice: in the script (0 rejected) and in
+  `src/tests/puzzles-data.test.ts` (legal moves, even length, alternating sides).
+- Licence noted in THIRD_PARTY_NOTICES.md.
+
+Next batch (P2, not started): the Puzzles page in place of Practice in the navigation.
