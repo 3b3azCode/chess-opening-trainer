@@ -105,6 +105,11 @@ export interface SearchLimits {
   readonly depth?: number
   /** Search time in milliseconds. */
   readonly movetime?: number
+  /**
+   * Node limit. Unlike a time limit it gives the same result on every machine (single thread,
+   * cleared hash), so reviews use it to bound rare slow positions.
+   */
+  readonly nodes?: number
 }
 
 export interface SearchRequest {

@@ -127,8 +127,8 @@ export class PositionAnalyzer {
     return this.options.cache.get(PositionEvalCache.key(this.options.engineId, position, multiPv, depth))
   }
 
-  /** `movetimeMs` caps the search time; the search ends at `depth` or the cap, whichever comes first. */
-  async evaluate(position: ReviewPosition, depth: number, multiPv = 1, movetimeMs?: number): Promise<PositionEval> {
+  /** `cap` bounds the search (time or nodes); it ends at `depth` or the cap, whichever comes first. */
+  async evaluate(position: ReviewPosition, depth: number, multiPv = 1, cap?: number | { readonly nodes: number }): Promise<PositionEval> {
     const terminal = terminalEval(position.fen, depth)
     if (terminal !== null) return terminal
     const key = PositionEvalCache.key(this.options.engineId, position, multiPv, depth)
@@ -138,7 +138,7 @@ export class PositionAnalyzer {
     if (status === 'error' || status === 'disposed') throw new AnalyzerFailure('engine-error')
     const result = await this.search({
       position: { startFen: position.startFen, moves: position.moves, fen: position.fen, legalMoveCount: countLegalMoves(position.fen) },
-      limits: movetimeMs === undefined ? { depth } : { depth, movetime: movetimeMs },
+      limits: cap === undefined ? { depth } : typeof cap === 'number' ? { depth, movetime: cap } : { depth, nodes: cap.nodes },
       multiPv,
     })
     const lines: EvalLine[] = result.lines.flatMap((line) => {

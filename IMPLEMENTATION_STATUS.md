@@ -2418,3 +2418,44 @@ User request: less crowded, no boxes behind the counts.
 - The graph and the key moments share one card; each key moment is one line.
 - "Review notes" was removed: it repeated the table and the key moments. The engine line and the saved state moved into
   "How accuracy is calculated".
+
+## Faster, repeatable reviews: algorithm v5 (2026-12-15)
+
+Game Review no longer uses the shared multi-threaded engine. Each review starts its own engines
+(src/review/review.pool.ts) and frees them when it ends. Live analysis still uses the shared engine.
+
+- **Several single-threaded workers.** The pool size is half the logical cores, capped at one worker
+  per 2 GB of `navigator.deviceMemory` (3 when the browser does not report memory) and at 6. The
+  workers run the same build the shared engine would choose (`planBuilds`), with `Threads 1` and
+  `Hash 16`.
+- **One download.** The engine WASM is fetched once (usually from the HTTP cache) and handed to
+  every worker as a `blob:` URL. When six workers fetched the file at the same time, Chrome failed
+  with "Failed to read from a ReadableStream". Starting them one after another cost about 4.4 s each.
+- **Repeatable results.** `freshHashEachSearch` sends `ucinewgame` before every search, and every
+  search is bounded by depth plus a node cap (`SearchLimits.nodes`), never by time. One thread with a
+  cleared hash gives the same numbers on every run and every device. Settings: scan depth 16 with
+  3,000,000 nodes; verify depth 18 with 1,500,000 nodes. Deep mode: scan depth 20 with 12,000,000
+  nodes; verify depth 24 with 6,000,000 nodes. `verifyMs` is now 0 (kept for saved settings).
+- **Pipeline.** All positions are searched in parallel. The `inFlight` map makes a position that two
+  jobs need at once go through one search. Plies reach the move list in game order. If the pool
+  cannot start, the review falls back to the shared engine.
+- `CLASSIFICATION_ALGORITHM_VERSION` is 5, so reviews saved earlier are analyzed again.
+
+Measured in Chrome on the 12-core PC (65-ply game, depth-16 scan):
+
+| Setup | Scan time |
+| --- | --- |
+| One 6-thread engine | 61–66 s |
+| One 1-thread engine | 24–29 s |
+| Six 1-thread workers | 6–8 s (plus about 4 s to load the WASM once) |
+
+Full reviews of the same 20 recent games compared with the Chess.com API:
+
+| Setup | Total time | Per ply | Mean accuracy difference | ≤5 points | Order flips |
+| --- | --- | --- | --- | --- | --- |
+| v4, shared engine | 39.6 min | 1.92 s | 3.01 | 33/40 | 2 |
+| v5, worker pool | 8.6 min | 0.42 s | 2.87 | 35/40 | 2 |
+
+Both flipped games are ones where Chess.com scores the two players less than a point apart. One
+short game (29 plies) stays far off for Black in both versions (14 points), so the gap does not
+come from the pool. The accuracy formula was not changed.

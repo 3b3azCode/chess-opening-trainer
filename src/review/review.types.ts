@@ -24,7 +24,7 @@ export type ReviewCategory = (typeof REVIEW_CATEGORIES)[number]
 export type MoveCategory = ReviewCategory | 'unclassified'
 
 /** Bump whenever classification or accuracy rules change: invalidates cached reviews. */
-export const CLASSIFICATION_ALGORITHM_VERSION = 4
+export const CLASSIFICATION_ALGORITHM_VERSION = 5
 
 export interface ReviewCandidate {
   readonly uci: string

@@ -22,6 +22,7 @@ import type { Color } from '@/chess'
 import { loadBookLookup } from './book'
 import { createStoreEngineAdapter } from './review.engine'
 import type { ReviewEngineAdapter } from './review.engine'
+import type { ReviewPool } from './review.pool'
 import { matchingMoves } from './review.metrics'
 import { PositionEvalCache } from './review.analyzer'
 import { loadReviewGame, resolveReviewSettings, ReviewError, runReview } from './review.pipeline'
@@ -246,6 +247,7 @@ export function createReviewStore(deps: ReviewDeps): StoreApi<ReviewStore> {
       const keep = reuse ? get().partial : []
       set({ phase: 'engine-loading', error: null, progress: null, result: null, fromCache: false, partial: keep })
       let client: ReturnType<ReviewEngineAdapter['client']> | null = null
+      let pool: ReviewPool | null = null
       try {
         deps.engine.ensure()
         const settings = resolveReviewSettings(undefined)
@@ -268,7 +270,14 @@ export function createReviewStore(deps: ReviewDeps): StoreApi<ReviewStore> {
             return
           }
         }
-        const info = await deps.engine.whenReady(abort.signal)
+        // This review's own engines when the device can run them, otherwise the shared engine.
+        const own = (await deps.engine.pool?.().catch(() => null)) ?? null
+        if (!current()) {
+          own?.pool.dispose()
+          return
+        }
+        pool = own?.pool ?? null
+        const info = own?.info ?? (await deps.engine.whenReady(abort.signal))
         if (!current()) return
         const cacheKey = reviewCacheKey({
           provider: game.provider,
@@ -291,10 +300,10 @@ export function createReviewStore(deps: ReviewDeps): StoreApi<ReviewStore> {
         if (!current()) return
         const parsed = loadReviewGame(game.pgn)
         set({ phase: 'analyzing', progress: { stage: 'scan', completed: 0, total: parsed.records.length, currentPly: null, currentSan: null, depth: settings.depth } })
-        client = deps.engine.client()
+        if (pool === null) client = deps.engine.client()
         const collected: ReviewedMove[] = [...keep]
         const result = await runReview(parsed, {
-          client,
+          clients: pool?.clients ?? (client === null ? [] : [client]),
           gameKey: gameKeyOf(game),
           contentHash: contentHashOf(game),
           settings,
@@ -328,6 +337,7 @@ export function createReviewStore(deps: ReviewDeps): StoreApi<ReviewStore> {
         set({ phase: error instanceof ReviewError && error.code === 'cancelled' ? 'cancelled' : 'error', error: message })
       } finally {
         client?.dispose()
+        pool?.dispose()
         if (reviewAbort === abort && token === runToken) reviewAbort = null
       }
     }

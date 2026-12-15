@@ -3,6 +3,8 @@ import { ENGINE_PRIORITY } from '@/engine'
 import type { EngineClient } from '@/engine'
 import { ENGINE_BUILD_IDS } from '@/engine/engine.types'
 import { engineStore } from '@/stores/engine.store'
+import { createReviewPool, deviceMemoryGb, reviewPoolSize } from './review.pool'
+import type { ReviewPool } from './review.pool'
 import type { ReviewEngineInfo } from './review.types'
 
 export interface ReviewEngineAdapter {
@@ -14,6 +16,11 @@ export interface ReviewEngineAdapter {
   isCurrentBuild(buildId: string): boolean
   /** A low-priority client of the shared scheduler (the caller disposes it). */
   client(): EngineClient
+  /**
+   * Engines of this review only (review.pool.ts), with their identity; null when they cannot start,
+   * and the review then uses `client()`. The caller disposes the pool.
+   */
+  pool?(): Promise<{ pool: ReviewPool; info: ReviewEngineInfo } | null>
 }
 
 const READY_TIMEOUT_MS = 180_000
@@ -33,6 +40,16 @@ export function createStoreEngineAdapter(): ReviewEngineAdapter {
     isCurrentBuild: (buildId) => (ENGINE_BUILD_IDS as readonly string[]).includes(buildId),
     ensure: () => engineStore.getState().ensure(),
     client: () => engineStore.getState().client('review', ENGINE_PRIORITY.review),
+    pool: async () => {
+      if (typeof Worker === 'undefined' || typeof WebAssembly !== 'object') return null
+      const pool = await createReviewPool(reviewPoolSize(navigator.hardwareConcurrency, deviceMemoryGb())).catch(() => null)
+      if (pool === null) return null
+      return {
+        pool,
+        // Same build on every device, one thread per worker: part of the saved review's identity.
+        info: { name: engineStore.getState().engineName ?? 'Stockfish 19', buildLabel: pool.build.label, buildId: pool.build.id, threads: 1, hashMb: 16 },
+      }
+    },
     whenReady: (signal) =>
       new Promise<ReviewEngineInfo>((resolve, reject) => {
         const usable = (): boolean => ['ready', 'analyzing'].includes(engineStore.getState().status)

@@ -54,6 +54,11 @@ export interface EngineServiceOptions {
   readonly timeouts?: Partial<typeof ENGINE_TIMEOUTS>
   /** Minimum interval between intermediate analysis events of one search (ms). */
   readonly emitIntervalMs?: number
+  /**
+   * Clear the hash (`ucinewgame`) before every search. With one thread and a depth or node limit,
+   * the same position then gets exactly the same evaluation, whatever was searched before.
+   */
+  readonly freshHashEachSearch?: boolean
 }
 
 export function positionKey(position: Pick<AnalysisPosition, 'startFen' | 'moves'>): string {
@@ -448,7 +453,7 @@ export class EngineService {
       const build = this.state.build
       const applied = this.state.applied
       let needsBarrier = false
-      if (this.lastStartFen !== request.position.startFen) {
+      if (this.options.freshHashEachSearch === true || this.lastStartFen !== request.position.startFen) {
         this.send('ucinewgame')
         this.lastStartFen = request.position.startFen
         needsBarrier = true
@@ -768,6 +773,7 @@ export function goCommand(request: SearchRequest): string {
   const parts = ['go']
   if (request.limits.depth !== undefined) parts.push('depth', String(request.limits.depth))
   if (request.limits.movetime !== undefined) parts.push('movetime', String(request.limits.movetime))
+  if (request.limits.nodes !== undefined) parts.push('nodes', String(Math.round(request.limits.nodes)))
   if (parts.length === 1) parts.push('depth', '16')
   // Only syntactically valid UCI moves are forwarded (they come from the chess domain layer).
   const searchMoves = (request.searchMoves ?? []).filter((move) => /^[a-h][1-8][a-h][1-8][qrbn]?$/.test(move))

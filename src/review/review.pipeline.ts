@@ -4,11 +4,11 @@
  * scheduler client (live analysis and training classification always win the single worker).
  *
  * Adaptive passes:
- *   1. Scan      every position once, MultiPV 1, at `depth` (16; deep mode 20; at most 6 s / 20 s). The score of
+ *   1. Scan      every position once, MultiPV 1, at `depth` (16; deep mode 20; node-capped). The score of
  *                ply k's played move IS the evaluation of the position after it, so the graph,
  *                the losses and the accuracy come from one consistent sequence.
  *   2. Verify    critical plies are searched again at `verifyDepth` (18; deep mode 24; each
- *                search capped at 3 s / 10 s, the depth it reached is recorded), both the
+ *                search node-capped, the depth it reached is recorded), both the
  *                position before and after the move: every move that loses >= 0.05 EP
  *                (inaccuracy or worse), every possible sacrifice (Brilliant candidate) and every
  *                possible Miss. A ply is classified from two evaluations of the SAME depth.
@@ -16,7 +16,8 @@
  *                stake) get a quick MultiPV 2 screen at depth 12; when the gap to the second
  *                move looks large there, it is measured with MultiPV 2 at `verifyDepth`.
  * Searches are cached per position (PositionEvalCache), so a retry after an engine failure or a
- * cancellation only searches what is missing.
+ * cancellation only searches what is missing. With several engines (review.pool.ts) every pass
+ * hands its searches to whichever engine is free; the order of the results does not matter.
  *
  * Accuracy (review.accuracy.ts) uses the scan evaluations only: one depth for the whole game. Mixing
  * in the verification depth adds losses that are only the difference between two depths.
@@ -42,15 +43,20 @@ import { expectedPointsFor } from './win-probability'
 
 export const REVIEW_DEFAULTS = {
   depth: 16,
-  /** Time cap of one scan search (ms): a rare position needs minutes for its last depths. */
-  scanMs: 6000,
+  /**
+   * Node cap of one scan search: a rare position needs minutes for its last depths. A node cap
+   * (not a time cap) keeps the result the same on a fast and a slow device.
+   */
+  scanNodes: 3_000_000,
   verifyDepth: 18,
-  /** Time cap of one verification search (ms): depth 18 or 3 s, whichever comes first. Depth 20 agreed no better with Chess.com (62.8 % against 62.7 %). */
-  verifyMs: 3000,
+  /** Node cap of one verification search. Depth 20 agreed no better with Chess.com (62.8 % against 62.7 %). */
+  verifyNodes: 1_500_000,
+  /** Kept in the saved settings: reviews saved before the node caps compare against it. */
+  verifyMs: 0,
   deepDepth: 20,
-  deepScanMs: 20_000,
+  deepScanNodes: 12_000_000,
   deepVerifyDepth: 24,
-  deepVerifyMs: 10_000,
+  deepVerifyNodes: 6_000_000,
   multiPv: 1,
 } as const
 
@@ -115,7 +121,11 @@ export function whiteToMover(score: WhiteScore, mover: Color): MoverScore {
 }
 
 export interface ReviewRunOptions {
-  readonly client: EngineLike
+  /**
+   * The engines that search, each taking the next position as soon as it is free (see
+   * review.pool.ts). One engine works too; it then searches every position in turn.
+   */
+  readonly clients: readonly EngineLike[]
   readonly gameKey: string
   readonly contentHash: string
   readonly settings?: Partial<Pick<ReviewSettings, 'depth' | 'verifyDepth'>> & { deep?: boolean }
@@ -135,7 +145,7 @@ export function resolveReviewSettings(settings: ReviewRunOptions['settings']): R
   const deep = settings?.deep === true
   const depth = settings?.depth ?? (deep ? REVIEW_DEFAULTS.deepDepth : REVIEW_DEFAULTS.depth)
   const verifyDepth = Math.max(depth, settings?.verifyDepth ?? (deep ? REVIEW_DEFAULTS.deepVerifyDepth : REVIEW_DEFAULTS.verifyDepth))
-  return { depth, verifyDepth, verifyMs: deep ? REVIEW_DEFAULTS.deepVerifyMs : REVIEW_DEFAULTS.verifyMs, multiPv: REVIEW_DEFAULTS.multiPv }
+  return { depth, verifyDepth, verifyMs: REVIEW_DEFAULTS.verifyMs, multiPv: REVIEW_DEFAULTS.multiPv }
 }
 
 interface PlyState {
@@ -150,15 +160,31 @@ interface PlyState {
 
 export async function runReview(game: ReviewGame, options: ReviewRunOptions): Promise<ReviewResult> {
   const settings = resolveReviewSettings(options.settings)
-  const { depth, verifyDepth, verifyMs } = settings
-  const scanMs = options.settings?.deep === true ? REVIEW_DEFAULTS.deepScanMs : REVIEW_DEFAULTS.scanMs
+  const { depth, verifyDepth } = settings
+  const deepMode = options.settings?.deep === true
+  const scanNodes = deepMode ? REVIEW_DEFAULTS.deepScanNodes : REVIEW_DEFAULTS.scanNodes
+  const verifyNodes = deepMode ? REVIEW_DEFAULTS.deepVerifyNodes : REVIEW_DEFAULTS.verifyNodes
   const info = options.engineInfo()
   const ratings = { w: ratingOf(game.headers, 'w'), b: ratingOf(game.headers, 'b') }
-  const analyzer = new PositionAnalyzer(options.client, {
-    engineId: `${info.name}|${info.buildId}`,
-    cache: options.cache ?? new PositionEvalCache(),
-    timeoutMs: options.timeoutMs ?? ENGINE_TIMEOUTS.searchMs,
-  })
+  if (options.clients.length === 0) throw new ReviewError('engine', 'No engine is available for the review.')
+  const cache = options.cache ?? new PositionEvalCache()
+  const analyzers = options.clients.map(
+    (client) => new PositionAnalyzer(client, { engineId: `${info.name}|${info.buildId}`, cache, timeoutMs: options.timeoutMs ?? ENGINE_TIMEOUTS.searchMs }),
+  )
+  // Every analyzer shares the cache, so any of them answers `peek`.
+  const analyzer = analyzers[0] as PositionAnalyzer
+  // Free analyzers, and the searches waiting for one (first come, first served).
+  const idle: PositionAnalyzer[] = [...analyzers]
+  const queue: ((next: PositionAnalyzer) => void)[] = []
+  const acquire = (): Promise<PositionAnalyzer> => {
+    const free = idle.shift()
+    return free !== undefined ? Promise.resolve(free) : new Promise((resolve) => queue.push(resolve))
+  }
+  const release = (free: PositionAnalyzer): void => {
+    const waiting = queue.shift()
+    if (waiting !== undefined) waiting(free)
+    else idle.push(free)
+  }
   const total = game.records.length
   const positions: ReviewPosition[] = [{ startFen: game.startFen, moves: [], fen: game.startFen }]
   game.records.forEach((record, index) => {
@@ -174,18 +200,44 @@ export async function runReview(game: ReviewGame, options: ReviewRunOptions): Pr
   }))
 
   const isAborted = (): boolean => options.signal?.aborted === true
-  const abort = (): void => analyzer.cancel()
+  const abort = (): void => analyzers.forEach((each) => each.cancel())
   options.signal?.addEventListener('abort', abort)
 
-  const run = async (position: ReviewPosition, searchDepth: number, multiPv = 1): Promise<PositionEval> => {
-    const cap = searchDepth === verifyDepth && verifyDepth > depth ? verifyMs : scanMs
+  // A position two jobs need at once (the position after one move is the one before the next) is searched once.
+  const inFlight = new Map<string, Promise<PositionEval>>()
+  const run = (position: ReviewPosition, searchDepth: number, multiPv = 1): Promise<PositionEval> => {
+    const key = PositionEvalCache.key(`${info.name}|${info.buildId}`, position, multiPv, searchDepth)
+    const pending = inFlight.get(key)
+    if (pending !== undefined) return pending
+    const search = searchOnce(position, searchDepth, multiPv).finally(() => inFlight.delete(key))
+    inFlight.set(key, search)
+    return search
+  }
+  const searchOnce = async (position: ReviewPosition, searchDepth: number, multiPv: number): Promise<PositionEval> => {
+    const nodes = searchDepth === verifyDepth && verifyDepth > depth ? verifyNodes : scanNodes
     if (isAborted()) throw new ReviewError('cancelled', 'The review was cancelled.')
+    const cached = analyzer.peek(position, searchDepth, multiPv)
+    if (cached !== null) return cached
+    const worker = await acquire()
     try {
-      return await analyzer.evaluate(position, searchDepth, multiPv, cap)
+      if (isAborted()) throw new ReviewError('cancelled', 'The review was cancelled.')
+      return await worker.evaluate(position, searchDepth, multiPv, { nodes })
     } catch (error) {
+      if (error instanceof ReviewError) throw error
       if (isAborted() || (error instanceof AnalyzerFailure && error.reason === 'cancelled')) throw new ReviewError('cancelled', 'The review was cancelled.')
       const reason = error instanceof Error ? error.message : 'engine error'
       throw new ReviewError('engine', `Stockfish stopped while analyzing the game (${reason}).`)
+    } finally {
+      release(worker)
+    }
+  }
+  /** Runs the jobs on the free engines at once; the first failure stops the rest. */
+  const all = async (jobs: readonly (() => Promise<void>)[]): Promise<void> => {
+    const results = await Promise.allSettled(jobs.map((job) => job()))
+    const failed = results.find((result): result is PromiseRejectedResult => result.status === 'rejected')
+    if (failed !== undefined) {
+      abort()
+      throw failed.reason
     }
   }
 
@@ -260,15 +312,30 @@ export async function runReview(game: ReviewGame, options: ReviewRunOptions): Pr
 
   try {
     // ------------------------------------------------------------ pass 1: scan
-    for (let k = 0; k <= total; k += 1) {
-      const record = game.records[k - 1]
-      options.onProgress?.({ stage: 'scan', completed: Math.max(0, k - 1), total, currentPly: k === 0 ? 1 : k, currentSan: (record ?? game.records[0])?.san ?? null, depth })
-      await run(positions[k] as ReviewPosition, depth)
-      if (k >= 1) {
-        options.onMove?.(buildMove(k - 1))
-        options.onProgress?.({ stage: 'scan', completed: k, total, currentPly: null, currentSan: null, depth })
-      }
-    }
+    // Positions are handed out in game order. Plies are shown in order (the move list cannot have
+    // gaps): each one as soon as it and every ply before it have both of their positions.
+    const scanned = new Set<number>()
+    let shown = 0
+    options.onProgress?.({ stage: 'scan', completed: 0, total, currentPly: 1, currentSan: game.records[0]?.san ?? null, depth })
+    await all(
+      positions.map((position, k) => async () => {
+        await run(position, depth)
+        scanned.add(k)
+        while (shown < total && scanned.has(shown) && scanned.has(shown + 1)) {
+          options.onMove?.(buildMove(shown))
+          shown += 1
+        }
+        const next = positions.findIndex((_, j) => !scanned.has(j))
+        options.onProgress?.({
+          stage: 'scan',
+          completed: Math.max(0, scanned.size - 1),
+          total,
+          currentPly: next < 1 ? null : next,
+          currentSan: next < 1 ? null : (game.records[next - 1]?.san ?? null),
+          depth,
+        })
+      }),
+    )
 
     // ------------------------------------------------------------ pass 2 + 3: verification
     const verify = new Set<number>()
@@ -292,15 +359,16 @@ export async function runReview(game: ReviewGame, options: ReviewRunOptions): Pr
       options.onProgress?.({ stage: 'verify', completed: done, total: jobs, currentPly: i + 1, currentSan: game.records[i]?.san ?? null, depth: verifyDepth })
     }
     if (verifyDepth > depth) {
-      for (const i of verify) {
-        step(i)
-        await run(positions[i] as ReviewPosition, verifyDepth)
-        await run(positions[i + 1] as ReviewPosition, verifyDepth)
-        done += 1
-        options.onMove?.(buildMove(i))
-      }
+      await all(
+        [...verify].map((i) => async () => {
+          step(i)
+          await Promise.all([run(positions[i] as ReviewPosition, verifyDepth), run(positions[i + 1] as ReviewPosition, verifyDepth)])
+          done += 1
+          options.onMove?.(buildMove(i))
+        }),
+      )
     } else done += verify.size
-    for (const i of great) {
+    await all([...great].map((i) => async () => {
       step(i)
       const ply = plies[i] as PlyState
       const scan = await run(positions[i] as ReviewPosition, Math.min(depth, GREAT_SCREEN_DEPTH), 2)
@@ -317,11 +385,11 @@ export async function runReview(game: ReviewGame, options: ReviewRunOptions): Pr
         }
       }
       done += 1
-    }
+    }))
     options.onProgress?.({ stage: 'verify', completed: jobs, total: jobs, currentPly: null, currentSan: null, depth: verifyDepth })
   } finally {
     options.signal?.removeEventListener('abort', abort)
-    analyzer.dispose()
+    analyzers.forEach((each) => each.dispose())
   }
 
   // ------------------------------------------------------------ final verdicts and accuracy

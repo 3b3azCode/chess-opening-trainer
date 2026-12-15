@@ -41,10 +41,12 @@ export const createWorkerTransport: TransportFactory = async (build, handlers) =
   }
 
   // stockfish.js fails SILENTLY when its WASM is missing (an unhandled rejection inside the
-  // worker, no error event), so check the file up front with a cheap HEAD request.
-  const wasm = await fetch(build.wasmUrl, { method: 'HEAD', credentials: 'same-origin' })
-  const wasmType = wasm.headers.get('content-type') ?? ''
-  if (!wasm.ok || !wasmType.includes('application/wasm')) {
+  // worker, no error event), so check the file up front with a cheap HEAD request. A blob: URL
+  // (review.pool.ts hands several workers one copy already in memory) needs no check.
+  const inMemory = build.wasmUrl.startsWith('blob:')
+  const wasm = inMemory ? null : await fetch(build.wasmUrl, { method: 'HEAD', credentials: 'same-origin' })
+  const wasmType = wasm?.headers.get('content-type') ?? ''
+  if (wasm !== null && (!wasm.ok || !wasmType.includes('application/wasm'))) {
     throw new Error(
       `Engine WASM ${build.wasmUrl} is missing or not served as application/wasm ` +
         `(HTTP ${wasm.status}, ${wasmType || 'no content type'}). Run "npm run engine:prepare".`,

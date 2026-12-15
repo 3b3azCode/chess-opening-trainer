@@ -193,11 +193,13 @@ describe('review pipeline (fake engine plumbing, not Stockfish results)', () => 
     expect(game.records).toHaveLength(33)
     const fake = new FakeAnalysisEngine()
     const progress: { stage: string; completed: number; total: number }[] = []
-    const result = await runReview(game, { ...base, client: fake, onProgress: (p) => progress.push(p) })
+    const result = await runReview(game, { ...base, clients: [fake], onProgress: (p) => progress.push(p) })
     expect(result.moves).toHaveLength(33)
     expect(result.evals).toHaveLength(34)
-    expect(result.algorithmVersion).toBe(4)
-    expect(result.settings).toEqual({ depth: 16, verifyDepth: 18, verifyMs: 3000, multiPv: 1 })
+    expect(result.algorithmVersion).toBe(5)
+    expect(result.settings).toEqual({ depth: 16, verifyDepth: 18, verifyMs: 0, multiPv: 1 })
+    // Searches are bounded by nodes, not time: the same on a fast and a slow device.
+    expect(fake.requests.every((r) => r.limits.movetime === undefined && (r.limits.nodes ?? 0) > 0)).toBe(true)
     // One scan search per non-terminal position (the last position is mate: scored from the rules).
     const scan = fake.requests.filter((r) => r.limits.depth === 16 && r.multiPv === 1)
     expect(new Set(scan.map((r) => r.position.moves.join(' '))).size).toBe(scan.length)
@@ -223,11 +225,28 @@ describe('review pipeline (fake engine plumbing, not Stockfish results)', () => 
     expect(result.summary.b.accuracy).not.toBeNull()
   })
 
+  it('splits the searches over several engines and gets the same review as with one', async () => {
+    const game = loadReviewGame(SAMPLE_GAME_PGN)
+    const one = new FakeAnalysisEngine()
+    const single = await runReview(game, { ...base, clients: [one] })
+    const pool = [new FakeAnalysisEngine(), new FakeAnalysisEngine(), new FakeAnalysisEngine()]
+    const shown: number[] = []
+    const split = await runReview(game, { ...base, clients: pool, onMove: (move) => shown.push(move.ply) })
+    expect(split.moves).toEqual(single.moves.map((move) => ({ ...move })))
+    expect(split.summary).toEqual(single.summary)
+    // Every engine did part of the work, and together exactly the searches of one engine.
+    expect(pool.every((engine) => engine.requests.length > 0)).toBe(true)
+    expect(pool.reduce((sum, engine) => sum + engine.requests.length, 0)).toBe(one.requests.length)
+    // Every ply was shown during the scan, in game order (the move list cannot have gaps).
+    const firstShown = shown.filter((ply, index) => shown.indexOf(ply) === index)
+    expect(firstShown).toEqual(Array.from({ length: 33 }, (_, i) => i + 1))
+  })
+
   it('verifies critical moves at the verification depth, from two same-depth evaluations', async () => {
     const game = loadReviewGame(SAMPLE_GAME_PGN)
     // Every position: +30 for the side to move, so each move loses about 0.06 EP (an inaccuracy).
     const fake = new FakeAnalysisEngine()
-    const result = await runReview(game, { ...base, client: fake })
+    const result = await runReview(game, { ...base, clients: [fake] })
     const verified = fake.requests.filter((r) => r.limits.depth === REVIEW_DEFAULTS.verifyDepth && r.multiPv === 1)
     expect(verified.length).toBeGreaterThan(0)
     const inaccurate = result.moves.filter((m) => m.category === 'inaccuracy')
@@ -241,7 +260,7 @@ describe('review pipeline (fake engine plumbing, not Stockfish results)', () => 
     const controller = new AbortController()
     const promise = runReview(game, {
       ...base,
-      client: fake,
+      clients: [fake],
       signal: controller.signal,
       onProgress: (p) => {
         if (p.completed === 5) controller.abort()
@@ -256,13 +275,13 @@ describe('review pipeline (fake engine plumbing, not Stockfish results)', () => 
     const cache = new PositionEvalCache()
     const failing = new FakeAnalysisEngine()
     failing.failAfter = 8
-    await expect(runReview(game, { ...base, client: failing, cache })).rejects.toMatchObject({ code: 'engine' })
+    await expect(runReview(game, { ...base, clients: [failing], cache })).rejects.toMatchObject({ code: 'engine' })
     expect(cache.size).toBe(8)
 
     const healthy = new FakeAnalysisEngine()
-    await runReview(game, { ...base, client: healthy, cache })
+    await runReview(game, { ...base, clients: [healthy], cache })
     const fresh = new FakeAnalysisEngine()
-    await runReview(game, { ...base, client: fresh })
+    await runReview(game, { ...base, clients: [fresh] })
     expect(healthy.requests.length).toBe(fresh.requests.length - 8)
   })
 
