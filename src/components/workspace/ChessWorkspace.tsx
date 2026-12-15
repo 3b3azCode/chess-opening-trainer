@@ -56,6 +56,13 @@ interface ChessWorkspaceProps {
    * the moves (left = next, right = previous). Default false.
    */
   swipeNavigation?: boolean
+  /**
+   * Wide screens (lg+): keeps the board in the middle of the page by putting an empty column as
+   * wide as the panel on the board's other side. The column gives way first when the page is too
+   * narrow for both, so the board never gets smaller for it. Assumes the default panel widths
+   * (lg:w-80 xl:w-96). Default false.
+   */
+  centerBoard?: boolean
 }
 
 /**
@@ -77,6 +84,7 @@ export function ChessWorkspace({
   panelClassName = 'lg:w-80 xl:w-96',
   mobileControls,
   swipeNavigation = false,
+  centerBoard = false,
 }: ChessWorkspaceProps) {
   const pieceTheme = useActivePieceTheme()
   useMoveSounds(store)
@@ -136,9 +144,19 @@ export function ChessWorkspace({
       ref={rootRef}
       className={`flex min-h-full flex-col gap-3 px-1 py-2 sm:gap-4 sm:p-4 lg:h-full lg:min-h-0 lg:flex-row lg:justify-center lg:gap-5 lg:p-5 lg:[container-type:size] ${
         swipeNavigation ? 'max-lg:[touch-action:pan-y_pinch-zoom]' : ''
-      }`}
+      } ${centerBoard ? 'lg:[--panel-w:20rem] xl:[--panel-w:24rem]' : ''}`}
       style={{ '--stage-max': STAGE_MAX } as CSSProperties}
     >
+      {centerBoard && (
+        <div
+          aria-hidden="true"
+          className="hidden shrink-0 lg:block"
+          // What is left once the board stage (at its largest), the panel, the gaps and the padding
+          // are placed, up to the panel width: then the board sits exactly in the middle.
+          style={{ width: 'clamp(0px, calc(100cqw - var(--stage-max) - var(--panel-w) - 80px), var(--panel-w))' }}
+          data-testid="board-balance"
+        />
+      )}
       {/* Wide screens: the stage is never wider than the height-limited board, so the panel sits
           right next to the board and the pair is centred (the cap depends only on the height,
           so there is no measure/resize feedback loop). */}

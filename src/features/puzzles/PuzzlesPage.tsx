@@ -60,7 +60,7 @@ export function PuzzlesPage() {
     />
   )
   if (session === null) return <EmptyState panel={panel} />
-  return <ChessWorkspace key={`${session.state.getState().puzzle.id}:${round}`} store={session.board} panel={panel} panelClassName="glass-panel lg:w-80 xl:w-96" />
+  return <ChessWorkspace key={`${session.state.getState().puzzle.id}:${round}`} store={session.board} panel={panel} panelClassName="glass-panel lg:w-80 xl:w-96" centerBoard />
 }
 
 function next(candidates: readonly Puzzle[], currentId: string | null): Puzzle | null {

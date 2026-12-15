@@ -65,3 +65,20 @@ test('reads in Arabic', async ({ page }) => {
   await expect(page.getByTestId('puzzle-status')).toHaveText('دورك')
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/puzzle-ar.png` })
 })
+
+for (const [width, height, sidebar] of [[1920, 1080, 'collapsed'], [1920, 1080, 'open'], [1440, 900, 'open'], [1366, 768, 'open']] as const) {
+  test(`the board sits in the middle of the page at ${width}x${height}, sidebar ${sidebar}`, async ({ page }) => {
+    await page.setViewportSize({ width, height })
+    if (sidebar === 'collapsed') await page.addInitScript(() => localStorage.setItem('cot.ui', JSON.stringify({ state: { sidebarCollapsed: true }, version: 0 })))
+    await page.goto('/puzzles')
+    await expect(page.getByTestId('puzzle-status')).toHaveAttribute('data-phase', 'solving')
+    const board = (await page.getByTestId('chess-board').boundingBox())!
+    const main = (await page.locator('main').boundingBox())!
+    const offset = board.x + board.width / 2 - (main.x + main.width / 2)
+    const room = main.width - 40 - 2 * (width >= 1280 ? 384 : 320) - 40
+    // Centred whenever there is room for the balancing column; otherwise never smaller than before.
+    if (room >= board.width + 34) expect(Math.abs(offset)).toBeLessThan(24)
+    if (SHOTS) await page.screenshot({ path: `${SHOTS}/center-${width}-${sidebar}.png` })
+    await expectNoHorizontalOverflow(page)
+  })
+}

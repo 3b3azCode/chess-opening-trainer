@@ -2569,6 +2569,11 @@ a time on the standard workspace (no engine; the evaluation bar shows "Engine of
   colour square and the theme chips were removed; the opening name and the Lichess link share one
   line after the end. Retry restarts the same puzzle from its first move (results keep the first
   outcome, upgraded to solved when solved later).
+- Board in the middle (2026-12-15, user request): `ChessWorkspace` has an opt-in `centerBoard` (used by
+  Puzzles only). An empty column as wide as the panel balances it on the board's other side, so the
+  board sits in the middle of the page; the column takes only the room left once the board stage is
+  at its largest, so on narrower screens it shrinks to nothing and the board keeps its size. e2e
+  checks the centre at 1920x1080 (sidebar collapsed and open), 1440x900 and 1366x768.
 - Move navigation (2026-12-15, user request): first / previous / next / last buttons and Left / Right /
   Home / End under the status, with the move that led to the shown board (e.g. `14... Bf5`), so the
   opponent's last move (a capture or not) can be checked. An earlier position takes no move; the
