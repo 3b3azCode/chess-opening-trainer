@@ -1,35 +1,51 @@
 /**
- * "The Fallen King": the timing of the checkmate sequence, about 1.1 s in all, shared by the board
- * (square light, the king's tremble) and the crown badges. Under prefers-reduced-motion the global
- * rule cuts every animation to its end state, so only the final static marks show.
+ * "The King's Collapse": the timeline of the checkmate sequence (about 1.7 s), shared by the board's
+ * square light and the overlay. Under prefers-reduced-motion the global rule cuts every animation to
+ * its end state, so only the final static marks show.
  */
-export const MATE_EASE = "cubic-bezier(0.22, 1, 0.36, 1)";
-/** A small, controlled overshoot for the victory crown. */
-export const MATE_SPRING = "cubic-bezier(0.34, 1.45, 0.64, 1)";
 
-export interface MateTimeline {
-  readonly tremble: { readonly delay: number; readonly duration: number };
-  readonly loserGlow: { readonly delay: number; readonly duration: number };
-  /** Delay of each blocked square, in the order given. */
-  readonly blocked: readonly number[];
-  readonly blockedDuration: number;
-  readonly brokenCrown: { readonly delay: number; readonly duration: number };
-  readonly winner: { readonly delay: number; readonly duration: number };
-  readonly victoryCrown: { readonly delay: number; readonly duration: number };
+/** Long, soft deceleration for light and rings. */
+export const EASE_OUT = 'cubic-bezier(0.16, 1, 0.3, 1)'
+
+/**
+ * A damped spring as a CSS `linear()` easing: x(t) = 1 - e^(-zwt) (cos(wd t) + zw/wd sin(wd t)),
+ * sampled over the animation's duration. `damping` 0..1 (lower = more overshoot).
+ */
+export function springEasing(damping: number, omega = 13, samples = 48): string {
+  const wd = omega * Math.sqrt(1 - damping * damping)
+  const points: string[] = []
+  for (let i = 0; i <= samples; i++) {
+    const t = i / samples
+    const decay = Math.exp(-damping * omega * t)
+    const x = i === samples ? 1 : 1 - decay * (Math.cos(wd * t) + ((damping * omega) / wd) * Math.sin(wd * t))
+    points.push(x.toFixed(4))
+  }
+  return `linear(${points.join(', ')})`
 }
 
-/** The blocked squares share a fixed window, so the whole sequence stays near 1.1 s however many there are. */
-export function mateTimeline(blockedCount: number): MateTimeline {
-  const step = blockedCount > 1 ? Math.min(70, 300 / (blockedCount - 1)) : 0;
-  return {
-    tremble: { delay: 0, duration: 340 },
-    loserGlow: { delay: 0, duration: 420 },
-    blocked: Array.from({ length: blockedCount }, (_, index) =>
-      Math.round(180 + index * step),
-    ),
-    blockedDuration: 260,
-    brokenCrown: { delay: 360, duration: 380 },
-    winner: { delay: 600, duration: 520 },
-    victoryCrown: { delay: 780, duration: 380 },
-  };
+const LINEAR_SUPPORTED = typeof CSS !== 'undefined' && typeof CSS.supports === 'function' && CSS.supports('animation-timing-function', 'linear(0, 1)')
+
+/** The spring, or a close cubic-bezier where `linear()` is not supported. */
+export const SPRING_SOFT = LINEAR_SUPPORTED ? springEasing(0.62) : 'cubic-bezier(0.34, 1.3, 0.64, 1)'
+export const SPRING_FIRM = LINEAR_SUPPORTED ? springEasing(0.48, 15) : 'cubic-bezier(0.34, 1.5, 0.64, 1)'
+
+/** Start times (ms) of each beat. */
+export const MATE_BEATS = {
+  impact: 0,
+  shockwave: 0,
+  collapse: 0,
+  collapseDuration: 980,
+  escapeStart: 150,
+  escapeWindow: 380,
+  defeatEmblem: 420,
+  defeatCrack: 760,
+  winnerLight: 780,
+  victoryEmblem: 920,
+  shine: 1420,
+} as const
+
+/** Escape squares share a fixed window, so the sequence keeps its length however many there are. */
+export function escapeDelays(count: number): number[] {
+  const step = count > 1 ? Math.min(60, MATE_BEATS.escapeWindow / (count - 1)) : 0
+  return Array.from({ length: count }, (_, index) => Math.round(MATE_BEATS.escapeStart + index * step))
 }

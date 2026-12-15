@@ -6,22 +6,25 @@ const SHOTS = process.env.PUZZLE_SHOTS
 test("fool's mate on the analysis board: crimson blocked square, emerald king, badges", async ({ page }) => {
   await page.goto('/analysis/free')
   for (const [from, to] of [['f2', 'f3'], ['e7', 'e5'], ['g2', 'g4'], ['d8', 'h4']] as const) await clickMove(page, from, to)
-  const badges = page.getByTestId('mate-badges')
+  const badges = page.getByTestId('mate-sequence')
   await expect(badges).toBeVisible()
   await expect(page.getByTestId('mate-winner')).toHaveAttribute('data-square', 'e8')
   await expect(page.getByTestId('mate-loser')).toHaveAttribute('data-square', 'e1')
   // Only the empty f2 is marked around the white king, never an occupied square.
-  // The square styles land on the square element or the one inside it.
-  const animation = (sq: string) =>
+  // Only the empty f2 is trapped around the white king, never an occupied square.
+  await expect(page.getByTestId('mate-escape')).toHaveCount(1)
+  await expect(page.getByTestId('mate-escape')).toHaveAttribute('data-square', 'f2')
+  // The winner's square lights under the pieces; the kings' pieces animate; the crowns are our own SVGs.
+  const squareAnimation = (sq: string) =>
     square(page, sq).evaluate((el) => [el, ...el.querySelectorAll('*')].map((node) => (node as HTMLElement).style.animationName).find((name) => name) ?? '')
-  await expect.poll(() => animation('f2')).toBe('mate-blocked-in')
-  for (const sq of ['d1', 'f1', 'd2', 'e2']) expect(await animation(sq)).toBe('')
-  expect(await animation('e8')).toBe('mate-winner-in')
-  expect(await animation('e1')).toBe('mate-loser-glow')
-  // The mated king trembles once; the crowns are the custom icons.
-  await expect(page.getByTestId('mate-tremble')).toBeAttached()
+  expect(await squareAnimation('e8')).toBe('mate-winner-light')
+  const pieceAnimation = (sq: string) => square(page, sq).locator('[data-piece]').evaluate((el) => getComputedStyle(el).animationName)
+  expect(await pieceAnimation('e1')).toBe('mate-collapse')
+  expect(await pieceAnimation('e8')).toBe('mate-victor')
   await expect(page.getByTestId('mate-winner').locator('[data-icon="victory-crown"]')).toBeVisible()
   await expect(page.getByTestId('mate-loser').locator('[data-icon="broken-crown"]')).toBeVisible()
+  // The check glow gives way to the crimson frame.
+  expect(await square(page, 'e1').evaluate((el) => el.getAttribute('style') ?? '')).not.toContain('radial-gradient')
   if (SHOTS) {
     await page.waitForTimeout(1500)
     await page.screenshot({ path: `${SHOTS}/mate-analysis.png` })
@@ -39,8 +42,7 @@ test("fool's mate on the analysis board: crimson blocked square, emerald king, b
 
   await page.keyboard.press('ArrowLeft')
   await expect(badges).toHaveCount(0)
-  await expect(page.getByTestId('mate-tremble')).toHaveCount(0)
-  expect(await animation('f2')).toBe('')
+  expect(await pieceAnimation('e1')).toBe('none')
   await page.keyboard.press('ArrowRight')
   await expect(badges).toBeVisible()
 })

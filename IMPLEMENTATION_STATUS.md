@@ -2572,18 +2572,28 @@ a time on the standard workspace (no engine; the evaluation bar shows "Engine of
 - Checkmate marks, on every board in a workspace (Puzzles, Play, Analysis, Learn): when the displayed
   position is a real checkmate, `checkmateMarks(fen)` (src/chess/mate.ts) finds both kings and the empty
   squares next to the mated king that the winner attacks (computed with the mated king lifted off, so
-  the square behind it on the checking line counts; occupied squares are never marked). ChessBoard adds
-  them to the square styles as inset shadows under the pieces. "The Fallen King" sequence (about 1.1 s,
-  timing in src/components/board/mate.timing.ts): the mated king trembles once (a CSS rule on its
-  piece, no fill mode so the board's own transform is untouched) while a crimson glow rises under it,
-  the blocked squares fade in crimson one after another (a fixed 300 ms window however many there
-  are), a broken crown on crimson drops onto the mated king, the winner's square lights emerald with
-  one outward pulse, and a golden crown on green springs up on the winner's king. The crowns are our
-  own SVGs (MateBadges.tsx). Nothing loops; the end state stays until the position changes, and
-  prefers-reduced-motion shows only that end state. Everything follows the displayed position, so
-  stepping back, Retry or a new game removes it. No confetti, no centre message (the Confetti component is gone; the
-  status text already says checkmate). Tests: src/tests/mate.test.ts (all 158 mate puzzles),
-  e2e/mate.spec.ts, the puzzles checkmate e2e.
+  the square behind it on the checking line counts; occupied squares are never marked).
+  "The King's Collapse" (2026-12-15, user request, a full redesign): MateSequence.tsx draws it over
+  the board, inside ChessBoard, keyed by the position, so it plays once on entering a mate and goes
+  when the position changes (stepping back, Retry, a new game). About 1.7 s, timing in
+  src/components/board/mate.timing.ts:
+  1. impact: a white-hot flash and two crimson rings leave the mated king (clipped to the board);
+     the king's piece trembles (decaying), then sinks and loses its colour (grayscale, dimmed);
+  2. the trap: its empty escape squares lock on clockwise from the top, crimson corner brackets
+     closing in and an X drawing itself. Line work and light only, never a translucent red fill,
+     so nothing turns brown on green squares. The board's check glow is hidden during a mate,
+     a crimson frame takes its place;
+  3. a dark iron crown with a crimson gem falls onto the mated king and cracks in two;
+  4. the winner's square lights emerald (inset light under the pieces) with one outward ring, the
+     king rises a little with an emerald glow, and a faceted golden crown with an emerald springs
+     up on its corner, then catches the light once.
+  The crowns are our own SVG artwork, no badge disc. They sit on the square's top right corner, tucked
+  in when the king is on the top rank or the h-file (as displayed). Springs use a CSS linear()
+  easing computed from a damped spring (cubic-bezier fallback); no animation library was added.
+  Nothing loops, the end state stays until the position changes, and prefers-reduced-motion shows
+  only that end state. Reviewed frame by frame in Chrome (animations paused at set times through the
+  Web Animations API): desktop, flipped board, six trapped squares, phone, light theme.
+  Tests: src/tests/mate.test.ts (all 158 mate puzzles), e2e/mate.spec.ts, the puzzles checkmate e2e.
 - Bigger board (2026-12-15, user request, compared with Chess.com puzzles): `ChessWorkspace` takes
   `playerBars={false}`; Puzzles drops them (the goal card names the side to move), so on wide screens
   the board takes the full height. Also fixed for every board page: the stage cap subtracted the page

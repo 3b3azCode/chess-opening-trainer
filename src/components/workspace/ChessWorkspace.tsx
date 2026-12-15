@@ -8,7 +8,6 @@ import type { EvalBarState } from '@/components/analysis/EvalBar'
 import { EvalBarPlaceholder } from '@/components/analysis/EvalBarPlaceholder'
 import { evalBarStateOf } from '@/components/analysis/evalBarState'
 import { CapturedPieces } from '@/components/board/CapturedPieces'
-import { MateBadges } from '@/components/board/MateBadges'
 import { ChessBoard } from '@/components/board/ChessBoard'
 import { useActivePieceTheme } from '@/hooks/useActiveThemes'
 import { useBoardSize } from '@/hooks/useBoardSize'
@@ -192,7 +191,6 @@ export function ChessWorkspace({
             )}
             <div className="relative rounded-[3px] shadow-lg ring-1 ring-black/50" style={{ width: boardSize, height: boardSize }} data-swipe-ignore>
               <ChessBoard store={store} interactive={boardInteractive} />
-              <MateBadges store={store} />
               {boardOverlay}
             </div>
           </div>

@@ -103,7 +103,7 @@ test('a checkmate that solves the puzzle shows the win; no engine bar on this pa
     await clickMove(page, moves[i]!.slice(0, 2), moves[i]!.slice(2, 4))
   }
   await expect(page.getByTestId('puzzle-status')).toHaveAttribute('data-phase', 'solved')
-  await expect(page.getByTestId('mate-badges')).toBeVisible()
+  await expect(page.getByTestId('mate-sequence')).toBeVisible()
   await expect(page.getByTestId('confetti')).toHaveCount(0)
   // The marks sit on the two kings' squares.
   for (const id of ['mate-winner', 'mate-loser']) {
@@ -121,7 +121,7 @@ test('a checkmate that solves the puzzle shows the win; no engine bar on this pa
   }
   // Retry starts again from the first move: no marks.
   await page.getByRole('button', { name: 'Retry' }).click()
-  await expect(page.getByTestId('mate-badges')).toHaveCount(0)
+  await expect(page.getByTestId('mate-sequence')).toHaveCount(0)
 })
 
 test('focus mode hides the navigation and the puzzle choice; Escape leaves it', async ({ page }) => {
