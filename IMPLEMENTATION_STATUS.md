@@ -2548,4 +2548,26 @@ CC0, for any use including commercial, without asking; the puzzle file has no ot
   `src/tests/puzzles-data.test.ts` (legal moves, even length, alternating sides).
 - Licence noted in THIRD_PARTY_NOTICES.md.
 
-Next batch (P2, not started): the Puzzles page in place of Practice in the navigation.
+
+## Puzzles, batch P2: the page (2026-12-15)
+
+`/puzzles` (`src/features/puzzles/PuzzlesPage.tsx`, lazy like the other pages) shows one puzzle at
+a time on the standard workspace (no engine; the evaluation bar shows "Engine off").
+
+- Domain, framework-free: `src/puzzles/puzzles.ts` (data, difficulty ranges Easy 600-1199,
+  Medium 1200-1799, Hard 1800-2599, ten theme filters, next-puzzle choice: unattempted first,
+  never the current one), `src/puzzles/puzzle.session.ts` (opponent move after 600 ms, then the
+  board's moveHandler checks each solver move; on the last move any mate is accepted as on
+  Lichess; a wrong move snaps back and counts; Hint marks the piece to move; Show solution plays
+  the rest), `src/puzzles/puzzle.progress.ts` (results on this device, key `cot.puzzles` v1, per
+  account through `scopedKey`; not synced to the cloud yet).
+- Panel: difficulty and theme filters, "solved / tried / in this selection", status line, Hint,
+  Show solution, Next puzzle; after the end the opening name, the matching themes and a link to the
+  puzzle on Lichess.
+- Navigation: Puzzles takes Practice's place in the sidebar (Train group) and the phone tab bar.
+  `/practice` keeps its route and is reached from Home (quick action and Start practicing), the
+  opening pages and the review reminders; `inNavigation()` in navigation.ts decides what the menus
+  list. Section colour fuchsia (#e879f9) in FEATURE_TINT.
+- Tests: `src/tests/puzzles.test.ts` (helpers, session, progress), `e2e/puzzles.spec.ts` (load,
+  solution, next, filters, phone width, Arabic); e2e shell tests now open Puzzles from the sidebar
+  and the tab bar.

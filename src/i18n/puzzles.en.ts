@@ -1,0 +1,46 @@
+import type { Difficulty, ThemeFilter } from '@/puzzles/puzzles'
+
+/** Puzzles page. The shape is the contract for other locales. */
+export const puzzlesEn = {
+  title: 'Puzzles',
+  subtitle: 'Italian Game positions from real games, from the Lichess puzzle database',
+  difficultyLabel: 'Difficulty',
+  difficulty: {
+    all: 'All',
+    easy: 'Easy',
+    medium: 'Medium',
+    hard: 'Hard',
+  } as Record<Difficulty, string>,
+  themeLabel: 'Theme',
+  themes: {
+    all: 'All themes',
+    mate: 'Checkmate',
+    fork: 'Fork',
+    pin: 'Pin',
+    sacrifice: 'Sacrifice',
+    discoveredAttack: 'Discovered attack',
+    kingsideAttack: 'Kingside attack',
+    attackingF2F7: 'Attack on f2 / f7',
+    deflection: 'Deflection',
+    attraction: 'Attraction',
+    trappedPiece: 'Trapped piece',
+  } as Record<ThemeFilter, string>,
+  rating: (value: number) => `Rating ${value}`,
+  status: {
+    opponent: 'Your opponent moves…',
+    solving: (white: boolean) => `Find the best move for ${white ? 'White' : 'Black'}`,
+    wrong: 'Not this move. Try again',
+    keepGoing: 'Correct. Keep going',
+    solvedClean: 'Solved',
+    solvedHelped: 'Solved, with help',
+    revealed: 'Solution shown',
+  },
+  hint: 'Hint',
+  solution: 'Show solution',
+  next: 'Next puzzle',
+  opening: 'Opening',
+  onLichess: 'View on Lichess',
+  stats: (solved: number, attempted: number, total: number) => `${solved} solved · ${attempted} tried · ${total} in this selection`,
+  empty: 'No puzzle matches this choice. Pick another difficulty or theme.',
+  source: 'Puzzles from the Lichess puzzle database (CC0)',
+}

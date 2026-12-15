@@ -1,6 +1,7 @@
 import type { Color, PieceSymbol } from '@/chess'
 import { ltr } from './bidi'
 import { playAr } from './play.ar'
+import { puzzlesAr } from './puzzles.ar'
 import { reviewAr } from './review.ar'
 import { settingsAr } from './settings.ar'
 import { adminAr } from './admin.ar'
@@ -47,6 +48,7 @@ export const ar: Messages = {
     '/openings': { label: 'الافتتاحات', description: 'مكتبة الافتتاحات وشجرة التفريعات.' },
     '/learn': { label: 'تعلّم', description: 'دروس موجّهة مع الشرح.' },
     '/practice': { label: 'تدريب', description: 'تدريب بالتلميحات وتمارين وتحديات متنوعة.' },
+    '/puzzles': { label: 'الألغاز', description: 'تكتيكات من الافتتاح الإيطالي في مباريات حقيقية.' },
     '/play': { label: 'العب', description: 'العب مباراة كاملة ضد الحاسوب.' },
     '/analysis': { label: 'التحليل', description: 'استورد مبارياتك وراجعها نقلة بنقلة بمحرك Stockfish.' },
     '/progress': { label: 'تقدّمي', description: 'الدقة والإتقان والمراجعة المتباعدة.' },
@@ -877,6 +879,7 @@ export const ar: Messages = {
     },
   },  review: reviewAr,
   play: playAr,
+  puzzles: puzzlesAr,
   landing: landingAr,
   settings: settingsAr,
   admin: adminAr,

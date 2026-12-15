@@ -29,7 +29,7 @@ describe('MobileNav', () => {
   it('has the main sections in the tab bar and marks the current one', () => {
     renderNav('/analysis')
     const bar = within(screen.getByTestId('tab-bar'))
-    expect(bar.getAllByRole('link').map((link) => link.textContent)).toEqual(['Home', 'Openings', 'Practice', 'Analysis'])
+    expect(bar.getAllByRole('link').map((link) => link.textContent)).toEqual(['Home', 'Openings', 'Puzzles', 'Analysis'])
     expect(bar.getByRole('link', { name: 'Analysis' })).toHaveAttribute('aria-current', 'page')
   })
 

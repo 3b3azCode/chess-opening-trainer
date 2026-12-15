@@ -1,0 +1,51 @@
+/** Puzzles: a puzzle loads, the solution can be shown, the next puzzle follows; no sideways scroll. */
+import { expect, expectNoHorizontalOverflow, test } from './fixtures'
+
+const SHOTS = process.env.PUZZLE_SHOTS
+
+// Screenshots only: skip the launch splash so the page itself is captured.
+test.beforeEach(async ({ page }) => {
+  if (SHOTS) await page.addInitScript(() => localStorage.setItem('cot.splash.seen', '1'))
+})
+
+test('plays a puzzle: opponent move, solution, next puzzle', async ({ page }) => {
+  await page.goto('/puzzles')
+  await expect(page.getByRole('heading', { name: 'Puzzles', level: 1 })).toBeVisible()
+  const status = page.getByTestId('puzzle-status')
+  await expect(status).toHaveAttribute('data-phase', 'solving')
+  await expect(status).toContainText(/Find the best move for (White|Black)/)
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/puzzle-desktop.png` })
+
+  await page.getByRole('button', { name: 'Show solution' }).click()
+  await expect(status).toHaveAttribute('data-phase', 'revealed')
+  await expect(page.getByRole('link', { name: 'View on Lichess' })).toHaveAttribute('href', /^https:\/\/lichess\.org\/training\//)
+  await expect(page.getByTestId('puzzle-stats')).toContainText('1 tried')
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/puzzle-revealed.png` })
+
+  await page.getByRole('button', { name: 'Next puzzle' }).first().click()
+  await expect(status).toHaveAttribute('data-phase', 'solving')
+})
+
+test('filters by difficulty and theme', async ({ page }) => {
+  await page.goto('/puzzles')
+  await page.getByRole('radio', { name: 'Hard' }).click()
+  await expect(page.getByRole('radio', { name: 'Hard' })).toHaveAttribute('aria-checked', 'true')
+  await expect(page.getByTestId('puzzle-stats')).toContainText('240 in this selection')
+  await expect(page.getByTestId('puzzle-status')).toHaveAttribute('data-phase', 'solving')
+})
+
+test('fits a phone screen', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/puzzles')
+  await expect(page.getByTestId('puzzle-status')).toHaveAttribute('data-phase', 'solving')
+  await expectNoHorizontalOverflow(page)
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/puzzle-phone.png`, fullPage: true })
+})
+
+test('reads in Arabic', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('cot.locale', JSON.stringify({ state: { locale: 'ar' }, version: 0 })))
+  await page.goto('/puzzles')
+  await expect(page.getByRole('heading', { name: 'الألغاز', level: 1 })).toBeVisible()
+  await expect(page.getByTestId('puzzle-status')).toContainText('ابحث عن أفضل نقلة')
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/puzzle-ar.png` })
+})

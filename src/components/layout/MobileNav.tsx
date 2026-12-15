@@ -4,7 +4,7 @@ import { Menu, Search, ShieldCheck, X } from 'lucide-react'
 import { SmoothIcon } from '@/components/ui/SmoothIcon'
 import type { LucideIcon } from 'lucide-react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
-import { NAV_ITEMS } from '@/app/navigation'
+import { inNavigation, NAV_ITEMS } from '@/app/navigation'
 import { DrawerAccount, MobileAccountButton } from '@/components/layout/AccountEntry'
 import { navRow } from '@/components/layout/nav.styles'
 import { NavTools } from '@/components/layout/NavTools'
@@ -14,7 +14,7 @@ import { useI18n } from '@/i18n'
 import { useAuthStore } from '@/stores/auth.store'
 
 /** Sections with their own tab; the others are in the menu sheet. */
-const TAB_PATHS: readonly string[] = ['/', '/openings', '/practice', '/analysis']
+const TAB_PATHS: readonly string[] = ['/', '/openings', '/puzzles', '/analysis']
 
 const TAB =
   'group flex min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-lg text-xs font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-fg/60'
@@ -162,7 +162,7 @@ export function MobileNav() {
 function SheetLinks() {
   const { m } = useI18n()
   const admin = useAuthStore((state) => state.admin) === true
-  const items: { path: string; label: string; icon: LucideIcon }[] = NAV_ITEMS.filter((item) => !TAB_PATHS.includes(item.path)).map((item) => ({
+  const items: { path: string; label: string; icon: LucideIcon }[] = NAV_ITEMS.filter((item) => !TAB_PATHS.includes(item.path) && inNavigation(item.path)).map((item) => ({
     path: item.path,
     label: m.nav[item.path]?.label ?? item.label,
     icon: item.icon,

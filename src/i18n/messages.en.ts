@@ -1,5 +1,6 @@
 import { landingEn } from './landing.en'
 import { playEn } from './play.en'
+import { puzzlesEn } from './puzzles.en'
 import { reviewEn } from './review.en'
 import { settingsEn } from './settings.en'
 import { adminEn } from './admin.en'
@@ -22,6 +23,7 @@ export const en = {
     '/openings': { label: 'Openings', description: 'Opening library and variation tree.' },
     '/learn': { label: 'Learn', description: 'Guided lessons with explanations.' },
     '/practice': { label: 'Practice', description: 'Hint-based practice, drills and mixed challenges.' },
+    '/puzzles': { label: 'Puzzles', description: 'Italian Game tactics from real games.' },
     '/play': { label: 'Play', description: 'Play a full game against the computer.' },
     '/analysis': { label: 'Analysis', description: 'Import games and review them move by move with Stockfish.' },
     '/progress': { label: 'My Progress', description: 'Accuracy, mastery and spaced repetition.' },
@@ -838,6 +840,7 @@ export const en = {
   },
   review: reviewEn,
   play: playEn,
+  puzzles: puzzlesEn,
   landing: landingEn,
   settings: settingsEn,
   admin: adminEn,

@@ -13,7 +13,7 @@ import {
   OpeningExplorerPage,
   OpeningLibraryPage,
   PlayPage,
-  PracticePage,
+  PracticePage, PuzzlesPage,
   ProgressPage,
   SettingsPage,
 } from '@/app/routing/lazy-pages'
@@ -28,6 +28,7 @@ import { AuthCallbackPage, ForgotPasswordPage, LoginPage, ResetPasswordPage, Sig
 const PAGES: Readonly<Record<string, ComponentType>> = {
   '/learn': LearnPage,
   '/practice': PracticePage,
+  '/puzzles': PuzzlesPage,
   '/play': PlayPage,
   '/analysis': GameImportPage,
   '/progress': ProgressPage,

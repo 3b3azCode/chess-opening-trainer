@@ -23,7 +23,7 @@ import { defaultTeachingLine, scopeToParam } from '@/training/training.config'
 import type { SessionResult } from '@/training/session-summary.service'
 
 /** Sections that make sense as entry points (Home itself and the not-yet-built ones are left out). */
-const START_PATHS = ['/openings', '/learn', '/practice', '/play', '/analysis'] as const
+const START_PATHS = ['/openings', '/learn', '/practice', '/puzzles', '/play', '/analysis'] as const
 
 type Messages = ReturnType<typeof useI18n>['m']
 

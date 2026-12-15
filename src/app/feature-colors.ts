@@ -7,6 +7,7 @@ export const FEATURE_TINT = {
   '/openings': '#a78bfa',
   '/learn': '#0ea5e9',
   '/practice': '#f43f5e',
+  '/puzzles': '#e879f9',
   '/play': '#fb923c',
   '/analysis': '#2dd4bf',
   '/progress': '#fbbf24',

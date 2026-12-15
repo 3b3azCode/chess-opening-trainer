@@ -4,7 +4,7 @@ import { expect, expectNoHorizontalOverflow, test } from './fixtures'
 const SECTIONS = [
   ['Openings', '/openings', 'Opening Library'],
   ['Learn', '/learn', 'Learn'],
-  ['Practice', '/practice', 'Practice'],
+  ['Puzzles', '/puzzles', 'Puzzles'],
   ['Play', '/play', 'Play vs Computer'],
   ['Analysis', '/analysis', 'Understand every move you play'],
   ['My Progress', '/progress', 'My Progress'],
@@ -31,7 +31,7 @@ test('an unknown address goes to Home', async ({ page }) => {
 for (const [width, height] of [[1920, 1080], [1366, 768], [1280, 720], [768, 1024], [390, 844]] as const) {
   test(`no page scrolls sideways at ${width}x${height}`, async ({ page }) => {
     await page.setViewportSize({ width, height })
-    for (const path of ['/', ...SECTIONS.map(([, path]) => path), '/openings/italian-game', '/openings/italian-game/explore', '/analysis/free']) {
+    for (const path of ['/', ...SECTIONS.map(([, path]) => path), '/practice', '/openings/italian-game', '/openings/italian-game/explore', '/analysis/free']) {
       await page.goto(path)
       await expect(page.locator('main')).not.toBeEmpty()
       await expect(page.getByRole('heading').first()).toBeAttached()
@@ -56,14 +56,14 @@ test('the phone tab bar and its menu navigate', async ({ page }) => {
   await page.getByRole('dialog').getByRole('link', { name: 'Settings', exact: true }).click()
   await expect(page).toHaveURL('/settings')
   const bar = page.getByTestId('tab-bar')
-  await bar.getByRole('link', { name: 'Practice', exact: true }).click()
-  await expect(page).toHaveURL('/practice')
+  await bar.getByRole('link', { name: 'Puzzles', exact: true }).click()
+  await expect(page).toHaveURL('/puzzles')
 })
 
 test('phones: the end of every page scrolls clear of the tab bar', async ({ page }) => {
   for (const height of [844, 568]) {
     await page.setViewportSize({ width: 390, height })
-    for (const path of ['/', ...SECTIONS.map(([, path]) => path), '/openings/italian-game', '/openings/italian-game/explore', '/analysis/free']) {
+    for (const path of ['/', ...SECTIONS.map(([, path]) => path), '/practice', '/openings/italian-game', '/openings/italian-game/explore', '/analysis/free']) {
       await page.goto(path)
       await expect(page.locator('main :is(h1, h2, [data-testid="chess-board"])').first()).toBeVisible()
       const gap = await page.evaluate(() => {

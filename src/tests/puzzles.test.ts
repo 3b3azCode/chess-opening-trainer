@@ -1,0 +1,131 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import type { Square } from '@/chess'
+import { puzzleProgress } from '@/puzzles/puzzle.progress'
+import { createPuzzleSession } from '@/puzzles/puzzle.session'
+import { filterPuzzles, lichessPuzzleUrl, openingName, pickNextPuzzle, PUZZLES } from '@/puzzles/puzzles'
+import type { Puzzle } from '@/puzzles/puzzles'
+
+const DELAY = 100
+const byId = (id: string): Puzzle => PUZZLES.find((p) => p.id === id)!
+const mateInOne = byId('BHvlK')
+const longer = PUZZLES.find((p) => p.moves.length === 4)!
+
+/** Plays a solver move on the board the way a drop does. */
+function drop(session: ReturnType<typeof createPuzzleSession>, uci: string): string {
+  return session.board.getState().tryMove(uci.slice(0, 2) as Square, uci.slice(2, 4) as Square)
+}
+
+describe('puzzle data helpers', () => {
+  it('loads every puzzle with the solver opposite the side to move', () => {
+    expect(PUZZLES).toHaveLength(600)
+    expect(mateInOne.solver).toBe('b')
+    expect(mateInOne.moves).toEqual(['d2f3', 'g5g2'])
+  })
+
+  it('filters by difficulty and theme', () => {
+    const easyMates = filterPuzzles({ difficulty: 'easy', theme: 'mate' })
+    expect(easyMates.length).toBeGreaterThan(0)
+    for (const p of easyMates) {
+      expect(p.rating).toBeLessThan(1200)
+      expect(p.themes).toContain('mate')
+    }
+    expect(filterPuzzles({ difficulty: 'all', theme: 'all' })).toHaveLength(600)
+  })
+
+  it('picks an unattempted puzzle first and never repeats the current one', () => {
+    const three = PUZZLES.slice(0, 3)
+    const attempted = new Set([three[1]!.id])
+    expect(pickNextPuzzle(three, attempted, three[0]!.id, () => 0)!.id).toBe(three[2]!.id)
+    const all = new Set(three.map((p) => p.id))
+    expect(pickNextPuzzle(three, all, three[0]!.id, () => 0)!.id).toBe(three[1]!.id)
+    expect(pickNextPuzzle([], all, null)).toBeNull()
+  })
+
+  it('names the opening and links the Lichess puzzle', () => {
+    expect(openingName('Italian_Game_Two_Knights_Defense')).toBe('Italian Game: Two Knights Defense')
+    expect(openingName('Italian_Game')).toBe('Italian Game')
+    expect(lichessPuzzleUrl('BHvlK')).toBe('https://lichess.org/training/BHvlK')
+  })
+})
+
+describe('puzzle session', () => {
+  beforeEach(() => {
+    vi.useFakeTimers()
+    localStorage.clear()
+    puzzleProgress.getState().reload()
+  })
+  afterEach(() => vi.useRealTimers())
+
+  it('plays the opponent move first and turns the board to the solver', () => {
+    const session = createPuzzleSession(mateInOne, { delayMs: DELAY })
+    expect(session.state.getState().phase).toBe('opponent')
+    expect(session.board.getState().orientation).toBe('b')
+    vi.advanceTimersByTime(DELAY)
+    expect(session.state.getState()).toMatchObject({ phase: 'solving', ply: 1 })
+    expect(session.board.getState().snapshot.moves).toHaveLength(1)
+    session.dispose()
+  })
+
+  it('rejects a wrong move, keeps the position and counts the mistake', () => {
+    const onFinish = vi.fn()
+    const session = createPuzzleSession(mateInOne, { delayMs: DELAY, onFinish })
+    vi.advanceTimersByTime(DELAY)
+    expect(drop(session, 'g8h8')).toBe('rejected')
+    expect(session.state.getState()).toMatchObject({ mistakes: 1, wrong: true, clean: false, phase: 'solving' })
+    expect(session.board.getState().snapshot.moves).toHaveLength(1)
+    expect(drop(session, 'g5g2')).toBe('moved')
+    expect(session.state.getState().phase).toBe('solved')
+    expect(onFinish).toHaveBeenCalledWith(false)
+  })
+
+  it('a clean solve of a longer puzzle answers each correct move', () => {
+    const onFinish = vi.fn()
+    const session = createPuzzleSession(longer, { delayMs: DELAY, onFinish })
+    vi.advanceTimersByTime(DELAY)
+    expect(drop(session, longer.moves[1]!)).not.toBe('rejected')
+    expect(session.state.getState().phase).toBe('opponent')
+    vi.advanceTimersByTime(DELAY)
+    expect(session.state.getState()).toMatchObject({ phase: 'solving', ply: 3 })
+    expect(drop(session, longer.moves[3]!)).not.toBe('rejected')
+    expect(session.state.getState()).toMatchObject({ phase: 'solved', clean: true })
+    expect(onFinish).toHaveBeenCalledWith(true)
+  })
+
+  it('a hint marks the piece to move and makes the solve not clean', () => {
+    const session = createPuzzleSession(mateInOne, { delayMs: DELAY })
+    vi.advanceTimersByTime(DELAY)
+    session.hint()
+    expect(session.board.getState().annotations).toEqual([{ kind: 'square', owner: 'hint', square: 'g5', color: 'orange' }])
+    expect(session.state.getState()).toMatchObject({ hinted: true, clean: false })
+    session.dispose()
+  })
+
+  it('reveal plays the rest of the solution', () => {
+    const onFinish = vi.fn()
+    const session = createPuzzleSession(longer, { delayMs: DELAY, onFinish })
+    vi.advanceTimersByTime(DELAY)
+    session.reveal()
+    vi.advanceTimersByTime(DELAY * 5)
+    expect(session.state.getState().phase).toBe('revealed')
+    expect(session.board.getState().snapshot.moves).toHaveLength(longer.moves.length)
+    expect(onFinish).toHaveBeenCalledWith(false)
+  })
+})
+
+describe('puzzle progress', () => {
+  beforeEach(() => {
+    localStorage.clear()
+    puzzleProgress.getState().reload()
+  })
+
+  it('keeps a solve, upgrades a failure to solved and persists', () => {
+    puzzleProgress.getState().record('a', 'failed')
+    puzzleProgress.getState().record('a', 'solved')
+    puzzleProgress.getState().record('a', 'failed')
+    puzzleProgress.getState().record('b', 'failed')
+    expect(puzzleProgress.getState().results).toEqual({ a: 'solved', b: 'failed' })
+    puzzleProgress.setState({ results: {} })
+    puzzleProgress.getState().reload()
+    expect(puzzleProgress.getState().results).toEqual({ a: 'solved', b: 'failed' })
+  })
+})
