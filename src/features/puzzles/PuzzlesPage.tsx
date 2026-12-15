@@ -18,7 +18,6 @@ import {
   Puzzle as PuzzleIcon,
   RotateCcw,
   Target,
-  Trophy,
   X,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
@@ -26,6 +25,7 @@ import { useEffect, useMemo, useState } from 'react'
 import type { CSSProperties, ReactNode } from 'react'
 import { useStore } from 'zustand'
 import { featureTint } from '@/app/feature-colors'
+import { PieceImage } from '@/components/board/PieceImage'
 import { findKingSquare } from '@/chess'
 import type { Color, Square } from '@/chess'
 import { Confetti } from '@/components/ui/Confetti'
@@ -33,7 +33,9 @@ import { Dropdown } from '@/components/ui/Dropdown'
 import { IconTile } from '@/components/ui/IconTile'
 import { SmoothIcon } from '@/components/ui/SmoothIcon'
 import { ChessWorkspace } from '@/components/workspace/ChessWorkspace'
+import { useActivePieceTheme } from '@/hooks/useActiveThemes'
 import { useBoardShortcuts } from '@/hooks/useBoardShortcuts'
+import { pieceCode } from '@/themes'
 import { useI18n } from '@/i18n'
 import { puzzleGoal } from '@/puzzles/puzzle.goal'
 import type { PuzzleGoal } from '@/puzzles/puzzle.goal'
@@ -134,8 +136,9 @@ function EmptyState({ panel }: { panel: ReactNode }) {
 }
 
 /**
- * A checkmate that solves the puzzle: the winner's king gets a green glow and a crown, the mated
- * king a red glow and the mate sign (#), plus a burst of confetti and a short "Checkmate" badge.
+ * A checkmate that solves the puzzle: the winner's king square turns green with a crown badge, the
+ * mated king's square red with the mate sign (#), and a burst of confetti. Screen readers hear
+ * "Checkmate. You won".
  */
 function MateEffect({ session }: { session: PuzzleSession }) {
   const { m } = useI18n()
@@ -151,26 +154,32 @@ function MateEffect({ session }: { session: PuzzleSession }) {
     <>
       <Confetti />
       <div className="pointer-events-none absolute inset-0" data-testid="mate-effect">
-        {winnerKing !== null && <KingMark square={winnerKing} orientation={orientation} won />}
-        {loserKing !== null && <KingMark square={loserKing} orientation={orientation} won={false} />}
-        <div className="absolute inset-0 grid place-items-center">
-          <div className="flex animate-pop items-center gap-2.5 rounded-xl bg-black/75 px-5 py-3 text-white shadow-2xl ring-1 ring-white/15 backdrop-blur-sm">
-            <SmoothIcon icon={Trophy} className="size-6 text-[#fbbf24]" />
-            <span className="text-lg font-semibold">{m.puzzles.mateWin}</span>
-          </div>
-        </div>
+        <p className="sr-only" role="status">
+          {m.puzzles.mateWin}
+        </p>
+        {winnerKing !== null && <KingMark square={winnerKing} color={winner} orientation={orientation} won />}
+        {loserKing !== null && <KingMark square={loserKing} color={loser} orientation={orientation} won={false} />}
       </div>
     </>
   )
 }
 
-/** A glow on the king's square and a round mark on its top corner: green crown for the winner, red # for the mated king. */
-function KingMark({ square, orientation, won }: { square: Square; orientation: Color; won: boolean }) {
+const MARK = {
+  won: { color: '#16a34a', icon: Crown },
+  lost: { color: '#dc2626', icon: Hash },
+} as const
+
+/**
+ * Colours the king's whole square and puts a badge on its top corner. The overlay sits above the
+ * board, so the king is drawn again on top of the colour from the same piece set.
+ */
+function KingMark({ square, color, orientation, won }: { square: Square; color: Color; orientation: Color; won: boolean }) {
+  const theme = useActivePieceTheme()
   const file = square.charCodeAt(0) - 97
   const rank = Number(square[1])
   const column = orientation === 'w' ? file : 7 - file
   const row = orientation === 'w' ? 8 - rank : rank - 1
-  const color = won ? '#22c55e' : '#ef4444'
+  const look = won ? MARK.won : MARK.lost
   return (
     <div
       className="absolute"
@@ -178,12 +187,14 @@ function KingMark({ square, orientation, won }: { square: Square; orientation: C
       data-testid={won ? 'mate-winner' : 'mate-loser'}
       data-square={square}
     >
-      <div className="absolute inset-0 animate-fade-in" style={{ background: `radial-gradient(circle, ${color}88 0%, ${color}33 45%, transparent 72%)` }} />
+      <div className="absolute inset-0 animate-fade-in" style={{ background: look.color }}>
+        <PieceImage code={pieceCode(color, 'k')} theme={theme} alt="" />
+      </div>
       <span
-        className="absolute -right-[14%] -top-[14%] grid aspect-square w-[42%] animate-pop place-items-center rounded-full text-white shadow-lg ring-2 ring-white"
-        style={{ background: color }}
+        className="absolute right-[-11%] top-[-11%] grid aspect-square w-[32%] animate-pop place-items-center rounded-full text-white"
+        style={{ background: look.color, boxShadow: '0 0 0 2px rgb(255 255 255 / 0.9), 0 3px 8px rgb(0 0 0 / 0.35)' }}
       >
-        <SmoothIcon icon={won ? Crown : Hash} className="size-[62%]" strokeWidth={2.5} />
+        <look.icon aria-hidden="true" className="size-[58%]" strokeWidth={2.5} fill={won ? 'currentColor' : 'none'} />
       </span>
     </div>
   )
