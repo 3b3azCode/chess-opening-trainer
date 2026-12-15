@@ -77,6 +77,7 @@ export const reviewEn = {
     startingEngine: 'Starting Stockfish…',
     analyzing: (engine: string, threads: number | null, percent: number) =>
       `Analyzing with ${engine}${threads === null ? '' : ` · ${threads} ${threads === 1 ? 'thread' : 'threads'}`} — ${percent}%`,
+    analyzingParallel: (engine: string, workers: number, percent: number) => `Analyzing with ${engine} · ${workers} engines in parallel — ${percent}%`,
     halfMoves: (done: number, total: number) => `${done} of ${total} half-moves analyzed`,
     verifying: (done: number, total: number) => `Verifying critical moves at a higher depth: ${done} of ${total}`,
     current: (ply: number, san: string, depth: number) => `Move ${ply}: ${san} · depth ${depth}`,

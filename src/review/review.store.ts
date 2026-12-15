@@ -66,6 +66,8 @@ export interface ReviewState {
   readonly perspective: Color
   readonly phase: ReviewPhase
   readonly progress: ReviewProgress | null
+  /** The engines of the running review, for the loading panel (several workers, or the shared engine). */
+  readonly analyzer: { readonly name: string; readonly threads: number | null; readonly workers: number } | null
   readonly error: string | null
   readonly result: ReviewResult | null
   readonly partial: readonly ReviewedMove[]
@@ -299,7 +301,7 @@ export function createReviewStore(deps: ReviewDeps): StoreApi<ReviewStore> {
         const isBook = await loadBookOnce()
         if (!current()) return
         const parsed = loadReviewGame(game.pgn)
-        set({ phase: 'analyzing', progress: { stage: 'scan', completed: 0, total: parsed.records.length, currentPly: null, currentSan: null, depth: settings.depth } })
+        set({ analyzer: { name: info.name, threads: info.threads, workers: pool?.clients.length ?? 1 }, phase: 'analyzing', progress: { stage: 'scan', completed: 0, total: parsed.records.length, currentPly: null, currentSan: null, depth: settings.depth } })
         if (pool === null) client = deps.engine.client()
         const collected: ReviewedMove[] = [...keep]
         const result = await runReview(parsed, {
@@ -357,6 +359,7 @@ export function createReviewStore(deps: ReviewDeps): StoreApi<ReviewStore> {
       perspective: 'w',
       phase: 'idle',
       progress: null,
+      analyzer: null,
       error: null,
       result: null,
       partial: [],

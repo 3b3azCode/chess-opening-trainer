@@ -80,6 +80,7 @@ export const reviewAr: ReviewMessages = {
   },
   loading: {
     startingEngine: 'جارٍ تشغيل Stockfish…',
+    analyzingParallel: (engine, workers, percent) => `جارٍ التحليل بواسطة ${engine} · ${workers} ${noun(workers, 'محرك', 'محركات')} بالتوازي — ${percent}%`,
     analyzing: (engine, threads, percent) =>
       `جارٍ التحليل بواسطة ${engine}${threads === null ? '' : ` · ${threads} ${noun(threads, 'خيط', 'خيوط')}`} — ${percent}%`,
     halfMoves: (done, total) => `تم تحليل ${done} من ${total} نصف نقلة`,

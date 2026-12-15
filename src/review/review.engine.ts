@@ -47,7 +47,7 @@ export function createStoreEngineAdapter(): ReviewEngineAdapter {
       return {
         pool,
         // Same build on every device, one thread per worker: part of the saved review's identity.
-        info: { name: engineStore.getState().engineName ?? 'Stockfish 19', buildLabel: pool.build.label, buildId: pool.build.id, threads: 1, hashMb: 16 },
+        info: { name: pool.name, buildLabel: pool.build.label, buildId: pool.build.id, threads: 1, hashMb: 16 },
       }
     },
     whenReady: (signal) =>

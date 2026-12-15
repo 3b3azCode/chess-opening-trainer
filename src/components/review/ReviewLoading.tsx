@@ -17,8 +17,9 @@ export function ReviewLoading() {
   const { phase, progress, error, game, partial, fromCache } = useReviewStore(
     useShallow((s) => ({ phase: s.phase, progress: s.progress, error: s.error, game: s.game, partial: s.partial, fromCache: s.fromCache })),
   )
-  const engineName = useEngineStore((s) => s.engineName)
-  const threads = useEngineStore((s) => s.applied?.threads ?? null)
+  const sharedName = useEngineStore((s) => s.engineName)
+  const sharedThreads = useEngineStore((s) => s.applied?.threads ?? null)
+  const analyzer = useReviewStore((s) => s.analyzer)
   const actions = reviewStore.getState()
   const total = progress?.total ?? 0
   const done = progress?.completed ?? partial.length
@@ -64,7 +65,9 @@ export function ReviewLoading() {
           <ProgressRing percent={progress === null ? null : percent} />
           <div aria-live="polite" className="space-y-1">
             <p className="text-sm font-semibold">
-              {progress === null ? m.review.loading.startingEngine : m.review.loading.analyzing(engineName ?? 'Stockfish', threads, percent)}
+              {progress === null ? m.review.loading.startingEngine : analyzer !== null && analyzer.workers > 1
+                  ? m.review.loading.analyzingParallel(analyzer.name, analyzer.workers, percent)
+                  : m.review.loading.analyzing(analyzer?.name ?? sharedName ?? 'Stockfish', analyzer?.threads ?? sharedThreads, percent)}
             </p>
             {progress !== null && (
               <p className="text-xs text-fg-muted">{progress.stage === 'scan' ? m.review.loading.halfMoves(done, total) : m.review.loading.verifying(done, total)}</p>

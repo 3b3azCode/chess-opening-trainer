@@ -41,6 +41,8 @@ export interface ReviewPool {
   readonly clients: readonly EngineLike[]
   /** The build the workers run (the shared engine's, multi-threaded build set to one thread when possible). */
   readonly build: EngineBuild
+  /** The engine's own name (UCI `id name`), the same on every run: part of a saved review's identity. */
+  readonly name: string
   dispose(): void
 }
 
@@ -74,7 +76,8 @@ export const createReviewPool: ReviewPoolFactory = async (size) => {
       if (started[index] !== true) service.dispose()
     })
     if (ready.length === 0) return null
-    return { clients: ready, build, dispose: () => ready.forEach((service) => service.dispose()) }
+    const name = ready[0]?.getState().identity?.name ?? build.label
+    return { clients: ready, build, name, dispose: () => ready.forEach((service) => service.dispose()) }
   } finally {
     // Every worker has compiled its copy by now; the page does not need to keep 95 MB around.
     URL.revokeObjectURL(wasmUrl)
