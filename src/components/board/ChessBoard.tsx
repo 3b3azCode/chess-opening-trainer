@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import type { MouseEvent } from 'react'
+import type { CSSProperties, MouseEvent } from 'react'
 import { Chessboard } from 'react-chessboard'
 import type { ChessboardOptions } from 'react-chessboard'
 import { useStore } from 'zustand'
 import { useShallow } from 'zustand/react/shallow'
 import type { StoreApi } from 'zustand/vanilla'
-import { isSquare } from '@/chess'
-import type { Square } from '@/chess'
+import { checkmateMarks, isSquare } from '@/chess'
+import type { CheckmateMarks, Square } from '@/chess'
 import { useActiveBoardTheme, useActivePieceTheme } from '@/hooks/useActiveThemes'
 import { useAnnotationStyle } from '@/stores/annotation-style.store'
 import { useBoardPrefs } from '@/stores/board-prefs.store'
@@ -90,9 +90,10 @@ export function ChessBoard({ store = chessStore, id = 'chess-board', interactive
   const pieces = useMemo(() => createPieceRenderer(pieceTheme), [pieceTheme])
 
   const lastMove = snapshot.lastMove
+  const mate = useMemo(() => (snapshot.status.status === 'checkmate' ? checkmateMarks(snapshot.fen) : null), [snapshot])
   const squareStyles = useMemo(
     () =>
-      buildSquareStyles(
+      withMateStyles(buildSquareStyles(
         {
           selectedSquare,
           lastMove: lastMove === null ? null : { from: lastMove.from, to: lastMove.to },
@@ -101,8 +102,8 @@ export function ChessBoard({ store = chessStore, id = 'chess-board', interactive
           annotations,
         },
         boardTheme,
-      ),
-    [selectedSquare, lastMove, checkSquare, legalTargets, showLegalMoves, annotations, boardTheme],
+      ), mate),
+    [selectedSquare, lastMove, checkSquare, legalTargets, showLegalMoves, annotations, boardTheme, mate],
   )
 
   const annotationStyle = useAnnotationStyle()
@@ -212,4 +213,20 @@ export function ChessBoard({ store = chessStore, id = 'chess-board', interactive
       )}
     </div>
   )
+}
+
+/**
+ * Checkmate marks drawn under the pieces (inset shadows paint above the square colour and below
+ * its content): the mated king's blocked empty neighbours fade in one after another in a soft
+ * crimson, then the winner's king square gets a soft emerald tint with one gentle pulse.
+ */
+function withMateStyles(styles: Record<string, CSSProperties>, mate: CheckmateMarks | null): Record<string, CSSProperties> {
+  if (mate === null) return styles
+  const next = { ...styles }
+  mate.blockedSquares.forEach((square, index) => {
+    next[square] = { ...next[square], animation: `mate-blocked-in 280ms ease-out ${120 + index * 70}ms both` }
+  })
+  const pulseDelay = 120 + mate.blockedSquares.length * 70 + 200
+  next[mate.winnerKing] = { ...next[mate.winnerKing], animation: `mate-winner-pulse 1400ms ease-in-out ${pulseDelay}ms both` }
+  return next
 }

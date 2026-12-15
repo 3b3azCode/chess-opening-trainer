@@ -34,3 +34,5 @@ export {
 } from './position.utils'
 export { parseRavPgn } from './pgn.rav'
 export type { RavGame, RavMove } from './pgn.rav'
+export { checkmateMarks } from './mate'
+export type { CheckmateMarks } from './mate'

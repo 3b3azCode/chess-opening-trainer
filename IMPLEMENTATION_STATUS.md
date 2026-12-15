@@ -2569,12 +2569,17 @@ a time on the standard workspace (no engine; the evaluation bar shows "Engine of
   colour square and the theme chips were removed; the opening name and the Lichess link share one
   line after the end. Retry restarts the same puzzle from its first move (results keep the first
   outcome, upgraded to solved when solved later).
-- King marks on checkmate (2026-12-15, user request, the idea from Chess.com, our own look): the winner's
-  king's whole square turns green (#16a34a) with a small filled crown badge on its top corner, the
-  mated king's square red (#dc2626) with a # badge. The overlay draws the king again above the
-  colour from the active piece set (it sits above the board). Placed from `findKingSquare` and the
-  board orientation. The visible "Checkmate. You won" badge was removed (user request); the text
-  stays for screen readers. Confetti stays.
+- Checkmate marks, on every board in a workspace (Puzzles, Play, Analysis, Learn): when the displayed
+  position is a real checkmate, `checkmateMarks(fen)` (src/chess/mate.ts) finds both kings and the empty
+  squares next to the mated king that the winner attacks (computed with the mated king lifted off, so
+  the square behind it on the checking line counts; occupied squares are never marked). ChessBoard adds
+  them to the square styles as inset shadows under the pieces: the blocked squares fade in a soft
+  crimson one after another, then the winner's king square gets a soft emerald tint with one gentle
+  pulse. MateBadges (in ChessWorkspace) puts a small dark badge on each king: a filled emerald crown on
+  the winner, a red # on the mated king. Everything follows the displayed position, so stepping back,
+  Retry or a new game removes it. No confetti, no centre message (the Confetti component is gone; the
+  status text already says checkmate). Tests: src/tests/mate.test.ts (all 158 mate puzzles),
+  e2e/mate.spec.ts, the puzzles checkmate e2e.
 - Bigger board (2026-12-15, user request, compared with Chess.com puzzles): `ChessWorkspace` takes
   `playerBars={false}`; Puzzles drops them (the goal card names the side to move), so on wide screens
   the board takes the full height. Also fixed for every board page: the stage cap subtracted the page

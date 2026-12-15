@@ -8,11 +8,9 @@ import {
   ChevronLeft,
   ChevronRight,
   Coins,
-  Crown,
   ExternalLink,
   Eye,
   Focus,
-  Hash,
   Lightbulb,
   Minimize2,
   Puzzle as PuzzleIcon,
@@ -25,17 +23,11 @@ import { useEffect, useMemo, useState } from 'react'
 import type { CSSProperties, ReactNode } from 'react'
 import { useStore } from 'zustand'
 import { featureTint } from '@/app/feature-colors'
-import { PieceImage } from '@/components/board/PieceImage'
-import { findKingSquare } from '@/chess'
-import type { Color, Square } from '@/chess'
-import { Confetti } from '@/components/ui/Confetti'
 import { Dropdown } from '@/components/ui/Dropdown'
 import { IconTile } from '@/components/ui/IconTile'
 import { SmoothIcon } from '@/components/ui/SmoothIcon'
 import { ChessWorkspace } from '@/components/workspace/ChessWorkspace'
-import { useActivePieceTheme } from '@/hooks/useActiveThemes'
 import { useBoardShortcuts } from '@/hooks/useBoardShortcuts'
-import { pieceCode } from '@/themes'
 import { useI18n } from '@/i18n'
 import { puzzleGoal } from '@/puzzles/puzzle.goal'
 import type { PuzzleGoal } from '@/puzzles/puzzle.goal'
@@ -104,7 +96,6 @@ export function PuzzlesPage() {
       store={session.board}
       panel={panel}
       panelClassName="glass-panel lg:w-80 xl:w-96"
-      boardOverlay={<MateEffect session={session} />}
       evalBar={false}
       playerBars={false}
       centerBoard
@@ -133,71 +124,6 @@ function next(candidates: readonly Puzzle[], currentId: string | null): Puzzle |
 
 function EmptyState({ panel }: { panel: ReactNode }) {
   return <div className="mx-auto flex w-full max-w-md flex-col p-4 sm:p-8">{panel}</div>
-}
-
-/**
- * A checkmate that solves the puzzle: the winner's king square turns green with a crown badge, the
- * mated king's square red with the mate sign (#), and a burst of confetti. Screen readers hear
- * "Checkmate. You won".
- */
-function MateEffect({ session }: { session: PuzzleSession }) {
-  const { m } = useI18n()
-  const solved = useStore(session.state, (s) => s.phase === 'solved')
-  const snapshot = useStore(session.board, (s) => s.snapshot)
-  const orientation = useStore(session.board, (s) => s.orientation)
-  const winner = snapshot.status.winner
-  if (!solved || !snapshot.isLive || snapshot.status.status !== 'checkmate' || winner === undefined) return null
-  const loser: Color = winner === 'w' ? 'b' : 'w'
-  const winnerKing = findKingSquare(snapshot.fen, winner)
-  const loserKing = findKingSquare(snapshot.fen, loser)
-  return (
-    <>
-      <Confetti />
-      <div className="pointer-events-none absolute inset-0" data-testid="mate-effect">
-        <p className="sr-only" role="status">
-          {m.puzzles.mateWin}
-        </p>
-        {winnerKing !== null && <KingMark square={winnerKing} color={winner} orientation={orientation} won />}
-        {loserKing !== null && <KingMark square={loserKing} color={loser} orientation={orientation} won={false} />}
-      </div>
-    </>
-  )
-}
-
-const MARK = {
-  won: { color: '#16a34a', icon: Crown },
-  lost: { color: '#dc2626', icon: Hash },
-} as const
-
-/**
- * Colours the king's whole square and puts a badge on its top corner. The overlay sits above the
- * board, so the king is drawn again on top of the colour from the same piece set.
- */
-function KingMark({ square, color, orientation, won }: { square: Square; color: Color; orientation: Color; won: boolean }) {
-  const theme = useActivePieceTheme()
-  const file = square.charCodeAt(0) - 97
-  const rank = Number(square[1])
-  const column = orientation === 'w' ? file : 7 - file
-  const row = orientation === 'w' ? 8 - rank : rank - 1
-  const look = won ? MARK.won : MARK.lost
-  return (
-    <div
-      className="absolute"
-      style={{ left: `${column * 12.5}%`, top: `${row * 12.5}%`, width: '12.5%', height: '12.5%' }}
-      data-testid={won ? 'mate-winner' : 'mate-loser'}
-      data-square={square}
-    >
-      <div className="absolute inset-0 animate-fade-in" style={{ background: look.color }}>
-        <PieceImage code={pieceCode(color, 'k')} theme={theme} alt="" />
-      </div>
-      <span
-        className="absolute right-[-11%] top-[-11%] grid aspect-square w-[32%] animate-pop place-items-center rounded-full text-white"
-        style={{ background: look.color, boxShadow: '0 0 0 2px rgb(255 255 255 / 0.9), 0 3px 8px rgb(0 0 0 / 0.35)' }}
-      >
-        <look.icon aria-hidden="true" className="size-[58%]" strokeWidth={2.5} fill={won ? 'currentColor' : 'none'} />
-      </span>
-    </div>
-  )
 }
 
 interface PuzzlePanelProps {

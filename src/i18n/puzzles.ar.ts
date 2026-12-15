@@ -44,7 +44,6 @@ export const puzzlesAr: PuzzleMessages = {
   start: 'بداية اللغز',
   earlier: 'هذا موقف سابق. انتقل إلى آخر نقلة لتلعب',
   hint: 'تلميح',
-  mateWin: 'كش مات. لقد فزت',
   choose: 'اختر الألغاز',
   focus: {
     enter: 'تركيز',

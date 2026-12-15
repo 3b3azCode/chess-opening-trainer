@@ -43,7 +43,6 @@ export const puzzlesEn = {
   start: 'Puzzle start',
   earlier: 'An earlier position. Go to the last move to play',
   hint: 'Hint',
-  mateWin: 'Checkmate. You won',
   choose: 'Choose puzzles',
   focus: {
     enter: 'Focus',

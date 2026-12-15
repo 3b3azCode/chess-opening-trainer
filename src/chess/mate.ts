@@ -1,0 +1,52 @@
+/**
+ * What a checkmate looks like on the board, computed from the position itself: the winner's king,
+ * the mated king, and the empty squares around the mated king that it cannot go to because the
+ * winner attacks them. Framework-free.
+ */
+import { Chess } from 'chess.js'
+import type { Color, Square } from './chess.types'
+import { findKingSquare } from './position.utils'
+
+export interface CheckmateMarks {
+  readonly winner: Color
+  readonly winnerKing: Square
+  readonly loserKing: Square
+  /** Empty neighbours of the mated king attacked by the winner, nearest file first (a to h, rank 1 to 8 order). */
+  readonly blockedSquares: readonly Square[]
+}
+
+const FILES = 'abcdefgh'
+
+/** null unless `fen` is a checkmate. */
+export function checkmateMarks(fen: string): CheckmateMarks | null {
+  let chess: Chess
+  try {
+    chess = new Chess(fen)
+  } catch {
+    return null
+  }
+  if (!chess.isCheckmate()) return null
+  const loser = chess.turn()
+  const winner: Color = loser === 'w' ? 'b' : 'w'
+  const winnerKing = findKingSquare(fen, winner)
+  const loserKing = findKingSquare(fen, loser)
+  if (winnerKing === null || loserKing === null) return null
+
+  // Without the mated king on the board, so a square behind it on the checking line counts too.
+  chess.remove(loserKing)
+  const file = FILES.indexOf(loserKing[0]!)
+  const rank = Number(loserKing[1])
+  const blockedSquares: Square[] = []
+  for (let df = -1; df <= 1; df++) {
+    for (let dr = -1; dr <= 1; dr++) {
+      if (df === 0 && dr === 0) continue
+      const f = file + df
+      const r = rank + dr
+      if (f < 0 || f > 7 || r < 1 || r > 8) continue
+      const square = `${FILES[f]}${r}` as Square
+      if (chess.get(square) !== undefined) continue
+      if (chess.isAttacked(square, winner)) blockedSquares.push(square)
+    }
+  }
+  return { winner, winnerKing, loserKing, blockedSquares }
+}

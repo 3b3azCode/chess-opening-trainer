@@ -1,7 +1,6 @@
 import { FlipVertical2, Loader2, RotateCcw, Undo2, Flag, Trophy, Handshake, Frown, Swords } from 'lucide-react'
 import { useState } from 'react'
 import { useStore } from 'zustand'
-import { Confetti } from '@/components/ui/Confetti'
 import { SmoothIcon } from '@/components/ui/SmoothIcon'
 import { IconTile } from '@/components/ui/IconTile'
 import { featureTint } from '@/app/feature-colors'
@@ -47,7 +46,6 @@ export function PlayPanel({ badgeFor, onReview }: PlayPanelProps) {
 
       {phase === 'over' && result !== null ? (
         <div className="flex flex-col gap-3 border-b border-fg/[0.08] p-4" data-testid="play-result" data-outcome={result.outcome}>
-          {result.outcome === 'win' && <Confetti />}
           <div className="flex items-center gap-3">
             <span className={`grid size-11 place-items-center rounded-xl ${result.outcome === 'win' ? 'bg-success/15 text-success' : result.outcome === 'loss' ? 'bg-danger/15 text-danger' : 'bg-fg/5 text-fg-muted'}`}>
               {result.outcome === 'win' ? <SmoothIcon icon={Trophy} className="size-6" /> : result.outcome === 'loss' ? <SmoothIcon icon={Frown} className="size-6" /> : <SmoothIcon icon={Handshake} className="size-6" />}
