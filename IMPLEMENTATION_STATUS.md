@@ -26,25 +26,11 @@ hosting, colours, landing polish, Puzzles) done and live. See "Current state" be
   mode, move navigation), check and checkmate marks on every board.
 - **Recent changes (2026-12-15):** Puzzles P1 and P2 and their refinements (bigger, centred board;
   goal card; Retry; focus mode; move navigation); checkmate effect iterations `cb19b66`, `32aab5f`,
-  `cf38a95`, `63513b4`, `726fb9d`, `0753695`, `290cbc7`, `41a737b` (see Puzzles P2 below).
-- **Needs a complete redesign: the checkmate animation.** See "Known issues" below.
+  `cf38a95`, `63513b4`, `726fb9d`, `0753695`, `290cbc7`, `41a737b` (see Puzzles P2 below), then the
+  final, approved one: a small "#" checkmate badge on the mated king's square, no square colours.
 
 ## Known issues (current)
 
-- **Checkmate animation is visually unsatisfactory and requires a complete redesign.** The user tried
-  several versions on 2026-12-15 and none was satisfying: coloured squares and badges, confetti,
-  "The Fallen King" (crowns on discs), "The King's Collapse" (impact wave, trapped-square marks,
-  crowns), a solid red line following a reference video, and the current one (a light rose-red glow
-  along the mating line with no square borders, the mated king tinted deep red and trembling, two
-  crimson rings, an emerald glow on the winner; a plain check shows the line for about two seconds).
-  Rejected by the user: confetti, centred messages, crowns over the kings, square borders or frames,
-  a blue marker on the attacking piece, red that looks brown on green squares, heavy or long effects.
-  What to keep for the redesign: `checkmateMarks` / `checkLines` in `src/chess/mate.ts` and
-  `src/tests/mate.test.ts`; showing it only for a real mate in the displayed position; hiding it on
-  stepping back, Retry and a new game; prefers-reduced-motion. What to replace: the visuals in
-  `src/components/board/MateSequence.tsx`, `mate.timing.ts`, `withAttackStyles` in `ChessBoard.tsx`
-  and the checkmate CSS block in `src/styles/index.css`; update `e2e/mate.spec.ts` and the puzzles
-  checkmate e2e with it. Do it only when the user asks.
 - Puzzle results stay on the device (`cot.puzzles`), not synced to the cloud.
 - `docs/SPEC.md` and `docs/PHASE2_SPEC.md` still missing.
 - Older limitations: see "Known limitations" below.
@@ -74,7 +60,7 @@ hosting, colours, landing polish, Puzzles) done and live. See "Current state" be
 | 8     | Settings + persistence                 | Done, approved 2026-12-12                  |
 | 9     | Testing, performance, polish, docs     | Done, approved 2026-12-12                  |
 | 10    | Admin dashboard                        | Done, approved 2026-12-12 |
-| after | Review v3-v5, hosting, colours, landing, Puzzles | Done and live 2026-12-15; checkmate animation needs a redesign |
+| after | Review v3-v5, hosting, colours, landing, Puzzles | Done and live 2026-12-15; checkmate badge approved 2026-12-15 |
 
 Git history up to Phase 4 (branch `master`; `git log` has the rest): `4dfe9a5` Phase 1 + 2.1 + 2.2, `9d78320` 2.3, `9f8a335` 2.4,
 `2f16c35` 2.5, `9e2f475` 2.6, `18c502e` Cburnett pieces, `2c90e18` engine core,
@@ -387,8 +373,7 @@ Production preview (`npm run build` + `npm run preview`, :4173):
 
 ## Open bugs
 
-- No functional bugs open. The checkmate animation works but needs a visual redesign (see "Known
-  issues (current)" at the top).
+- No functional bugs open.
 - The inflated Game Review accuracy reported on 2026-12-07 was fixed by the Game Review overhaul
   (algorithm v2, see "Game Review overhaul" below).
 
@@ -2623,35 +2608,23 @@ a time on the standard workspace (no engine; the evaluation bar shows "Engine of
   position is a real checkmate, `checkmateMarks(fen)` (src/chess/mate.ts) finds both kings and the empty
   squares next to the mated king that the winner attacks (computed with the mated king lifted off, so
   the square behind it on the checking line counts; occupied squares are never marked).
-  "The King's Collapse" (2026-12-15, user request, a full redesign): MateSequence.tsx draws it over
-  the board, inside ChessBoard, keyed by the position, so it plays once on entering a mate and goes
-  when the position changes (stepping back, Retry, a new game). About 1.2 to 1.6 s, timing in
-  src/components/board/mate.timing.ts:
-  1. the line (reworked the same day from the user's reference video: only the effect on the squares,
-     no marker on the mating piece; then made lighter at the user's request): a soft rose-red glow
-     runs along the squares from each mating piece to the king, one square at a time, then lights the
-     king's square (`checks` in checkmateMarks gives each checker and the squares between; a knight or
-     a piece next to the king has none). The glow is a radial background layer under the pieces,
-     strongest in the middle and fainter toward the corners, so no square gets a border; its strength
-     is the registered CSS property --mate-glow, which the animations move. A plain check shows the
-     same line (checkLines in src/chess/mate.ts) for about two seconds and then it goes, the king
-     keeping the board's usual check glow; on checkmate it stays. The board's check glow is hidden
-     during a mate. The trapped-square marks of the first version are gone;
-  2. the hit: the mated king turns deep red (a red copy of its own image as a CSS mask on the piece,
-     multiplied on a white king, slightly see-through on a black one, so its inner lines stay),
-     trembles and sinks a little, and two crimson rings leave it (clipped to the board);
-  3. the winner's square gets the same soft glow in emerald, and the king rises a little with an
-     emerald glow.
-  The crowns over the kings (a golden one and a cracking iron one, our own SVGs) were removed the same
-  day at the user's request. Springs use a CSS linear() easing computed from a damped spring
-  (cubic-bezier fallback); no animation library was added.
-  Nothing loops, the end state stays until the position changes, and prefers-reduced-motion shows
-  only that end state. Reviewed frame by frame in Chrome (animations paused at set times through the
-  Web Animations API): desktop, flipped board, six trapped squares, phone, light theme; after the
-  rework: Fool's Mate (white king), a back-rank mate (black king, a five-square line), a puzzle.
-  Tests: src/tests/mate.test.ts (all 158 mate puzzles, checkLines), e2e/mate.spec.ts (mate and a plain
-  check), the puzzles checkmate e2e.
-  STATUS: visually unsatisfactory to the user; needs a complete redesign (see "Known issues (current)").
+  The mark (2026-12-15, APPROVED by the user after many rejected versions): MateSequence.tsx puts one
+  small badge on the top-right corner of the mated king's square, the same size, place and disc as a
+  move classification badge (`checkmateBadgeArtwork()` in src/themes/classification.ts: a red disc,
+  #c93636, with the "#" of checkmate notation). It pops in as the mating move lands (320 ms, 180 ms
+  delay, `.mate-badge` in src/styles/index.css) and then stays still. No square colours (no red, no
+  emerald on the winner), no piece motion, no lines; the board's check glow is hidden during a mate,
+  so the badge is the only mark. A plain check keeps only the board theme's red glow on the king.
+  MateSequence is keyed by the position, so the badge goes when the position changes (stepping back,
+  Retry, a new game); reduced motion shows it at once. Decorative (aria-hidden): the status text
+  says checkmate.
+  Rejected on the way (do not bring back): confetti, centred messages, crowns over the kings, square
+  borders or frames, a blue marker on the attacking piece, red that looks brown on green squares, red
+  lines along the mating line, comets, flipping red tiles, a board shockwave, a red king square, an
+  emerald winner square, the king jumping, tilting or shaking. The user wants it small.
+  Tests: src/tests/mate.test.ts (all 158 mate puzzles, checkmateMarks and checkLines; checkLines is no
+  longer drawn but stays tested), e2e/mate.spec.ts (fool's mate, smothered mate, plain check, flipped
+  board), the puzzles checkmate e2e.
 - Bigger board (2026-12-15, user request, compared with Chess.com puzzles): `ChessWorkspace` takes
   `playerBars={false}`; Puzzles drops them (the goal card names the side to move), so on wide screens
   the board takes the full height. Also fixed for every board page: the stage cap subtracted the page

@@ -31,7 +31,18 @@ const GLYPHS = {
 /** The whole badge (disc, light from above, shape) as an SVG image address. */
 export function badgeArtwork(kind: BadgeKind): string {
   const { background, glyph } = CLASSIFICATION_BADGES[kind]
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><defs><linearGradient id="l" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".2"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-opacity=".14"/></linearGradient></defs><circle cx="12" cy="12" r="11.8" fill="${background}"/><circle cx="12" cy="12" r="11.8" fill="url(#l)"/><g fill="#fff">${glyph ?? ''}</g></svg>`
+  return discArtwork(background, glyph ?? '')
+}
+
+/** The checkmate badge on the mated king's square: the same disc, with the "#" of checkmate notation. */
+export const CHECKMATE_BADGE = { background: '#c93636', foreground: '#ffffff' } as const
+export function checkmateBadgeArtwork(): string {
+  const hash = '<path d="M10.4 6.4 9 17.6M15.4 6.4 14 17.6M6.9 10h10.6M6.5 14h10.6" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round"/>'
+  return discArtwork(CHECKMATE_BADGE.background, hash)
+}
+
+function discArtwork(background: string, glyph: string): string {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><defs><linearGradient id="l" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".2"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-opacity=".14"/></linearGradient></defs><circle cx="12" cy="12" r="11.8" fill="${background}"/><circle cx="12" cy="12" r="11.8" fill="url(#l)"/><g fill="#fff">${glyph}</g></svg>`
   return `data:image/svg+xml,${encodeURIComponent(svg)}`
 }
 

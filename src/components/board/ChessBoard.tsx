@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import type { CSSProperties, MouseEvent } from 'react'
+import type { MouseEvent } from 'react'
 import { Chessboard } from 'react-chessboard'
 import type { ChessboardOptions } from 'react-chessboard'
 import { useStore } from 'zustand'
 import { useShallow } from 'zustand/react/shallow'
 import type { StoreApi } from 'zustand/vanilla'
-import { checkLines, checkmateMarks, isSquare } from '@/chess'
-import type { CheckMarks, CheckmateMarks, Square } from '@/chess'
+import { checkmateMarks, isSquare } from '@/chess'
+import type { Square } from '@/chess'
 import { useActiveBoardTheme, useActivePieceTheme } from '@/hooks/useActiveThemes'
 import { useAnnotationStyle } from '@/stores/annotation-style.store'
 import { useBoardPrefs } from '@/stores/board-prefs.store'
@@ -20,7 +20,6 @@ import {
 } from './board.mapping'
 import { buildAnnotationLayers } from './annotation.shapes'
 import { BoardAnnotations } from './BoardAnnotations'
-import { EASE_OUT, MATE_BEATS, lineTiming } from './mate.timing'
 import { MateSequence } from './MateSequence'
 import { createPieceRenderer } from './pieceRenderer'
 import { PromotionDialog } from './PromotionDialog'
@@ -93,21 +92,20 @@ export function ChessBoard({ store = chessStore, id = 'chess-board', interactive
 
   const lastMove = snapshot.lastMove
   const mate = useMemo(() => (snapshot.status.status === 'checkmate' ? checkmateMarks(snapshot.fen) : null), [snapshot])
-  const check = useMemo(() => (snapshot.status.isCheck ? checkLines(snapshot.fen) : null), [snapshot])
   const squareStyles = useMemo(
     () =>
-      withAttackStyles(buildSquareStyles(
+      buildSquareStyles(
         {
           selectedSquare,
           lastMove: lastMove === null ? null : { from: lastMove.from, to: lastMove.to },
-          // On checkmate the red king and its square replace the check glow.
+          // On checkmate the checkmate badge (MateSequence) replaces the check glow.
           checkSquare: mate === null ? checkSquare : null,
           legalTargets: showLegalMoves ? legalTargets : [],
           annotations,
         },
         boardTheme,
-      ), check, mate),
-    [selectedSquare, lastMove, checkSquare, legalTargets, showLegalMoves, annotations, boardTheme, check, mate],
+      ),
+    [selectedSquare, lastMove, checkSquare, legalTargets, showLegalMoves, annotations, boardTheme, mate],
   )
 
   const annotationStyle = useAnnotationStyle()
@@ -205,7 +203,7 @@ export function ChessBoard({ store = chessStore, id = 'chess-board', interactive
     >
       <Chessboard options={options} />
       <BoardAnnotations layers={annotationLayers} style={annotationStyle} />
-      {mate !== null && <MateSequence key={snapshot.fen} mate={mate} orientation={orientation} boardId={id} />}
+      {mate !== null && <MateSequence key={snapshot.fen} mate={mate} orientation={orientation} />}
       {pendingPromotion !== null && (
         <PromotionDialog
           key={`${pendingPromotion.from}-${pendingPromotion.to}`}
@@ -219,45 +217,4 @@ export function ChessBoard({ store = chessStore, id = 'chess-board', interactive
       )}
     </div>
   )
-}
-
-const RED = '255 50 96'
-const EMERALD = '16 185 129'
-
-/**
- * A soft light filling a square, strongest in the middle and fainter toward the corners, so it never
- * reads as a border.
- * Drawn as one more background layer, under the pieces; its strength is the registered custom
- * property --mate-glow (0..1), which the animations move.
- */
-function glow(rgb: string, strength: number): string {
-  const at = (k: number) => `rgb(${rgb} / calc(var(--mate-glow) * ${(strength * k).toFixed(2)}))`
-  return `radial-gradient(circle, ${at(1)} 0%, ${at(0.7)} 45%, ${at(0.3)} 100%)`
-}
-
-function withGlow(style: CSSProperties | undefined, layer: string, animation: string): CSSProperties {
-  const existing = style?.backgroundImage
-  return { ...style, backgroundImage: existing === undefined ? layer : `${layer}, ${String(existing)}`, animation }
-}
-
-/**
- * The line of a check, on the squares: a soft red runs from the checking piece to the king, one
- * square at a time. On a plain check it shows for about two seconds and goes (the king keeps the
- * board's usual check glow); on checkmate it stays, the king's square stronger, and the winner's
- * square lights emerald. The rest of the checkmate is in MateSequence.
- */
-function withAttackStyles(styles: Record<string, CSSProperties>, check: CheckMarks | null, mate: CheckmateMarks | null): Record<string, CSSProperties> {
-  if (check === null) return styles
-  const line = lineTiming(check.checks)
-  const next = { ...styles }
-  const run = (delay: number, duration: number) =>
-    mate === null ? `check-glow-flash 2000ms ease-in-out ${delay}ms both` : `mate-glow-in ${duration}ms ${EASE_OUT} ${delay}ms both`
-  for (const { square, delay } of line.squares) {
-    next[square] = withGlow(next[square], glow(RED, 0.5), run(delay, 420))
-  }
-  next[check.king] = withGlow(next[check.king], glow(RED, mate === null ? 0.55 : 0.75), run(line.hit, 520))
-  if (mate !== null) {
-    next[mate.winnerKing] = withGlow(next[mate.winnerKing], glow(EMERALD, 0.55), `mate-glow-in 700ms ${EASE_OUT} ${MATE_BEATS.winnerLight}ms both`)
-  }
-  return next
 }

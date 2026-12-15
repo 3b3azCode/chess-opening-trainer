@@ -3,70 +3,76 @@ import { clickMove, expect, square, test } from './fixtures'
 
 const SHOTS = process.env.PUZZLE_SHOTS
 
-test("fool's mate on the analysis board: the red line to the king, emerald winner", async ({ page }) => {
+/** The animation name on a square or anything drawn inside it ('' when none). */
+const squareAnimation = (page: Parameters<typeof square>[0], sq: string) =>
+  square(page, sq).evaluate((el) => [el, ...el.querySelectorAll('*')].map((node) => (node as HTMLElement).style.animationName).find((name) => name) ?? '')
+const pieceAnimation = (page: Parameters<typeof square>[0], sq: string) =>
+  square(page, sq).locator('[data-piece]').evaluate((el) => getComputedStyle(el).animationName)
+
+test("fool's mate on the analysis board: one checkmate badge on the mated king, no square colours", async ({ page }) => {
   await page.goto('/analysis/free')
   for (const [from, to] of [['f2', 'f3'], ['e7', 'e5'], ['g2', 'g4'], ['d8', 'h4']] as const) await clickMove(page, from, to)
-  const badges = page.getByTestId('mate-sequence')
-  await expect(badges).toBeVisible()
-  await expect(page.getByTestId('mate-loser')).toHaveAttribute('data-square', 'e1')
-  // A soft red runs along the queen's line (g3, f2) to the king's square and stays; nothing else lights.
-  const squareAnimation = (sq: string) =>
-    square(page, sq).evaluate((el) => [el, ...el.querySelectorAll('*')].map((node) => (node as HTMLElement).style.animationName).find((name) => name) ?? '')
-  for (const sq of ['g3', 'f2', 'e1']) expect(await squareAnimation(sq)).toBe('mate-glow-in')
-  for (const sq of ['d1', 'f1', 'd2', 'e2', 'h4']) expect(await squareAnimation(sq)).toBe('')
-  // The winner's square lights emerald; the kings' pieces animate.
-  expect(await squareAnimation('e8')).toBe('mate-glow-in')
-  const pieceAnimation = (sq: string) => square(page, sq).locator('[data-piece]').evaluate((el) => getComputedStyle(el).animationName)
-  expect(await pieceAnimation('e1')).toBe('mate-collapse')
-  expect(await pieceAnimation('e8')).toBe('mate-victor')
-  // No crowns over the kings (removed at the user's request).
-  await expect(page.locator('[data-icon]')).toHaveCount(0)
-  // A soft glow, never a frame: no inset border on the line or the king.
-  for (const sq of ['g3', 'f2', 'e1']) expect(await square(page, sq).evaluate((el) => el.outerHTML)).not.toContain('inset')
+  const sequence = page.getByTestId('mate-sequence')
+  await expect(sequence).toBeVisible()
+  const badge = page.getByTestId('mate-loser')
+  await expect(badge).toHaveCount(1)
+  await expect(badge).toHaveAttribute('data-square', 'e1')
+  // The badge sits on the corner of e1, inside the board.
+  const [box, king] = await Promise.all([badge.boundingBox(), square(page, 'e1').boundingBox()])
+  expect(box !== null && king !== null && box.x > king.x + king.width / 2 && box.y < king.y + king.height / 2).toBe(true)
+  // No square light, no piece motion, no check glow on the mated king.
+  for (const sq of ['e1', 'e8', 'g3', 'f2', 'd1', 'd2', 'e2', 'h4']) expect(await squareAnimation(page, sq)).toBe('')
+  for (const sq of ['e1', 'e8', 'h4']) expect(await pieceAnimation(page, sq)).toBe('none')
+  expect(await square(page, 'e1').evaluate((el) => el.outerHTML)).not.toContain('radial-gradient')
+  const board = page.getByTestId('chess-board')
+  expect(await board.evaluate((el) => `${el.style.filter}|${getComputedStyle(el).transform}`)).toBe('|none')
   if (SHOTS) {
-    await page.waitForTimeout(1500)
+    await page.waitForTimeout(800)
     await page.screenshot({ path: `${SHOTS}/mate-analysis.png` })
-    // Frames of the sequence, replayed by stepping back and forward.
-    await page.keyboard.press('ArrowLeft')
-    await expect(badges).toHaveCount(0)
-    const board = page.getByTestId('chess-board')
-    await page.keyboard.press('ArrowRight')
-    const start = Date.now()
-    for (const at of [120, 420, 750, 950, 1300]) {
-      await page.waitForTimeout(Math.max(0, at - (Date.now() - start)))
-      await board.screenshot({ path: `${SHOTS}/mate-frame-${at}.png` })
-    }
   }
 
   await page.keyboard.press('ArrowLeft')
-  await expect(badges).toHaveCount(0)
-  expect(await pieceAnimation('e1')).toBe('none')
-  expect(await squareAnimation('f2')).toBe('')
+  await expect(sequence).toHaveCount(0)
   await page.keyboard.press('ArrowRight')
-  await expect(badges).toBeVisible()
+  await expect(sequence).toBeVisible()
 })
 
-test('a plain check lights its line for a moment, then it goes', async ({ page }) => {
+test('a smothered mate puts the badge on the king in the corner', async ({ page }) => {
+  await page.goto('/analysis/free')
+  await page.getByRole('button', { name: 'Import / Export' }).click()
+  await page.getByLabel('Load FEN').fill('6rk/6pp/8/6N1/8/8/8/6K1 w - - 0 1')
+  await page.getByRole('button', { name: 'Load' }).first().click()
+  await clickMove(page, 'g5', 'f7')
+  await expect(page.getByTestId('mate-sequence')).toBeVisible()
+  await expect(page.getByTestId('mate-loser')).toHaveAttribute('data-square', 'h8')
+  for (const sq of ['h8', 'g1', 'f7']) expect(await squareAnimation(page, sq)).toBe('')
+})
+
+test('a plain check only lights the king, with the board theme red glow', async ({ page }) => {
   await page.goto('/analysis/free')
   for (const [from, to] of [['e2', 'e4'], ['f7', 'f6'], ['d1', 'h5']] as const) await clickMove(page, from, to)
-  const squareAnimation = (sq: string) =>
+  const background = (sq: string) =>
+    square(page, sq).evaluate((el) => [el, ...el.querySelectorAll('*')].map((node) => (node as HTMLElement).style.backgroundImage).find((image) => image) ?? '')
+  const animation = (sq: string) =>
     square(page, sq).evaluate((el) => [el, ...el.querySelectorAll('*')].map((node) => (node as HTMLElement).style.animationName).find((name) => name) ?? '')
-  for (const sq of ['g6', 'f7', 'e8']) expect(await squareAnimation(sq)).toBe('check-glow-flash')
+  expect(await background('e8')).toContain('radial-gradient')
+  for (const sq of ['g6', 'f7']) expect(await background(sq)).toBe('')
+  for (const sq of ['g6', 'f7', 'e8']) expect(await animation(sq)).toBe('')
   await expect(page.getByTestId('mate-sequence')).toHaveCount(0)
-  const glow = (sq: string) => square(page, sq).evaluate((el) => [el, ...el.querySelectorAll('*')].map((node) => getComputedStyle(node).getPropertyValue('--mate-glow')).find((v) => v !== '' && v !== '0') ?? '0')
-  await expect.poll(() => glow('f7'), { timeout: 5000 }).toBe('0')
 })
 
 test('a black-side board puts the marks on the right squares', async ({ page }) => {
   await page.goto('/analysis/free')
   for (const [from, to] of [['f2', 'f3'], ['e7', 'e5'], ['g2', 'g4'], ['d8', 'h4']] as const) await clickMove(page, from, to)
   await page.keyboard.press('f')
-  {
-    const mark = page.getByTestId('mate-loser')
-    const at = (await mark.getAttribute('data-square'))!
-    const box = (await mark.boundingBox())!
-    const sq = (await square(page, at).boundingBox())!
-    expect(Math.abs(box.x - sq.x)).toBeLessThan(3)
-    expect(Math.abs(box.y - sq.y)).toBeLessThan(3)
-  }
+  // The top-right corner of the mated king's square, as the board is drawn after the flip (polled: the
+  // flip and the badge's pop-in move the boxes for a moment).
+  const mark = page.getByTestId('mate-loser')
+  const at = (await mark.getAttribute('data-square'))!
+  await expect
+    .poll(async () => {
+      const [box, sq] = await Promise.all([mark.boundingBox(), square(page, at).boundingBox()])
+      return box !== null && sq !== null && box.x > sq.x + sq.width / 2 && box.x < sq.x + sq.width && box.y < sq.y + sq.height / 2
+    })
+    .toBe(true)
 })

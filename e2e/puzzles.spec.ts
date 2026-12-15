@@ -105,14 +105,17 @@ test('a checkmate that solves the puzzle shows the win; no engine bar on this pa
   await expect(page.getByTestId('puzzle-status')).toHaveAttribute('data-phase', 'solved')
   await expect(page.getByTestId('mate-sequence')).toBeVisible()
   await expect(page.getByTestId('confetti')).toHaveCount(0)
-  // The mark sits on the mated king's square.
+  // The checkmate badge sits on the top-right corner of the mated king's square (polled: it pops in).
   {
     const mark = page.getByTestId('mate-loser')
     const at = (await mark.getAttribute('data-square'))!
-    const box = (await mark.boundingBox())!
-    const squareBox = (await page.getByTestId('chess-board').locator(`[data-square="${at}"]`).first().boundingBox())!
-    expect(Math.abs(box.x - squareBox.x)).toBeLessThan(3)
-    expect(Math.abs(box.y - squareBox.y)).toBeLessThan(3)
+    const king = page.getByTestId('chess-board').locator(`[data-square="${at}"]`).first()
+    await expect
+      .poll(async () => {
+        const [box, sq] = await Promise.all([mark.boundingBox(), king.boundingBox()])
+        return box !== null && sq !== null && box.x > sq.x + sq.width / 2 && box.x < sq.x + sq.width && box.y < sq.y + sq.height / 2
+      })
+      .toBe(true)
     await expect(page.getByTestId('chess-board').locator(`[data-square="${at}"] [data-piece$="K"]`)).toHaveCount(1)
   }
   if (SHOTS) {

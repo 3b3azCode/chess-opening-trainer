@@ -1,80 +1,37 @@
-import type { ReactNode } from 'react'
-import type { CheckmateMarks, Color, Square } from '@/chess'
-import { useActivePieceTheme } from '@/hooks/useActiveThemes'
-import { pieceAssetUrl, pieceCode } from '@/themes'
-import { MATE_BEATS, SPRING_SOFT, lineTiming } from './mate.timing'
+import { useRef } from 'react'
+import type { CheckmateMarks, Color } from '@/chess'
+import { checkmateBadgeArtwork } from '@/themes/classification'
+import { BADGE_SIZE_PCT, badgeAnchor } from './board.mapping'
+import { usePieceSource } from './usePieceSource'
+
+const ARTWORK = checkmateBadgeArtwork()
 
 /**
- * "The King's Collapse": the checkmate sequence over the board, for a real checkmate in the displayed
- * position only. Keyed by the position, so it plays once on entering the mate and is removed when the
- * position changes (stepping back, a retry, a new game).
- *
- * 1. The line: a soft red runs along the squares from the mating piece to the king (ChessBoard paints
- *    it under the pieces), then lights the king's square.
- * 2. The hit: the king itself turns deep red and trembles, and a crimson ring leaves it.
- * 3. The winner: its square lights a soft emerald (ChessBoard) and the king rises a little.
+ * The checkmate mark: one small badge with the "#" of checkmate notation on the corner of the mated
+ * king's square, the same size and place as a move classification badge. It pops in as the mating move
+ * lands, then stays still. Only for a real checkmate in the displayed position; keyed by the position,
+ * so it goes when the position changes (stepping back, a retry, a new game).
  *
  * Decorative (the status text says checkmate): aria-hidden, no pointer events.
  */
-export function MateSequence({ mate, orientation, boardId }: { mate: CheckmateMarks; orientation: Color; boardId: string }) {
-  const { hit } = lineTiming(mate.checks)
+export function MateSequence({ mate, orientation }: { mate: CheckmateMarks; orientation: Color }) {
+  const { left, top } = badgeAnchor(mate.loserKing, orientation)
   return (
-    <div aria-hidden="true" className="mate-sequence pointer-events-none absolute inset-0 z-10" data-testid="mate-sequence">
-      <PieceMotion boardId={boardId} mate={mate} hit={hit} />
-
-      {/* The hit, kept inside the board */}
-      <div className="absolute inset-0 overflow-hidden">
-        <At square={mate.loserKing} orientation={orientation} testId="mate-loser">
-          <span className="mate-wave" style={{ animationDelay: `${hit}ms` }} />
-          <span className="mate-wave mate-wave--echo" style={{ animationDelay: `${hit + 110}ms` }} />
-        </At>
+    <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-10" data-testid="mate-sequence">
+      <div
+        className="mate-badge absolute rounded-full shadow-[0_1px_3px_rgba(0,0,0,0.35)]"
+        style={{ left: `${left}%`, top: `${top}%`, width: `${BADGE_SIZE_PCT}%`, height: `${BADGE_SIZE_PCT}%` }}
+        data-testid="mate-loser"
+        data-square={mate.loserKing}
+      >
+        <BadgeImage />
       </div>
-
     </div>
   )
 }
 
-/**
- * The kings' own pieces. The mated king turns deep red: a red copy of its own image (a mask) laid
- * over it so its inner lines stay (multiplied on a white piece, slightly see-through on a black one); it
- * trembles and sinks a little. The winner rises a little and glows.
- */
-function PieceMotion({ boardId, mate, hit }: { boardId: string; mate: CheckmateMarks; hit: number }) {
-  const theme = useActivePieceTheme()
-  const loser: Color = mate.winner === 'w' ? 'b' : 'w'
-  const image = pieceAssetUrl(theme, pieceCode(loser, 'k'))
-  const on = (square: Square) => `[data-board-id="${boardId}"] [data-square="${square}"] [data-piece]`
-  return (
-    <style>
-      {`${on(mate.loserKing)} { position: relative; animation: mate-collapse 900ms linear ${hit}ms forwards; transform-origin: 50% 85%; }
-${on(mate.loserKing)}::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: ${loser === 'w' ? '#b3001e' : 'rgb(128 0 22 / 0.86)'}; -webkit-mask: url("${image}") center / 100% 100% no-repeat; mask: url("${image}") center / 100% 100% no-repeat; mix-blend-mode: ${loser === 'w' ? 'multiply' : 'normal'}; animation: mate-king-red 360ms ease-out ${hit}ms both; }
-${on(mate.winnerKing)} { animation: mate-victor 900ms ${SPRING_SOFT} ${MATE_BEATS.winnerLight}ms forwards; transform-origin: 50% 85%; }`}
-    </style>
-  )
-}
-
-interface Box {
-  readonly column: number
-  readonly row: number
-}
-
-function squareBox(square: Square, orientation: Color): Box {
-  const file = square.charCodeAt(0) - 97
-  const rank = Number(square[1])
-  return { column: orientation === 'w' ? file : 7 - file, row: orientation === 'w' ? 8 - rank : rank - 1 }
-}
-
-
-function At({ square, orientation, testId, children }: { square: Square; orientation: Color; testId?: string; children: ReactNode }) {
-  const box = squareBox(square, orientation)
-  return (
-    <div
-      className="absolute"
-      style={{ left: `${box.column * 12.5}%`, top: `${box.row * 12.5}%`, width: '12.5%', height: '12.5%' }}
-      data-testid={testId}
-      data-square={square}
-    >
-      {children}
-    </div>
-  )
+function BadgeImage() {
+  const ref = useRef<HTMLImageElement>(null)
+  const src = usePieceSource(ref, ARTWORK, 'plain')
+  return <img ref={ref} src={src} alt="" draggable={false} className="block size-full" />
 }
