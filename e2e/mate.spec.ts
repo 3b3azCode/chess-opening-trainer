@@ -3,7 +3,7 @@ import { clickMove, expect, square, test } from './fixtures'
 
 const SHOTS = process.env.PUZZLE_SHOTS
 
-test("fool's mate on the analysis board: the red line to the king, emerald winner, crowns", async ({ page }) => {
+test("fool's mate on the analysis board: the red line to the king, emerald winner", async ({ page }) => {
   await page.goto('/analysis/free')
   for (const [from, to] of [['f2', 'f3'], ['e7', 'e5'], ['g2', 'g4'], ['d8', 'h4']] as const) await clickMove(page, from, to)
   const badges = page.getByTestId('mate-sequence')
@@ -17,13 +17,13 @@ test("fool's mate on the analysis board: the red line to the king, emerald winne
   for (const sq of ['g3', 'f2']) expect(await squareAnimation(sq)).toBe('mate-line-in')
   expect(await squareAnimation('e1')).toBe('mate-king-hit')
   for (const sq of ['d1', 'f1', 'd2', 'e2', 'h4']) expect(await squareAnimation(sq)).toBe('')
-  // The winner's square lights emerald; the kings' pieces animate; the crowns are our own SVGs.
+  // The winner's square lights emerald; the kings' pieces animate.
   expect(await squareAnimation('e8')).toBe('mate-winner-light')
   const pieceAnimation = (sq: string) => square(page, sq).locator('[data-piece]').evaluate((el) => getComputedStyle(el).animationName)
   expect(await pieceAnimation('e1')).toBe('mate-collapse')
   expect(await pieceAnimation('e8')).toBe('mate-victor')
-  await expect(page.getByTestId('mate-winner').locator('[data-icon="victory-crown"]')).toBeVisible()
-  await expect(page.getByTestId('mate-loser').locator('[data-icon="broken-crown"]')).toBeVisible()
+  // No crowns over the kings (removed at the user's request).
+  await expect(page.locator('[data-icon]')).toHaveCount(0)
   // The check glow gives way to the crimson frame.
   expect(await square(page, 'e1').evaluate((el) => el.getAttribute('style') ?? '')).not.toContain('radial-gradient')
   if (SHOTS) {

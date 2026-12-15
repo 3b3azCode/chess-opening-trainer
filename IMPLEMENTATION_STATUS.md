@@ -2575,7 +2575,7 @@ a time on the standard workspace (no engine; the evaluation bar shows "Engine of
   the square behind it on the checking line counts; occupied squares are never marked).
   "The King's Collapse" (2026-12-15, user request, a full redesign): MateSequence.tsx draws it over
   the board, inside ChessBoard, keyed by the position, so it plays once on entering a mate and goes
-  when the position changes (stepping back, Retry, a new game). About 1.4 to 1.8 s, timing in
+  when the position changes (stepping back, Retry, a new game). About 1.2 to 1.6 s, timing in
   src/components/board/mate.timing.ts:
   1. the line (reworked the same day from the user's reference video: only the effect on the squares,
      no marker on the mating piece): red runs along the squares from each mating piece to the king,
@@ -2586,13 +2586,11 @@ a time on the standard workspace (no engine; the evaluation bar shows "Engine of
   2. the hit: the mated king turns deep red (a red copy of its own image as a CSS mask on the piece,
      multiplied on a white king, slightly see-through on a black one, so its inner lines stay),
      trembles and sinks a little, and two crimson rings leave it (clipped to the board);
-  3. a dark iron crown with a crimson gem falls onto the mated king and cracks in two;
-  4. the winner's square lights emerald (inset light under the pieces) with one outward ring, the
-     king rises a little with an emerald glow, and a faceted golden crown with an emerald springs
-     up on its corner, then catches the light once.
-  The crowns are our own SVG artwork, no badge disc. They sit on the square's top right corner, tucked
-  in when the king is on the top rank or the h-file (as displayed). Springs use a CSS linear()
-  easing computed from a damped spring (cubic-bezier fallback); no animation library was added.
+  3. the winner's square lights emerald (inset light under the pieces) with one outward ring (clipped
+     to the board), and the king rises a little with an emerald glow.
+  The crowns over the kings (a golden one and a cracking iron one, our own SVGs) were removed the same
+  day at the user's request. Springs use a CSS linear() easing computed from a damped spring
+  (cubic-bezier fallback); no animation library was added.
   Nothing loops, the end state stays until the position changes, and prefers-reduced-motion shows
   only that end state. Reviewed frame by frame in Chrome (animations paused at set times through the
   Web Animations API): desktop, flipped board, six trapped squares, phone, light theme; after the
