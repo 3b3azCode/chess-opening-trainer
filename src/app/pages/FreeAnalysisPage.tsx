@@ -1,7 +1,4 @@
-import { ArrowLeft } from 'lucide-react'
-import { SmoothIcon } from '@/components/ui/SmoothIcon'
 import { useEffect } from 'react'
-import { Link } from 'react-router-dom'
 import { MoveClassificationOverlay } from '@/components/training/MoveClassificationOverlay'
 import { BoardNavBar } from '@/components/workspace/BoardNavBar'
 import { ChessWorkspace } from '@/components/workspace/ChessWorkspace'
@@ -39,20 +36,13 @@ export function FreeAnalysisPage() {
       engine={engineStore}
       mobileControls={<BoardNavBar store={chessStore} />}
       swipeNavigation
+      centerBoard
       boardOverlay={
         badges.current === null ? null : (
           <MoveClassificationOverlay square={badges.current.square as Square} orientation={orientation} kind={badges.current.badge.kind} label={badges.current.badge.label} />
         )
       }
-      panel={
-        <div className="flex min-h-0 flex-1 flex-col">
-          <Link to="/analysis" className="flex items-center gap-1.5 border-b border-line px-4 py-2 text-xs font-semibold text-fg hover:bg-elevated">
-            <SmoothIcon icon={ArrowLeft} className="size-3.5 rtl:rotate-180" />
-            {m.review.free.back}
-          </Link>
-          <FreeMovementPanel store={chessStore} engine={engineStore} badgeFor={badges.badgeFor} />
-        </div>
-      }
+      panel={<FreeMovementPanel store={chessStore} engine={engineStore} badgeFor={badges.badgeFor} back={{ to: '/analysis', label: m.review.free.back }} />}
     />
   )
 }

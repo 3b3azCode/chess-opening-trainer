@@ -1,4 +1,5 @@
-import { Info } from 'lucide-react'
+import { ArrowLeft, Info } from 'lucide-react'
+import { Link } from 'react-router-dom'
 import { SmoothIcon } from '@/components/ui/SmoothIcon'
 import { useStore } from 'zustand'
 import { useShallow } from 'zustand/react/shallow'
@@ -20,10 +21,12 @@ interface FreeMovementPanelProps {
   engine?: StoreApi<EngineStore>
   /** Optional classification badge per move-tree node (free analysis, review). */
   badgeFor?: (nodeId: string) => MoveBadge | null
+  /** Optional back link, shown as an arrow before the title. */
+  back?: { to: string; label: string }
 }
 
 /** Right panel of the analysis (free movement) board: status, moves, controls, FEN / PGN. */
-export function FreeMovementPanel({ store, engine, badgeFor }: FreeMovementPanelProps) {
+export function FreeMovementPanel({ store, engine, badgeFor, back }: FreeMovementPanelProps) {
   const { m } = useI18n()
   const { snapshot, lastError } = useStore(
     store,
@@ -32,17 +35,26 @@ export function FreeMovementPanel({ store, engine, badgeFor }: FreeMovementPanel
 
   return (
     <div className="flex min-h-0 flex-1 flex-col lg:overflow-y-auto">
-      <header className="border-b border-line px-4 py-3">
-        <h1 className="text-base font-bold">{m.analysis.title}</h1>
-        <p className="text-sm text-fg-muted">{m.analysis.subtitle}</p>
+      {/* One row: back, title, and the free play note (its full meaning on hover). */}
+      <header className="flex items-center gap-2 border-b border-line px-4 py-2.5">
+        {back !== undefined && (
+          <Link
+            to={back.to}
+            aria-label={back.label}
+            title={back.label}
+            className="-ms-1.5 grid size-8 shrink-0 place-items-center rounded-sm text-fg-muted transition-colors hover:bg-elevated hover:text-fg max-lg:size-11"
+          >
+            <SmoothIcon icon={ArrowLeft} className="size-4 rtl:rotate-180" />
+          </Link>
+        )}
+        <h1 className="truncate text-base font-bold">{m.analysis.title}</h1>
         <p
-          className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-elevated px-2.5 py-1 text-xs text-fg-subtle"
+          className="ms-auto inline-flex shrink-0 items-center gap-1.5 rounded-full bg-elevated px-2.5 py-1 text-xs text-fg-subtle"
           title={m.workspace.freePlayTitle}
         >
           <SmoothIcon icon={Info} className="size-3.5 shrink-0" />
           {m.workspace.freePlay}
         </p>
-        <p className="mt-2 text-xs text-fg-subtle">{m.analysis.future}</p>
       </header>
       <GameStatus snapshot={snapshot} error={lastError} onDismissError={() => store.getState().clearError()} />
       <OpeningInfo store={store} />

@@ -28,6 +28,12 @@ hosting, colours, landing polish, Puzzles) done and live. See "Current state" be
   goal card; Retry; focus mode; move navigation); checkmate effect iterations `cb19b66`, `32aab5f`,
   `cf38a95`, `63513b4`, `726fb9d`, `0753695`, `290cbc7`, `41a737b` (see Puzzles P2 below), then the
   final, approved one: a small "#" checkmate badge on the mated king's square, no square colours.
+- **2026-12-16 (user request, approved):** `/analysis/free` keeps the board itself in the middle of the
+  page (`centerBoard`; the balancing column in `ChessWorkspace` now makes up for the evaluation bar,
+  which stays on the board's left in both languages, so it is panel width minus the bar in English and
+  plus the bar in Arabic; with too little room it gives way and the board keeps its size). The panel is
+  quieter: one header row (back arrow, title, the free play note) instead of five, and the engine's
+  Stop / Restart are icons next to its status (also in Game Review). e2e: `e2e/board.spec.ts`.
 
 ## Known issues (current)
 

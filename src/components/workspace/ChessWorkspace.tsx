@@ -61,10 +61,11 @@ interface ChessWorkspaceProps {
    */
   swipeNavigation?: boolean
   /**
-   * Wide screens (lg+): keeps the board in the middle of the page by putting an empty column as
-   * wide as the panel on the board's other side. The column gives way first when the page is too
-   * narrow for both, so the board never gets smaller for it. Assumes the default panel widths
-   * (lg:w-80 xl:w-96). Default false.
+   * Wide screens (lg+): keeps the board itself in the middle of the page by putting an empty column
+   * on its other side, as wide as the panel (less or more the evaluation bar, which sits on the
+   * board's left in every language). The column gives way first when the page is too narrow for
+   * both, so the board never gets smaller for it. Assumes the default panel widths (lg:w-80 xl:w-96).
+   * Default false.
    */
   centerBoard?: boolean
   /** false: no evaluation bar at all (pages that never use the engine). Default true. */
@@ -101,7 +102,7 @@ export function ChessWorkspace({
 }: ChessWorkspaceProps) {
   const pieceTheme = useActivePieceTheme()
   useMoveSounds(store)
-  const { m } = useI18n()
+  const { m, dir } = useI18n()
   const stageRef = useRef<HTMLDivElement>(null)
   const rootRef = useRef<HTMLDivElement>(null)
   const belowLg = useMediaQuery(BELOW_LG_QUERY)
@@ -158,15 +159,22 @@ export function ChessWorkspace({
       className={`flex min-h-full flex-col gap-3 px-1 py-2 sm:gap-4 sm:p-4 lg:h-full lg:min-h-0 lg:flex-row lg:justify-center lg:gap-5 lg:p-5 lg:[container-type:size] ${
         swipeNavigation ? 'max-lg:[touch-action:pan-y_pinch-zoom]' : ''
       } ${centerBoard ? 'lg:[--panel-w:20rem] xl:[--panel-w:24rem]' : ''}`}
-      style={{ '--stage-max': stageMax(evalSpace, playerBars ? BARS_SPACE : 0) } as CSSProperties}
+      style={
+        {
+          '--stage-max': stageMax(evalSpace, playerBars ? BARS_SPACE : 0),
+          // The evaluation bar is on the board's left: the balance column (on the right in Arabic)
+          // makes up for it so the board, not the board and bar together, is centred.
+          '--balance-max': `calc(var(--panel-w) ${dir === 'rtl' ? '+' : '-'} ${evalSpace}px)`,
+        } as CSSProperties
+      }
     >
       {centerBoard && (
         <div
           aria-hidden="true"
           className="hidden shrink-0 lg:block"
           // What is left once the board stage (at its largest), the panel and the two gaps
-          // are placed, up to the panel width: then the board sits exactly in the middle.
-          style={{ width: 'clamp(0px, calc(100cqw - var(--stage-max) - var(--panel-w) - 40px), var(--panel-w))' }}
+          // are placed, up to --balance-max: then the board sits exactly in the middle.
+          style={{ width: 'clamp(0px, calc(100cqw - var(--stage-max) - var(--panel-w) - 40px), var(--balance-max))' }}
           data-testid="board-balance"
         />
       )}

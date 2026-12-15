@@ -1,5 +1,5 @@
 /** The real board (react-chessboard), which jsdom cannot exercise: drag and drop, promotion, keys. */
-import { clickMove, expect, square, test } from './fixtures'
+import { clickMove, expect, expectNoHorizontalOverflow, square, test } from './fixtures'
 import type { Page } from '@playwright/test'
 
 const piece = (page: Page, name: string) => square(page, name).locator('[data-piece]')
@@ -62,3 +62,32 @@ test('asks for the promotion piece; cancel puts the pawn back', async ({ page })
   await page.getByRole('button', { name: 'Promote to knight' }).click()
   await expect(square(page, 'a8').locator('[data-piece="wN"]')).toBeVisible()
 })
+
+// The analysis board itself (not board and evaluation bar together) sits in the middle of the page,
+// with the panel beside it, in both reading directions. The app sidebar is collapsed and the page is a
+// little shorter (a smaller board) so there is room for the balancing column, which is wider in Arabic
+// (the evaluation bar stays on the board's left); with less room it gives way and the board keeps its size.
+for (const locale of ['en', 'ar'] as const) {
+  test(`the analysis board sits in the middle of the page at 1920x1000 (${locale})`, async ({ page }) => {
+    await page.setViewportSize({ width: 1920, height: 1000 })
+    await page.addInitScript((l) => {
+      localStorage.setItem('cot.locale', JSON.stringify({ state: { locale: l }, version: 0 }))
+      localStorage.setItem('cot.ui', JSON.stringify({ state: { sidebarCollapsed: true }, version: 0 }))
+    }, locale)
+    await page.goto('/analysis/free')
+    const board = page.getByTestId('chess-board')
+    await expect(board).toBeVisible()
+    const main = (await page.locator('main').boundingBox())!
+    await expect
+      .poll(async () => {
+        const box = (await board.boundingBox())!
+        return Math.abs(box.x + box.width / 2 - (main.x + main.width / 2))
+      })
+      .toBeLessThan(3)
+    const [box, panel] = await Promise.all([board.boundingBox(), page.locator('main aside').boundingBox()])
+    // The panel is on the board's right in English and on its left in Arabic.
+    if (locale === 'en') expect(panel!.x).toBeGreaterThan(box!.x + box!.width)
+    else expect(panel!.x + panel!.width).toBeLessThan(box!.x)
+    await expectNoHorizontalOverflow(page)
+  })
+}

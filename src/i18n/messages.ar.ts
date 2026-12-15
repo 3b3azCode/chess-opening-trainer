@@ -604,8 +604,6 @@ export const ar: Messages = {
   },
   analysis: {
     title: 'رقعة التحليل',
-    subtitle: 'لعب حر · تحليل Stockfish',
-    future: 'العب أي خط، وتفرّع إلى تفريعات، وشاهد Stockfish يقيّم كل نقلة تلعبها.',
   },
   training: {
     modes: { learn: 'تعلّم', guided: 'تدريب موجّه', drill: 'اختبار الذخيرة', review: 'مراجعة الأخطاء' },

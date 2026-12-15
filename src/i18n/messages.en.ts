@@ -564,8 +564,6 @@ export const en = {
   },
   analysis: {
     title: 'Analysis Board',
-    subtitle: 'Free movement · Stockfish analysis',
-    future: 'Play any line, branch into variations and watch Stockfish evaluate every move you make.',
   },
   training: {
     modes: { learn: 'Learn', guided: 'Guided practice', drill: 'Repertoire drill', review: 'Mistake review' } as Record<TrainingMode, string>,

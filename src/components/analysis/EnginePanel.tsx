@@ -26,6 +26,9 @@ function statusText(m: Messages): Record<string, string> {
 
 const PV_PREVIEW = 10
 
+const ICON_BUTTON =
+  'grid size-7 shrink-0 place-items-center rounded-sm text-fg-muted transition-colors hover:bg-elevated hover:text-fg disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:bg-transparent max-lg:size-10'
+
 /** Compact engine section: status, controls and up to three candidate lines (real Stockfish output). */
 export function EnginePanel({ engine }: EnginePanelProps) {
   const { m } = useI18n()
@@ -53,15 +56,16 @@ export function EnginePanel({ engine }: EnginePanelProps) {
 
   return (
     <section aria-label={m.engine.section} className="border-b border-line px-4 py-3">
-      <div className="flex items-center justify-between gap-2">
-        <h2 className="flex items-center gap-1.5 text-sm font-semibold">
-          <SmoothIcon icon={Cpu} className="size-4 text-fg-muted" />
-          {state.engineName ?? 'Stockfish 19'}
+      {/* One row: name, status, and the stop / restart icons. */}
+      <div className="flex items-center gap-1.5">
+        <h2 className="me-auto flex min-w-0 items-center gap-1.5 text-sm font-semibold" title={state.engineName ?? 'Stockfish 19'}>
+          <SmoothIcon icon={Cpu} className="size-4 shrink-0 text-fg-muted" />
+          <span className="truncate">{state.engineName ?? 'Stockfish 19'}</span>
         </h2>
         <span
           role="status"
           aria-label={m.engine.statusAria(statusLabel)}
-          className={`rounded-sm px-1.5 py-0.5 text-[11px] font-semibold ${
+          className={`shrink-0 whitespace-nowrap rounded-sm px-1.5 py-0.5 text-[11px] font-semibold ${
             status === 'error'
               ? 'bg-danger/20 text-danger'
               : busy
@@ -72,6 +76,26 @@ export function EnginePanel({ engine }: EnginePanelProps) {
           {statusLabel}
           {busy && analysis !== null && analysis.depth > 0 ? m.engine.depthSuffix(analysis.depth) : ''}
         </span>
+        <button
+          type="button"
+          onClick={() => actions.stop()}
+          disabled={!busy}
+          aria-label={m.engine.stop}
+          title={m.engine.stop}
+          className={ICON_BUTTON}
+        >
+          <SmoothIcon icon={StopIcon} className="size-3.5" />
+        </button>
+        <button
+          type="button"
+          onClick={() => actions.restart()}
+          disabled={state.terminal !== null || status === 'error' || status === 'loading'}
+          aria-label={m.engine.restart}
+          title={m.engine.restart}
+          className={ICON_BUTTON}
+        >
+          <SmoothIcon icon={RotateCcw} className="size-3.5" />
+        </button>
       </div>
 
       {state.build !== null && (
@@ -105,27 +129,6 @@ export function EnginePanel({ engine }: EnginePanelProps) {
           </button>
         </div>
       )}
-
-      <div className="mt-2 flex flex-wrap items-center gap-1.5">
-        <button
-          type="button"
-          onClick={() => actions.stop()}
-          disabled={!busy}
-          className="inline-flex items-center gap-1 rounded-sm bg-elevated px-2 py-1 text-xs font-semibold max-lg:min-h-9 max-lg:px-3 text-fg hover:bg-line disabled:cursor-not-allowed disabled:opacity-40"
-        >
-          <SmoothIcon icon={StopIcon} className="size-3.5" />
-          {m.engine.stop}
-        </button>
-        <button
-          type="button"
-          onClick={() => actions.restart()}
-          disabled={state.terminal !== null || status === 'error' || status === 'loading'}
-          className="inline-flex items-center gap-1 rounded-sm bg-elevated px-2 py-1 text-xs font-semibold max-lg:min-h-9 max-lg:px-3 text-fg hover:bg-line disabled:cursor-not-allowed disabled:opacity-40"
-        >
-          <SmoothIcon icon={RotateCcw} className="size-3.5" />
-          {m.engine.restart}
-        </button>
-      </div>
 
       <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5">
         <div role="radiogroup" aria-label={m.engine.depthGroup} className="inline-flex overflow-hidden rounded-sm border border-line">
