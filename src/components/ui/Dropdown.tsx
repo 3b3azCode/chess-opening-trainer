@@ -134,8 +134,8 @@ export function Dropdown<T extends string>({ label, value, options, onChange, id
         aria-label={`${label}: ${selected?.label ?? ''}`}
         onClick={() => (open ? close(false) : openAt(selectedIndex))}
         onKeyDown={onButtonKey}
-        className={`flex h-9 w-full items-center gap-2 rounded-xl border bg-app/60 ps-3 pe-2.5 text-xs font-semibold text-fg transition duration-200 hover:border-fg-subtle/40 focus-visible:border-accent/60 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-accent/15 ${
-          open ? 'border-accent/60 ring-4 ring-accent/15' : 'border-line'
+        className={`flex h-9 w-full items-center gap-2 rounded-xl border bg-app/60 ps-3 pe-2.5 text-xs font-semibold text-fg transition duration-200 hover:border-fg-subtle/40 focus-visible:border-secondary/60 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-secondary/15 ${
+          open ? 'border-secondary/60 ring-4 ring-secondary/15' : 'border-line'
         }`}
       >
         {SelectedIcon !== undefined && <SmoothIcon icon={SelectedIcon} color={selected?.tint} className="size-4" />}
@@ -176,7 +176,7 @@ export function Dropdown<T extends string>({ label, value, options, onChange, id
                   </span>
                 )}
                 <span className="flex-1 whitespace-nowrap">{option.label}</span>
-                <SmoothIcon icon={Check} className={`size-4 shrink-0 text-accent transition-opacity ${isSelected ? 'opacity-100' : 'opacity-0'}`} />
+                <SmoothIcon icon={Check} className={`size-4 shrink-0 text-secondary transition-opacity ${isSelected ? 'opacity-100' : 'opacity-0'}`} />
               </li>
             )
           })}

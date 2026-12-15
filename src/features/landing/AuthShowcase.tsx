@@ -43,7 +43,7 @@ export function AuthShowcase({ variant }: { variant: 'login' | 'signup' }) {
         <p className="mt-4 max-w-[42ch] text-lg leading-relaxed text-fg-muted">{copy.body}</p>
         <ol dir="ltr" aria-hidden="true" data-testid="auth-moves" data-ply={ply} className="mt-6 flex h-8 items-center gap-1 font-notation text-base font-semibold">
           {ITALIAN.slice(0, ply).map((san, index) => (
-            <li key={san} className={`auth-move rounded-md px-2 py-1 ${index === ply - 1 ? 'bg-accent/18 text-accent' : 'text-fg-muted'}`}>
+            <li key={san} className={`auth-move rounded-md px-2 py-1 ${index === ply - 1 ? 'bg-secondary/18 text-secondary' : 'text-fg-muted'}`}>
               {index % 2 === 0 ? `${index / 2 + 1}. ${san}` : san}
             </li>
           ))}

@@ -56,7 +56,7 @@ export function Sidebar() {
           aria-label={collapsed ? m.sidebar.expand : m.sidebar.collapse}
           title={collapsed ? m.sidebar.expand : m.sidebar.collapse}
           aria-expanded={!collapsed}
-          className="hidden size-9 shrink-0 place-items-center rounded-md text-fg-subtle outline-none transition-colors hover:bg-fg/8 hover:text-fg focus-visible:ring-2 focus-visible:ring-accent lg:grid"
+          className="hidden size-9 shrink-0 place-items-center rounded-md text-fg-subtle outline-none transition-colors hover:bg-fg/8 hover:text-fg focus-visible:ring-2 focus-visible:ring-secondary lg:grid"
         >
           {collapsed ? <SmoothIcon icon={OpenIcon} className="size-[18px]" /> : <SmoothIcon icon={CloseIcon} className="size-[18px]" />}
         </button>

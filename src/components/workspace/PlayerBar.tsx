@@ -36,8 +36,8 @@ export function PlayerBar({ color, turn, isGameOver = false, captured, materialB
         <div className="flex items-center gap-2">
           <span className="text-sm font-semibold leading-tight">{name}</span>
           {isTurn && (
-            <span className="flex items-center gap-1 text-[11px] font-semibold text-accent">
-              <span className="size-1.5 rounded-full bg-accent" aria-hidden="true" />
+            <span className="flex items-center gap-1 text-[11px] font-semibold text-secondary">
+              <span className="size-1.5 rounded-full bg-secondary" aria-hidden="true" />
               {m.board.toMove}
             </span>
           )}

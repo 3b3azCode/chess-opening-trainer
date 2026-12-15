@@ -57,7 +57,7 @@ export function PlaySetup() {
                   aria-checked={selected}
                   onClick={() => set({ color })}
                   className={`flex h-12 items-center justify-center gap-2 rounded-md border text-sm font-semibold transition-colors duration-200 ${
-                    selected ? 'border-accent/70 bg-accent/15 text-fg' : 'border-fg/[0.08] bg-fg/[0.04] text-fg-muted hover:bg-fg/[0.09] hover:text-fg'
+                    selected ? 'border-secondary/70 bg-secondary/15 text-fg' : 'border-fg/[0.08] bg-fg/[0.04] text-fg-muted hover:bg-fg/[0.09] hover:text-fg'
                   }`}
                 >
                   {color === 'random' ? (

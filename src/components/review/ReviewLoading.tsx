@@ -141,7 +141,7 @@ export function ReviewLoading() {
 /** Real progress (completed half-moves / total). null = the engine is still starting. */
 function ProgressRing({ percent }: { percent: number | null }) {
   return (
-    <Ring value={percent ?? 0} size={92} color="var(--color-accent)" busy={percent === null}>
+    <Ring value={percent ?? 0} size={92} color="var(--color-secondary)" busy={percent === null}>
       {percent !== null && <span className="relative text-xl font-semibold tabular-nums">{percent}%</span>}
     </Ring>
   )

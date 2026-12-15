@@ -93,14 +93,14 @@ export function ProgressSection() {
               <div className="mt-3 flex h-20 items-end gap-2" role="img" aria-label={`${t.activity}: ${DEMO_ACTIVITY.join(', ')}`}>
                 {DEMO_ACTIVITY.map((value, i) => (
                   <div key={i} className="flex h-full flex-1 flex-col items-center justify-end gap-1">
-                    <span className="land-bar w-full rounded-t-[4px] bg-accent/80" style={{ height: `calc(${(value / peak).toFixed(3)} * (100% - 1rem))`, transitionDelay: `${i * 60}ms` }} />
+                    <span className="land-bar w-full rounded-t-[4px] bg-secondary/80" style={{ height: `calc(${(value / peak).toFixed(3)} * (100% - 1rem))`, transitionDelay: `${i * 60}ms` }} />
                     <span className="text-[10px] text-fg-subtle">{t.days[i]}</span>
                   </div>
                 ))}
               </div>
             </div>
-            <div className="flex flex-col justify-center rounded-2xl bg-accent/10 p-4">
-              <p className="flex items-center gap-2 text-xs font-bold tracking-wide text-accent uppercase">
+            <div className="flex flex-col justify-center rounded-2xl bg-secondary/10 p-4">
+              <p className="flex items-center gap-2 text-xs font-bold tracking-wide text-secondary uppercase">
                 <SmoothIcon icon={Target} className="size-3.5" />
                 {t.next}
               </p>

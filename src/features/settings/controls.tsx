@@ -37,7 +37,7 @@ export function ChoiceCards<T extends string>({ legend, value, choices, onChange
         {choices.map((choice) => (
           <label
             key={choice.value}
-            className="relative flex min-h-11 cursor-pointer items-center gap-3 rounded-xl border border-line bg-app/50 px-3.5 py-2 text-sm font-semibold transition-colors hover:border-fg-subtle has-checked:border-accent has-checked:bg-accent/12 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent"
+            className="relative flex min-h-11 cursor-pointer items-center gap-3 rounded-xl border border-line bg-app/50 px-3.5 py-2 text-sm font-semibold transition-colors hover:border-fg-subtle has-checked:border-secondary has-checked:bg-secondary/12 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-secondary"
           >
             <input type="radio" name={name} value={choice.value} checked={choice.value === value} onChange={() => onChange(choice.value)} className="sr-only" />
             {choice.art}
@@ -102,7 +102,7 @@ export function SliderRow({ label, value, min, max, step, display = `${Math.roun
         value={value}
         aria-valuetext={display}
         onChange={(event) => onChange(Number(event.target.value))}
-        className="h-11 w-full cursor-pointer accent-accent"
+        className="h-11 w-full cursor-pointer accent-secondary"
       />
       <span className="text-end text-sm text-fg-muted tabular-nums" dir="ltr" aria-hidden="true">{display}</span>
     </div>

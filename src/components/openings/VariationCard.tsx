@@ -69,7 +69,7 @@ export function VariationCard({ repertoire, variation, subCount, open, onToggle 
   const scope = `variation:${variation.id}`
 
   return (
-    <li id={variationCardId(variation.id)} className="lift group/card flex min-w-0 flex-col overflow-hidden rounded-xl border border-line bg-panel shadow-sm hover:border-accent/40">
+    <li id={variationCardId(variation.id)} className="lift group/card flex min-w-0 flex-col overflow-hidden rounded-xl border border-line bg-panel shadow-sm hover:border-secondary/40">
       <Link to={explore} aria-label={name} className="block p-2.5 pb-0">
         <div className="overflow-hidden rounded-md ring-1 ring-line">
           <BoardPreview id={`var-${variation.id}`} fen={keyToFen(variation.startKey)} label={m.detail.positionLabel(name)} orientation={opening.trainingSide} showNotation />
@@ -78,7 +78,7 @@ export function VariationCard({ repertoire, variation, subCount, open, onToggle 
 
       <div className="flex min-w-0 flex-1 flex-col gap-1 p-3">
         <h3 className="line-clamp-2 text-sm font-bold leading-snug">
-          <Link to={explore} tabIndex={-1} className="transition-colors hover:text-accent">
+          <Link to={explore} tabIndex={-1} className="transition-colors hover:text-secondary">
             {name}
           </Link>
         </h3>
@@ -99,7 +99,7 @@ export function VariationCard({ repertoire, variation, subCount, open, onToggle 
               aria-controls={open ? `${variationCardId(variation.id)}-children` : undefined}
               aria-label={open ? m.detail.collapseBranch(name) : m.detail.expandBranch(name)}
               className={`inline-flex h-8 w-full items-center justify-center gap-1.5 rounded-lg text-xs font-semibold transition-colors ${
-                open ? 'bg-accent/15 text-accent' : 'text-fg-muted hover:bg-elevated hover:text-fg'
+                open ? 'bg-secondary/15 text-secondary' : 'text-fg-muted hover:bg-elevated hover:text-fg'
               }`}
             >
               {m.detail.openSub(subCount)}
@@ -123,4 +123,4 @@ export function VariationCard({ repertoire, variation, subCount, open, onToggle 
 }
 
 const ACTION =
-  'inline-flex h-8 min-w-0 items-center justify-center gap-1 rounded-lg border border-line bg-elevated px-1.5 text-xs font-semibold text-fg-muted transition duration-200 hover:border-accent/40 hover:text-fg'
+  'inline-flex h-8 min-w-0 items-center justify-center gap-1 rounded-lg border border-line bg-elevated px-1.5 text-xs font-semibold text-fg-muted transition duration-200 hover:border-secondary/40 hover:text-fg'

@@ -70,7 +70,7 @@ export function VariationMoveList({ store, badgeFor, className, variationKind = 
           aria-label={badge === null ? label : `${label} — ${badge.label}`}
           title={badge?.label}
           className={`${cell ? 'flex w-full' : 'inline-flex'} items-center gap-1.5 rounded-sm px-2 py-1 max-lg:py-2 font-semibold transition-colors ${
-            current ? 'bg-accent/15 text-fg ring-1 ring-inset ring-accent/30' : 'text-fg-muted hover:bg-fg/5 hover:text-fg'
+            current ? 'bg-secondary/15 text-fg ring-1 ring-inset ring-secondary/30' : 'text-fg-muted hover:bg-fg/5 hover:text-fg'
           }`}
         >
           {badge !== null && <MoveClassificationBadge kind={badge.kind} label={badge.label} size={18} />}
@@ -194,7 +194,7 @@ export function VariationMoveList({ store, badgeFor, className, variationKind = 
     <div className={`flex min-h-0 flex-col ${className ?? ''}`}>
       <div className="flex items-center gap-1.5 border-b border-line px-3 py-1 text-xs">
         <SmoothIcon icon={GitBranch} className="size-3.5 text-fg-subtle" />
-        <span data-testid="line-kind" data-kind={snapshot.lineKind} className={`font-semibold ${onMain ? 'text-fg-muted' : 'text-accent'}`}>
+        <span data-testid="line-kind" data-kind={snapshot.lineKind} className={`font-semibold ${onMain ? 'text-fg-muted' : 'text-secondary'}`}>
           {kindLabel}
         </span>
         <span className="flex-1" />

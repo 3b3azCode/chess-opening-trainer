@@ -5,7 +5,7 @@ import { useSoundStore } from '@/stores/sound.store'
 import { themeStore, useThemeStore } from '@/stores/theme.store'
 
 const TOOL =
-  'flex h-9 min-w-9 grow items-center justify-center gap-1.5 rounded-sm text-fg-subtle outline-none transition-colors hover:bg-fg/8 hover:text-fg focus-visible:ring-2 focus-visible:ring-accent'
+  'flex h-9 min-w-9 grow items-center justify-center gap-1.5 rounded-sm text-fg-subtle outline-none transition-colors hover:bg-fg/8 hover:text-fg focus-visible:ring-2 focus-visible:ring-secondary'
 
 /** Language, theme and sound in one bar. `labelClass` shows or hides the language name. */
 export function NavTools({ className = '', labelClass = '', iconClass = 'size-4' }: { className?: string; labelClass?: string; iconClass?: string }) {

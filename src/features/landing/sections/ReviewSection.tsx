@@ -163,7 +163,7 @@ export function ReviewSection() {
                       onClick={() => select(i)}
                       aria-pressed={i === index}
                       aria-label={t.moveLabel(moveLabel(moment, momentSan), label(momentCategory))}
-                      className={`inline-flex items-center gap-1.5 min-h-9 rounded-full border px-3 py-1 transition-colors pointer-coarse:min-h-11 ${i === index ? 'border-accent/60 bg-accent/10' : 'border-line/70 hover:bg-panel/60'}`}
+                      className={`inline-flex items-center gap-1.5 min-h-9 rounded-full border px-3 py-1 transition-colors pointer-coarse:min-h-11 ${i === index ? 'border-secondary/60 bg-secondary/10' : 'border-line/70 hover:bg-panel/60'}`}
                     >
                       <MoveClassificationBadge kind={badgeKindOf(momentCategory)} label="" size={16} />
                       <bdi dir="ltr" className="font-notation text-xs font-semibold">

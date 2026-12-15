@@ -90,7 +90,7 @@ function Item({ icon: Icon, label, pressed, onClick }: { icon: LucideIcon; label
         type="button"
         aria-pressed={pressed}
         onClick={onClick}
-        className="flex min-h-11 w-full items-center gap-3 rounded-lg px-3 text-start text-sm font-medium text-fg-muted transition-colors hover:bg-elevated hover:text-fg aria-pressed:text-accent"
+        className="flex min-h-11 w-full items-center gap-3 rounded-lg px-3 text-start text-sm font-medium text-fg-muted transition-colors hover:bg-elevated hover:text-fg aria-pressed:text-secondary"
       >
         <SmoothIcon icon={Icon} className="size-4 shrink-0" />
         {label}

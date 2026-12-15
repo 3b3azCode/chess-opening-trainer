@@ -142,7 +142,7 @@ function Landing() {
                     autoComplete="off"
                     spellCheck={false}
                     dir="ltr"
-                    className="h-11 w-full rounded-xl border border-line bg-app/60 pl-10 pr-3 text-sm text-fg transition placeholder:text-fg-subtle hover:border-fg-subtle/40 focus:border-accent/60 focus:outline-none focus:ring-4 focus:ring-accent/15 rtl:pl-3 rtl:pr-10 rtl:text-right"
+                    className="h-11 w-full rounded-xl border border-line bg-app/60 pl-10 pr-3 text-sm text-fg transition placeholder:text-fg-subtle hover:border-fg-subtle/40 focus:border-secondary/60 focus:outline-none focus:ring-4 focus:ring-secondary/15 rtl:pl-3 rtl:pr-10 rtl:text-right"
                   />
                 </span>
               </label>
@@ -166,7 +166,7 @@ function Landing() {
             <input ref={fileRef} type="file" accept=".pgn,text/plain" className="sr-only" tabIndex={-1} aria-label={t.importFile} onChange={(event) => { void onFile(event.target.files?.[0]); event.target.value = '' }} />
             <SourceButton icon={FlaskConical} tint="#f59e0b" label={t.trySample} onClick={() => review(gameFromPgn(SAMPLE_GAME_PGN, 'sample', 'opera-game'))} />
           </div>
-          <Link to="/analysis/free" className="flex w-fit items-center gap-2 rounded-lg py-1 text-sm font-semibold text-accent transition-colors hover:text-accent-hover">
+          <Link to="/analysis/free" className="flex w-fit items-center gap-2 rounded-lg py-1 text-sm font-semibold text-secondary transition-colors hover:text-secondary-hover">
             <SmoothIcon icon={Layers} className="size-4" />
             {t.freeAnalysis}
             <SmoothIcon icon={ChevronRight} className="size-3.5 rtl:rotate-180" />
@@ -186,7 +186,7 @@ function Landing() {
         </section>
 
         <aside className="hidden w-full min-w-0 lg:block" aria-hidden="true">
-          <div className="pointer-events-none overflow-hidden rounded-2xl border border-line bg-panel p-2 shadow-lg ring-8 ring-accent/5" style={{ aspectRatio: '1 / 1' }}>
+          <div className="pointer-events-none overflow-hidden rounded-2xl border border-line bg-panel p-2 shadow-lg ring-8 ring-secondary/5" style={{ aspectRatio: '1 / 1' }}>
             <ChessBoard store={preview} interactive={false} id="landing-preview" />
           </div>
           <p className="mt-2.5 text-center text-xs text-fg-subtle">{t.previewCaption}</p>

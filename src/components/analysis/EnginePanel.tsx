@@ -65,7 +65,7 @@ export function EnginePanel({ engine }: EnginePanelProps) {
             status === 'error'
               ? 'bg-danger/20 text-danger'
               : busy
-                ? 'bg-accent/12 text-accent'
+                ? 'bg-secondary/12 text-secondary'
                 : 'bg-elevated text-fg-muted'
           }`}
         >
@@ -137,7 +137,7 @@ export function EnginePanel({ engine }: EnginePanelProps) {
               aria-checked={config.mode === mode}
               onClick={() => actions.setMode(mode)}
               className={`px-2 py-0.5 text-xs font-semibold max-lg:min-h-9 max-lg:px-3 ${
-                config.mode === mode ? 'bg-accent text-on-accent' : 'bg-elevated text-fg-muted hover:text-fg'
+                config.mode === mode ? 'bg-secondary text-on-secondary' : 'bg-elevated text-fg-muted hover:text-fg'
               }`}
             >
               {mode === 'standard' ? m.engine.standard(config.standardDepth) : m.engine.deep(config.deepDepth)}
@@ -149,7 +149,7 @@ export function EnginePanel({ engine }: EnginePanelProps) {
             type="checkbox"
             checked={showBestMoves}
             onChange={(event) => actions.setShowBestMoves(event.target.checked)}
-            className="accent-accent"
+            className="accent-secondary"
           />
           {m.engine.showBestMoves}
         </label>

@@ -8,10 +8,16 @@
   --color-elevated: #21252d;
   --color-line: #2a2f39;
 
-  /* Accent: fresh emerald; dark text sits on filled accent for strong contrast */
+  /* Accent (the 10%): fresh emerald for the main actions; dark text sits on it for strong contrast */
   --color-accent: #4cd08a;
   --color-accent-hover: #6fe0a3;
   --color-on-accent: #04210f;
+
+  /* 60/30/10: neutrals carry 60%, this steel blue 30% (selection, links, tabs, progress, focus),
+     and the green accent only the main actions and success (10%). */
+  --color-secondary: #6b8cff;
+  --color-secondary-hover: #8aa4ff;
+  --color-on-secondary: #0a1433;
 
   /* Board (unchanged: themes and highlights depend on these) */
   --color-board-light: #eeeed2;
@@ -100,6 +106,9 @@
   --color-accent: #0e6f42;
   --color-accent-hover: #0a5934;
   --color-on-accent: #ffffff;
+  --color-secondary: #3451c7;
+  --color-secondary-hover: #2a43a8;
+  --color-on-secondary: #ffffff;
 
   --color-fg: #141922;
   --color-fg-muted: #4a5464;
@@ -162,7 +171,7 @@
   }
 
   ::selection {
-    background: color-mix(in srgb, var(--color-accent) 35%, transparent);
+    background: color-mix(in srgb, var(--color-secondary) 35%, transparent);
   }
 
   /* Slim, quiet scrollbars */
@@ -172,7 +181,7 @@
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-accent);
+    outline: 2px solid var(--color-secondary);
     outline-offset: 2px;
     border-radius: 6px;
   }
@@ -221,7 +230,7 @@
 .backdrop-light-a {
   top: -25vmax;
   left: -10vmax;
-  background: radial-gradient(closest-side, rgb(76 208 138 / 0.22), transparent);
+  background: radial-gradient(closest-side, rgb(107 140 255 / 0.22), transparent);
   animation: backdrop-drift-a 38s ease-in-out infinite alternate;
 }
 .backdrop-light-b {
@@ -464,13 +473,13 @@
 /* Home hero: panel with a soft accent glow in one corner and a faint board pattern. */
 .hero-surface {
   background:
-    radial-gradient(ellipse 70% 90% at 100% 0%, color-mix(in srgb, var(--color-accent) 16%, transparent), transparent 60%),
+    radial-gradient(ellipse 70% 90% at 100% 0%, color-mix(in srgb, var(--color-secondary) 16%, transparent), transparent 60%),
     radial-gradient(ellipse 50% 70% at 0% 100%, color-mix(in srgb, #60a5fa 8%, transparent), transparent 60%),
     color-mix(in srgb, var(--color-panel) 92%, transparent);
 }
 [dir="rtl"] .hero-surface {
   background:
-    radial-gradient(ellipse 70% 90% at 0% 0%, color-mix(in srgb, var(--color-accent) 16%, transparent), transparent 60%),
+    radial-gradient(ellipse 70% 90% at 0% 0%, color-mix(in srgb, var(--color-secondary) 16%, transparent), transparent 60%),
     radial-gradient(ellipse 50% 70% at 100% 100%, color-mix(in srgb, #60a5fa 8%, transparent), transparent 60%),
     color-mix(in srgb, var(--color-panel) 92%, transparent);
 }
@@ -503,17 +512,17 @@
   inset-inline-start: 0;
   pointer-events: none;
   background:
-    radial-gradient(15rem 17rem at 25% 4%, color-mix(in srgb, var(--color-accent) 28%, transparent), transparent 72%),
+    radial-gradient(15rem 17rem at 25% 4%, color-mix(in srgb, var(--color-secondary) 28%, transparent), transparent 72%),
     radial-gradient(14rem 18rem at 40% 92%, rgb(70 110 240 / 0.2), transparent 72%);
   mask-image: linear-gradient(90deg, #000 60%, transparent);
 }
 [dir="rtl"] .nav-light { transform: scaleX(-1); }
 :root[data-theme="light"] .nav-light { opacity: 0.6; }
 .nav-active {
-  background: linear-gradient(90deg, color-mix(in srgb, var(--color-accent) 20%, transparent), color-mix(in srgb, var(--color-accent) 7%, transparent));
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-accent) 16%, transparent);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--color-secondary) 20%, transparent), color-mix(in srgb, var(--color-secondary) 7%, transparent));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-secondary) 16%, transparent);
 }
-[dir="rtl"] .nav-active { background-image: linear-gradient(270deg, color-mix(in srgb, var(--color-accent) 20%, transparent), color-mix(in srgb, var(--color-accent) 7%, transparent)); }
+[dir="rtl"] .nav-active { background-image: linear-gradient(270deg, color-mix(in srgb, var(--color-secondary) 20%, transparent), color-mix(in srgb, var(--color-secondary) 7%, transparent)); }
 
 /* Phones: the logo and page name float on a faint blur that fades out downwards, so it has no edge. */
 .top-veil::before {
@@ -523,7 +532,7 @@
   mask-image: linear-gradient(180deg, #000 45%, transparent);
 }
 /* The current tab: only the icon is lit. */
-.tab-glow { filter: drop-shadow(0 0 7px color-mix(in srgb, var(--color-accent) 55%, transparent)); }
+.tab-glow { filter: drop-shadow(0 0 7px color-mix(in srgb, var(--color-secondary) 55%, transparent)); }
 
 /* Phone tab bar: slides below the edge while the page scrolls down, settles back a little slower.
    Keyboard focus always brings it back. */
@@ -709,14 +718,14 @@
   font-weight: 700;
 }
 .land-gradient-text {
-  background: linear-gradient(100deg, var(--color-accent) 10%, #b7f5d0 48%, var(--color-accent) 85%);
+  background: linear-gradient(100deg, var(--color-secondary) 10%, #d3ddff 48%, var(--color-secondary) 85%);
   background-size: 220% 100%;
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 :root[data-theme="light"] .land-gradient-text {
-  background-image: linear-gradient(100deg, var(--color-accent) 10%, #0d5c37 50%, var(--color-accent) 85%);
+  background-image: linear-gradient(100deg, var(--color-secondary) 10%, #22378f 50%, var(--color-secondary) 85%);
 }
 
 /* The backdrop pieces drift at the page edges; behind the copy they fade, so text stays readable. */
@@ -748,10 +757,10 @@
   to { opacity: 1; transform: none; filter: none; }
 }
 
-.land-pulse { box-shadow: 0 0 0 0 rgb(76 208 138 / 0.6); animation: land-pulse 2.4s ease-out infinite; }
+.land-pulse { box-shadow: 0 0 0 0 rgb(107 140 255 / 0.6); animation: land-pulse 2.4s ease-out infinite; }
 @keyframes land-pulse {
-  70% { box-shadow: 0 0 0 7px rgb(76 208 138 / 0); }
-  100% { box-shadow: 0 0 0 0 rgb(76 208 138 / 0); }
+  70% { box-shadow: 0 0 0 7px rgb(107 140 255 / 0); }
+  100% { box-shadow: 0 0 0 0 rgb(107 140 255 / 0); }
 }
 
 /* Pointer-following light over the whole page (a fixed pool without a mouse). Registered, so the
@@ -762,7 +771,7 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: radial-gradient(600px circle at var(--light-x) var(--light-y), rgb(76 208 138 / 0.13), transparent 60%) fixed;
+  background: radial-gradient(600px circle at var(--light-x) var(--light-y), rgb(107 140 255 / 0.13), transparent 60%) fixed;
   transition: --light-x 140ms ease-out, --light-y 140ms ease-out;
 }
 :root[data-theme="light"] .land-light:not(.land-light-page) {
@@ -783,7 +792,7 @@
   left: -360px;
   width: 720px;
   height: 720px;
-  background: radial-gradient(closest-side, rgb(76 208 138 / 0.13), transparent);
+  background: radial-gradient(closest-side, rgb(107 140 255 / 0.13), transparent);
 }
 :root[data-theme="light"] .land-light-page::before {
   background: radial-gradient(closest-side, rgb(26 154 95 / 0.12), transparent);
@@ -835,7 +844,7 @@
   position: absolute;
   inset: 8% 6% -6%;
   border-radius: 40px;
-  background: radial-gradient(closest-side, rgb(76 208 138 / 0.35), transparent);
+  background: radial-gradient(closest-side, rgb(107 140 255 / 0.35), transparent);
   filter: blur(50px);
   transform: translateZ(-60px);
 }
@@ -874,7 +883,7 @@
   bottom: 6px;
   height: 2px;
   border-radius: 2px;
-  background: var(--color-accent);
+  background: var(--color-secondary);
   transform: scaleX(0);
   transition: transform 260ms cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -897,7 +906,7 @@
   width: 2.1rem;
   height: 2.1rem;
   border-radius: 9999px;
-  border: 1px solid color-mix(in srgb, var(--color-accent) 45%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-secondary) 45%, transparent);
   font-weight: 700;
 }
 .land-panel {
@@ -952,7 +961,7 @@
   position: absolute;
   inset: -6px;
   border-radius: inherit;
-  border: 1px solid var(--color-accent);
+  border: 1px solid var(--color-secondary);
   opacity: 0;
   animation: land-ripple 2.6s ease-out infinite;
 }
@@ -963,12 +972,12 @@
 
 /* Landing: how it works, final call to action ------------------------------------------------ */
 .land-steps-line {
-  background: linear-gradient(90deg, var(--color-accent), color-mix(in srgb, var(--color-accent) 15%, transparent));
+  background: linear-gradient(90deg, var(--color-secondary), color-mix(in srgb, var(--color-secondary) 15%, transparent));
   transform: scaleX(0);
   transform-origin: left;
   transition: transform 1400ms cubic-bezier(0.65, 0, 0.25, 1);
 }
-:root[dir="rtl"] .land-steps-line { transform-origin: right; background: linear-gradient(270deg, var(--color-accent), color-mix(in srgb, var(--color-accent) 15%, transparent)); }
+:root[dir="rtl"] .land-steps-line { transform-origin: right; background: linear-gradient(270deg, var(--color-secondary), color-mix(in srgb, var(--color-secondary) 15%, transparent)); }
 .land-steps.is-seen .land-steps-line { transform: none; }
 .land-step { opacity: 0; transform: translateY(24px); transition: opacity 700ms ease-out, transform 700ms cubic-bezier(0.16, 1, 0.3, 1); transition-delay: calc(var(--i) * 160ms + 200ms); }
 .land-steps.is-seen .land-step { opacity: 1; transform: none; }
@@ -1039,11 +1048,11 @@
 }
 
 /* Account pages (AuthLayout, AuthUi, AuthShowcase) ------------------------------------------ */
-.auth-column { background: radial-gradient(70% 45% at 50% 0%, color-mix(in srgb, var(--color-accent) 9%, transparent), transparent); }
+.auth-column { background: radial-gradient(70% 45% at 50% 0%, color-mix(in srgb, var(--color-secondary) 9%, transparent), transparent); }
 .auth-showcase {
   background:
-    radial-gradient(75% 50% at 50% 62%, color-mix(in srgb, var(--color-accent) 34%, transparent), transparent),
-    linear-gradient(180deg, color-mix(in srgb, var(--color-accent) 7%, var(--color-panel)), color-mix(in srgb, var(--color-accent) 12%, var(--color-app)));
+    radial-gradient(75% 50% at 50% 62%, color-mix(in srgb, var(--color-secondary) 34%, transparent), transparent),
+    linear-gradient(180deg, color-mix(in srgb, var(--color-secondary) 7%, var(--color-panel)), color-mix(in srgb, var(--color-secondary) 12%, var(--color-app)));
 }
 .auth-stage {
   --persp-board: clamp(520px, min(50vw, 92vh), 1000px);
@@ -1073,7 +1082,7 @@
 .auth-input:focus ~ .auth-label,
 .auth-input:not(:placeholder-shown) ~ .auth-label { transform: translateY(-0.6rem) scale(0.78); }
 .auth-input:autofill ~ .auth-label { transform: translateY(-0.6rem) scale(0.78); }
-.auth-input:focus ~ .auth-label { color: var(--color-accent); }
+.auth-input:focus ~ .auth-label { color: var(--color-secondary); }
 /* The browser paints saved logins in its own colours; keep the field's. */
 .auth-input:autofill {
   -webkit-text-fill-color: var(--color-fg);
@@ -1111,11 +1120,11 @@
   box-shadow: 0 1px 3px rgb(0 0 0 / 0.35);
   transition: translate 160ms ease-out;
 }
-.settings-switch:checked { background: var(--color-accent); }
+.settings-switch:checked { background: var(--color-secondary); }
 .settings-switch:checked::before { translate: 1.125rem 0; }
 :root[dir="rtl"] .settings-switch:checked::before { translate: -1.125rem 0; }
 .settings-switch:focus-visible,
-.settings-color:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+.settings-color:focus-visible { outline: 2px solid var(--color-secondary); outline-offset: 2px; }
 .settings-color {
   appearance: none;
   flex-shrink: 0;
@@ -1158,7 +1167,7 @@
 .glass-panel {
   border-color: color-mix(in srgb, var(--color-fg) 9%, transparent);
   background:
-    radial-gradient(24rem 16rem at 100% 0%, color-mix(in srgb, var(--color-accent) 13%, transparent), transparent 70%),
+    radial-gradient(24rem 16rem at 100% 0%, color-mix(in srgb, var(--color-secondary) 13%, transparent), transparent 70%),
     radial-gradient(26rem 22rem at 0% 100%, rgb(70 110 240 / 0.13), transparent 70%),
     var(--color-panel);
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08), var(--shadow-md);
@@ -1178,7 +1187,7 @@
 .glass-rule { height: 1px; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--color-fg) 14%, transparent) 15% 85%, transparent); }
 :root[data-theme="light"] .glass-panel {
   background:
-    radial-gradient(24rem 16rem at 100% 0%, rgb(76 208 138 / 0.16), transparent 70%),
+    radial-gradient(24rem 16rem at 100% 0%, rgb(107 140 255 / 0.16), transparent 70%),
     radial-gradient(26rem 22rem at 0% 100%, rgb(70 110 240 / 0.1), transparent 70%),
     #f8fafc;
 }

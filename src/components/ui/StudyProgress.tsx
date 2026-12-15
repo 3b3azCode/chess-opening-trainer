@@ -14,7 +14,7 @@ export function StudyProgress({ current, total, label, text }: { current: number
         aria-valuetext={typeof text === 'string' ? text : undefined}
         className="h-1.5 min-w-0 flex-1 overflow-hidden rounded-full bg-elevated"
       >
-        <div className="h-full rounded-full bg-accent transition-[width] duration-300" style={{ width: `${ratio * 100}%` }} />
+        <div className="h-full rounded-full bg-secondary transition-[width] duration-300" style={{ width: `${ratio * 100}%` }} />
       </div>
       <span className="shrink-0 text-xs font-semibold tabular-nums text-fg-muted">{text}</span>
     </div>

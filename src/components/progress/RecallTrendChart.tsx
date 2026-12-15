@@ -49,7 +49,7 @@ export function RecallTrendChart({ points }: { points: readonly TrendPoint[] }) 
               ))}
             </div>
             <svg viewBox={`0 0 100 ${HEIGHT}`} preserveAspectRatio="none" className="absolute inset-0 size-full overflow-visible" aria-hidden="true">
-              <path d={path} fill="none" stroke="var(--color-accent)" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+              <path d={path} fill="none" stroke="var(--color-secondary)" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
             </svg>
             {points.map((point, index) => (
               <button
@@ -59,10 +59,10 @@ export function RecallTrendChart({ points }: { points: readonly TrendPoint[] }) 
                 onMouseEnter={() => setActive(index)}
                 onFocus={() => setActive(index)}
                 onBlur={() => setActive(null)}
-                className="absolute grid size-6 -translate-x-1/2 -translate-y-1/2 cursor-default place-items-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
+                className="absolute grid size-6 -translate-x-1/2 -translate-y-1/2 cursor-default place-items-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-secondary/60"
                 style={{ left: `${x(index)}%`, top: `${y(point.recall)}%` }}
               >
-                <span className={`block rounded-full border-2 border-panel bg-accent ${active === index ? 'size-3.5' : 'size-3'}`} />
+                <span className={`block rounded-full border-2 border-panel bg-secondary ${active === index ? 'size-3.5' : 'size-3'}`} />
               </button>
             ))}
             {last !== undefined && (

@@ -21,7 +21,7 @@ export function Breadcrumbs({ items }: { items: readonly Crumb[] }) {
           <li key={`${item.label}-${index}`} className="flex items-center gap-1">
             {index > 0 && <SmoothIcon icon={ChevronRight} className="size-3.5 text-fg-subtle rtl:rotate-180" />}
             {item.to !== undefined ? (
-              <Link to={item.to} className="inline-flex items-center gap-1.5 text-fg-muted transition-colors hover:text-accent">
+              <Link to={item.to} className="inline-flex items-center gap-1.5 text-fg-muted transition-colors hover:text-secondary">
                 {item.icon}
                 {item.label}
               </Link>

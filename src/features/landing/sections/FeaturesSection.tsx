@@ -28,7 +28,7 @@ export function FeaturesSection() {
     <section id={SECTION_IDS.features} tabIndex={-1} aria-labelledby="features-title" className="relative scroll-mt-20 outline-none">
       <div className="mx-auto max-w-7xl px-4 pt-16 pb-4 sm:px-8 lg:pt-28">
         <div className="max-w-5xl">
-          <p className="text-sm font-bold tracking-[0.2em] text-accent uppercase">{t.kicker}</p>
+          <p className="text-sm font-bold tracking-[0.2em] text-secondary uppercase">{t.kicker}</p>
           <h2 id="features-title" className="land-display mt-5 text-[clamp(2.4rem,5.6vw,4.8rem)]">
             <ScrollFillText text={t.title} />
           </h2>
@@ -45,9 +45,9 @@ export function FeaturesSection() {
                       event.preventDefault()
                       scrollToSection(`part-${id}`)
                     }}
-                    className="group flex h-full min-h-16 flex-col gap-1.5 border-t border-line py-3 transition-colors hover:border-accent focus-visible:outline-2 focus-visible:outline-accent"
+                    className="group flex h-full min-h-16 flex-col gap-1.5 border-t border-line py-3 transition-colors hover:border-secondary focus-visible:outline-2 focus-visible:outline-secondary"
                   >
-                    <span className="font-notation text-xs text-accent" aria-hidden="true">
+                    <span className="font-notation text-xs text-secondary" aria-hidden="true">
                       {String(i + 1).padStart(2, '0')}
                     </span>
                     <span className="text-sm font-semibold text-fg-muted transition-colors group-hover:text-fg">{t[id].kicker}</span>

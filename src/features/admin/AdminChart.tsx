@@ -74,10 +74,10 @@ export function AdminChart({ days, range, onRange }: AdminChartProps) {
                     onMouseEnter={() => setCurrent(index)}
                     onFocus={() => setCurrent(index)}
                     onBlur={() => setCurrent(null)}
-                    className="flex h-full min-w-0 flex-1 cursor-default items-end justify-center rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
+                    className="flex h-full min-w-0 flex-1 cursor-default items-end justify-center rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-secondary/60"
                   >
                     <span
-                      className={`block w-full max-w-8 rounded-t-[4px] transition-colors ${current === index ? 'bg-accent-hover' : 'bg-accent'}`}
+                      className={`block w-full max-w-8 rounded-t-[4px] transition-colors ${current === index ? 'bg-secondary-hover' : 'bg-secondary'}`}
                       style={{ height: day[metric] === 0 ? 0 : `max(3px, ${(day[metric] / max) * 100}%)` }}
                     />
                   </button>

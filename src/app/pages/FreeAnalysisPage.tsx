@@ -46,7 +46,7 @@ export function FreeAnalysisPage() {
       }
       panel={
         <div className="flex min-h-0 flex-1 flex-col">
-          <Link to="/analysis" className="flex items-center gap-1.5 border-b border-line px-4 py-2 text-xs font-semibold text-accent hover:bg-elevated">
+          <Link to="/analysis" className="flex items-center gap-1.5 border-b border-line px-4 py-2 text-xs font-semibold text-secondary hover:bg-elevated">
             <SmoothIcon icon={ArrowLeft} className="size-3.5 rtl:rotate-180" />
             {m.review.free.back}
           </Link>

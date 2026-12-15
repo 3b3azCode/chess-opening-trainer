@@ -20,7 +20,7 @@ function StatTile({ icon: Icon, label, value, detail, testId }: { icon: LucideIc
   return (
     <div className="flex min-w-0 flex-col gap-1 rounded-xl border border-line bg-panel p-4 shadow-sm" data-testid={testId}>
       <span className="flex items-center gap-2 text-xs font-semibold text-fg-muted">
-        <SmoothIcon icon={Icon} className="size-4 text-accent" />
+        <SmoothIcon icon={Icon} className="size-4 text-secondary" />
         {label}
       </span>
       <span className="text-3xl font-extrabold tabular-nums leading-tight">{value}</span>

@@ -16,7 +16,7 @@ export function AuthLayout() {
     <div className="grid h-full grid-cols-1 overflow-y-auto bg-app lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
       <div className="auth-column flex min-h-full flex-col">
         <header className="flex items-center justify-between gap-3 px-4 py-3 sm:px-8 sm:py-5">
-          <Link to="/" className="flex items-center gap-2.5 rounded-lg font-semibold text-fg focus-visible:outline-2 focus-visible:outline-accent" aria-label={m.landing.nav.home}>
+          <Link to="/" className="flex items-center gap-2.5 rounded-lg font-semibold text-fg focus-visible:outline-2 focus-visible:outline-secondary" aria-label={m.landing.nav.home}>
             <Logo size={32} />
             <span className="text-base tracking-tight">{m.app.name}</span>
           </Link>

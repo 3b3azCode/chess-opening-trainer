@@ -50,7 +50,7 @@ function OpeningCard({ repertoire }: { repertoire: RepertoireService }) {
   const label = m.library.previewLabel(name, opening.rootMoves)
 
   return (
-    <li data-testid="opening-card" className="lift group/card @container min-w-0 overflow-hidden rounded-2xl border border-line bg-panel shadow-sm hover:border-accent/40">
+    <li data-testid="opening-card" className="lift group/card @container min-w-0 overflow-hidden rounded-2xl border border-line bg-panel shadow-sm hover:border-secondary/40">
       <div className="flex h-full min-w-0 flex-col @[40rem]:grid @[40rem]:grid-cols-[minmax(0,19rem)_minmax(0,1fr)] @[52rem]:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]">
       {/* Board preview on top. The board, its coordinates and the move playback are LTR in every language. */}
       <Link
@@ -61,7 +61,7 @@ function OpeningCard({ repertoire }: { repertoire: RepertoireService }) {
         onMouseLeave={() => setPlaying(false)}
         onFocus={() => setPlaying(true)}
         onBlur={() => setPlaying(false)}
-        className="block bg-[color-mix(in_srgb,var(--color-accent)_7%,var(--color-app))] p-3 @[40rem]:p-5"
+        className="block bg-[color-mix(in_srgb,var(--color-secondary)_7%,var(--color-app))] p-3 @[40rem]:p-5"
       >
         <div className="overflow-hidden rounded-md shadow-lg ring-1 ring-line">
           {playing && line !== null && line.plies.length > 0 ? (
@@ -85,7 +85,7 @@ function OpeningCard({ repertoire }: { repertoire: RepertoireService }) {
         <div className="min-w-0">
           <h2 className="flex min-w-0 items-center gap-2 text-base font-extrabold leading-tight @[40rem]:gap-2.5 @[40rem]:text-2xl">
             {opening.flag !== undefined && <OpeningFlag code={opening.flag} className="h-3.5 @[40rem]:h-5" />}
-            <Link to={`/openings/${opening.id}`} className="truncate transition-colors hover:text-accent">
+            <Link to={`/openings/${opening.id}`} className="truncate transition-colors hover:text-secondary">
               {name}
             </Link>
           </h2>
@@ -107,7 +107,7 @@ function OpeningCard({ repertoire }: { repertoire: RepertoireService }) {
         <ScopeProgress repertoire={repertoire} scope={ALL} name={name} />
 
         <div className="mt-auto grid grid-cols-2 gap-1.5 pt-1 @[40rem]:gap-2 @[52rem]:grid-cols-4">
-          <Link to={`/openings/${opening.id}`} className="play-start inline-flex h-9 @[40rem]:h-10 items-center justify-center gap-1.5 rounded-lg bg-accent px-2 text-xs font-bold text-on-accent hover:bg-accent-hover">
+          <Link to={`/openings/${opening.id}`} className="play-start inline-flex h-9 @[40rem]:h-10 items-center justify-center gap-1.5 rounded-lg bg-secondary px-2 text-xs font-bold text-on-secondary hover:bg-secondary-hover">
             {m.library.explore}
             <SmoothIcon icon={ArrowRight} className="size-3.5 rtl:rotate-180" />
           </Link>
@@ -146,4 +146,4 @@ function Stat({ icon: Icon, tint, label, value }: { icon: LucideIcon; tint: stri
 const ALL = { kind: 'all' } as const
 
 const ACTION =
-  'inline-flex h-9 @[40rem]:h-10 min-w-0 items-center justify-center gap-1 rounded-lg border border-line bg-elevated px-1.5 text-xs font-semibold text-fg-muted transition duration-200 hover:-translate-y-px hover:border-accent/40 hover:text-fg active:translate-y-0'
+  'inline-flex h-9 @[40rem]:h-10 min-w-0 items-center justify-center gap-1 rounded-lg border border-line bg-elevated px-1.5 text-xs font-semibold text-fg-muted transition duration-200 hover:-translate-y-px hover:border-secondary/40 hover:text-fg active:translate-y-0'

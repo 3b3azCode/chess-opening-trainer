@@ -39,7 +39,7 @@ function Account() {
   return (
     <div className="animate-fade-up mx-auto max-w-3xl space-y-5 p-4 sm:p-6 lg:p-8" data-testid="account">
       <header className="flex items-center gap-4">
-        <span aria-hidden="true" className="grid size-14 shrink-0 place-items-center rounded-2xl bg-accent/15 text-lg font-extrabold text-accent">
+        <span aria-hidden="true" className="grid size-14 shrink-0 place-items-center rounded-2xl bg-secondary/15 text-lg font-extrabold text-secondary">
           {initialsOf(name)}
         </span>
         <div className="min-w-0">
@@ -119,7 +119,7 @@ function SyncSection() {
           <span className={`font-semibold ${tone}`}>{label}</span>
           {lastSyncedAt !== null && <span className="block text-xs text-fg-subtle">{t.last(relativeTime(locale, Math.min(lastSyncedAt, now), now))}</span>}
         </p>
-        <button type="button" onClick={() => void syncNow()} disabled={status === 'syncing' || status === 'off'} className={`${SMALL_BUTTON} border border-line bg-elevated hover:border-accent/40`}>
+        <button type="button" onClick={() => void syncNow()} disabled={status === 'syncing' || status === 'off'} className={`${SMALL_BUTTON} border border-line bg-elevated hover:border-secondary/40`}>
           {t.now}
         </button>
       </div>
@@ -150,7 +150,7 @@ function LocalDataSection() {
           {!empty && local !== null && <span className="block text-xs text-fg-subtle">{[t.sessions(local.sessions), t.positions(local.positions)].join(' · ')}</span>}
         </p>
         {!empty && decision !== 'imported' && (
-          <button type="button" onClick={reopen} className={`${SMALL_BUTTON} border border-line bg-elevated hover:border-accent/40`}>
+          <button type="button" onClick={reopen} className={`${SMALL_BUTTON} border border-line bg-elevated hover:border-secondary/40`}>
             {t.importNow}
           </button>
         )}
@@ -295,7 +295,7 @@ function PasswordForm() {
       {state === 'done' && <Notice tone="success">{m.auth.profile.passwordChanged}</Notice>}
       {state !== 'idle' && state !== 'busy' && state !== 'done' && <Notice tone="error">{m.auth.errors[state]}</Notice>}
       <div>
-        <button type="submit" disabled={state === 'busy'} className={`${SMALL_BUTTON} border border-line bg-elevated hover:border-accent/40`}>
+        <button type="submit" disabled={state === 'busy'} className={`${SMALL_BUTTON} border border-line bg-elevated hover:border-secondary/40`}>
           {m.auth.profile.changePassword}
         </button>
       </div>

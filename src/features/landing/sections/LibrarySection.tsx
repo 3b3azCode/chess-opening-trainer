@@ -32,7 +32,7 @@ export function LibrarySection() {
           <ul className="mt-8 flex flex-col gap-3">
             {t.points.map((point) => (
               <li key={point} className="flex items-start gap-3 text-fg-muted">
-                <SmoothIcon icon={Check} className="mt-1 size-4 shrink-0 text-accent" />
+                <SmoothIcon icon={Check} className="mt-1 size-4 shrink-0 text-secondary" />
                 {point}
               </li>
             ))}
@@ -61,7 +61,7 @@ export function LibrarySection() {
                     onClick={() => select(i)}
                     aria-pressed={selected}
                     className={`land-card group flex w-full flex-col items-start gap-1 rounded-2xl border px-4 py-3 text-start transition-[background-color,border-color,transform] duration-300 ${
-                      selected ? 'border-accent/60 bg-accent/10' : 'border-line/70 bg-panel/40 hover:border-fg-subtle/60 hover:bg-panel/70'
+                      selected ? 'border-secondary/60 bg-secondary/10' : 'border-line/70 bg-panel/40 hover:border-fg-subtle/60 hover:bg-panel/70'
                     }`}
                   >
                     <span className="flex w-full items-center gap-2">

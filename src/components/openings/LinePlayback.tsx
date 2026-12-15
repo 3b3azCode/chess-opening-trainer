@@ -105,7 +105,7 @@ export function LinePlayback({ id, startFen, plies, orientation, label, stepMs =
           {plies.map((ply, index) => (
             <span
               key={`${ply.uci}-${index}`}
-              className={`h-1 rounded-full transition-colors duration-300 ${plies.length > 14 ? 'w-1' : 'w-2'} ${index < step ? 'bg-accent' : 'bg-line'}`}
+              className={`h-1 rounded-full transition-colors duration-300 ${plies.length > 14 ? 'w-1' : 'w-2'} ${index < step ? 'bg-secondary' : 'bg-line'}`}
             />
           ))}
         </span>

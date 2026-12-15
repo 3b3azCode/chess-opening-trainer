@@ -50,7 +50,7 @@ export function LearnSection() {
                   >
                     <span
                       className={`relative z-10 grid size-[22px] shrink-0 place-items-center rounded-full border-2 text-[10px] font-bold transition-colors ${
-                        active ? 'border-accent bg-accent text-on-accent' : i < index ? 'border-accent bg-panel text-accent' : 'border-line bg-app text-fg-subtle'
+                        active ? 'border-secondary bg-secondary text-on-secondary' : i < index ? 'border-secondary bg-panel text-secondary' : 'border-line bg-app text-fg-subtle'
                       }`}
                       style={{ marginInlineStart: 8 }}
                     >
@@ -62,7 +62,7 @@ export function LearnSection() {
                       </bdi>
                       <span className={`collapse-body ${active ? 'is-open' : ''}`}>
                         <span className="min-h-0 overflow-hidden">
-                          <span className="mt-1.5 flex items-center gap-1.5 text-[11px] font-semibold text-accent">
+                          <span className="mt-1.5 flex items-center gap-1.5 text-[11px] font-semibold text-secondary">
                             <SmoothIcon icon={Lightbulb} className="size-3" />
                             {t.recommended}
                           </span>

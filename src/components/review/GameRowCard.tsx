@@ -22,7 +22,7 @@ const RESULT_ICON: Record<PlayerOutcome, LucideIcon> = { win: Trophy, loss: Frow
 
 /** Same thresholds as the review summary's accuracy ring. */
 function accuracyColor(value: number): string {
-  return value >= 90 ? 'var(--color-success)' : value >= 75 ? 'var(--color-accent)' : value >= 55 ? 'var(--color-warning)' : 'var(--color-danger)'
+  return value >= 90 ? 'var(--color-success)' : value >= 75 ? 'var(--color-secondary)' : value >= 55 ? 'var(--color-warning)' : 'var(--color-danger)'
 }
 
 interface GameRowCardProps {
@@ -70,7 +70,7 @@ export function GameRowCard({ game, username, reviewed, onOpen }: GameRowCardPro
         data-outcome={outcome ?? 'none'}
         data-reviewed={reviewed !== undefined}
         style={{ '--result': RESULT_COLOR[outcome ?? 'none'], '--tc': style.tint } as CSSProperties}
-        className="group relative grid min-h-[5.75rem] w-full grid-cols-[minmax(0,1fr)_5.75rem_1rem] items-center gap-x-3 overflow-hidden rounded-2xl border border-line bg-panel py-3.5 ps-4 pe-3 text-start shadow-sm transition duration-200 hover:-translate-y-px hover:border-[color-mix(in_srgb,var(--result)_45%,var(--color-line))] hover:shadow-md focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-accent/25 sm:grid-cols-[2.75rem_minmax(0,1fr)_6.75rem_1rem] sm:gap-x-4 sm:ps-5 sm:pe-4 @[52rem]:grid-cols-[2.75rem_minmax(0,1.6fr)_minmax(9rem,1fr)_6.75rem_5.5rem_1rem]"
+        className="group relative grid min-h-[5.75rem] w-full grid-cols-[minmax(0,1fr)_5.75rem_1rem] items-center gap-x-3 overflow-hidden rounded-2xl border border-line bg-panel py-3.5 ps-4 pe-3 text-start shadow-sm transition duration-200 hover:-translate-y-px hover:border-[color-mix(in_srgb,var(--result)_45%,var(--color-line))] hover:shadow-md focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-secondary/25 sm:grid-cols-[2.75rem_minmax(0,1fr)_6.75rem_1rem] sm:gap-x-4 sm:ps-5 sm:pe-4 @[52rem]:grid-cols-[2.75rem_minmax(0,1.6fr)_minmax(9rem,1fr)_6.75rem_5.5rem_1rem]"
       >
         {/* Result accent on the inline-start edge (absolute: takes no grid cell). */}
         <span className="absolute inset-y-0 start-0 w-1 bg-[var(--result)]" aria-hidden="true" />
@@ -120,7 +120,7 @@ export function GameRowCard({ game, username, reviewed, onOpen }: GameRowCardPro
               title={reviewedText ?? undefined}
               data-testid="reviewed-indicator"
             >
-              <SmoothIcon icon={CircleCheck} className="size-3.5 shrink-0 text-accent" />
+              <SmoothIcon icon={CircleCheck} className="size-3.5 shrink-0 text-success" />
               {myAccuracy !== null ? <span className="badge-text" style={{ '--badge': accuracyColor(myAccuracy) } as CSSProperties}>{fmt(myAccuracy)}%</span> : <span className="truncate">{t.reviewed}</span>}
             </span>
           ) : (
@@ -133,7 +133,7 @@ export function GameRowCard({ game, username, reviewed, onOpen }: GameRowCardPro
           )}
         </span>
 
-        <SmoothIcon icon={ChevronRight} className="size-4 shrink-0 justify-self-end text-fg-subtle transition duration-200 group-hover:translate-x-0.5 group-hover:text-accent rtl:rotate-180 rtl:group-hover:-translate-x-0.5" />
+        <SmoothIcon icon={ChevronRight} className="size-4 shrink-0 justify-self-end text-fg-subtle transition duration-200 group-hover:translate-x-0.5 group-hover:text-secondary rtl:rotate-180 rtl:group-hover:-translate-x-0.5" />
       </button>
     </li>
   )
@@ -202,7 +202,7 @@ export function PlatformMark({ provider }: { provider: ImportedGame['provider'] 
   const Icon = provider === 'chesscom' ? ChessPawn : ChessKnight
   return (
     <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-fg-subtle" data-testid="platform-mark">
-      <span className={`grid size-4 place-items-center rounded ${provider === 'chesscom' ? 'bg-accent/15 text-accent' : 'bg-fg/10 text-fg'}`} aria-hidden="true">
+      <span className={`grid size-4 place-items-center rounded ${provider === 'chesscom' ? 'bg-secondary/15 text-secondary' : 'bg-fg/10 text-fg'}`} aria-hidden="true">
         <SmoothIcon icon={Icon} className="size-3" />
       </span>
       {provider === 'chesscom' ? m.review.landing.chesscom : m.review.landing.lichess}

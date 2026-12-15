@@ -87,7 +87,7 @@ export function PromotionDialog({ to, color, orientation, theme, onSelect, onCan
               type="button"
               aria-label={m.promotion.promoteTo(piece)}
               onClick={() => onSelect(piece)}
-              className="aspect-square w-full bg-fg/90 p-[6%] outline-none hover:bg-accent-hover focus-visible:bg-accent-hover focus-visible:ring-2 focus-visible:ring-accent"
+              className="aspect-square w-full bg-fg/90 p-[6%] outline-none hover:bg-secondary-hover focus-visible:bg-secondary-hover focus-visible:ring-2 focus-visible:ring-secondary"
             >
               <PieceImage code={code} theme={theme} alt="" />
             </button>
@@ -100,7 +100,7 @@ export function PromotionDialog({ to, color, orientation, theme, onSelect, onCan
           type="button"
           aria-label={m.promotion.cancel}
           onClick={onCancel}
-          className="flex h-8 w-full items-center justify-center bg-panel text-fg-muted outline-none hover:text-fg focus-visible:ring-2 focus-visible:ring-accent"
+          className="flex h-8 w-full items-center justify-center bg-panel text-fg-muted outline-none hover:text-fg focus-visible:ring-2 focus-visible:ring-secondary"
         >
           <SmoothIcon icon={X} className="size-4" />
         </button>

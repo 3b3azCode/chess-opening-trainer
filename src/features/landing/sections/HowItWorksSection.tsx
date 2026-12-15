@@ -19,7 +19,7 @@ export function HowItWorksSection() {
     <section id={SECTION_IDS.howItWorks} tabIndex={-1} aria-labelledby="how-title" className="relative scroll-mt-20 overflow-x-clip outline-none">
       <div className="mx-auto max-w-7xl px-4 py-14 sm:px-8 sm:py-20 lg:py-24">
         <Reveal className="max-w-3xl">
-          <p className="text-sm font-bold tracking-[0.2em] text-accent uppercase">{t.kicker}</p>
+          <p className="text-sm font-bold tracking-[0.2em] text-secondary uppercase">{t.kicker}</p>
           <h2 id="how-title" className="land-display mt-5 text-[clamp(2.2rem,5vw,4.2rem)]">
             {t.title}
           </h2>
@@ -31,9 +31,9 @@ export function HowItWorksSection() {
             const Icon = ICONS[i]!
             return (
               <li key={step.title} className="land-step relative grid grid-cols-[3.5rem_1fr] items-start gap-x-5 sm:flex sm:flex-col" style={{ '--i': i } as CSSProperties}>
-                <span className="relative z-10 grid size-14 place-items-center rounded-2xl border border-line bg-panel text-accent shadow-xl">
+                <span className="relative z-10 grid size-14 place-items-center rounded-2xl border border-line bg-panel text-secondary shadow-xl">
                   <SmoothIcon icon={Icon} className="size-6" />
-                  <span className="absolute -top-2 -end-2 grid size-6 place-items-center rounded-full bg-accent font-notation text-[11px] font-bold text-on-accent" aria-hidden="true">
+                  <span className="absolute -top-2 -end-2 grid size-6 place-items-center rounded-full bg-secondary font-notation text-[11px] font-bold text-on-secondary" aria-hidden="true">
                     {i + 1}
                   </span>
                 </span>

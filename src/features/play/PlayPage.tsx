@@ -81,8 +81,8 @@ function PlayGame() {
             <span aria-hidden="true" className={`size-3 shrink-0 rounded-[4px] border ${color === 'w' ? 'border-fg-muted bg-white' : 'border-fg-subtle bg-[#1f1e1b]'}`} />
             <span className={`truncate text-sm ${mine ? 'font-semibold' : 'font-medium text-fg-muted'}`}>{name}</span>
             {toMove && (
-              <span className="ms-1 flex items-center gap-1 text-[11px] font-semibold text-accent">
-                <span className={`size-1.5 rounded-full bg-accent ${thinking && !mine ? 'animate-pulse' : ''}`} aria-hidden="true" />
+              <span className="ms-1 flex items-center gap-1 text-[11px] font-semibold text-secondary">
+                <span className={`size-1.5 rounded-full bg-secondary ${thinking && !mine ? 'animate-pulse' : ''}`} aria-hidden="true" />
               </span>
             )}
           </div>

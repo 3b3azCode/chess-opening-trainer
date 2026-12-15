@@ -18,7 +18,7 @@ export function ShowBestMovesToggle() {
       aria-pressed={show}
       onClick={() => engineStore.getState().setShowBestMoves(!show)}
       className={`flex items-center gap-1.5 min-h-9 rounded-sm px-3 text-xs font-semibold max-lg:min-h-11 transition-colors ${
-        show ? 'bg-accent/12 text-accent' : 'bg-elevated text-fg-muted hover:bg-line hover:text-fg'
+        show ? 'bg-secondary/12 text-secondary' : 'bg-elevated text-fg-muted hover:bg-line hover:text-fg'
       }`}
     >
       <SmoothIcon icon={Icon} className="size-4" />

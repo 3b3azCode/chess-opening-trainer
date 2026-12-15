@@ -36,7 +36,7 @@ function CopyField({ label, value, multiline = false }: CopyFieldProps) {
   }
 
   const fieldClass =
-    'w-full min-w-0 rounded-sm border border-line bg-sidebar px-2 py-1.5 font-mono text-xs text-fg-muted outline-none focus:border-accent'
+    'w-full min-w-0 rounded-sm border border-line bg-sidebar px-2 py-1.5 font-mono text-xs text-fg-muted outline-none focus:border-secondary'
 
   return (
     <div className="space-y-1">
@@ -94,7 +94,7 @@ function ImportField({ label, placeholder, multiline = false, onImport }: Import
   }
 
   const fieldClass =
-    'w-full min-w-0 rounded-sm border bg-sidebar px-2 py-1.5 font-mono text-xs text-fg outline-none focus:border-accent'
+    'w-full min-w-0 rounded-sm border bg-sidebar px-2 py-1.5 font-mono text-xs text-fg outline-none focus:border-secondary'
   const common = {
     id,
     value: text,
@@ -131,7 +131,7 @@ function ImportField({ label, placeholder, multiline = false, onImport }: Import
         <button
           type="submit"
           disabled={text.trim().length === 0}
-          className="flex shrink-0 items-center justify-center gap-1 rounded-sm bg-accent px-3 py-1.5 text-xs font-semibold text-fg hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-accent"
+          className="flex shrink-0 items-center justify-center gap-1 rounded-sm bg-secondary px-3 py-1.5 text-xs font-semibold text-on-secondary hover:bg-secondary-hover disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-secondary"
         >
           <SmoothIcon icon={Upload} className="size-3.5" />
           {m.io.load}

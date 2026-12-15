@@ -57,9 +57,9 @@ export function PlaySection() {
                     type="button"
                     onClick={() => select(i)}
                     aria-pressed={active}
-                    className={`flex w-full items-center gap-3 rounded-2xl border px-3 py-2.5 text-start transition-[background-color,border-color] duration-300 ${active ? 'border-accent/50 bg-accent/10' : 'border-transparent hover:bg-panel/50'}`}
+                    className={`flex w-full items-center gap-3 rounded-2xl border px-3 py-2.5 text-start transition-[background-color,border-color] duration-300 ${active ? 'border-secondary/50 bg-secondary/10' : 'border-transparent hover:bg-panel/50'}`}
                   >
-                    <span className={`land-level grid size-10 shrink-0 place-items-center rounded-xl transition-colors ${active ? 'bg-accent text-on-accent' : 'bg-elevated text-fg-muted'}`} data-level={i}>
+                    <span className={`land-level grid size-10 shrink-0 place-items-center rounded-xl transition-colors ${active ? 'bg-secondary text-on-secondary' : 'bg-elevated text-fg-muted'}`} data-level={i}>
                       <SmoothIcon icon={Icon} className="size-5" />
                     </span>
                     <span className="min-w-0 flex-1">
@@ -73,7 +73,7 @@ export function PlaySection() {
                     </span>
                     <span className="flex h-6 items-end gap-0.5" aria-hidden="true">
                       {PLAY_LEVELS.map((_, bar) => (
-                        <span key={bar} className={`w-1 rounded-full transition-colors ${bar <= i ? (active ? 'bg-accent' : 'bg-fg-subtle') : 'bg-line'}`} style={{ height: `${30 + bar * 17}%` }} />
+                        <span key={bar} className={`w-1 rounded-full transition-colors ${bar <= i ? (active ? 'bg-secondary' : 'bg-fg-subtle') : 'bg-line'}`} style={{ height: `${30 + bar * 17}%` }} />
                       ))}
                     </span>
                   </button>
@@ -99,8 +99,8 @@ export function PlaySection() {
           <div className="mx-auto mt-4 grid max-w-[540px] gap-x-8 gap-y-3 rounded-2xl border border-line/80 bg-panel/90 p-4 sm:grid-cols-2">
             <p className="flex items-center justify-between sm:col-span-2 text-xs font-bold tracking-wider text-fg-subtle uppercase">
               {t.coach}
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-accent/12 px-2 py-0.5 text-[10px] text-accent normal-case">
-                <span className="land-pulse size-1.5 rounded-full bg-accent" aria-hidden="true" />
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-secondary/12 px-2 py-0.5 text-[10px] text-secondary normal-case">
+                <span className="land-pulse size-1.5 rounded-full bg-secondary" aria-hidden="true" />
                 {t.coachOn}
               </span>
             </p>
@@ -114,7 +114,7 @@ export function PlaySection() {
             <div className="flex items-center gap-3 border-t border-line/70 pt-3 sm:border-t-0 sm:pt-0">
               <MoveClassificationBadge kind="best" label={t.bestMove} size={26} />
               <span className="text-sm text-fg-muted">{t.bestMove}</span>
-              <bdi dir="ltr" className="ms-auto font-notation font-bold text-accent">
+              <bdi dir="ltr" className="ms-auto font-notation font-bold text-secondary">
                 6. {best.san}
               </bdi>
             </div>

@@ -5,11 +5,11 @@ import { Reveal } from '../Reveal'
 export function SectionIntro({ index, kicker, title, body, id, children }: { index: number; kicker: string; title: string; body: string; id: string; children?: ReactNode }) {
   return (
     <Reveal className="flex flex-col items-start">
-      <p className="flex items-center gap-3 text-sm font-semibold text-accent">
+      <p className="flex items-center gap-3 text-sm font-semibold text-secondary">
         <span className="land-index font-notation text-xs" aria-hidden="true">
           {String(index).padStart(2, '0')}
         </span>
-        <span className="h-px w-8 bg-accent/50" aria-hidden="true" />
+        <span className="h-px w-8 bg-secondary/50" aria-hidden="true" />
         {kicker}
       </p>
       <h3 id={id} className="land-heading mt-4 text-[clamp(2rem,4.2vw,3.4rem)]">

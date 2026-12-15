@@ -277,7 +277,7 @@ function withoutLine(config: TrainingConfig): TrainingConfig {
 }
 
 const SELECT =
-  'h-12 w-full rounded-xl border border-line bg-elevated ps-3 pe-9 text-sm text-fg focus:border-accent focus:outline-none disabled:cursor-not-allowed disabled:opacity-50'
+  'h-12 w-full rounded-xl border border-line bg-elevated ps-3 pe-9 text-sm text-fg focus:border-secondary focus:outline-none disabled:cursor-not-allowed disabled:opacity-50'
 
 /** Guided or drill: one quiet switch, and one sentence about the chosen one only. */
 function ModeField({ modes, value, onChange }: { modes: readonly TrainingMode[]; value: TrainingMode; onChange: (mode: TrainingMode) => void }) {
@@ -290,7 +290,7 @@ function ModeField({ modes, value, onChange }: { modes: readonly TrainingMode[];
         {modes.map((mode) => (
           <label
             key={mode}
-            className="relative flex min-h-11 cursor-pointer items-center justify-center rounded-lg px-2 text-center text-sm font-semibold text-fg-muted transition-colors hover:text-fg has-checked:bg-elevated has-checked:text-fg has-checked:shadow-sm has-focus-visible:outline-2 has-focus-visible:outline-accent"
+            className="relative flex min-h-11 cursor-pointer items-center justify-center rounded-lg px-2 text-center text-sm font-semibold text-fg-muted transition-colors hover:text-fg has-checked:bg-elevated has-checked:text-fg has-checked:shadow-sm has-focus-visible:outline-2 has-focus-visible:outline-secondary"
           >
             <input type="radio" name={name} value={mode} checked={mode === value} onChange={() => onChange(mode)} className="sr-only" />
             {m.training.modes[mode]}
@@ -322,7 +322,7 @@ function Toggle({ label, hint, checked, onChange }: { label: string; hint?: stri
         type="checkbox"
         checked={checked}
         onChange={(event) => onChange(event.target.checked)}
-        className="mt-0.5 size-4 shrink-0 accent-accent"
+        className="mt-0.5 size-4 shrink-0 accent-secondary"
       />
       <span>
         <span className="font-semibold">{label}</span>

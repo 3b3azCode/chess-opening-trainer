@@ -10,7 +10,7 @@ const SIZES = {
 /** The app's one way to show a picture-like icon: a line icon on a quiet accent tile. Decorative. */
 export function IconTile({ icon, size = 'lg' }: { icon: LucideIcon; size?: keyof typeof SIZES }) {
   return (
-    <span aria-hidden="true" className={`grid shrink-0 place-items-center border border-accent/20 bg-accent/10 text-accent ${SIZES[size].tile}`}>
+    <span aria-hidden="true" className={`grid shrink-0 place-items-center border border-secondary/20 bg-secondary/10 text-secondary ${SIZES[size].tile}`}>
       <SmoothIcon icon={icon} className={SIZES[size].icon} strokeWidth={1.75} />
     </span>
   )

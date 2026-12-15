@@ -98,14 +98,14 @@ export function HomePage() {
 
       {stats === null ? (
         <section className="flex flex-col items-start gap-4 rounded-xl border border-dashed border-line bg-panel/70 p-6 sm:flex-row sm:items-center" data-testid="home-empty">
-          <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-accent/15 text-accent">
+          <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-secondary/15 text-secondary">
             <SmoothIcon icon={Target} className="size-6" />
           </span>
           <div className="min-w-0 flex-1">
             <h2 className="text-base font-bold">{m.home.emptyTitle}</h2>
             <p className="mt-1 text-sm text-fg-muted">{m.home.emptyBody}</p>
           </div>
-          <Link to="/learn" className="lift inline-flex h-10 shrink-0 items-center gap-2 rounded-md bg-elevated px-4 text-sm font-bold hover:border-accent/50">
+          <Link to="/learn" className="lift inline-flex h-10 shrink-0 items-center gap-2 rounded-md bg-elevated px-4 text-sm font-bold hover:border-secondary/50">
             {m.home.emptyCta}
             <SmoothIcon icon={ArrowRight} className="size-4 rtl:rotate-180" />
           </Link>
@@ -159,14 +159,14 @@ export function HomePage() {
               <li key={path} className={quickActionSpan(index, items.length)}>
                 <Link
                   to={path}
-                  className="lift group flex h-full items-start gap-4 rounded-xl border border-line bg-panel p-4 shadow-sm hover:border-accent/40"
+                  className="lift group flex h-full items-start gap-4 rounded-xl border border-line bg-panel p-4 shadow-sm hover:border-secondary/40"
                 >
                   <IconTile icon={icon} />
                   <span className="min-w-0 flex-1">
                     <span className="block text-base font-bold">{nav?.label}</span>
                     <span className="mt-1 block text-sm leading-snug text-fg-muted">{nav?.description}</span>
                   </span>
-                  <SmoothIcon icon={ArrowRight} className="mt-1 size-4 shrink-0 text-fg-subtle transition group-hover:translate-x-0.5 group-hover:text-accent rtl:rotate-180 rtl:group-hover:-translate-x-0.5" />
+                  <SmoothIcon icon={ArrowRight} className="mt-1 size-4 shrink-0 text-fg-subtle transition group-hover:translate-x-0.5 group-hover:text-secondary rtl:rotate-180 rtl:group-hover:-translate-x-0.5" />
                 </Link>
               </li>
             )
@@ -198,7 +198,7 @@ function Hero({ continueTo }: { continueTo: string | null }) {
               <SmoothIcon icon={Target} className="size-5" /> {m.home.ctaPractice}
             </Link>
           )}
-          <Link to="/play" className="lift inline-flex h-12 items-center gap-2 rounded-lg border border-line bg-elevated px-6 text-sm font-bold hover:border-accent/50">
+          <Link to="/play" className="lift inline-flex h-12 items-center gap-2 rounded-lg border border-line bg-elevated px-6 text-sm font-bold hover:border-secondary/50">
             <SmoothIcon icon={Swords} className="size-5 text-fg-muted" /> {m.home.ctaPlay}
           </Link>
         </div>
@@ -239,7 +239,7 @@ function RecentItem({ result }: { result: SessionResult }) {
   const recall = result.stats.recallAccuracy
   return (
     <li>
-      <Link to={againPath(result)} className="lift group flex items-center gap-3 rounded-lg border border-line bg-panel p-3 hover:border-accent/40">
+      <Link to={againPath(result)} className="lift group flex items-center gap-3 rounded-lg border border-line bg-panel p-3 hover:border-secondary/40">
         <IconTile icon={result.mode === 'learn' ? GraduationCap : Target} size="sm" />
         <span className="min-w-0 flex-1">
           <span className="block truncate text-sm font-bold">{scopeName(result, m, locale)}</span>
@@ -248,9 +248,9 @@ function RecentItem({ result }: { result: SessionResult }) {
           </span>
         </span>
         {recall !== null && (
-          <span className="shrink-0 rounded-full bg-accent/12 px-2 py-0.5 text-xs font-bold tabular-nums text-accent">{Math.round(recall * 100)}%</span>
+          <span className="shrink-0 rounded-full bg-secondary/12 px-2 py-0.5 text-xs font-bold tabular-nums text-secondary">{Math.round(recall * 100)}%</span>
         )}
-        <span className="hidden shrink-0 items-center gap-1 text-xs font-semibold text-fg-subtle transition-colors group-hover:text-accent sm:flex">
+        <span className="hidden shrink-0 items-center gap-1 text-xs font-semibold text-fg-subtle transition-colors group-hover:text-secondary sm:flex">
           {m.home.trainAgain}
           <SmoothIcon icon={ArrowRight} className="size-3.5 rtl:rotate-180" />
         </span>

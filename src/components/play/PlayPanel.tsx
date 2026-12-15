@@ -48,7 +48,7 @@ export function PlayPanel({ badgeFor, onReview }: PlayPanelProps) {
         <div className="flex flex-col gap-3 border-b border-fg/[0.08] p-4" data-testid="play-result" data-outcome={result.outcome}>
           {result.outcome === 'win' && <Confetti />}
           <div className="flex items-center gap-3">
-            <span className={`grid size-11 place-items-center rounded-xl ${result.outcome === 'win' ? 'bg-accent/15 text-accent' : result.outcome === 'loss' ? 'bg-danger/15 text-danger' : 'bg-fg/5 text-fg-muted'}`}>
+            <span className={`grid size-11 place-items-center rounded-xl ${result.outcome === 'win' ? 'bg-success/15 text-success' : result.outcome === 'loss' ? 'bg-danger/15 text-danger' : 'bg-fg/5 text-fg-muted'}`}>
               {result.outcome === 'win' ? <SmoothIcon icon={Trophy} className="size-6" /> : result.outcome === 'loss' ? <SmoothIcon icon={Frown} className="size-6" /> : <SmoothIcon icon={Handshake} className="size-6" />}
             </span>
             <div>
@@ -84,19 +84,19 @@ export function PlayPanel({ badgeFor, onReview }: PlayPanelProps) {
             <p className="flex items-center gap-2 text-sm font-semibold" data-testid="play-status">
               {thinking ? (
                 <>
-                  <SmoothIcon icon={Loader2} className="size-4 animate-spin text-accent" />
+                  <SmoothIcon icon={Loader2} className="size-4 animate-spin text-secondary" />
                   <span className="text-fg-muted">{t.game.thinking}</span>
                 </>
               ) : (
                 <>
-                  <span className="size-2 rounded-full bg-accent" aria-hidden="true" />
+                  <span className="size-2 rounded-full bg-secondary" aria-hidden="true" />
                   {t.game.yourMove}
                 </>
               )}
             </p>
           )}
           {playing && !snapshot.isLive && (
-            <button type="button" onClick={() => chess.getState().goToLive()} className="mt-1 min-h-9 text-sm font-semibold text-accent max-lg:min-h-11 hover:text-accent-hover">
+            <button type="button" onClick={() => chess.getState().goToLive()} className="mt-1 min-h-9 text-sm font-semibold text-secondary max-lg:min-h-11 hover:text-secondary-hover">
               {t.game.notLive} {t.game.backToGame}
             </button>
           )}

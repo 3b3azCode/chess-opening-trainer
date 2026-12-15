@@ -52,8 +52,8 @@ export function Field({ label, hint, error, trailing, floating = false, valid = 
           aria-invalid={error ? true : undefined}
           aria-describedby={describedBy}
           placeholder={floating ? ' ' : undefined}
-          className={`w-full border text-base text-fg outline-none transition-[border-color,box-shadow,background-color] placeholder:text-fg-subtle focus:border-accent ${
-            floating ? 'auth-input h-14 rounded-2xl bg-panel px-4 pt-5 pb-1 focus:ring-4 focus:ring-accent/15' : 'h-12 rounded-xl bg-app/60 px-3.5 focus:ring-2 focus:ring-accent/25'
+          className={`w-full border text-base text-fg outline-none transition-[border-color,box-shadow,background-color] placeholder:text-fg-subtle focus:border-secondary ${
+            floating ? 'auth-input h-14 rounded-2xl bg-panel px-4 pt-5 pb-1 focus:ring-4 focus:ring-secondary/15' : 'h-12 rounded-xl bg-app/60 px-3.5 focus:ring-2 focus:ring-secondary/25'
           } ${error ? 'border-danger' : 'border-line'} ${end === undefined ? '' : 'pe-12'}`}
           {...input}
         />
@@ -108,7 +108,7 @@ export function SubmitButton({ busy, children, disabled }: { busy: boolean; chil
       type="submit"
       disabled={busy || disabled}
       aria-busy={busy || undefined}
-      className="land-cta inline-flex h-14 w-full items-center justify-center gap-2 rounded-2xl bg-accent px-4 text-base font-bold text-on-accent transition-[background-color,transform] hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
+      className="land-cta inline-flex h-14 w-full items-center justify-center gap-2 rounded-2xl bg-accent px-4 text-base font-bold text-on-accent transition-[background-color,transform] hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
     >
       {busy ? (
         <>
@@ -136,7 +136,7 @@ export function Notice({ tone, children }: { tone: 'error' | 'success' | 'info';
 
 export function TextLink({ to, children }: { to: string; children: ReactNode }) {
   return (
-    <Link to={to} className="font-semibold text-accent underline-offset-4 hover:underline">
+    <Link to={to} className="font-semibold text-secondary underline-offset-4 hover:underline">
       {children}
     </Link>
   )
@@ -152,7 +152,7 @@ export function CloudGate({ children }: { children: ReactNode }) {
   if (status === 'disabled') {
     return (
       <AuthCard title={m.auth.disabledTitle} subtitle={m.auth.disabledBody} testId="cloud-disabled">
-        <Link to="/" className="inline-flex h-11 w-full items-center justify-center rounded-2xl border border-line bg-panel text-sm font-semibold transition-colors hover:border-accent/40">
+        <Link to="/" className="inline-flex h-11 w-full items-center justify-center rounded-2xl border border-line bg-panel text-sm font-semibold transition-colors hover:border-secondary/40">
           {m.auth.toHome}
         </Link>
       </AuthCard>

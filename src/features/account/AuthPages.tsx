@@ -44,7 +44,7 @@ function ResendButton({ email }: { email: string }) {
         type="button"
         onClick={() => void onClick()}
         disabled={state === 'busy' || left > 0}
-        className="inline-flex h-12 items-center justify-center rounded-2xl border border-line bg-panel px-4 text-sm font-semibold transition-colors hover:border-accent/40 disabled:cursor-not-allowed disabled:opacity-60"
+        className="inline-flex h-12 items-center justify-center rounded-2xl border border-line bg-panel px-4 text-sm font-semibold transition-colors hover:border-secondary/40 disabled:cursor-not-allowed disabled:opacity-60"
       >
         {left > 0 ? m.auth.resendIn(left) : m.auth.resend}
       </button>
@@ -157,7 +157,7 @@ function SignupForm() {
     return (
       <AuthCard testId="check-email" title={m.auth.checkEmailTitle} footer={<TextLink to="/login">{m.auth.backToSignIn}</TextLink>}>
         <div className="flex flex-col items-start gap-5">
-          <span className="grid animate-pop size-16 place-items-center rounded-[20px] bg-accent/15 text-accent">
+          <span className="grid animate-pop size-16 place-items-center rounded-[20px] bg-secondary/15 text-secondary">
             <SmoothIcon icon={MailCheck} className="size-8" />
           </span>
           <p className="text-base leading-relaxed text-fg-muted">

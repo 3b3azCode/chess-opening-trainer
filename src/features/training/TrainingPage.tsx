@@ -58,7 +58,7 @@ export function TrainingPage({ page }: TrainingPageProps) {
     return (
       <div className="mx-auto max-w-xl p-8 text-center">
         <p className="text-fg-muted" role="alert">{m.training.setup.unknownOpening}</p>
-        <Link to="/openings" className="mt-4 inline-block font-semibold text-accent hover:underline">
+        <Link to="/openings" className="mt-4 inline-block font-semibold text-secondary hover:underline">
           {m.training.setup.backToLibrary}
         </Link>
       </div>

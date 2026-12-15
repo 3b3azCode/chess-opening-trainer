@@ -67,15 +67,15 @@ export function Recommendations({ items }: { items: readonly Recommendation[] })
           const Icon = ICONS[rec.kind]
           return (
             <li key={`${rec.kind}-${rec.openingId}-${rec.variationId ?? ''}`} data-kind={rec.kind}>
-              <Link to={v.to} className="lift group flex h-full flex-col gap-2 rounded-xl border border-line bg-panel p-4 hover:border-accent/40">
+              <Link to={v.to} className="lift group flex h-full flex-col gap-2 rounded-xl border border-line bg-panel p-4 hover:border-secondary/40">
                 <span className="flex items-center gap-3">
-                  <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-accent/15 text-accent">
+                  <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-secondary/15 text-secondary">
                     <SmoothIcon icon={Icon} className="size-5" />
                   </span>
                   <span className="text-sm font-bold">{v.title}</span>
                 </span>
                 <span className="text-xs leading-relaxed text-fg-muted">{v.body}</span>
-                <span className="mt-auto inline-flex items-center gap-1 text-xs font-bold text-accent group-hover:underline">
+                <span className="mt-auto inline-flex items-center gap-1 text-xs font-bold text-secondary group-hover:underline">
                   {v.action}
                   <SmoothIcon icon={ArrowRight} className="size-3.5 rtl:rotate-180" />
                 </span>

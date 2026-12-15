@@ -44,7 +44,7 @@ export function LandingPage() {
         <ChessBackdrop />
         <div className="land-light land-light-page" />
       </div>
-      <a href="#main" className="sr-only z-50 rounded-full bg-accent px-4 py-2 font-semibold text-on-accent focus:not-sr-only focus:fixed focus:top-3 focus:start-3">
+      <a href="#main" className="sr-only z-50 rounded-full bg-secondary px-4 py-2 font-semibold text-on-secondary focus:not-sr-only focus:fixed focus:top-3 focus:start-3">
         {m.landing.nav.skip}
       </a>
       <div className="relative z-10">

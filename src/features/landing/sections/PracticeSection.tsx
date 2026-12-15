@@ -41,7 +41,7 @@ export function PracticeSection() {
 
   const status =
     phase === 'wrong' ? { icon: X, text: t.wrong, tone: 'text-warning bg-warning/12' }
-    : phase === 'right' ? { icon: Check, text: t.right, tone: 'text-accent bg-accent/12' }
+    : phase === 'right' ? { icon: Check, text: t.right, tone: 'text-success bg-success/12' }
     : phase === 'retry' ? { icon: RotateCcw, text: t.prompt, tone: 'text-fg-muted bg-fg/6' }
     : { icon: Brain, text: t.prompt, tone: 'text-fg-muted bg-fg/6' }
   const StatusIcon = status.icon
@@ -60,7 +60,7 @@ export function PracticeSection() {
                 type="button"
                 onClick={() => setMode(id)}
                 aria-pressed={mode === id}
-                className={`rounded-2xl border px-3 py-3 text-sm font-semibold transition-colors ${mode === id ? 'border-accent/60 bg-accent/10 text-fg' : 'border-line/70 text-fg-muted hover:text-fg'}`}
+                className={`rounded-2xl border px-3 py-3 text-sm font-semibold transition-colors ${mode === id ? 'border-secondary/60 bg-secondary/10 text-fg' : 'border-line/70 text-fg-muted hover:text-fg'}`}
               >
                 {m.training.modes[id]}
               </button>
@@ -90,11 +90,11 @@ export function PracticeSection() {
                 </bdi>
               </div>
               <div className="mt-2 h-2 overflow-hidden rounded-full bg-elevated">
-                <div className="h-full rounded-full bg-accent transition-[width] duration-700 ease-out" style={{ width: `${(done / total) * 100}%` }} />
+                <div className="h-full rounded-full bg-secondary transition-[width] duration-700 ease-out" style={{ width: `${(done / total) * 100}%` }} />
               </div>
             </div>
             <div className="flex items-start gap-4 rounded-2xl border border-line/70 p-4">
-              <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-accent/12 text-accent">
+              <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-secondary/12 text-secondary">
                 <SmoothIcon icon={Brain} className="size-5" />
               </span>
               <div>
