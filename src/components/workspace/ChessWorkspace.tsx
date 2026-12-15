@@ -23,7 +23,8 @@ import { PlayerBar } from './PlayerBar'
 const PLAYER_BAR_HEIGHT = 40
 const GAP = 8
 /** Largest useful stage width on wide screens: the board size the height allows, plus the eval bar. */
-const STAGE_MAX = `calc(100cqh - ${2 * 20 + 2 * (PLAYER_BAR_HEIGHT + GAP)}px + ${EVAL_BAR_WIDTH + GAP}px)`
+/** Widest the board stage gets on wide screens: the height-limited board plus the evaluation bar space. */
+const stageMax = (evalSpace: number): string => `calc(100cqh - ${2 * 20 + 2 * (PLAYER_BAR_HEIGHT + GAP)}px + ${evalSpace}px)`
 
 interface ChessWorkspaceProps {
   /** Right panel content (header, status, moves, controls). */
@@ -63,6 +64,8 @@ interface ChessWorkspaceProps {
    * (lg:w-80 xl:w-96). Default false.
    */
   centerBoard?: boolean
+  /** false: no evaluation bar at all (pages that never use the engine). Default true. */
+  evalBar?: boolean
 }
 
 /**
@@ -85,6 +88,7 @@ export function ChessWorkspace({
   mobileControls,
   swipeNavigation = false,
   centerBoard = false,
+  evalBar = true,
 }: ChessWorkspaceProps) {
   const pieceTheme = useActivePieceTheme()
   useMoveSounds(store)
@@ -99,7 +103,7 @@ export function ChessWorkspace({
   const phone = useMediaQuery(PHONE_QUERY)
   const gap = phone ? 4 : GAP
   const hasEval = engine !== undefined || (evalBarState !== undefined && evalBarState !== null)
-  const showEvalBar = hasEval || !phone
+  const showEvalBar = evalBar && (hasEval || !phone)
   const evalSpace = showEvalBar ? EVAL_BAR_WIDTH + gap : 0
   const boardSize = useBoardSize(stageRef, {
     reservedWidth: evalSpace,
@@ -145,7 +149,7 @@ export function ChessWorkspace({
       className={`flex min-h-full flex-col gap-3 px-1 py-2 sm:gap-4 sm:p-4 lg:h-full lg:min-h-0 lg:flex-row lg:justify-center lg:gap-5 lg:p-5 lg:[container-type:size] ${
         swipeNavigation ? 'max-lg:[touch-action:pan-y_pinch-zoom]' : ''
       } ${centerBoard ? 'lg:[--panel-w:20rem] xl:[--panel-w:24rem]' : ''}`}
-      style={{ '--stage-max': STAGE_MAX } as CSSProperties}
+      style={{ '--stage-max': stageMax(evalSpace) } as CSSProperties}
     >
       {centerBoard && (
         <div

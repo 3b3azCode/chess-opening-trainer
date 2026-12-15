@@ -1,25 +1,56 @@
-import { ArrowRight, Check, ChevronFirst, ChevronLast, ChevronLeft, ChevronRight, ExternalLink, Eye, Lightbulb, Puzzle as PuzzleIcon, RotateCcw, X } from 'lucide-react'
+import {
+  ArrowRight,
+  Check,
+  ChessKing,
+  ChessQueen,
+  ChevronFirst,
+  ChevronLast,
+  ChevronLeft,
+  ChevronRight,
+  Coins,
+  ExternalLink,
+  Eye,
+  Focus,
+  Lightbulb,
+  Minimize2,
+  Puzzle as PuzzleIcon,
+  RotateCcw,
+  Target,
+  Trophy,
+  X,
+} from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
-import type { ReactNode } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 import { useStore } from 'zustand'
 import { featureTint } from '@/app/feature-colors'
+import { Confetti } from '@/components/ui/Confetti'
 import { Dropdown } from '@/components/ui/Dropdown'
 import { IconTile } from '@/components/ui/IconTile'
 import { SmoothIcon } from '@/components/ui/SmoothIcon'
 import { ChessWorkspace } from '@/components/workspace/ChessWorkspace'
 import { useBoardShortcuts } from '@/hooks/useBoardShortcuts'
 import { useI18n } from '@/i18n'
-import { puzzleProgress, usePuzzleProgress } from '@/puzzles/puzzle.progress'
 import { puzzleGoal } from '@/puzzles/puzzle.goal'
+import type { PuzzleGoal } from '@/puzzles/puzzle.goal'
+import { puzzleProgress, usePuzzleProgress } from '@/puzzles/puzzle.progress'
 import { createPuzzleSession } from '@/puzzles/puzzle.session'
 import type { PuzzleSession } from '@/puzzles/puzzle.session'
 import { filterPuzzles, lichessPuzzleUrl, openingName, pickNextPuzzle, THEME_FILTERS } from '@/puzzles/puzzles'
 import type { Difficulty, Puzzle, PuzzleFilter, ThemeFilter } from '@/puzzles/puzzles'
+import { useFocusStore } from '@/stores/focus.store'
 
 const DIFFICULTIES: readonly Difficulty[] = ['all', 'easy', 'medium', 'hard']
 const BTN =
   'flex min-h-10 items-center justify-center gap-1.5 rounded-sm bg-fg/[0.07] px-3 text-sm font-semibold transition-colors hover:bg-fg/[0.14] max-lg:min-h-11 disabled:cursor-not-allowed disabled:opacity-40'
+
+/** Each goal has its own icon and colour, so the task reads at a glance. */
+const GOAL_LOOK: Record<PuzzleGoal['kind'], { icon: LucideIcon; tint: string }> = {
+  mate: { icon: ChessKing, tint: '#f87171' },
+  queen: { icon: ChessQueen, tint: '#c084fc' },
+  material: { icon: Coins, tint: '#fbbf24' },
+  best: { icon: Target, tint: '#38bdf8' },
+}
 
 /** The filter is kept while the app is open, so coming back continues with the same choice. */
 let lastFilter: PuzzleFilter = { difficulty: 'all', theme: 'all' }
@@ -31,6 +62,7 @@ export function PuzzlesPage() {
   const [puzzle, setPuzzle] = useState<Puzzle | null>(() => next(candidates, null))
   /** Bumped by Retry: the same puzzle again from its first move. */
   const [round, setRound] = useState(0)
+  useFocusMode()
 
   const changeFilter = (patch: Partial<PuzzleFilter>): void => {
     const updated = { ...filter, ...patch }
@@ -60,7 +92,31 @@ export function PuzzlesPage() {
     />
   )
   if (session === null) return <EmptyState panel={panel} />
-  return <ChessWorkspace key={`${session.state.getState().puzzle.id}:${round}`} store={session.board} panel={panel} panelClassName="glass-panel lg:w-80 xl:w-96" centerBoard />
+  return (
+    <ChessWorkspace
+      key={`${session.state.getState().puzzle.id}:${round}`}
+      store={session.board}
+      panel={panel}
+      panelClassName="glass-panel lg:w-80 xl:w-96"
+      boardOverlay={<MateEffect session={session} />}
+      evalBar={false}
+      centerBoard
+    />
+  )
+}
+
+/** Focus mode ends with the page, and Escape leaves it. */
+function useFocusMode(): void {
+  const focus = useFocusStore((s) => s.focus)
+  useEffect(() => () => useFocusStore.getState().setFocus(false), [])
+  useEffect(() => {
+    if (!focus) return
+    const onKeyDown = (event: KeyboardEvent): void => {
+      if (event.key === 'Escape' && !event.defaultPrevented) useFocusStore.getState().setFocus(false)
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [focus])
 }
 
 function next(candidates: readonly Puzzle[], currentId: string | null): Puzzle | null {
@@ -70,6 +126,25 @@ function next(candidates: readonly Puzzle[], currentId: string | null): Puzzle |
 
 function EmptyState({ panel }: { panel: ReactNode }) {
   return <div className="mx-auto flex w-full max-w-md flex-col p-4 sm:p-8">{panel}</div>
+}
+
+/** A checkmate that solves the puzzle: a burst of confetti and a "Checkmate" badge on the board. */
+function MateEffect({ session }: { session: PuzzleSession }) {
+  const { m } = useI18n()
+  const solved = useStore(session.state, (s) => s.phase === 'solved')
+  const mate = useStore(session.board, (s) => s.snapshot.isLive && s.snapshot.status.status === 'checkmate')
+  if (!solved || !mate) return null
+  return (
+    <>
+      <Confetti />
+      <div className="pointer-events-none absolute inset-0 grid place-items-center" data-testid="mate-effect">
+        <div className="flex animate-pop items-center gap-2.5 rounded-xl bg-black/75 px-5 py-3 text-white shadow-2xl ring-1 ring-white/15 backdrop-blur-sm">
+          <SmoothIcon icon={Trophy} className="size-6 text-[#fbbf24]" />
+          <span className="text-lg font-semibold">{m.puzzles.mateWin}</span>
+        </div>
+      </div>
+    </>
+  )
 }
 
 interface PuzzlePanelProps {
@@ -84,48 +159,74 @@ interface PuzzlePanelProps {
 function PuzzlePanel({ filter, onFilter, candidates, session, onNext, onRetry }: PuzzlePanelProps) {
   const { m } = useI18n()
   const t = m.puzzles
-  const results = usePuzzleProgress((s) => s.results)
-  const ids = new Set(candidates.map((p) => p.id))
-  const tried = Object.keys(results).filter((id) => ids.has(id))
-  const solved = tried.filter((id) => results[id] === 'solved').length
+  const focus = useFocusStore((s) => s.focus)
+  const setFocus = useFocusStore((s) => s.setFocus)
 
   return (
     <div className="flex min-h-0 flex-1 flex-col lg:overflow-y-auto">
       <header className="flex items-center gap-3 border-b border-fg/[0.08] px-4 py-3">
         <IconTile icon={PuzzleIcon} size="md" tint={featureTint('/puzzles')} />
         <h1 className="text-base font-semibold">{t.title}</h1>
+        {session !== null && (
+          <button
+            type="button"
+            onClick={() => setFocus(!focus)}
+            aria-pressed={focus}
+            title={focus ? t.focus.exitTitle : t.focus.enterTitle}
+            className="ms-auto flex min-h-9 items-center gap-1.5 rounded-sm px-2.5 text-sm font-semibold text-fg-muted transition-colors hover:bg-fg/[0.07] hover:text-fg max-lg:min-h-11"
+          >
+            <SmoothIcon icon={focus ? Minimize2 : Focus} className="size-4" />
+            {focus ? t.focus.exit : t.focus.enter}
+          </button>
+        )}
       </header>
-
-      <div className="flex flex-col gap-3 border-b border-fg/[0.08] p-4">
-        <div role="radiogroup" aria-label={t.difficultyLabel} className="grid grid-cols-4 gap-1 rounded-md bg-fg/[0.05] p-1">
-          {DIFFICULTIES.map((d) => (
-            <button
-              key={d}
-              type="button"
-              role="radio"
-              aria-checked={filter.difficulty === d}
-              onClick={() => onFilter({ difficulty: d })}
-              className={`min-h-9 rounded-sm px-2 text-sm font-semibold transition-colors max-lg:min-h-11 ${filter.difficulty === d ? 'bg-elevated text-fg shadow-sm' : 'text-fg-muted hover:text-fg'}`}
-            >
-              {t.difficulty[d]}
-            </button>
-          ))}
-        </div>
-        <Dropdown<ThemeFilter>
-          label={t.themeLabel}
-          value={filter.theme}
-          options={(['all', ...THEME_FILTERS] as const).map((value) => ({ value, label: t.themes[value] }))}
-          onChange={(theme) => onFilter({ theme })}
-        />
-        <p className="text-xs text-fg-subtle tabular-nums" data-testid="puzzle-stats">
-          {t.stats(solved, tried.length, candidates.length)}
-        </p>
-      </div>
 
       {session === null ? <p className="p-4 text-sm text-fg-muted">{t.empty}</p> : <PuzzleBody session={session} onNext={onNext} onRetry={onRetry} />}
 
-      <p className="mt-auto px-4 py-3 text-[11px] text-fg-subtle">{t.source}</p>
+      {!focus && (
+        <>
+          <PuzzleFilters filter={filter} onFilter={onFilter} candidates={candidates} />
+          <p className="mt-auto px-4 py-3 text-[11px] text-fg-subtle">{t.source}</p>
+        </>
+      )}
     </div>
+  )
+}
+
+function PuzzleFilters({ filter, onFilter, candidates }: Pick<PuzzlePanelProps, 'filter' | 'onFilter' | 'candidates'>) {
+  const { m } = useI18n()
+  const t = m.puzzles
+  const results = usePuzzleProgress((s) => s.results)
+  const ids = new Set(candidates.map((p) => p.id))
+  const tried = Object.keys(results).filter((id) => ids.has(id))
+  const solved = tried.filter((id) => results[id] === 'solved').length
+  return (
+    <section aria-label={t.choose} className="flex flex-col gap-3 border-t border-fg/[0.08] p-4">
+      <h2 className="text-xs font-semibold text-fg-muted">{t.choose}</h2>
+      <div role="radiogroup" aria-label={t.difficultyLabel} className="grid grid-cols-4 gap-1 rounded-md bg-fg/[0.05] p-1">
+        {DIFFICULTIES.map((d) => (
+          <button
+            key={d}
+            type="button"
+            role="radio"
+            aria-checked={filter.difficulty === d}
+            onClick={() => onFilter({ difficulty: d })}
+            className={`min-h-9 rounded-sm px-2 text-sm font-semibold transition-colors max-lg:min-h-11 ${filter.difficulty === d ? 'bg-elevated text-fg shadow-sm' : 'text-fg-muted hover:text-fg'}`}
+          >
+            {t.difficulty[d]}
+          </button>
+        ))}
+      </div>
+      <Dropdown<ThemeFilter>
+        label={t.themeLabel}
+        value={filter.theme}
+        options={(['all', ...THEME_FILTERS] as const).map((value) => ({ value, label: t.themes[value] }))}
+        onChange={(theme) => onFilter({ theme })}
+      />
+      <p className="text-xs text-fg-subtle tabular-nums" data-testid="puzzle-stats">
+        {t.stats(solved, tried.length, candidates.length)}
+      </p>
+    </section>
   )
 }
 
@@ -136,6 +237,7 @@ function PuzzleBody({ session, onNext, onRetry }: { session: PuzzleSession; onNe
   const { puzzle, phase, wrong, clean, ply } = state
   const done = phase === 'solved' || phase === 'revealed'
   const goal = puzzleGoal(puzzle)
+  const look = GOAL_LOOK[goal.kind]
   useBoardShortcuts(session.board)
 
   const status = done
@@ -152,12 +254,25 @@ function PuzzleBody({ session, onNext, onRetry }: { session: PuzzleSession; onNe
 
   return (
     <div className="flex flex-col gap-3 p-4">
-      <div className="rounded-md bg-fg/[0.05] px-3 py-3">
-        <p className="text-lg font-semibold" data-testid="puzzle-goal" data-goal={goal.kind}>
-          {goal.kind === 'mate' ? t.goal.mate(goal.moves) : t.goal[goal.kind]}
-        </p>
-        <p className="mt-0.5 text-xs text-fg-muted tabular-nums">{t.toMove(puzzle.solver === 'w', puzzle.rating)}</p>
-        <p className={`mt-2 flex min-h-5 items-center gap-1.5 text-sm font-semibold ${status.tone}`} aria-live="polite" data-testid="puzzle-status" data-phase={phase}>
+      {/* The task first: its own colour and icon, the side to move and the rating under it. */}
+      <div
+        className="rounded-lg border border-[color-mix(in_srgb,var(--goal)_40%,transparent)] bg-[color-mix(in_srgb,var(--goal)_12%,transparent)] p-3"
+        style={{ '--goal': look.tint } as CSSProperties}
+        data-testid="puzzle-goal-card"
+        data-puzzle-id={puzzle.id}
+      >
+        <div className="flex items-center gap-3">
+          <span className="grid size-11 shrink-0 place-items-center rounded-lg bg-[color-mix(in_srgb,var(--goal)_22%,transparent)] text-[var(--goal)]">
+            <SmoothIcon icon={look.icon} className="size-6" />
+          </span>
+          <div className="min-w-0">
+            <p className="text-xl font-semibold leading-tight" data-testid="puzzle-goal" data-goal={goal.kind}>
+              {goal.kind === 'mate' ? t.goal.mate(goal.moves) : t.goal[goal.kind]}
+            </p>
+            <p className="mt-0.5 text-xs text-fg-muted tabular-nums">{t.toMove(puzzle.solver === 'w', puzzle.rating)}</p>
+          </div>
+        </div>
+        <p className={`mt-3 flex min-h-5 items-center gap-1.5 text-sm font-semibold ${status.tone}`} aria-live="polite" data-testid="puzzle-status" data-phase={phase}>
           {status.icon !== null && <SmoothIcon icon={status.icon} className="size-4 shrink-0" />}
           {status.text}
         </p>

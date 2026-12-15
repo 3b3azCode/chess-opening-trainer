@@ -8,6 +8,7 @@ import { MobileNav } from '@/components/layout/MobileNav'
 import { Sidebar } from '@/components/layout/Sidebar'
 import { useDocumentLocale, useI18n } from '@/i18n'
 import { MigrationPrompt } from '@/features/account/MigrationDialog'
+import { useFocusStore } from '@/stores/focus.store'
 import { useUiStore } from '@/stores/ui.store'
 
 /** Shown while a code-split section downloads (normally a fraction of a second). */
@@ -25,18 +26,20 @@ export function AppLayout() {
   const { pathname } = useLocation()
   useDocumentLocale()
   const collapsed = useUiStore((s) => s.sidebarCollapsed)
+  // Focus mode (a page's request): no navigation, the page gets the whole window.
+  const focus = useFocusStore((s) => s.focus)
   return (
     <div className="relative flex h-full flex-col overflow-hidden bg-app md:flex-row">
       {/* Behind the glass sidebar too. The flying pieces belong to Home; other pages only get a soft light. */}
-      {pathname === '/' ? <ChessBackdrop /> : <div className={`nav-light hidden md:block ${collapsed ? 'w-28' : 'w-28 lg:w-72'}`} aria-hidden="true" />}
-      <MobileNav />
-      <Sidebar />
+      {focus ? null : pathname === '/' ? <ChessBackdrop /> : <div className={`nav-light hidden md:block ${collapsed ? 'w-28' : 'w-28 lg:w-72'}`} aria-hidden="true" />}
+      {!focus && <MobileNav />}
+      {!focus && <Sidebar />}
       <CommandPalette />
       <MigrationPrompt />
       <div className="relative min-h-0 min-w-0 flex-1">
         {/* Phones: the page scrolls behind the page name and the tab bar; the padding keeps both ends reachable
             (so the page wrapper must grow with its content there). */}
-        <main className="relative h-full overflow-x-hidden overflow-y-auto max-md:scroll-pt-14 max-md:scroll-pb-28 max-md:pt-12 max-md:pb-[6.75rem]">
+        <main className={`relative h-full overflow-x-hidden overflow-y-auto ${focus ? '' : 'max-md:scroll-pt-14 max-md:scroll-pb-28 max-md:pt-12 max-md:pb-[6.75rem]'}`}>
           <div key={pathname} className="page-enter h-full max-md:grid max-md:h-auto max-md:min-h-full max-md:grid-cols-1 max-md:[&>*]:w-full">
             <Suspense fallback={<PageLoader />}>
               <Outlet />

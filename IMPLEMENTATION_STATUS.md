@@ -2569,6 +2569,13 @@ a time on the standard workspace (no engine; the evaluation bar shows "Engine of
   colour square and the theme chips were removed; the opening name and the Lichess link share one
   line after the end. Retry restarts the same puzzle from its first move (results keep the first
   outcome, upgraded to solved when solved later).
+- Goal card, win effect, focus mode, no engine bar (2026-12-15, user request): the goal card comes first
+  in the panel, in its goal's colour and icon (mate red with a king, queen purple, material amber,
+  best move sky). A puzzle solved by checkmate shows confetti and a "Checkmate. You won" badge on the
+  board. Focus (button in the panel header, Esc to leave) hides the app sidebar, the phone tab bar,
+  the puzzle choice and the source line through `src/stores/focus.store.ts` (not saved; ends when the
+  page unmounts; AppLayout reads it). The puzzle choice now sits under the puzzle. `ChessWorkspace`
+  takes `evalBar={false}`: Puzzles never uses the engine, so the inactive bar is gone.
 - Board in the middle (2026-12-15, user request): `ChessWorkspace` has an opt-in `centerBoard` (used by
   Puzzles only). An empty column as wide as the panel balances it on the board's other side, so the
   board sits in the middle of the page; the column takes only the room left once the board stage is

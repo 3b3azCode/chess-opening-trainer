@@ -1,5 +1,9 @@
 /** Puzzles: a puzzle loads, the solution can be shown, the next puzzle follows; no sideways scroll. */
-import { expect, expectNoHorizontalOverflow, test } from './fixtures'
+import { readFileSync } from 'node:fs'
+import { clickMove, expect, expectNoHorizontalOverflow, test } from './fixtures'
+
+const DATA = JSON.parse(readFileSync('src/puzzles/data/italian-game.json', 'utf8')) as { puzzles: [string, string, string][] }
+const movesOf = (id: string): string[] => DATA.puzzles.find(([pid]) => pid === id)![2].split(' ')
 
 const SHOTS = process.env.PUZZLE_SHOTS
 
@@ -82,3 +86,35 @@ for (const [width, height, sidebar] of [[1920, 1080, 'collapsed'], [1920, 1080, 
     await expectNoHorizontalOverflow(page)
   })
 }
+
+test('a checkmate that solves the puzzle shows the win; no engine bar on this page', async ({ page }) => {
+  await page.goto('/puzzles')
+  await expect(page.getByText('Engine off')).toHaveCount(0)
+  await page.getByRole('button', { name: /^Theme:/ }).click()
+  await page.getByRole('option', { name: 'Checkmate' }).click()
+  await expect(page.getByTestId('puzzle-goal')).toHaveAttribute('data-goal', 'mate')
+  const id = (await page.getByTestId('puzzle-goal-card').getAttribute('data-puzzle-id'))!
+  const moves = movesOf(id)
+  for (let i = 1; i < moves.length; i += 2) {
+    await expect(page.getByTestId('puzzle-status')).toHaveAttribute('data-phase', 'solving')
+    await clickMove(page, moves[i]!.slice(0, 2), moves[i]!.slice(2, 4))
+  }
+  await expect(page.getByTestId('puzzle-status')).toHaveAttribute('data-phase', 'solved')
+  await expect(page.getByTestId('mate-effect')).toContainText('Checkmate. You won')
+  await expect(page.getByTestId('confetti')).toBeAttached()
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/puzzle-mate.png` })
+})
+
+test('focus mode hides the navigation and the puzzle choice; Escape leaves it', async ({ page }) => {
+  await page.goto('/puzzles')
+  const sidebar = page.getByRole('complementary', { name: 'Primary' })
+  await expect(sidebar).toBeVisible()
+  await page.getByRole('button', { name: 'Focus', exact: true }).click()
+  await expect(sidebar).toHaveCount(0)
+  await expect(page.getByTestId('puzzle-stats')).toHaveCount(0)
+  await expect(page.getByTestId('puzzle-goal')).toBeVisible()
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/puzzle-focus.png` })
+  await page.keyboard.press('Escape')
+  await expect(sidebar).toBeVisible()
+  await expect(page.getByTestId('puzzle-stats')).toBeVisible()
+})
