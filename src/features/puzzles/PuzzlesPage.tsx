@@ -8,9 +8,11 @@ import {
   ChevronLeft,
   ChevronRight,
   Coins,
+  Crown,
   ExternalLink,
   Eye,
   Focus,
+  Hash,
   Lightbulb,
   Minimize2,
   Puzzle as PuzzleIcon,
@@ -24,6 +26,8 @@ import { useEffect, useMemo, useState } from 'react'
 import type { CSSProperties, ReactNode } from 'react'
 import { useStore } from 'zustand'
 import { featureTint } from '@/app/feature-colors'
+import { findKingSquare } from '@/chess'
+import type { Color, Square } from '@/chess'
 import { Confetti } from '@/components/ui/Confetti'
 import { Dropdown } from '@/components/ui/Dropdown'
 import { IconTile } from '@/components/ui/IconTile'
@@ -129,22 +133,59 @@ function EmptyState({ panel }: { panel: ReactNode }) {
   return <div className="mx-auto flex w-full max-w-md flex-col p-4 sm:p-8">{panel}</div>
 }
 
-/** A checkmate that solves the puzzle: a burst of confetti and a "Checkmate" badge on the board. */
+/**
+ * A checkmate that solves the puzzle: the winner's king gets a green glow and a crown, the mated
+ * king a red glow and the mate sign (#), plus a burst of confetti and a short "Checkmate" badge.
+ */
 function MateEffect({ session }: { session: PuzzleSession }) {
   const { m } = useI18n()
   const solved = useStore(session.state, (s) => s.phase === 'solved')
-  const mate = useStore(session.board, (s) => s.snapshot.isLive && s.snapshot.status.status === 'checkmate')
-  if (!solved || !mate) return null
+  const snapshot = useStore(session.board, (s) => s.snapshot)
+  const orientation = useStore(session.board, (s) => s.orientation)
+  const winner = snapshot.status.winner
+  if (!solved || !snapshot.isLive || snapshot.status.status !== 'checkmate' || winner === undefined) return null
+  const loser: Color = winner === 'w' ? 'b' : 'w'
+  const winnerKing = findKingSquare(snapshot.fen, winner)
+  const loserKing = findKingSquare(snapshot.fen, loser)
   return (
     <>
       <Confetti />
-      <div className="pointer-events-none absolute inset-0 grid place-items-center" data-testid="mate-effect">
-        <div className="flex animate-pop items-center gap-2.5 rounded-xl bg-black/75 px-5 py-3 text-white shadow-2xl ring-1 ring-white/15 backdrop-blur-sm">
-          <SmoothIcon icon={Trophy} className="size-6 text-[#fbbf24]" />
-          <span className="text-lg font-semibold">{m.puzzles.mateWin}</span>
+      <div className="pointer-events-none absolute inset-0" data-testid="mate-effect">
+        {winnerKing !== null && <KingMark square={winnerKing} orientation={orientation} won />}
+        {loserKing !== null && <KingMark square={loserKing} orientation={orientation} won={false} />}
+        <div className="absolute inset-0 grid place-items-center">
+          <div className="flex animate-pop items-center gap-2.5 rounded-xl bg-black/75 px-5 py-3 text-white shadow-2xl ring-1 ring-white/15 backdrop-blur-sm">
+            <SmoothIcon icon={Trophy} className="size-6 text-[#fbbf24]" />
+            <span className="text-lg font-semibold">{m.puzzles.mateWin}</span>
+          </div>
         </div>
       </div>
     </>
+  )
+}
+
+/** A glow on the king's square and a round mark on its top corner: green crown for the winner, red # for the mated king. */
+function KingMark({ square, orientation, won }: { square: Square; orientation: Color; won: boolean }) {
+  const file = square.charCodeAt(0) - 97
+  const rank = Number(square[1])
+  const column = orientation === 'w' ? file : 7 - file
+  const row = orientation === 'w' ? 8 - rank : rank - 1
+  const color = won ? '#22c55e' : '#ef4444'
+  return (
+    <div
+      className="absolute"
+      style={{ left: `${column * 12.5}%`, top: `${row * 12.5}%`, width: '12.5%', height: '12.5%' }}
+      data-testid={won ? 'mate-winner' : 'mate-loser'}
+      data-square={square}
+    >
+      <div className="absolute inset-0 animate-fade-in" style={{ background: `radial-gradient(circle, ${color}88 0%, ${color}33 45%, transparent 72%)` }} />
+      <span
+        className="absolute -right-[14%] -top-[14%] grid aspect-square w-[42%] animate-pop place-items-center rounded-full text-white shadow-lg ring-2 ring-white"
+        style={{ background: color }}
+      >
+        <SmoothIcon icon={won ? Crown : Hash} className="size-[62%]" strokeWidth={2.5} />
+      </span>
+    </div>
   )
 }
 

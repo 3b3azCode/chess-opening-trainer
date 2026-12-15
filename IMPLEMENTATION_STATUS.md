@@ -2569,6 +2569,9 @@ a time on the standard workspace (no engine; the evaluation bar shows "Engine of
   colour square and the theme chips were removed; the opening name and the Lichess link share one
   line after the end. Retry restarts the same puzzle from its first move (results keep the first
   outcome, upgraded to solved when solved later).
+- King marks on checkmate (2026-12-15, user request, the idea from Chess.com, our own look): the winner's
+  king gets a green glow and a green round mark with a crown on its top corner, the mated king a red
+  glow and a red mark with the mate sign (#). Placed from `findKingSquare` and the board orientation.
 - Bigger board (2026-12-15, user request, compared with Chess.com puzzles): `ChessWorkspace` takes
   `playerBars={false}`; Puzzles drops them (the goal card names the side to move), so on wide screens
   the board takes the full height. Also fixed for every board page: the stage cap subtracted the page

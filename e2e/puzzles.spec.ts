@@ -105,6 +105,16 @@ test('a checkmate that solves the puzzle shows the win; no engine bar on this pa
   await expect(page.getByTestId('puzzle-status')).toHaveAttribute('data-phase', 'solved')
   await expect(page.getByTestId('mate-effect')).toContainText('Checkmate. You won')
   await expect(page.getByTestId('confetti')).toBeAttached()
+  // The marks sit on the two kings' squares.
+  for (const id of ['mate-winner', 'mate-loser']) {
+    const mark = page.getByTestId(id)
+    const at = (await mark.getAttribute('data-square'))!
+    const box = (await mark.boundingBox())!
+    const squareBox = (await page.getByTestId('chess-board').locator(`[data-square="${at}"]`).first().boundingBox())!
+    expect(Math.abs(box.x - squareBox.x)).toBeLessThan(3)
+    expect(Math.abs(box.y - squareBox.y)).toBeLessThan(3)
+    await expect(page.getByTestId('chess-board').locator(`[data-square="${at}"] [data-piece$="K"]`)).toHaveCount(1)
+  }
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/puzzle-mate.png` })
 })
 
