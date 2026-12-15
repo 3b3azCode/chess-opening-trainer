@@ -83,7 +83,7 @@ function OpeningDetail({ repertoire }: { repertoire: RepertoireService }) {
           </dl>
           <ScopeProgress repertoire={repertoire} scope={{ kind: 'all' }} name={name} variant="full" className="max-w-md" />
           <div className="flex flex-wrap gap-2">
-            <Link to={explorerPath(opening.id)} className="play-start inline-flex h-10 items-center gap-2 rounded-lg bg-accent px-5 text-sm font-bold text-on-accent transition-colors hover:bg-accent-hover">
+            <Link data-magnetic to={explorerPath(opening.id)} className="play-start inline-flex h-10 items-center gap-2 rounded-lg bg-accent px-5 text-sm font-bold text-on-accent transition-colors hover:bg-accent-hover">
               <SmoothIcon icon={Play} filled className="size-4" /> {m.detail.explore}
             </Link>
             <Link to={trainingPath('learn', opening.id, 'all')} className={HERO_ACTION}>

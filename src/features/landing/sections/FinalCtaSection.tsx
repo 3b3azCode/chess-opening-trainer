@@ -47,7 +47,7 @@ export function FinalCtaSection() {
         </h2>
         <p className="mt-4 max-w-xl text-balance text-lg text-fg-muted sm:text-xl">{t.body}</p>
         <div className="mt-8 flex w-full flex-col items-center justify-center gap-3 sm:w-auto sm:flex-row">
-          <Link to="/signup" className={`${PRIMARY_CTA} h-14 w-full max-w-sm px-9 text-lg sm:w-auto`}>
+          <Link data-magnetic to="/signup" className={`${PRIMARY_CTA} h-14 w-full max-w-sm px-9 text-lg sm:w-auto`}>
             {t.primary}
             <SmoothIcon icon={ArrowRight} className="land-cta-arrow size-5 rtl:-scale-x-100" />
           </Link>

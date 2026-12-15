@@ -104,7 +104,7 @@ export function PasswordField(props: Omit<FieldProps, 'type' | 'trailing'>) {
 export function SubmitButton({ busy, children, disabled }: { busy: boolean; children: ReactNode; disabled?: boolean }) {
   const { m } = useI18n()
   return (
-    <button
+    <button data-magnetic
       type="submit"
       disabled={busy || disabled}
       aria-busy={busy || undefined}

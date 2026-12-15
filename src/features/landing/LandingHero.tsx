@@ -76,7 +76,7 @@ export function LandingHero() {
             {hero.body}
           </p>
           <div className="land-rise mt-8 flex w-full flex-col gap-3 sm:w-auto sm:flex-row" style={{ '--d': '420ms' } as CSSProperties}>
-            <Link to="/signup" className={`${PRIMARY_CTA} h-13 px-7 text-base`}>
+            <Link data-magnetic to="/signup" className={`${PRIMARY_CTA} h-13 px-7 text-base`}>
               {hero.primary}
               <SmoothIcon icon={ArrowRight} className="land-cta-arrow size-4 rtl:-scale-x-100" />
             </Link>

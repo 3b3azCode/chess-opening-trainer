@@ -2459,3 +2459,23 @@ Full reviews of the same 20 recent games compared with the Chess.com API:
 Both flipped games are ones where Chess.com scores the two players less than a point apart. One
 short game (29 plies) stays far off for Black in both versions (14 points), so the gap does not
 come from the pool. The accuracy formula was not changed.
+
+## Magnetic main buttons (2026-12-15)
+
+The main call-to-action buttons lean a few pixels toward the mouse and spring back when it
+leaves (src/utils/magnetic.ts, started once in src/main.tsx). A button opts in with the
+`data-magnetic` attribute. These buttons have it:
+
+- Landing hero "Get started" and the final call to action.
+- Home "Continue" and "Start practicing".
+- Practice setup start, Play setup start, game import "Fetch games".
+- Review summary "Start move review", sign-in and sign-up submit, opening detail "Explore".
+
+How it works:
+
+- One delegated `pointermove` listener and a rAF ease (0.2 per frame) drive the CSS `translate`
+  property. `transform` (hover lift, press scale) and the color transitions are not touched.
+- The button follows 30% of the pointer's distance from its center, capped at 8 px.
+- Off for touch and pen input, without `(hover: hover) and (pointer: fine)`, with
+  `prefers-reduced-motion`, and on disabled buttons.
+- Tests: src/tests/magnetic.test.ts.

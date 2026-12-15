@@ -95,7 +95,7 @@ export function ReviewSummary() {
             </BarButton>
           </div>
         )}
-        <button type="button" onClick={() => actions.startMoveReview()} className="h-12 w-full rounded-md bg-accent text-base font-semibold text-on-accent transition-colors hover:bg-accent-hover active:scale-[0.99]" data-testid="start-review">
+        <button data-magnetic type="button" onClick={() => actions.startMoveReview()} className="h-12 w-full rounded-md bg-accent text-base font-semibold text-on-accent transition-colors hover:bg-accent-hover active:scale-[0.99]" data-testid="start-review">
           {m.review.summary.startReview}
         </button>
       </div>

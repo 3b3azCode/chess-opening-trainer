@@ -152,7 +152,7 @@ function Landing() {
                   {t.cancelLoading}
                 </button>
               ) : (
-                <button type="submit" disabled={username.trim() === ''} className="flex h-11 items-center gap-2 rounded-xl bg-accent px-6 text-sm font-bold text-on-accent shadow-sm transition hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-50">
+                <button data-magnetic type="submit" disabled={username.trim() === ''} className="flex h-11 items-center gap-2 rounded-xl bg-accent px-6 text-sm font-bold text-on-accent shadow-sm transition hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-50">
                   {t.getGames}
                   <SmoothIcon icon={ChevronRight} className="size-4 rtl:rotate-180" />
                 </button>

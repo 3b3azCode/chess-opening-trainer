@@ -6,6 +6,7 @@ import { preloadFirstScreen } from '@/app/routing/lazy-pages'
 import { AUTH_STORAGE_KEY, cloudConfig } from '@/cloud/cloud.config'
 import { StartupSplash } from '@/components/layout/StartupSplash'
 import '@/styles/index.css'
+import { installMagnetic } from '@/utils/magnetic'
 
 const container = document.getElementById('root')
 if (!container) {
@@ -21,6 +22,9 @@ function hasStoredSession(): boolean {
 }
 // A visitor of an installation with accounts gets the landing page or the sign-in form instead.
 if (!cloudConfig.ok || hasStoredSession()) preloadFirstScreen(window.location.pathname)
+
+// The main call-to-action buttons (data-magnetic) lean toward the mouse.
+installMagnetic()
 
 createRoot(container).render(
   <StrictMode>

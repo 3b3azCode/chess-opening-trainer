@@ -130,7 +130,7 @@ export function PlaySetup() {
 
         {/* Always on screen: the list scrolls behind it on short windows and phones. */}
         <div className="glass-bar sticky bottom-0 z-10 max-md:-bottom-5 -mx-4 -mb-4 rounded-b-xl border-t p-3 sm:-mx-6 sm:-mb-6 sm:px-6 sm:py-4">
-          <button
+          <button data-magnetic
             type="submit"
             className="play-start flex h-12 w-full items-center justify-center gap-2 rounded-md bg-accent px-5 text-base font-semibold text-on-accent hover:bg-accent-hover"
           >

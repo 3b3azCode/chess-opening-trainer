@@ -190,11 +190,11 @@ function Hero({ continueTo }: { continueTo: string | null }) {
         <p className="mt-4 max-w-xl text-base leading-relaxed text-fg-muted sm:text-lg">{m.home.subtitle}</p>
         <div className="mt-7 flex flex-wrap gap-3">
           {continueTo !== null ? (
-            <Link to={continueTo} className="play-start inline-flex h-12 items-center gap-2 rounded-lg bg-accent px-6 text-sm font-bold text-on-accent hover:bg-accent-hover" data-testid="home-continue">
+            <Link data-magnetic to={continueTo} className="play-start inline-flex h-12 items-center gap-2 rounded-lg bg-accent px-6 text-sm font-bold text-on-accent hover:bg-accent-hover" data-testid="home-continue">
               <SmoothIcon icon={RotateCcw} className="size-4" /> {m.home.ctaContinue}
             </Link>
           ) : (
-            <Link to="/practice" className="play-start inline-flex h-12 items-center gap-2 rounded-lg bg-accent px-6 text-sm font-bold text-on-accent hover:bg-accent-hover">
+            <Link data-magnetic to="/practice" className="play-start inline-flex h-12 items-center gap-2 rounded-lg bg-accent px-6 text-sm font-bold text-on-accent hover:bg-accent-hover">
               <SmoothIcon icon={Target} className="size-5" /> {m.home.ctaPractice}
             </Link>
           )}

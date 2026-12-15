@@ -123,7 +123,7 @@ export function TrainingSetup({ initial, modes, onStart, onStartQueue }: Trainin
             </ul>
           )}
 
-          <button
+          <button data-magnetic
             type="submit"
             disabled={issues.length > 0}
             className="flex h-12 items-center justify-center gap-2 rounded-lg bg-accent px-5 text-base font-bold text-on-accent shadow-sm transition hover:bg-accent-hover active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-40"
