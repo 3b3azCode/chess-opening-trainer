@@ -81,7 +81,10 @@ for (const [width, height, sidebar] of [[1920, 1080, 'collapsed'], [1920, 1080, 
     const offset = board.x + board.width / 2 - (main.x + main.width / 2)
     const room = main.width - 40 - 2 * (width >= 1280 ? 384 : 320) - 40
     // Centred whenever there is room for the balancing column; otherwise never smaller than before.
-    if (room >= board.width + 34) expect(Math.abs(offset)).toBeLessThan(24)
+    if (room >= board.width) expect(Math.abs(offset)).toBeLessThan(24)
+    // No player bars: on a wide enough page the board takes the full height, less the padding.
+    if (width === 1920) expect(board.height).toBeGreaterThanOrEqual(height - 44)
+    expect(board.y + board.height).toBeLessThanOrEqual(height)
     if (SHOTS) await page.screenshot({ path: `${SHOTS}/center-${width}-${sidebar}.png` })
     await expectNoHorizontalOverflow(page)
   })

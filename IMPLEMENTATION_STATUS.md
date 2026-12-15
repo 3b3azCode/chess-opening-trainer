@@ -2569,6 +2569,11 @@ a time on the standard workspace (no engine; the evaluation bar shows "Engine of
   colour square and the theme chips were removed; the opening name and the Lichess link share one
   line after the end. Retry restarts the same puzzle from its first move (results keep the first
   outcome, upgraded to solved when solved later).
+- Bigger board (2026-12-15, user request, compared with Chess.com puzzles): `ChessWorkspace` takes
+  `playerBars={false}`; Puzzles drops them (the goal card names the side to move), so on wide screens
+  the board takes the full height. Also fixed for every board page: the stage cap subtracted the page
+  padding although container query units already measure the content box, so height-limited boards
+  were 40px smaller than the page allowed. At 1920x1080 the Puzzles board is now 1040px.
 - Goal card, win effect, focus mode, no engine bar (2026-12-15, user request): the goal card comes first
   in the panel, in its goal's colour and icon (mate red with a king, queen purple, material amber,
   best move sky). A puzzle solved by checkmate shows confetti and a "Checkmate. You won" badge on the

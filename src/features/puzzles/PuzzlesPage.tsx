@@ -100,6 +100,7 @@ export function PuzzlesPage() {
       panelClassName="glass-panel lg:w-80 xl:w-96"
       boardOverlay={<MateEffect session={session} />}
       evalBar={false}
+      playerBars={false}
       centerBoard
     />
   )
