@@ -23,7 +23,7 @@ export function PublicAppLayout() {
       <div className="pointer-events-none fixed inset-0 z-0" aria-hidden="true">
         <ChessBackdrop pieces={!board} />
       </div>
-      <a href="#main" className="sr-only z-50 rounded-full bg-secondary px-4 py-2 font-semibold text-on-secondary focus:not-sr-only focus:fixed focus:top-3 focus:start-3">
+      <a href="#main" className="sr-only z-50 rounded-full bg-elevated px-4 py-2 font-semibold text-fg focus:not-sr-only focus:fixed focus:top-3 focus:start-3">
         {m.landing.nav.skip}
       </a>
       <div className="relative z-10 flex h-full flex-col">

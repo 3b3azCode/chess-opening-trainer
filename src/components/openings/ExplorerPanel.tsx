@@ -57,7 +57,7 @@ interface ExplorerPanelProps {
 
 /** Leading border color of the current-move card, per role. */
 const ROLE_EDGE: Readonly<Record<MoveRole, string>> = {
-  primary: 'border-s-secondary',
+  primary: 'border-s-fg-subtle',
   alternative: 'border-s-sky-400',
   opponent: 'border-s-line',
   illustrative: 'border-s-line',
@@ -144,8 +144,8 @@ export function ExplorerPanel({
   const EndpointIcon = line === null ? null : ENDPOINT_ICONS[line.endpoint.kind]
   const endpointCard =
     atEnd && line !== null ? (
-      <div className="animate-pop rounded-md border border-secondary/40 bg-secondary/10 p-3 text-sm" data-testid="line-endpoint">
-        <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-secondary">
+      <div className="animate-pop rounded-md border border-fg-subtle/40 bg-fg/8 p-3 text-sm" data-testid="line-endpoint">
+        <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-fg">
           {EndpointIcon !== null && <SmoothIcon icon={EndpointIcon} className="size-4" />} {m.labels.endpoints[line.endpoint.kind]}
         </p>
         <p className="mt-1 font-bold">{content.endpointTitle(line)}</p>
@@ -154,7 +154,7 @@ export function ExplorerPanel({
           <button
             type="button"
             onClick={() => onSelectVariation(line.endpoint.transposesTo!)}
-            className="mt-2 inline-flex items-center gap-1 text-sm font-semibold text-secondary hover:underline"
+            className="mt-2 inline-flex items-center gap-1 text-sm font-semibold text-fg hover:underline"
           >
             <SmoothIcon icon={Repeat2} className="size-4" />
             {m.explorer.continueIn(nameOf(line.endpoint.transposesTo) ?? '')}
@@ -199,7 +199,7 @@ export function ExplorerPanel({
   const chips = (
     <div className="flex flex-wrap items-center gap-1.5 text-xs">
       {variation.eco !== undefined && <span className="rounded-sm bg-elevated px-1.5 py-0.5 font-mono text-fg-muted">{variation.eco}</span>}
-      <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-semibold ${variation.track === 'aggressive' ? 'bg-rose-500/15 text-rose-300' : 'bg-secondary/15 text-secondary'}`}>
+      <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-semibold ${variation.track === 'aggressive' ? 'bg-rose-500/15 text-rose-300' : 'bg-fg/8 text-fg'}`}>
         <SmoothIcon icon={TrackIcon} className="size-3.5" /> {m.labels.track[variation.track]}
       </span>
       <DifficultyDots difficulty={variation.difficulty} />

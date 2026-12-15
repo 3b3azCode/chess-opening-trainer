@@ -59,10 +59,10 @@ export function RecallTrendChart({ points }: { points: readonly TrendPoint[] }) 
                 onMouseEnter={() => setActive(index)}
                 onFocus={() => setActive(index)}
                 onBlur={() => setActive(null)}
-                className="absolute grid size-6 -translate-x-1/2 -translate-y-1/2 cursor-default place-items-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-secondary/60"
+                className="absolute grid size-6 -translate-x-1/2 -translate-y-1/2 cursor-default place-items-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-fg/60"
                 style={{ left: `${x(index)}%`, top: `${y(point.recall)}%` }}
               >
-                <span className={`block rounded-full border-2 border-panel bg-secondary ${active === index ? 'size-3.5' : 'size-3'}`} />
+                <span className={`block rounded-full border-2 border-panel ${active === index ? 'size-3.5 bg-secondary' : 'size-3 bg-fg-muted'}`} />
               </button>
             ))}
             {last !== undefined && (

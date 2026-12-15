@@ -84,19 +84,19 @@ export function PlayPanel({ badgeFor, onReview }: PlayPanelProps) {
             <p className="flex items-center gap-2 text-sm font-semibold" data-testid="play-status">
               {thinking ? (
                 <>
-                  <SmoothIcon icon={Loader2} className="size-4 animate-spin text-secondary" />
+                  <SmoothIcon icon={Loader2} className="size-4 animate-spin text-fg" />
                   <span className="text-fg-muted">{t.game.thinking}</span>
                 </>
               ) : (
                 <>
-                  <span className="size-2 rounded-full bg-secondary" aria-hidden="true" />
+                  <span className="size-2 rounded-full bg-fg-muted" aria-hidden="true" />
                   {t.game.yourMove}
                 </>
               )}
             </p>
           )}
           {playing && !snapshot.isLive && (
-            <button type="button" onClick={() => chess.getState().goToLive()} className="mt-1 min-h-9 text-sm font-semibold text-secondary max-lg:min-h-11 hover:text-secondary-hover">
+            <button type="button" onClick={() => chess.getState().goToLive()} className="mt-1 min-h-9 text-sm font-semibold text-fg max-lg:min-h-11 hover:text-fg">
               {t.game.notLive} {t.game.backToGame}
             </button>
           )}

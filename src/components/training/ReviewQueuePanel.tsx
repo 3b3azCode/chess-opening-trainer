@@ -40,7 +40,7 @@ export function ReviewQueuePanel({ repertoire, onStart }: ReviewQueuePanelProps)
           </button>
         )}
         {smart > 0 && (
-          <button type="button" onClick={() => onStart('smart')} className={`${BUTTON} border-secondary/40 bg-secondary/10 text-secondary hover:bg-secondary/20`}>
+          <button type="button" onClick={() => onStart('smart')} className={`${BUTTON} border-fg-subtle/40 bg-fg/8 text-fg hover:bg-fg/8`}>
             {q.review}
           </button>
         )}

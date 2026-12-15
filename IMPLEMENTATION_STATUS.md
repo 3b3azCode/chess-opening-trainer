@@ -2486,14 +2486,19 @@ Until now the green accent marked everything: main buttons, links, selected tabs
 and focus rings. Main actions did not stand out. The palette now follows 60/30/10:
 
 - **60%, neutrals:** the dark (or light) surfaces, lines and text, unchanged.
-- **30%, soft dark gold** `--color-secondary` (dark #c9a35a, light #8a6420; hover and `on-secondary`
-  for text on it): selected states, tabs and nav, links, kickers, chips, borders on hover, focus
-  rings, progress bars and rings, charts, the hero highlight and the ambient landing glows.
+- **Gold, only where the eye should go** `--color-secondary` (dark #c9a35a, light #8a6420; hover and
+  `on-secondary` for text on it): the selected item (tab, option, toggle, current move, current
+  step, open card), the current page in the navigation (`.nav-active`, `.land-navlink::after`), the
+  active bar or point of a chart, the hero headline highlight, a checked switch, the review progress
+  ring and the "off the main line" label. Everything else that used to be green (links, icons,
+  kickers, chips, hover borders, focus rings, progress bars, ambient glows) is neutral: `fg`,
+  `fg-muted`, `fg-subtle` or a faint `fg` tint. This was reduced at the user's request, so the gold
+  is not spread over the page.
 - **10%, green** `--color-accent`: only the main action buttons (filled, `text-on-accent`), the
   glows of those buttons (`.play-start`, `.land-cta`, final call to action) and success
   (`--color-success`, mastery colors, a won game, a correct move, a reviewed game).
 
 A new main action button gets `bg-accent text-on-accent hover:bg-accent-hover`. Everything else
-uses `secondary`. Contrast: #c9a35a on the dark app background is about 8:1, and #1c1405 text on
+uses neutrals, and gold only for a selected or current item. Contrast: #c9a35a on the dark app background is about 8:1, and #1c1405 text on
 #c9a35a is about 8:1. In the light theme, #8a6420 on white is about 5.3:1. A steel blue was tried first
 and replaced the same day at the user's request. The gold is more muted than the warning amber (#f0b04a).

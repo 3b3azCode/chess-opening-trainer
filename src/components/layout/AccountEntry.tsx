@@ -20,7 +20,7 @@ function useAccountLabel(): { status: ReturnType<typeof useAuthStore.getState>['
 
 function Avatar({ initials, size = 'size-7' }: { initials: string; size?: string }) {
   return (
-    <span aria-hidden="true" className={`${size} grid shrink-0 place-items-center rounded-full bg-secondary/20 text-xs font-extrabold text-secondary`}>
+    <span aria-hidden="true" className={`${size} grid shrink-0 place-items-center rounded-full bg-fg/8 text-xs font-extrabold text-fg`}>
       {initials}
     </span>
   )
@@ -93,10 +93,10 @@ export function HomeAccountCard() {
   if (status === 'disabled' || status === 'loading') return null
   if (status === 'signed-in') {
     return (
-      <Link to="/account" data-testid="home-account" className="lift flex items-center gap-3 rounded-xl border border-line bg-panel/80 p-4 text-sm hover:border-secondary/40">
+      <Link to="/account" data-testid="home-account" className="lift flex items-center gap-3 rounded-xl border border-line bg-panel/80 p-4 text-sm hover:border-fg-subtle/40">
         <Avatar initials={initials} size="size-9" />
         <span className="min-w-0 flex-1 truncate font-semibold">{m.auth.entry.signedInAs(name ?? '')}</span>
-        <span className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-secondary">
+        <span className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-fg">
           {m.auth.entry.openAccount} <SmoothIcon icon={ArrowRight} className="size-3.5 rtl:rotate-180" />
         </span>
       </Link>
@@ -104,7 +104,7 @@ export function HomeAccountCard() {
   }
   return (
     <section data-testid="home-account" className="flex flex-col gap-4 rounded-xl border border-line bg-panel/80 p-5 sm:flex-row sm:items-center">
-      <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-secondary/15 text-secondary">
+      <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-fg/8 text-fg">
         <SmoothIcon icon={UserRound} className="size-6" />
       </span>
       <div className="min-w-0 flex-1">
@@ -115,7 +115,7 @@ export function HomeAccountCard() {
         <Link to="/signup" className="inline-flex h-10 items-center rounded-lg bg-accent px-4 text-sm font-bold text-on-accent hover:bg-accent-hover">
           {m.auth.signUp}
         </Link>
-        <Link to="/login" className="inline-flex h-10 items-center rounded-lg border border-line bg-elevated px-4 text-sm font-bold hover:border-secondary/40">
+        <Link to="/login" className="inline-flex h-10 items-center rounded-lg border border-line bg-elevated px-4 text-sm font-bold hover:border-fg-subtle/40">
           {m.auth.signIn}
         </Link>
       </div>

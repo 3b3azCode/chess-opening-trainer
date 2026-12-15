@@ -277,7 +277,7 @@ function withoutLine(config: TrainingConfig): TrainingConfig {
 }
 
 const SELECT =
-  'h-12 w-full rounded-xl border border-line bg-elevated ps-3 pe-9 text-sm text-fg focus:border-secondary focus:outline-none disabled:cursor-not-allowed disabled:opacity-50'
+  'h-12 w-full rounded-xl border border-line bg-elevated ps-3 pe-9 text-sm text-fg focus:border-fg-subtle focus:outline-none disabled:cursor-not-allowed disabled:opacity-50'
 
 /** Guided or drill: one quiet switch, and one sentence about the chosen one only. */
 function ModeField({ modes, value, onChange }: { modes: readonly TrainingMode[]; value: TrainingMode; onChange: (mode: TrainingMode) => void }) {

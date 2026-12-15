@@ -54,7 +54,7 @@ export function HintPanel({ repertoire, hint, hintsEnabled, canAct, onHint, onRe
         <ol className="flex flex-col gap-1.5 text-sm" aria-live="polite" data-testid="hint-list">
           {shown.map((item) => (
             <li key={item.level} className="rounded-lg bg-sidebar/60 px-3 py-2">
-              <span className="me-1.5 text-xs font-bold text-secondary">{levelName(item.level, m)}</span>
+              <span className="me-1.5 text-xs font-bold text-fg">{levelName(item.level, m)}</span>
               <HintText item={item} repertoire={repertoire} content={content} m={m} />
             </li>
           ))}

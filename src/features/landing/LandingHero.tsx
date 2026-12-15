@@ -61,7 +61,7 @@ export function LandingHero() {
       <div className="mx-auto grid min-h-[calc(100svh-64px)] max-w-7xl items-center gap-12 px-4 pt-8 pb-14 sm:px-8 lg:min-h-[calc(100svh-72px)] lg:grid-cols-[1.08fr_0.92fr] lg:gap-14 lg:pt-4 lg:pb-10">
         <div className="relative z-10 flex flex-col items-start">
           <p className="land-rise inline-flex items-center gap-2.5 rounded-full border border-line/80 bg-panel/50 px-3.5 py-1.5 text-xs font-semibold tracking-wide text-fg-muted backdrop-blur" style={{ '--d': '0ms' } as CSSProperties}>
-            <span className="land-pulse size-1.5 rounded-full bg-secondary" aria-hidden="true" />
+            <span className="land-pulse size-1.5 rounded-full bg-fg-muted" aria-hidden="true" />
             {hero.eyebrow}
           </p>
           <h1 id="hero-title" className="land-display mt-6 text-[clamp(2.75rem,min(6.4vw,10.4svh),5.75rem)]">
@@ -99,7 +99,7 @@ export function LandingHero() {
               { icon: Languages, text: hero.facts.languages },
             ].map(({ icon: Icon, text }) => (
               <li key={text} className="flex items-center gap-2.5">
-                <span className="grid size-7 shrink-0 place-items-center rounded-full bg-secondary/12 text-secondary">
+                <span className="grid size-7 shrink-0 place-items-center rounded-full bg-fg/8 text-fg">
                   <SmoothIcon icon={Icon} className="size-3.5" />
                 </span>
                 {text}
@@ -116,7 +116,7 @@ export function LandingHero() {
             </div>
 
             <div className="land-float-a absolute -top-5 start-3 flex items-center gap-2 rounded-full border border-line/80 bg-panel/80 px-3.5 py-2 text-xs font-semibold shadow-xl backdrop-blur-md sm:-top-6 sm:start-8">
-              <span className="rounded-full bg-secondary/15 px-2 py-0.5 text-[10px] font-bold tracking-wider text-secondary uppercase">{hero.demo.tag}</span>
+              <span className="rounded-full bg-fg/8 px-2 py-0.5 text-[10px] font-bold tracking-wider text-fg uppercase">{hero.demo.tag}</span>
               {hero.demo.line}
             </div>
 
@@ -127,7 +127,7 @@ export function LandingHero() {
                     {label}
                   </bdi>
                   {frame.move !== null && (
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-secondary/12 px-2.5 py-1 text-[11px] font-semibold text-secondary">
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-fg/8 px-2.5 py-1 text-[11px] font-semibold text-fg">
                       <SmoothIcon icon={BookOpen} className="size-3" />
                       {hero.demo.book}
                     </span>

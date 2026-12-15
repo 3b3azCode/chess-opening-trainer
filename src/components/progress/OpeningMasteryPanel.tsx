@@ -24,7 +24,7 @@ export function OpeningMasteryPanel({ mastery }: { mastery: OpeningMastery }) {
         <div className="min-w-0">
           <h3 className="flex items-center gap-2 text-lg font-extrabold">
             {repertoire.opening.flag !== undefined && <OpeningFlag code={repertoire.opening.flag} className="h-4" />}
-            <Link to={`/openings/${repertoire.opening.id}`} className="truncate hover:text-secondary">{name}</Link>
+            <Link to={`/openings/${repertoire.opening.id}`} className="truncate hover:text-fg">{name}</Link>
           </h3>
           <p className="mt-0.5 text-sm text-fg-muted">
             {p.practised(summary.seen, summary.total)}
@@ -68,7 +68,7 @@ export function OpeningMasteryPanel({ mastery }: { mastery: OpeningMastery }) {
                 <Link
                   to={trainingPath('practice', mastery.openingId, `variation:${id}`, { mode: 'guided' })}
                   aria-label={p.practiceLabel(variationName)}
-                  className="shrink-0 rounded-md border border-line px-2.5 py-1 text-xs max-lg:min-h-9 max-lg:content-center font-semibold text-fg-muted transition hover:border-secondary/50 hover:text-secondary"
+                  className="shrink-0 rounded-md border border-line px-2.5 py-1 text-xs max-lg:min-h-9 max-lg:content-center font-semibold text-fg-muted transition hover:border-fg-subtle/50 hover:text-fg"
                 >
                   {p.practice}
                 </Link>

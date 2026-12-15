@@ -1,6 +1,6 @@
 /** Shared look of the rows in the desktop sidebar and the phone menu. Icons take their colour from the row. */
 const ROW =
-  'group relative flex items-center gap-3 rounded-md text-sm outline-none transition-[background-color,color] duration-200 focus-visible:ring-2 focus-visible:ring-secondary'
+  'group relative flex items-center gap-3 rounded-md text-sm outline-none transition-[background-color,color] duration-200 focus-visible:ring-2 focus-visible:ring-fg/60'
 const ACTIVE = 'nav-active font-semibold text-fg [&_svg]:text-secondary'
 const IDLE = 'font-medium text-fg-muted hover:bg-fg/8 hover:text-fg'
 

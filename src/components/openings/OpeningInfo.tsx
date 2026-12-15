@@ -53,7 +53,7 @@ export function OpeningInfo({ store }: { store: StoreApi<ChessStore> }) {
   return (
     <section aria-labelledby="opening-info-heading" className="border-b border-line px-4 py-3" data-testid="opening-info">
       <h2 id="opening-info-heading" className="flex items-center gap-1.5 text-sm font-bold">
-        <SmoothIcon icon={BookOpen} className="size-4 text-secondary" /> {m.openingInfo.heading}
+        <SmoothIcon icon={BookOpen} className="size-4 text-fg" /> {m.openingInfo.heading}
       </h2>
       <ClassificationLine state={classifierState} recognition={recognition} snapshot={snapshot} onRetry={() => {
         setClassifierState({ status: 'loading' })
@@ -154,7 +154,7 @@ function RepertoireLine({ recognition, snapshot }: { recognition: OpeningRecogni
       )}
       <Link
         to={explorerPath(result.openingId, target?.id ?? match.commonAncestor?.id ?? undefined)}
-        className="mt-1 inline-block font-semibold text-secondary hover:underline"
+        className="mt-1 inline-block font-semibold text-fg hover:underline"
       >
         {m.openingInfo.openInExplorer}
       </Link>

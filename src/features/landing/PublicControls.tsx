@@ -4,7 +4,7 @@ import { useI18n, useLocaleStore } from '@/i18n'
 import { themeStore, useThemeStore } from '@/stores/theme.store'
 
 const BUTTON =
-  'inline-flex h-10 min-w-10 items-center justify-center gap-1.5 rounded-full px-3 text-sm font-semibold text-fg-muted transition-colors hover:bg-fg/8 hover:text-fg focus-visible:outline-2 focus-visible:outline-secondary'
+  'inline-flex h-10 min-w-10 items-center justify-center gap-1.5 rounded-full px-3 text-sm font-semibold text-fg-muted transition-colors hover:bg-fg/8 hover:text-fg focus-visible:outline-2 focus-visible:outline-fg/60'
 
 /** Language and theme switches for the public pages (the app keeps its own in the sidebar). */
 export function PublicControls({ className = '' }: { className?: string }) {

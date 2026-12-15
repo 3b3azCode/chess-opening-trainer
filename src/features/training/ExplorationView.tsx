@@ -39,7 +39,7 @@ export function ExplorationView({ store, onReturn }: ExplorationViewProps) {
         <div className="flex min-h-0 flex-1 flex-col lg:overflow-y-auto" data-testid="exploration">
           <header className="border-b border-line px-4 py-3">
             <h1 className="flex items-center gap-2 text-base font-bold">
-              <SmoothIcon icon={Compass} className="size-4 text-secondary" />
+              <SmoothIcon icon={Compass} className="size-4 text-fg" />
               {m.review.explore.title}
             </h1>
             <p className="mt-1 text-sm text-fg-muted">{m.review.explore.banner}</p>

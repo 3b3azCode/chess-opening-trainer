@@ -53,10 +53,10 @@ export function ActivityChart({ days }: { days: readonly DayActivity[] }) {
                   onMouseEnter={() => setActive(index)}
                   onFocus={() => setActive(index)}
                   onBlur={() => setActive(null)}
-                  className="group flex h-full min-w-0 flex-1 cursor-default items-end justify-center rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-secondary/60"
+                  className="group flex h-full min-w-0 flex-1 cursor-default items-end justify-center rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-fg/60"
                 >
                   <span
-                    className={`block w-full max-w-6 rounded-t-[4px] transition-colors ${active === index ? 'bg-secondary-hover' : 'bg-secondary'}`}
+                    className={`block w-full max-w-6 rounded-t-[4px] transition-colors ${active === index ? 'bg-secondary' : 'bg-fg-subtle/60'}`}
                     style={{ height: day.positions === 0 ? 0 : `max(3px, ${(day.positions / max) * 100}%)` }}
                   />
                 </button>

@@ -31,7 +31,7 @@ export function QueueEmpty({ kind, openingId, onSetup }: QueueEmptyProps) {
 
   return (
     <div className="mx-auto flex max-w-lg animate-fade-up flex-col items-center gap-4 p-8 text-center" data-testid="queue-empty">
-      <span className="grid size-14 place-items-center rounded-2xl bg-secondary/15 text-secondary">
+      <span className="grid size-14 place-items-center rounded-2xl bg-fg/8 text-fg">
         <SmoothIcon icon={CalendarCheck} className="size-7" />
       </span>
       <div>

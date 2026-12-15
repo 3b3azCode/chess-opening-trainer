@@ -61,7 +61,7 @@ export function LandingNav({ scrolled }: { scrolled: boolean }) {
       data-scrolled={solid ? 'true' : 'false'}
     >
       <nav aria-label={nav.label} className="mx-auto flex h-16 max-w-7xl items-center gap-3 px-4 sm:px-8 lg:h-[72px]">
-        <Link to="/" className="flex shrink-0 items-center gap-2.5 rounded-lg focus-visible:outline-2 focus-visible:outline-secondary" aria-label={nav.home}>
+        <Link to="/" className="flex shrink-0 items-center gap-2.5 rounded-lg focus-visible:outline-2 focus-visible:outline-fg/60" aria-label={nav.home}>
           <Logo size={34} />
           <span className="text-[15px] font-bold tracking-tight">{m.app.name}</span>
         </Link>
@@ -72,7 +72,7 @@ export function LandingNav({ scrolled }: { scrolled: boolean }) {
               <Link
                 to={`/#${link.id}`}
                 onClick={(event) => onSection(event, link.id)}
-                className="land-navlink relative inline-flex h-10 items-center rounded-full px-4 text-sm font-semibold text-fg-muted transition-colors hover:text-fg focus-visible:outline-2 focus-visible:outline-secondary"
+                className="land-navlink relative inline-flex h-10 items-center rounded-full px-4 text-sm font-semibold text-fg-muted transition-colors hover:text-fg focus-visible:outline-2 focus-visible:outline-fg/60"
               >
                 {link.label}
               </Link>
@@ -82,7 +82,7 @@ export function LandingNav({ scrolled }: { scrolled: boolean }) {
             <Link
               to="/analysis"
               aria-current={onAnalysis ? 'page' : undefined}
-              className="land-navlink relative inline-flex h-10 items-center rounded-full px-4 text-sm font-semibold text-fg-muted transition-colors hover:text-fg focus-visible:outline-2 focus-visible:outline-secondary aria-[current]:text-secondary"
+              className="land-navlink relative inline-flex h-10 items-center rounded-full px-4 text-sm font-semibold text-fg-muted transition-colors hover:text-fg focus-visible:outline-2 focus-visible:outline-fg/60 aria-[current]:text-secondary"
             >
               {nav.analysis}
             </Link>
@@ -92,7 +92,7 @@ export function LandingNav({ scrolled }: { scrolled: boolean }) {
         <div className="ms-auto hidden items-center gap-1 lg:flex">
           <PublicControls />
           <span className="mx-2 h-6 w-px bg-line" aria-hidden="true" />
-          <Link to={`/login${next}`} className="inline-flex h-10 items-center rounded-full px-4 text-sm font-semibold text-fg transition-colors hover:bg-fg/8 focus-visible:outline-2 focus-visible:outline-secondary">
+          <Link to={`/login${next}`} className="inline-flex h-10 items-center rounded-full px-4 text-sm font-semibold text-fg transition-colors hover:bg-fg/8 focus-visible:outline-2 focus-visible:outline-fg/60">
             {nav.signIn}
           </Link>
           <Link to={`/signup${next}`} className={`${PRIMARY_CTA} h-10 px-5 text-sm`}>
@@ -107,7 +107,7 @@ export function LandingNav({ scrolled }: { scrolled: boolean }) {
           aria-expanded={open}
           aria-controls={panelId}
           aria-label={open ? nav.closeMenu : nav.openMenu}
-          className="ms-auto inline-grid size-11 place-items-center rounded-full text-fg transition-colors hover:bg-fg/8 focus-visible:outline-2 focus-visible:outline-secondary lg:hidden"
+          className="ms-auto inline-grid size-11 place-items-center rounded-full text-fg transition-colors hover:bg-fg/8 focus-visible:outline-2 focus-visible:outline-fg/60 lg:hidden"
         >
           {open ? <SmoothIcon icon={X} className="size-5" /> : <SmoothIcon icon={Menu} className="size-5" />}
         </button>
@@ -125,7 +125,7 @@ export function LandingNav({ scrolled }: { scrolled: boolean }) {
               <Link
                 to={`/#${link.id}`}
                 onClick={(event) => onSection(event, link.id)}
-                className="flex h-12 items-center border-b border-line/60 text-lg font-semibold focus-visible:outline-2 focus-visible:outline-secondary"
+                className="flex h-12 items-center border-b border-line/60 text-lg font-semibold focus-visible:outline-2 focus-visible:outline-fg/60"
               >
                 {link.label}
               </Link>
@@ -136,7 +136,7 @@ export function LandingNav({ scrolled }: { scrolled: boolean }) {
               to="/analysis"
               aria-current={onAnalysis ? 'page' : undefined}
               onClick={() => setOpen(false)}
-              className="flex h-12 items-center border-b border-line/60 text-lg font-semibold focus-visible:outline-2 focus-visible:outline-secondary aria-[current]:text-secondary"
+              className="flex h-12 items-center border-b border-line/60 text-lg font-semibold focus-visible:outline-2 focus-visible:outline-fg/60 aria-[current]:text-secondary"
             >
               {nav.analysis}
             </Link>

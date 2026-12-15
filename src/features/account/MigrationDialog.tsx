@@ -43,7 +43,7 @@ function MigrationDialog() {
     <div className="fixed inset-0 z-50 grid place-items-center bg-black/60 p-4 backdrop-blur-sm">
       <div role="dialog" aria-modal="true" aria-labelledby="migration-title" data-testid="migration-dialog" className="animate-fade-up w-full max-w-md rounded-2xl border border-line bg-panel p-6 shadow-2xl">
         <div className="flex items-start gap-3">
-          <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-secondary/15 text-secondary">
+          <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-fg/8 text-fg">
             <SmoothIcon icon={CloudUpload} className="size-5" />
           </span>
           <h2 id="migration-title" className="text-lg font-extrabold leading-snug">
@@ -98,7 +98,7 @@ function MigrationDialog() {
                 )}
               </button>
               <div className="grid grid-cols-2 gap-2">
-                <button type="button" onClick={dismiss} disabled={phase === 'running'} className={`${BUTTON} border border-line bg-elevated hover:border-secondary/40`}>
+                <button type="button" onClick={dismiss} disabled={phase === 'running'} className={`${BUTTON} border border-line bg-elevated hover:border-fg-subtle/40`}>
                   {t.notNow}
                 </button>
                 <button type="button" onClick={decline} disabled={phase === 'running'} className={`${BUTTON} text-fg-muted hover:bg-elevated hover:text-fg`}>

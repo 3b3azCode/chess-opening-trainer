@@ -55,7 +55,7 @@ export function LearnCard({ repertoire, decision, canAct, canRepeat, onDemonstra
         <div>
           <p className="text-xs font-semibold text-fg-subtle">{t.recommended}</p>
           <p className="mt-1 flex items-center gap-2 text-xl font-bold">
-            <SmoothIcon icon={MoveRight} className="size-5 text-secondary rtl:-scale-x-100" />
+            <SmoothIcon icon={MoveRight} className="size-5 text-fg rtl:-scale-x-100" />
             <span dir="ltr" data-testid="recommended-move">{decision.recommended.san}</span>
           </p>
           <p className="mt-1.5 text-fg-muted">{note?.text ?? t.noExplanation}</p>

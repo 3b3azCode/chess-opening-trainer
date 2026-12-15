@@ -17,7 +17,7 @@ import { useAuthStore } from '@/stores/auth.store'
 const TAB_PATHS: readonly string[] = ['/', '/openings', '/practice', '/analysis']
 
 const TAB =
-  'group flex min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-lg text-xs font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-secondary'
+  'group flex min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-lg text-xs font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-fg/60'
 const TAB_ICON = 'grid h-8 w-14 place-items-center transition-[filter,scale] duration-200 group-active:scale-90'
 
 const tabClass = (active: boolean): string => `${TAB} ${active ? 'text-secondary' : 'text-fg-muted'}`
@@ -81,7 +81,7 @@ export function MobileNav() {
   return (
     <>
       <header className="top-veil absolute inset-x-0 top-0 z-30 flex h-12 items-center gap-2 px-3 md:hidden">
-        <Link to="/" className="flex shrink-0 items-center rounded-md outline-none focus-visible:ring-2 focus-visible:ring-secondary" aria-label={m.app.name}>
+        <Link to="/" className="flex shrink-0 items-center rounded-md outline-none focus-visible:ring-2 focus-visible:ring-fg/60" aria-label={m.app.name}>
           <Logo size={28} />
         </Link>
         <p className="min-w-0 flex-1 truncate text-sm font-bold">{title}</p>
@@ -146,7 +146,7 @@ export function MobileNav() {
         >
           <div className="flex items-center justify-between ps-2">
             <h2 className="text-base font-bold">{m.sidebar.menu}</h2>
-            <button type="button" onClick={() => setOpen(false)} aria-label={m.sidebar.closeMenu} className="grid size-10 place-items-center rounded-full bg-fg/6 text-fg-muted outline-none transition-colors hover:text-fg focus-visible:ring-2 focus-visible:ring-secondary">
+            <button type="button" onClick={() => setOpen(false)} aria-label={m.sidebar.closeMenu} className="grid size-10 place-items-center rounded-full bg-fg/6 text-fg-muted outline-none transition-colors hover:text-fg focus-visible:ring-2 focus-visible:ring-fg/60">
               <SmoothIcon icon={X} className="size-5" />
             </button>
           </div>

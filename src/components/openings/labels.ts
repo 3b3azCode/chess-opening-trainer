@@ -3,7 +3,7 @@ import type { Difficulty, MoveRole } from '@/openings/opening.types'
 
 /** Tailwind classes per role (badge background / text). */
 export const ROLE_STYLES: Readonly<Record<MoveRole, string>> = {
-  primary: 'bg-secondary/12 text-secondary',
+  primary: 'bg-fg/8 text-fg',
   alternative: 'bg-sky-500/15 text-sky-300',
   opponent: 'bg-elevated text-fg-muted',
   illustrative: 'bg-elevated text-fg-subtle',

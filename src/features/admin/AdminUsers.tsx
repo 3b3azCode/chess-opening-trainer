@@ -16,7 +16,7 @@ const CARDS_QUERY = '(max-width: 1279.98px)'
 const PHONE_QUERY = '(max-width: 767.98px)'
 const SEARCH_DELAY_MS = 300
 const SORTS: readonly AdminSort[] = ['recent', 'newest', 'email']
-const PAGER = 'h-11 rounded-lg border border-line bg-elevated px-4 text-sm font-semibold transition-colors enabled:hover:border-secondary/50 disabled:opacity-50'
+const PAGER = 'h-11 rounded-lg border border-line bg-elevated px-4 text-sm font-semibold transition-colors enabled:hover:border-fg-subtle/50 disabled:opacity-50'
 
 interface Fact {
   label: string

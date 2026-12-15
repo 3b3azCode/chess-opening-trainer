@@ -23,7 +23,7 @@ export function SyncSection() {
           <ul className="mt-8 grid gap-2.5 sm:grid-cols-2">
             {t.items.map((item) => (
               <li key={item} className="flex items-center gap-2.5 font-medium">
-                <span className="grid size-6 place-items-center rounded-full bg-secondary/15 text-secondary">
+                <span className="grid size-6 place-items-center rounded-full bg-fg/8 text-fg">
                   <SmoothIcon icon={Check} className="size-3.5" />
                 </span>
                 {item}
@@ -55,7 +55,7 @@ export function SyncSection() {
                       </span>
                     ))}
                   </div>
-                  <span className="mt-auto h-6 rounded-md bg-secondary/80" />
+                  <span className="mt-auto h-6 rounded-md bg-fg-muted/80" />
                 </div>
               </div>
             </div>
@@ -68,12 +68,12 @@ export function SyncSection() {
               <span className="mx-auto mb-1 h-1 w-8 rounded-full bg-line" />
               <DemoBoard pieces={frame.pieces} highlights={highlights} label="" className="overflow-hidden rounded-md" />
               <span className="mt-1 h-1.5 w-2/3 rounded bg-elevated" />
-              <span className="h-4 rounded bg-secondary/80" />
+              <span className="h-4 rounded bg-fg-muted/80" />
             </div>
           </div>
 
           {/* Sync link */}
-          <span className="land-sync absolute top-[42%] end-[14%] inline-flex items-center gap-1.5 rounded-full border border-secondary/40 bg-panel/90 px-3 py-1.5 text-xs font-bold text-secondary shadow-xl backdrop-blur">
+          <span className="land-sync absolute top-[42%] end-[14%] inline-flex items-center gap-1.5 rounded-full border border-fg-subtle/40 bg-panel/90 px-3 py-1.5 text-xs font-bold text-fg shadow-xl backdrop-blur">
             <SmoothIcon icon={Cloud} className="size-3.5" />
             {t.synced}
           </span>

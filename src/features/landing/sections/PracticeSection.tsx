@@ -90,11 +90,11 @@ export function PracticeSection() {
                 </bdi>
               </div>
               <div className="mt-2 h-2 overflow-hidden rounded-full bg-elevated">
-                <div className="h-full rounded-full bg-secondary transition-[width] duration-700 ease-out" style={{ width: `${(done / total) * 100}%` }} />
+                <div className="h-full rounded-full bg-fg-muted transition-[width] duration-700 ease-out" style={{ width: `${(done / total) * 100}%` }} />
               </div>
             </div>
             <div className="flex items-start gap-4 rounded-2xl border border-line/70 p-4">
-              <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-secondary/12 text-secondary">
+              <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-fg/8 text-fg">
                 <SmoothIcon icon={Brain} className="size-5" />
               </span>
               <div>

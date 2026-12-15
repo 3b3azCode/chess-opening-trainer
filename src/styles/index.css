@@ -171,7 +171,7 @@
   }
 
   ::selection {
-    background: color-mix(in srgb, var(--color-secondary) 35%, transparent);
+    background: color-mix(in srgb, var(--color-fg) 12%, transparent);
   }
 
   /* Slim, quiet scrollbars */
@@ -181,7 +181,7 @@
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-secondary);
+    outline: 2px solid var(--color-fg);
     outline-offset: 2px;
     border-radius: 6px;
   }
@@ -230,7 +230,7 @@
 .backdrop-light-a {
   top: -25vmax;
   left: -10vmax;
-  background: radial-gradient(closest-side, rgb(201 163 90 / 0.22), transparent);
+  background: radial-gradient(closest-side, rgb(170 178 191 / 0.11), transparent);
   animation: backdrop-drift-a 38s ease-in-out infinite alternate;
 }
 .backdrop-light-b {
@@ -473,13 +473,13 @@
 /* Home hero: panel with a soft accent glow in one corner and a faint board pattern. */
 .hero-surface {
   background:
-    radial-gradient(ellipse 70% 90% at 100% 0%, color-mix(in srgb, var(--color-secondary) 16%, transparent), transparent 60%),
+    radial-gradient(ellipse 70% 90% at 100% 0%, color-mix(in srgb, var(--color-fg) 5%, transparent), transparent 60%),
     radial-gradient(ellipse 50% 70% at 0% 100%, color-mix(in srgb, #60a5fa 8%, transparent), transparent 60%),
     color-mix(in srgb, var(--color-panel) 92%, transparent);
 }
 [dir="rtl"] .hero-surface {
   background:
-    radial-gradient(ellipse 70% 90% at 0% 0%, color-mix(in srgb, var(--color-secondary) 16%, transparent), transparent 60%),
+    radial-gradient(ellipse 70% 90% at 0% 0%, color-mix(in srgb, var(--color-fg) 5%, transparent), transparent 60%),
     radial-gradient(ellipse 50% 70% at 100% 100%, color-mix(in srgb, #60a5fa 8%, transparent), transparent 60%),
     color-mix(in srgb, var(--color-panel) 92%, transparent);
 }
@@ -512,7 +512,7 @@
   inset-inline-start: 0;
   pointer-events: none;
   background:
-    radial-gradient(15rem 17rem at 25% 4%, color-mix(in srgb, var(--color-secondary) 28%, transparent), transparent 72%),
+    radial-gradient(15rem 17rem at 25% 4%, color-mix(in srgb, var(--color-fg) 9%, transparent), transparent 72%),
     radial-gradient(14rem 18rem at 40% 92%, rgb(70 110 240 / 0.2), transparent 72%);
   mask-image: linear-gradient(90deg, #000 60%, transparent);
 }
@@ -757,10 +757,10 @@
   to { opacity: 1; transform: none; filter: none; }
 }
 
-.land-pulse { box-shadow: 0 0 0 0 rgb(201 163 90 / 0.6); animation: land-pulse 2.4s ease-out infinite; }
+.land-pulse { box-shadow: 0 0 0 0 rgb(170 178 191 / 0.3); animation: land-pulse 2.4s ease-out infinite; }
 @keyframes land-pulse {
-  70% { box-shadow: 0 0 0 7px rgb(201 163 90 / 0); }
-  100% { box-shadow: 0 0 0 0 rgb(201 163 90 / 0); }
+  70% { box-shadow: 0 0 0 7px rgb(170 178 191 / 0.0); }
+  100% { box-shadow: 0 0 0 0 rgb(170 178 191 / 0.0); }
 }
 
 /* Pointer-following light over the whole page (a fixed pool without a mouse). Registered, so the
@@ -771,7 +771,7 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: radial-gradient(600px circle at var(--light-x) var(--light-y), rgb(201 163 90 / 0.13), transparent 60%) fixed;
+  background: radial-gradient(600px circle at var(--light-x) var(--light-y), rgb(170 178 191 / 0.065), transparent 60%) fixed;
   transition: --light-x 140ms ease-out, --light-y 140ms ease-out;
 }
 :root[data-theme="light"] .land-light:not(.land-light-page) {
@@ -792,7 +792,7 @@
   left: -360px;
   width: 720px;
   height: 720px;
-  background: radial-gradient(closest-side, rgb(201 163 90 / 0.13), transparent);
+  background: radial-gradient(closest-side, rgb(170 178 191 / 0.065), transparent);
 }
 :root[data-theme="light"] .land-light-page::before {
   background: radial-gradient(closest-side, rgb(26 154 95 / 0.12), transparent);
@@ -844,7 +844,7 @@
   position: absolute;
   inset: 8% 6% -6%;
   border-radius: 40px;
-  background: radial-gradient(closest-side, rgb(201 163 90 / 0.35), transparent);
+  background: radial-gradient(closest-side, rgb(170 178 191 / 0.175), transparent);
   filter: blur(50px);
   transform: translateZ(-60px);
 }
@@ -906,7 +906,7 @@
   width: 2.1rem;
   height: 2.1rem;
   border-radius: 9999px;
-  border: 1px solid color-mix(in srgb, var(--color-secondary) 45%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-fg) 15%, transparent);
   font-weight: 700;
 }
 .land-panel {
@@ -961,7 +961,7 @@
   position: absolute;
   inset: -6px;
   border-radius: inherit;
-  border: 1px solid var(--color-secondary);
+  border: 1px solid var(--color-fg-subtle);
   opacity: 0;
   animation: land-ripple 2.6s ease-out infinite;
 }
@@ -972,12 +972,12 @@
 
 /* Landing: how it works, final call to action ------------------------------------------------ */
 .land-steps-line {
-  background: linear-gradient(90deg, var(--color-secondary), color-mix(in srgb, var(--color-secondary) 15%, transparent));
+  background: linear-gradient(90deg, var(--color-fg-subtle), color-mix(in srgb, var(--color-fg) 5%, transparent));
   transform: scaleX(0);
   transform-origin: left;
   transition: transform 1400ms cubic-bezier(0.65, 0, 0.25, 1);
 }
-:root[dir="rtl"] .land-steps-line { transform-origin: right; background: linear-gradient(270deg, var(--color-secondary), color-mix(in srgb, var(--color-secondary) 15%, transparent)); }
+:root[dir="rtl"] .land-steps-line { transform-origin: right; background: linear-gradient(270deg, var(--color-fg-subtle), color-mix(in srgb, var(--color-fg) 5%, transparent)); }
 .land-steps.is-seen .land-steps-line { transform: none; }
 .land-step { opacity: 0; transform: translateY(24px); transition: opacity 700ms ease-out, transform 700ms cubic-bezier(0.16, 1, 0.3, 1); transition-delay: calc(var(--i) * 160ms + 200ms); }
 .land-steps.is-seen .land-step { opacity: 1; transform: none; }
@@ -1048,11 +1048,11 @@
 }
 
 /* Account pages (AuthLayout, AuthUi, AuthShowcase) ------------------------------------------ */
-.auth-column { background: radial-gradient(70% 45% at 50% 0%, color-mix(in srgb, var(--color-secondary) 9%, transparent), transparent); }
+.auth-column { background: radial-gradient(70% 45% at 50% 0%, color-mix(in srgb, var(--color-fg) 3%, transparent), transparent); }
 .auth-showcase {
   background:
-    radial-gradient(75% 50% at 50% 62%, color-mix(in srgb, var(--color-secondary) 34%, transparent), transparent),
-    linear-gradient(180deg, color-mix(in srgb, var(--color-secondary) 7%, var(--color-panel)), color-mix(in srgb, var(--color-secondary) 12%, var(--color-app)));
+    radial-gradient(75% 50% at 50% 62%, color-mix(in srgb, var(--color-fg) 11%, transparent), transparent),
+    linear-gradient(180deg, color-mix(in srgb, var(--color-fg) 3%, var(--color-panel)), color-mix(in srgb, var(--color-fg) 4%, var(--color-app)));
 }
 .auth-stage {
   --persp-board: clamp(520px, min(50vw, 92vh), 1000px);
@@ -1082,7 +1082,7 @@
 .auth-input:focus ~ .auth-label,
 .auth-input:not(:placeholder-shown) ~ .auth-label { transform: translateY(-0.6rem) scale(0.78); }
 .auth-input:autofill ~ .auth-label { transform: translateY(-0.6rem) scale(0.78); }
-.auth-input:focus ~ .auth-label { color: var(--color-secondary); }
+.auth-input:focus ~ .auth-label { color: var(--color-fg); }
 /* The browser paints saved logins in its own colours; keep the field's. */
 .auth-input:autofill {
   -webkit-text-fill-color: var(--color-fg);
@@ -1124,7 +1124,7 @@
 .settings-switch:checked::before { translate: 1.125rem 0; }
 :root[dir="rtl"] .settings-switch:checked::before { translate: -1.125rem 0; }
 .settings-switch:focus-visible,
-.settings-color:focus-visible { outline: 2px solid var(--color-secondary); outline-offset: 2px; }
+.settings-color:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 2px; }
 .settings-color {
   appearance: none;
   flex-shrink: 0;
@@ -1167,7 +1167,7 @@
 .glass-panel {
   border-color: color-mix(in srgb, var(--color-fg) 9%, transparent);
   background:
-    radial-gradient(24rem 16rem at 100% 0%, color-mix(in srgb, var(--color-secondary) 13%, transparent), transparent 70%),
+    radial-gradient(24rem 16rem at 100% 0%, color-mix(in srgb, var(--color-fg) 4%, transparent), transparent 70%),
     radial-gradient(26rem 22rem at 0% 100%, rgb(70 110 240 / 0.13), transparent 70%),
     var(--color-panel);
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08), var(--shadow-md);
@@ -1187,7 +1187,7 @@
 .glass-rule { height: 1px; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--color-fg) 14%, transparent) 15% 85%, transparent); }
 :root[data-theme="light"] .glass-panel {
   background:
-    radial-gradient(24rem 16rem at 100% 0%, rgb(201 163 90 / 0.16), transparent 70%),
+    radial-gradient(24rem 16rem at 100% 0%, rgb(170 178 191 / 0.08), transparent 70%),
     radial-gradient(26rem 22rem at 0% 100%, rgb(70 110 240 / 0.1), transparent 70%),
     #f8fafc;
 }

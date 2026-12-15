@@ -71,7 +71,7 @@ export function EvalGraph({ evals, moves, currentPly, inVariation = false, onSel
         data-testid="eval-graph"
         viewBox={`0 0 ${WIDTH} ${height}`}
         preserveAspectRatio="none"
-        className="block w-full cursor-pointer overflow-hidden rounded-md bg-[#2b303a] ring-1 ring-fg/10 focus-visible:outline-2 focus-visible:outline-secondary"
+        className="block w-full cursor-pointer overflow-hidden rounded-md bg-[#2b303a] ring-1 ring-fg/10 focus-visible:outline-2 focus-visible:outline-fg/60"
         style={{ height }}
         onClick={(event) => select(event.clientX, event.currentTarget.getBoundingClientRect())}
         onKeyDown={(event) => {

@@ -33,8 +33,8 @@ export function ReviewPlayerBar({ color, player, turn, reviewed, isGameOver, cap
           </span>
           {player.rating !== null && <span className="text-sm text-fg-subtle tabular-nums">({player.rating})</span>}
           {color === turn && !isGameOver && (
-            <span className="ms-1 flex items-center gap-1 text-xs font-semibold text-secondary">
-              <span className="size-1.5 rounded-full bg-secondary" aria-hidden="true" />
+            <span className="ms-1 flex items-center gap-1 text-xs font-semibold text-fg">
+              <span className="size-1.5 rounded-full bg-fg-muted" aria-hidden="true" />
               {m.review.game.toMove}
             </span>
           )}
