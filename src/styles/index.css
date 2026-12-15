@@ -13,11 +13,11 @@
   --color-accent-hover: #6fe0a3;
   --color-on-accent: #04210f;
 
-  /* 60/30/10: neutrals carry 60%, this steel blue 30% (selection, links, tabs, progress, focus),
+  /* 60/30/10: neutrals carry 60%, this soft dark gold 30% (selection, links, tabs, progress, focus),
      and the green accent only the main actions and success (10%). */
-  --color-secondary: #6b8cff;
-  --color-secondary-hover: #8aa4ff;
-  --color-on-secondary: #0a1433;
+  --color-secondary: #c9a35a;
+  --color-secondary-hover: #dab872;
+  --color-on-secondary: #1c1405;
 
   /* Board (unchanged: themes and highlights depend on these) */
   --color-board-light: #eeeed2;
@@ -106,8 +106,8 @@
   --color-accent: #0e6f42;
   --color-accent-hover: #0a5934;
   --color-on-accent: #ffffff;
-  --color-secondary: #3451c7;
-  --color-secondary-hover: #2a43a8;
+  --color-secondary: #8a6420;
+  --color-secondary-hover: #73521a;
   --color-on-secondary: #ffffff;
 
   --color-fg: #141922;
@@ -230,7 +230,7 @@
 .backdrop-light-a {
   top: -25vmax;
   left: -10vmax;
-  background: radial-gradient(closest-side, rgb(107 140 255 / 0.22), transparent);
+  background: radial-gradient(closest-side, rgb(201 163 90 / 0.22), transparent);
   animation: backdrop-drift-a 38s ease-in-out infinite alternate;
 }
 .backdrop-light-b {
@@ -718,14 +718,14 @@
   font-weight: 700;
 }
 .land-gradient-text {
-  background: linear-gradient(100deg, var(--color-secondary) 10%, #d3ddff 48%, var(--color-secondary) 85%);
+  background: linear-gradient(100deg, var(--color-secondary) 10%, #f3e1b8 48%, var(--color-secondary) 85%);
   background-size: 220% 100%;
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 :root[data-theme="light"] .land-gradient-text {
-  background-image: linear-gradient(100deg, var(--color-secondary) 10%, #22378f 50%, var(--color-secondary) 85%);
+  background-image: linear-gradient(100deg, var(--color-secondary) 10%, #5c4214 50%, var(--color-secondary) 85%);
 }
 
 /* The backdrop pieces drift at the page edges; behind the copy they fade, so text stays readable. */
@@ -757,10 +757,10 @@
   to { opacity: 1; transform: none; filter: none; }
 }
 
-.land-pulse { box-shadow: 0 0 0 0 rgb(107 140 255 / 0.6); animation: land-pulse 2.4s ease-out infinite; }
+.land-pulse { box-shadow: 0 0 0 0 rgb(201 163 90 / 0.6); animation: land-pulse 2.4s ease-out infinite; }
 @keyframes land-pulse {
-  70% { box-shadow: 0 0 0 7px rgb(107 140 255 / 0); }
-  100% { box-shadow: 0 0 0 0 rgb(107 140 255 / 0); }
+  70% { box-shadow: 0 0 0 7px rgb(201 163 90 / 0); }
+  100% { box-shadow: 0 0 0 0 rgb(201 163 90 / 0); }
 }
 
 /* Pointer-following light over the whole page (a fixed pool without a mouse). Registered, so the
@@ -771,7 +771,7 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: radial-gradient(600px circle at var(--light-x) var(--light-y), rgb(107 140 255 / 0.13), transparent 60%) fixed;
+  background: radial-gradient(600px circle at var(--light-x) var(--light-y), rgb(201 163 90 / 0.13), transparent 60%) fixed;
   transition: --light-x 140ms ease-out, --light-y 140ms ease-out;
 }
 :root[data-theme="light"] .land-light:not(.land-light-page) {
@@ -792,7 +792,7 @@
   left: -360px;
   width: 720px;
   height: 720px;
-  background: radial-gradient(closest-side, rgb(107 140 255 / 0.13), transparent);
+  background: radial-gradient(closest-side, rgb(201 163 90 / 0.13), transparent);
 }
 :root[data-theme="light"] .land-light-page::before {
   background: radial-gradient(closest-side, rgb(26 154 95 / 0.12), transparent);
@@ -844,7 +844,7 @@
   position: absolute;
   inset: 8% 6% -6%;
   border-radius: 40px;
-  background: radial-gradient(closest-side, rgb(107 140 255 / 0.35), transparent);
+  background: radial-gradient(closest-side, rgb(201 163 90 / 0.35), transparent);
   filter: blur(50px);
   transform: translateZ(-60px);
 }
@@ -1187,7 +1187,7 @@
 .glass-rule { height: 1px; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--color-fg) 14%, transparent) 15% 85%, transparent); }
 :root[data-theme="light"] .glass-panel {
   background:
-    radial-gradient(24rem 16rem at 100% 0%, rgb(107 140 255 / 0.16), transparent 70%),
+    radial-gradient(24rem 16rem at 100% 0%, rgb(201 163 90 / 0.16), transparent 70%),
     radial-gradient(26rem 22rem at 0% 100%, rgb(70 110 240 / 0.1), transparent 70%),
     #f8fafc;
 }

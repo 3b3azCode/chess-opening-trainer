@@ -2480,13 +2480,13 @@ How it works:
   `prefers-reduced-motion`, and on disabled buttons.
 - Tests: src/tests/magnetic.test.ts.
 
-## 60/30/10 colors: steel blue secondary (2026-12-15)
+## 60/30/10 colors: soft dark gold secondary (2026-12-15)
 
 Until now the green accent marked everything: main buttons, links, selected tabs, borders, progress
 and focus rings. Main actions did not stand out. The palette now follows 60/30/10:
 
 - **60%, neutrals:** the dark (or light) surfaces, lines and text, unchanged.
-- **30%, steel blue** `--color-secondary` (dark #6b8cff, light #3451c7; hover and `on-secondary`
+- **30%, soft dark gold** `--color-secondary` (dark #c9a35a, light #8a6420; hover and `on-secondary`
   for text on it): selected states, tabs and nav, links, kickers, chips, borders on hover, focus
   rings, progress bars and rings, charts, the hero highlight and the ambient landing glows.
 - **10%, green** `--color-accent`: only the main action buttons (filled, `text-on-accent`), the
@@ -2494,5 +2494,6 @@ and focus rings. Main actions did not stand out. The palette now follows 60/30/1
   (`--color-success`, mastery colors, a won game, a correct move, a reviewed game).
 
 A new main action button gets `bg-accent text-on-accent hover:bg-accent-hover`. Everything else
-uses `secondary`. Contrast: #6b8cff on the dark app background is 6.1:1, and #0a1433 text on
-#6b8cff is 5.7:1. In the light theme, #3451c7 on white is 6.5:1.
+uses `secondary`. Contrast: #c9a35a on the dark app background is about 8:1, and #1c1405 text on
+#c9a35a is about 8:1. In the light theme, #8a6420 on white is about 5.3:1. A steel blue was tried first
+and replaced the same day at the user's request. The gold is more muted than the warning amber (#f0b04a).
