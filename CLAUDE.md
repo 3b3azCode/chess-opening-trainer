@@ -94,6 +94,21 @@ Key product rules to keep in mind:
    src/stores/usage.ts, src/cloud/admin.ts, src/features/admin or the admin_* functions.
    The daily streak flame was built (commit 4090c91) and removed the same day at my request: I want to change it
    later. Do not bring it back unless I ask.
+11. After Phase 10 (my requests, 2026-12-12 to 2026-12-15, all pushed and live): Practice/Learn setup simplified,
+   Game Review accuracy algorithms v3 to v5 (calibrated on Chess.com, parallel single-thread engines), Vercel
+   hosting (https://chess-opening-trainer-five.vercel.app, every push to `main` deploys), 60/30/10 colours
+   (green only on main buttons, soft dark gold only on selected/current items), landing polish, and
+   Puzzles (P1 data: 600 Italian Game puzzles from the Lichess database, CC0; P2 the /puzzles page, which
+   replaced Practice in the navigation; /practice still exists). Read IMPLEMENTATION_STATUS.md "Current state"
+   first, then the section of the area you touch.
+   CHECKMATE ANIMATION: the current one (src/components/board/MateSequence.tsx, mate.timing.ts, the mate and
+   check glow in ChessBoard.tsx, the "King's Collapse" block in src/styles/index.css) is VISUALLY
+   UNSATISFACTORY and needs a COMPLETE REDESIGN. Several iterations (badges, confetti, crowns, escape squares,
+   a red line, a soft glow) never satisfied me. Keep its logic (checkmateMarks/checkLines in src/chess/mate.ts
+   and their tests, only on a real mate in the shown position, hides on stepping back/Retry/new game,
+   reduced motion) and redesign the visuals from scratch when I ask. Things I rejected: confetti, centred
+   messages, crowns over the kings, square borders/frames, a blue marker on the attacking piece, brown-looking
+   red on green squares, heavy or long effects.
 
 ## 3. Installed versions (npm ls --depth=0 in project root)
 

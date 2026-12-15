@@ -1,6 +1,53 @@
 # Implementation Status
 
-_Last updated: 2026-12-06, end of Phase 5 (Learn, Practice, move classification), awaiting the user's approval._
+_Last updated: 2026-12-15. Phases 1 to 10 done and approved; post-Phase 10 work (Game Review v3 to v5,
+hosting, colours, landing polish, Puzzles) done and live. See "Current state" below first._
+
+## Current state (2026-12-15)
+
+- **Live:** https://chess-opening-trainer-five.vercel.app (members-only when Supabase is configured;
+  `/analysis` and `/analysis/free` open to visitors). Every push of `master` to `origin/main` deploys.
+  Last pushed commit: `41a737b`. Branch `master`.
+- **Last full checks (2026-12-15, real runs):** `npm run check` (typecheck, lint, 80 test files /
+  947 tests, build) passed; `npm run e2e` 41 passed. The build's "chunks larger than 500 kB" warning
+  is known (lichess-openings, backdrop.scene, index chunks).
+- **Architecture in one paragraph:** framework-free domain layers (`src/chess` rules and checkmate
+  marks, `src/openings` repertoire graph, `src/training`, `src/review` + `src/games` Game Review and
+  import, `src/progress` mastery and spaced repetition, `src/puzzles`, `src/engine` Stockfish 19 WASM
+  in a Web Worker behind EngineService), Zustand stores as bridges (`src/stores`), React features under
+  `src/features` and shared components under `src/components` (board, workspace, layout, ui). Storage is
+  LocalStorage/IndexedDB scoped per account (`src/storage/storage-scope.ts`); optional Supabase sync
+  (`src/cloud`). Routes are lazy (`src/app/routing/lazy-pages.ts`). English and Arabic (RTL) text in
+  `src/i18n`.
+- **Features done:** opening library (Italian Game), Learn, Practice, move classification, Play vs
+  Computer, Game Review (algorithm v5) with variations and import from Chess.com / Lichess, analysis
+  board, progress and spaced repetition, accounts and sync, landing page, settings (themes, engine,
+  export/import/reset), admin dashboard, Puzzles (600 Italian Game puzzles, goals, hints, Retry, focus
+  mode, move navigation), check and checkmate marks on every board.
+- **Recent changes (2026-12-15):** Puzzles P1 and P2 and their refinements (bigger, centred board;
+  goal card; Retry; focus mode; move navigation); checkmate effect iterations `cb19b66`, `32aab5f`,
+  `cf38a95`, `63513b4`, `726fb9d`, `0753695`, `290cbc7`, `41a737b` (see Puzzles P2 below).
+- **Needs a complete redesign: the checkmate animation.** See "Known issues" below.
+
+## Known issues (current)
+
+- **Checkmate animation is visually unsatisfactory and requires a complete redesign.** The user tried
+  several versions on 2026-12-15 and none was satisfying: coloured squares and badges, confetti,
+  "The Fallen King" (crowns on discs), "The King's Collapse" (impact wave, trapped-square marks,
+  crowns), a solid red line following a reference video, and the current one (a light rose-red glow
+  along the mating line with no square borders, the mated king tinted deep red and trembling, two
+  crimson rings, an emerald glow on the winner; a plain check shows the line for about two seconds).
+  Rejected by the user: confetti, centred messages, crowns over the kings, square borders or frames,
+  a blue marker on the attacking piece, red that looks brown on green squares, heavy or long effects.
+  What to keep for the redesign: `checkmateMarks` / `checkLines` in `src/chess/mate.ts` and
+  `src/tests/mate.test.ts`; showing it only for a real mate in the displayed position; hiding it on
+  stepping back, Retry and a new game; prefers-reduced-motion. What to replace: the visuals in
+  `src/components/board/MateSequence.tsx`, `mate.timing.ts`, `withAttackStyles` in `ChessBoard.tsx`
+  and the checkmate CSS block in `src/styles/index.css`; update `e2e/mate.spec.ts` and the puzzles
+  checkmate e2e with it. Do it only when the user asks.
+- Puzzle results stay on the device (`cot.puzzles`), not synced to the cloud.
+- `docs/SPEC.md` and `docs/PHASE2_SPEC.md` still missing.
+- Older limitations: see "Known limitations" below.
 
 ## Working agreement
 
@@ -27,6 +74,7 @@ _Last updated: 2026-12-06, end of Phase 5 (Learn, Practice, move classification)
 | 8     | Settings + persistence                 | Done, approved 2026-12-12                  |
 | 9     | Testing, performance, polish, docs     | Done, approved 2026-12-12                  |
 | 10    | Admin dashboard                        | Done, approved 2026-12-12 |
+| after | Review v3-v5, hosting, colours, landing, Puzzles | Done and live 2026-12-15; checkmate animation needs a redesign |
 
 Git history up to Phase 4 (branch `master`; `git log` has the rest): `4dfe9a5` Phase 1 + 2.1 + 2.2, `9d78320` 2.3, `9f8a335` 2.4,
 `2f16c35` 2.5, `9e2f475` 2.6, `18c502e` Cburnett pieces, `2c90e18` engine core,
@@ -339,7 +387,9 @@ Production preview (`npm run build` + `npm run preview`, :4173):
 
 ## Open bugs
 
-- None open. The inflated Game Review accuracy reported on 2026-12-07 was fixed by the Game Review overhaul
+- No functional bugs open. The checkmate animation works but needs a visual redesign (see "Known
+  issues (current)" at the top).
+- The inflated Game Review accuracy reported on 2026-12-07 was fixed by the Game Review overhaul
   (algorithm v2, see "Game Review overhaul" below).
 
 ## Phase 4: Opening repertoire system and Italian Game library (2026-12-06)
@@ -2601,6 +2651,7 @@ a time on the standard workspace (no engine; the evaluation bar shows "Engine of
   rework: Fool's Mate (white king), a back-rank mate (black king, a five-square line), a puzzle.
   Tests: src/tests/mate.test.ts (all 158 mate puzzles, checkLines), e2e/mate.spec.ts (mate and a plain
   check), the puzzles checkmate e2e.
+  STATUS: visually unsatisfactory to the user; needs a complete redesign (see "Known issues (current)").
 - Bigger board (2026-12-15, user request, compared with Chess.com puzzles): `ChessWorkspace` takes
   `playerBars={false}`; Puzzles drops them (the goal card names the side to move), so on wide screens
   the board takes the full height. Also fixed for every board page: the stage cap subtracted the page
@@ -2608,8 +2659,8 @@ a time on the standard workspace (no engine; the evaluation bar shows "Engine of
   were 40px smaller than the page allowed. At 1920x1080 the Puzzles board is now 1040px.
 - Goal card, win effect, focus mode, no engine bar (2026-12-15, user request): the goal card comes first
   in the panel, in its goal's colour and icon (mate red with a king, queen purple, material amber,
-  best move sky). A puzzle solved by checkmate shows confetti and a "Checkmate. You won" badge on the
-  board. Focus (button in the panel header, Esc to leave) hides the app sidebar, the phone tab bar,
+  best move sky). (The confetti and "Checkmate. You won" badge added here were removed later the same
+  day; see the checkmate marks above.) Focus (button in the panel header, Esc to leave) hides the app sidebar, the phone tab bar,
   the puzzle choice and the source line through `src/stores/focus.store.ts` (not saved; ends when the
   page unmounts; AppLayout reads it). The puzzle choice now sits under the puzzle. `ChessWorkspace`
   takes `evalBar={false}`: Puzzles never uses the engine, so the inactive bar is gone.

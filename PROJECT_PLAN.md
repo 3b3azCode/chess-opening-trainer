@@ -9,7 +9,9 @@ project specification (keep a copy in the repo as `SPEC.md` if desired).
 
 React · TypeScript (strict) · Vite · Tailwind CSS v4 · react-chessboard · chess.js ·
 full-strength Stockfish WASM (Web Worker, UCI) · Zustand · IndexedDB/LocalStorage ·
-Lucide React · Vitest · Playwright · React Router.
+Lucide React · Vitest · Playwright · React Router · Supabase (Auth + PostgreSQL, optional; accounts
+and sync only) · Vercel (static hosting, https://chess-opening-trainer-five.vercel.app, deploys on
+every push to `main`). Licence GPLv3.
 
 ## Architectural decisions
 
@@ -41,6 +43,10 @@ Lucide React · Vitest · Playwright · React Router.
 | 24  | Two classification dimensions: repertoire verdict (correctness) and engine quality (feedback) | A legal move outside the repertoire is not a chess mistake; Stockfish never decides correctness |
 | 25  | Engine work outside free analysis takes an explicit lease of the single engine worker | One worker, clear ownership, no answer leakage from background analysis           |
 | 26  | Training configuration lives in the URL (`run=1` starts it)                       | Library buttons and reloads reproduce a session                                  |
+| 27  | Supabase only for accounts and sync; guest mode needs no configuration; RLS on every table | Keeps the app local-first; only the publishable key reaches the frontend |
+| 28  | Game Review runs parallel single-thread engines with fixed settings (algorithm v5) | Faster and repeatable results; calibrated on Chess.com                           |
+| 29  | Puzzle data shipped as a local module from the Lichess puzzle database (CC0)       | No network or API at runtime; content validated with chess.js                    |
+| 30  | Checkmate/check marks computed in `src/chess/mate.ts`, drawn by the board          | One logic for every board; visuals replaceable without touching the rules        |
 
 ## Folder architecture
 
@@ -48,9 +54,10 @@ Lucide React · Vitest · Playwright · React Router.
 src/
   app/            App shell, routes, navigation, pages
   components/     board, workspace, layout, training, analysis, openings, progress, settings, ui
-  features/       account, landing, progress, review, settings, training
+  features/       account, admin, home, landing, play, progress, puzzles, review, settings, training
   review/ games/  game review pipeline, Chess.com / Lichess import
   progress/       mastery, spaced repetition, queues
+  puzzles/        puzzle data, session, goals, progress (framework-free)
   cloud/          Supabase ports, sync, guest data import
   play/ i18n/ audio/ backdrop/
   engine/         engine.service.ts, engine.transport.ts, uci.parser.ts, score.ts, engine.types.ts
@@ -76,6 +83,20 @@ e2e/              Playwright tests
    - 7.6 Public landing page and onboarding (done)
 8. Settings and persistence (done)
 9. Testing, performance, visual refinement, documentation (done)
+10. Admin dashboard (done)
+11. After Phase 10, at the user's request (done, live): Game Review algorithms v3 to v5, Vercel
+    hosting, colour system (60/30/10), landing polish, Puzzles (P1 data, P2 page).
+
+## Open work
+
+- **Checkmate animation: complete redesign needed.** The current effect (a soft red glow along the
+  mating line, the mated king tinted red and trembling, emerald glow on the winner; a plain check
+  shows the line for about two seconds) is visually unsatisfactory to the user after several
+  iterations. Redesign the visuals from scratch when the user asks; keep the logic in
+  `src/chess/mate.ts` and its tests. Details and rejected ideas: IMPLEMENTATION_STATUS.md
+  "Current state" and "Known issues".
+- Puzzle results are stored on the device only (`cot.puzzles`), not synced to the cloud yet.
+- `docs/SPEC.md` and `docs/PHASE2_SPEC.md` still missing (original prompts not in the repo).
 
 ## Future roadmap (not scheduled, not implemented)
 
