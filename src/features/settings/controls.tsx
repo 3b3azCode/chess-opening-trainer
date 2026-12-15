@@ -102,7 +102,7 @@ export function SliderRow({ label, value, min, max, step, display = `${Math.roun
         value={value}
         aria-valuetext={display}
         onChange={(event) => onChange(Number(event.target.value))}
-        className="h-11 w-full cursor-pointer accent-secondary"
+        className="h-11 w-full cursor-pointer accent-fg-muted"
       />
       <span className="text-end text-sm text-fg-muted tabular-nums" dir="ltr" aria-hidden="true">{display}</span>
     </div>
