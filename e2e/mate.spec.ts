@@ -16,14 +16,30 @@ test("fool's mate on the analysis board: crimson blocked square, emerald king, b
     square(page, sq).evaluate((el) => [el, ...el.querySelectorAll('*')].map((node) => (node as HTMLElement).style.animationName).find((name) => name) ?? '')
   await expect.poll(() => animation('f2')).toBe('mate-blocked-in')
   for (const sq of ['d1', 'f1', 'd2', 'e2']) expect(await animation(sq)).toBe('')
-  expect(await animation('e8')).toBe('mate-winner-pulse')
+  expect(await animation('e8')).toBe('mate-winner-in')
+  expect(await animation('e1')).toBe('mate-loser-glow')
+  // The mated king trembles once; the crowns are the custom icons.
+  await expect(page.getByTestId('mate-tremble')).toBeAttached()
+  await expect(page.getByTestId('mate-winner').locator('[data-icon="victory-crown"]')).toBeVisible()
+  await expect(page.getByTestId('mate-loser').locator('[data-icon="broken-crown"]')).toBeVisible()
   if (SHOTS) {
     await page.waitForTimeout(1500)
     await page.screenshot({ path: `${SHOTS}/mate-analysis.png` })
+    // Frames of the sequence, replayed by stepping back and forward.
+    await page.keyboard.press('ArrowLeft')
+    await expect(badges).toHaveCount(0)
+    const board = page.getByTestId('chess-board')
+    await page.keyboard.press('ArrowRight')
+    const start = Date.now()
+    for (const at of [120, 420, 750, 950, 1300]) {
+      await page.waitForTimeout(Math.max(0, at - (Date.now() - start)))
+      await board.screenshot({ path: `${SHOTS}/mate-frame-${at}.png` })
+    }
   }
 
   await page.keyboard.press('ArrowLeft')
   await expect(badges).toHaveCount(0)
+  await expect(page.getByTestId('mate-tremble')).toHaveCount(0)
   expect(await animation('f2')).toBe('')
   await page.keyboard.press('ArrowRight')
   await expect(badges).toBeVisible()

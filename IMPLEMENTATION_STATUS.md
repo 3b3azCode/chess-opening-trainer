@@ -2573,11 +2573,15 @@ a time on the standard workspace (no engine; the evaluation bar shows "Engine of
   position is a real checkmate, `checkmateMarks(fen)` (src/chess/mate.ts) finds both kings and the empty
   squares next to the mated king that the winner attacks (computed with the mated king lifted off, so
   the square behind it on the checking line counts; occupied squares are never marked). ChessBoard adds
-  them to the square styles as inset shadows under the pieces: the blocked squares fade in a soft
-  crimson one after another, then the winner's king square gets a soft emerald tint with one gentle
-  pulse. MateBadges (in ChessWorkspace) puts a small dark badge on each king: a filled emerald crown on
-  the winner, a red # on the mated king. Everything follows the displayed position, so stepping back,
-  Retry or a new game removes it. No confetti, no centre message (the Confetti component is gone; the
+  them to the square styles as inset shadows under the pieces. "The Fallen King" sequence (about 1.1 s,
+  timing in src/components/board/mate.timing.ts): the mated king trembles once (a CSS rule on its
+  piece, no fill mode so the board's own transform is untouched) while a crimson glow rises under it,
+  the blocked squares fade in crimson one after another (a fixed 300 ms window however many there
+  are), a broken crown on crimson drops onto the mated king, the winner's square lights emerald with
+  one outward pulse, and a golden crown on green springs up on the winner's king. The crowns are our
+  own SVGs (MateBadges.tsx). Nothing loops; the end state stays until the position changes, and
+  prefers-reduced-motion shows only that end state. Everything follows the displayed position, so
+  stepping back, Retry or a new game removes it. No confetti, no centre message (the Confetti component is gone; the
   status text already says checkmate). Tests: src/tests/mate.test.ts (all 158 mate puzzles),
   e2e/mate.spec.ts, the puzzles checkmate e2e.
 - Bigger board (2026-12-15, user request, compared with Chess.com puzzles): `ChessWorkspace` takes

@@ -20,6 +20,7 @@ import {
 } from './board.mapping'
 import { buildAnnotationLayers } from './annotation.shapes'
 import { BoardAnnotations } from './BoardAnnotations'
+import { MATE_EASE, mateTimeline } from './mate.timing'
 import { createPieceRenderer } from './pieceRenderer'
 import { PromotionDialog } from './PromotionDialog'
 
@@ -195,10 +196,12 @@ export function ChessBoard({ store = chessStore, id = 'chess-board', interactive
       dir="ltr"
       className="relative aspect-square w-full select-none"
       data-testid="chess-board"
+      data-board-id={id}
       data-interactive={interactive}
       onContextMenu={(event: MouseEvent) => event.preventDefault()}
     >
       <Chessboard options={options} />
+      <MateTremble boardId={id} mate={mate} fen={snapshot.fen} />
       <BoardAnnotations layers={annotationLayers} style={annotationStyle} />
       {pendingPromotion !== null && (
         <PromotionDialog
@@ -216,17 +219,30 @@ export function ChessBoard({ store = chessStore, id = 'chess-board', interactive
 }
 
 /**
- * Checkmate marks drawn under the pieces (inset shadows paint above the square colour and below
- * its content): the mated king's blocked empty neighbours fade in one after another in a soft
- * crimson, then the winner's king square gets a soft emerald tint with one gentle pulse.
+ * "The Fallen King" on the squares, under the pieces (inset shadows paint above the square colour
+ * and below its content): a crimson glow rises under the mated king, its blocked empty neighbours
+ * fade in crimson one after another, then the winner's king square lights emerald with one soft
+ * outward pulse. Timing: mate.timing.ts. The end state stays until the position changes.
  */
 function withMateStyles(styles: Record<string, CSSProperties>, mate: CheckmateMarks | null): Record<string, CSSProperties> {
   if (mate === null) return styles
+  const timeline = mateTimeline(mate.blockedSquares.length)
   const next = { ...styles }
   mate.blockedSquares.forEach((square, index) => {
-    next[square] = { ...next[square], animation: `mate-blocked-in 280ms ease-out ${120 + index * 70}ms both` }
+    next[square] = { ...next[square], animation: `mate-blocked-in ${timeline.blockedDuration}ms ${MATE_EASE} ${timeline.blocked[index]}ms both` }
   })
-  const pulseDelay = 120 + mate.blockedSquares.length * 70 + 200
-  next[mate.winnerKing] = { ...next[mate.winnerKing], animation: `mate-winner-pulse 1400ms ease-in-out ${pulseDelay}ms both` }
+  next[mate.loserKing] = { ...next[mate.loserKing], animation: `mate-loser-glow ${timeline.loserGlow.duration}ms ${MATE_EASE} ${timeline.loserGlow.delay}ms both` }
+  next[mate.winnerKing] = { ...next[mate.winnerKing], animation: `mate-winner-in ${timeline.winner.duration}ms ${MATE_EASE} ${timeline.winner.delay}ms both` }
   return next
+}
+
+/** The mated king trembles once, briefly: a rule on its piece, remounted (and so replayed) per position. */
+function MateTremble({ boardId, mate, fen }: { boardId: string; mate: CheckmateMarks | null; fen: string }) {
+  if (mate === null) return null
+  const { tremble } = mateTimeline(mate.blockedSquares.length)
+  return (
+    <style key={fen} data-testid="mate-tremble">
+      {`[data-board-id="${boardId}"] [data-square="${mate.loserKing}"] [data-piece] { animation: mate-tremble ${tremble.duration}ms ease-out ${tremble.delay}ms; }`}
+    </style>
+  )
 }
