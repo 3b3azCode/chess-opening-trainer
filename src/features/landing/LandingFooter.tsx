@@ -34,7 +34,7 @@ export function LandingFooter() {
           </div>
         </div>
         <nav aria-label={t.product}>
-          <h2 className="text-xs font-bold tracking-wider text-fg-subtle uppercase">{t.product}</h2>
+          <h2 className="text-sm font-semibold text-fg-subtle">{t.product}</h2>
           <ul className="mt-4 flex flex-col gap-0.5 text-sm">
             <li>
               <a href={`#${SECTION_IDS.features}`} onClick={(e) => onSection(e, SECTION_IDS.features)} className={LINK}>
@@ -54,7 +54,7 @@ export function LandingFooter() {
           </ul>
         </nav>
         <nav aria-label={t.account}>
-          <h2 className="text-xs font-bold tracking-wider text-fg-subtle uppercase">{t.account}</h2>
+          <h2 className="text-sm font-semibold text-fg-subtle">{t.account}</h2>
           <ul className="mt-4 flex flex-col gap-0.5 text-sm">
             <li>
               <Link to="/login" className={LINK}>
@@ -69,7 +69,7 @@ export function LandingFooter() {
           </ul>
         </nav>
         <div>
-          <h2 className="text-xs font-bold tracking-wider text-fg-subtle uppercase">{t.credits}</h2>
+          <h2 className="text-sm font-semibold text-fg-subtle">{t.credits}</h2>
           <ul className="mt-4 flex flex-col gap-2 text-sm text-fg-muted">
             <li>{t.engine}</li>
             <li>{t.openings}</li>

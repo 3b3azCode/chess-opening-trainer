@@ -116,7 +116,7 @@ export function LandingHero() {
             </div>
 
             <div className="land-float-a absolute -top-5 start-3 flex items-center gap-2 rounded-full border border-line/80 bg-panel/80 px-3.5 py-2 text-xs font-semibold shadow-xl backdrop-blur-md sm:-top-6 sm:start-8">
-              <span className="rounded-full bg-fg/8 px-2 py-0.5 text-[10px] font-bold tracking-wider text-fg uppercase">{hero.demo.tag}</span>
+              <span className="rounded-full bg-fg/8 px-2 py-0.5 text-[11px] font-semibold text-fg">{hero.demo.tag}</span>
               {hero.demo.line}
             </div>
 

@@ -28,7 +28,7 @@ export function FeaturesSection() {
     <section id={SECTION_IDS.features} tabIndex={-1} aria-labelledby="features-title" className="relative scroll-mt-20 outline-none">
       <div className="mx-auto max-w-7xl px-4 pt-16 pb-4 sm:px-8 lg:pt-28">
         <div className="max-w-5xl">
-          <p className="text-sm font-bold tracking-[0.2em] text-fg uppercase">{t.kicker}</p>
+          <p className="text-sm font-semibold text-fg-muted">{t.kicker}</p>
           <h2 id="features-title" className="land-display mt-5 text-[clamp(2.4rem,5.6vw,4.8rem)]">
             <ScrollFillText text={t.title} />
           </h2>

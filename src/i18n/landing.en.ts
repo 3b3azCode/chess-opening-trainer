@@ -124,7 +124,7 @@ export const landingEn = {
       title: 'Understand what went wrong',
       body: 'Bring your games from Chess.com or Lichess by username, or paste a PGN. Stockfish reviews every move in your browser and explains each verdict in plain words.',
       tryIt: 'Review a game, no account needed',
-      sources: { chesscom: 'Chess.com', lichess: 'Lichess', pgn: 'PGN' },
+      sources: { label: 'Where your games come from', chesscom: 'Chess.com', lichess: 'Lichess', pgn: 'PGN' },
       boardLabel: (move: string) => `Review board after ${move}`,
       players: { white: 'Paul Morphy', black: 'Duke Karl / Count Isouard' },
       game: 'Opera Game · Paris 1858',

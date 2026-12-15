@@ -97,7 +97,7 @@ export function PlaySection() {
             />
           </div>
           <div className="mx-auto mt-4 grid max-w-[540px] gap-x-8 gap-y-3 rounded-2xl border border-line/80 bg-panel/90 p-4 sm:grid-cols-2">
-            <p className="flex items-center justify-between sm:col-span-2 text-xs font-bold tracking-wider text-fg-subtle uppercase">
+            <p className="flex items-center justify-between sm:col-span-2 text-xs font-semibold text-fg-subtle">
               {t.coach}
               <span className="inline-flex items-center gap-1.5 rounded-full bg-fg/8 px-2 py-0.5 text-[10px] text-fg normal-case">
                 <span className="land-pulse size-1.5 rounded-full bg-fg-muted" aria-hidden="true" />

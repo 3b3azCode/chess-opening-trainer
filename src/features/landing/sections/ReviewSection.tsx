@@ -82,28 +82,26 @@ export function ReviewSection() {
 
   return (
     <div className="flex flex-col gap-12">
-      <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
-        <div className="lg:col-span-7">
-          <SectionIntro index={5} kicker={t.kicker} title={t.title} body={t.body} id="feature-review">
-            <Link to="/analysis" className={`${GHOST_CTA} mt-7 h-12 px-6 text-sm`}>
-              {t.tryIt}
-              <SmoothIcon icon={ArrowRight} className="size-4 rtl:-scale-x-100" />
-            </Link>
-          </SectionIntro>
+      <SectionIntro index={5} kicker={t.kicker} title={t.title} body={t.body} id="feature-review">
+        <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-4">
+          <Link to="/analysis" className={`${GHOST_CTA} h-12 px-6 text-sm`}>
+            {t.tryIt}
+            <SmoothIcon icon={ArrowRight} className="size-4 rtl:-scale-x-100" />
+          </Link>
+          <ul className="flex flex-wrap items-center gap-2" aria-label={t.sources.label}>
+            {[
+              { icon: Globe, label: t.sources.chesscom },
+              { icon: Globe, label: t.sources.lichess },
+              { icon: FileText, label: t.sources.pgn },
+            ].map(({ icon: Icon, label: name }) => (
+              <li key={name} className="inline-flex items-center gap-2 rounded-full border border-line/80 bg-panel/50 px-4 py-2 text-sm font-semibold">
+                <SmoothIcon icon={Icon} className="size-4 text-fg-subtle" />
+                {name}
+              </li>
+            ))}
+          </ul>
         </div>
-        <Reveal className="flex flex-wrap items-end gap-2 lg:col-span-5 lg:justify-end" delay={80}>
-          {[
-            { icon: Globe, label: t.sources.chesscom },
-            { icon: Globe, label: t.sources.lichess },
-            { icon: FileText, label: t.sources.pgn },
-          ].map(({ icon: Icon, label: name }) => (
-            <span key={name} className="inline-flex items-center gap-2 rounded-full border border-line/80 bg-panel/50 px-4 py-2 text-sm font-semibold">
-              <SmoothIcon icon={Icon} className="size-4 text-fg-subtle" />
-              {name}
-            </span>
-          ))}
-        </Reveal>
-      </div>
+      </SectionIntro>
 
       <Reveal delay={120}>
         <div ref={ref} className="land-panel overflow-hidden rounded-[32px]">

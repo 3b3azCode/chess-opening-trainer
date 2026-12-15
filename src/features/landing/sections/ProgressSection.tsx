@@ -100,7 +100,7 @@ export function ProgressSection() {
               </div>
             </div>
             <div className="flex flex-col justify-center rounded-2xl bg-fg/8 p-4">
-              <p className="flex items-center gap-2 text-xs font-bold tracking-wide text-fg uppercase">
+              <p className="flex items-center gap-2 text-xs font-semibold text-fg-muted">
                 <SmoothIcon icon={Target} className="size-3.5" />
                 {t.next}
               </p>

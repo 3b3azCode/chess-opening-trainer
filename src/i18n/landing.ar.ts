@@ -125,7 +125,7 @@ export const landingAr: LandingMessages = {
       title: 'افهم أين أخطأت',
       body: 'أحضر مبارياتك من Chess.com أو Lichess باسم المستخدم، أو الصق PGN. يراجع Stockfish كل نقلة داخل متصفحك ويشرح كل حكم بكلمات بسيطة.',
       tryIt: 'راجع مباراة بدون حساب',
-      sources: { chesscom: 'Chess.com', lichess: 'Lichess', pgn: 'PGN' },
+      sources: { label: 'مصادر مبارياتك', chesscom: 'Chess.com', lichess: 'Lichess', pgn: 'PGN' },
       boardLabel: (move: string) => `رقعة المراجعة بعد ${move}`,
       players: { white: 'بول مورفي', black: 'الدوق كارل / الكونت إيزوار' },
       game: 'مباراة الأوبرا · باريس 1858',

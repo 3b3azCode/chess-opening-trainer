@@ -19,7 +19,7 @@ export function HowItWorksSection() {
     <section id={SECTION_IDS.howItWorks} tabIndex={-1} aria-labelledby="how-title" className="relative scroll-mt-20 overflow-x-clip outline-none">
       <div className="mx-auto max-w-7xl px-4 py-14 sm:px-8 sm:py-20 lg:py-24">
         <Reveal className="max-w-3xl">
-          <p className="text-sm font-bold tracking-[0.2em] text-fg uppercase">{t.kicker}</p>
+          <p className="text-sm font-semibold text-fg-muted">{t.kicker}</p>
           <h2 id="how-title" className="land-display mt-5 text-[clamp(2.2rem,5vw,4.2rem)]">
             {t.title}
           </h2>

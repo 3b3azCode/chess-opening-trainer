@@ -2502,3 +2502,19 @@ A new main action button gets `bg-accent text-on-accent hover:bg-accent-hover`. 
 uses neutrals, and gold only for a selected or current item. Contrast: #c9a35a on the dark app background is about 8:1, and #1c1405 text on
 #c9a35a is about 8:1. In the light theme, #8a6420 on white is about 5.3:1. A steel blue was tried first
 and replaced the same day at the user's request. The gold is more muted than the warning amber (#f0b04a).
+
+## Landing page polish (2026-12-15)
+
+An audit with the motionsites-web-builder review checklist (desktop 1440x900 and phone 390x844, dark,
+English) found no blocking problem: no console errors, no failed requests, no horizontal overflow.
+Three small fixes followed:
+
+- Game review: the Chess.com, Lichess and PGN chips sit next to the "Review a game" button under the
+  copy, as a labelled list, instead of alone on the far side of the section.
+- Small labels share one style: sentence case, no wide tracking (section kickers, footer headings, the
+  hero "Demo" tag and the labels in the demo panels).
+- Phones: the floating backdrop pieces fade almost completely behind the copy, so none crosses the
+  headline.
+
+The practice demo's side column was tried stretched to the board's height and kept centred: the
+spread version left wider gaps between its three blocks.
