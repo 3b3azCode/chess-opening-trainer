@@ -5,6 +5,7 @@ import { Outlet, useLocation } from 'react-router-dom'
 import { ChessBackdrop } from '@/components/layout/ChessBackdrop'
 import { CommandPalette } from '@/components/layout/CommandPalette'
 import { MobileNav } from '@/components/layout/MobileNav'
+import { PaintBackdrop } from '@/components/layout/PaintBackdrop'
 import { Sidebar } from '@/components/layout/Sidebar'
 import { useDocumentLocale, useI18n } from '@/i18n'
 import { MigrationPrompt } from '@/features/account/MigrationDialog'
@@ -30,8 +31,15 @@ export function AppLayout() {
   const focus = useFocusStore((s) => s.focus)
   return (
     <div className="relative flex h-full flex-col overflow-hidden bg-app md:flex-row">
-      {/* Behind the glass sidebar too. The flying pieces belong to Home; other pages only get a soft light. */}
-      {focus ? null : pathname === '/' ? <ChessBackdrop /> : <div className={`nav-light hidden md:block ${collapsed ? 'w-28' : 'w-28 lg:w-72'}`} aria-hidden="true" />}
+      {/* Behind the glass sidebar too. The flying pieces belong to Home; other pages get painted strokes and a soft light. */}
+      {focus ? null : pathname === '/' ? (
+        <ChessBackdrop />
+      ) : (
+        <>
+          <PaintBackdrop />
+          <div className={`nav-light hidden md:block ${collapsed ? 'w-28' : 'w-28 lg:w-72'}`} aria-hidden="true" />
+        </>
+      )}
       {!focus && <MobileNav />}
       {!focus && <Sidebar />}
       <CommandPalette />
