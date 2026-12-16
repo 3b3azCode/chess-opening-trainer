@@ -17,6 +17,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "validate:openings": "vitest run src/tests/opening-",
+    "sounds:generate": "node scripts/generate-sounds.mjs",
     "openings:verify-engine": "node scripts/verify-engine-claims.mjs",
     "openings:import-classification": "node scripts/import-lichess-openings.mjs",
     "e2e": "playwright test",

@@ -103,6 +103,23 @@ describe('puzzle session', () => {
     expect(onFinish).toHaveBeenCalledWith(true)
   })
 
+  it('a correct solver move cues the "correct" sound once; opponent moves and wrong attempts do not', () => {
+    const session = createPuzzleSession(longer, { delayMs: DELAY })
+    const cues: (string | undefined)[] = []
+    session.board.subscribe((state, previous) => {
+      if (state.snapshot !== previous.snapshot) cues.push(session.takeSoundCue())
+    })
+    vi.advanceTimersByTime(DELAY)
+    expect(cues).toEqual([undefined])
+    drop(session, 'a1a2')
+    expect(session.takeSoundCue()).toBeUndefined()
+    drop(session, longer.moves[1]!)
+    expect(cues).toEqual([undefined, 'puzzle-correct'])
+    expect(session.takeSoundCue()).toBeUndefined()
+    vi.advanceTimersByTime(DELAY)
+    expect(cues).toEqual([undefined, 'puzzle-correct', undefined])
+  })
+
   it('a hint marks the piece to move and makes the solve not clean', () => {
     const session = createPuzzleSession(mateInOne, { delayMs: DELAY })
     vi.advanceTimersByTime(DELAY)

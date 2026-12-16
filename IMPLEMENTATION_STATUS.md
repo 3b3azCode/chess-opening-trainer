@@ -2662,3 +2662,48 @@ a time on the standard workspace (no engine; the evaluation bar shows "Engine of
 - Tests: `src/tests/puzzles.test.ts` (helpers, session, progress), `e2e/puzzles.spec.ts` (load,
   solution, next, filters, phone width, Arabic); e2e shell tests now open Puzzles from the sidebar
   and the tab bar.
+
+## Sound library: generated files and the Sound Lab (2026-12-16)
+
+Request: an original, premium sound library (moves, captures, castling, check, checkmate, promotion, puzzle
+correct/wrong), generated procedurally, normalised, integrated without latency, approved by ear first.
+
+- **Generator** (`npm run sounds:generate`, `scripts/generate-sounds.mjs`, `scripts/sounds/{dsp,library,render}.mjs`):
+  modal synthesis. A hit is a dense cloud of about 40 damped wooden modes (constant Q, Rayleigh amplitudes under a
+  smooth spectral envelope) driven by a Hertzian contact pulse, plus a short noise grain, early reflections under
+  30 ms (no reverb), a high-pass and a soft top. Bars (marimba, wood block), a bell and a drum skin use their own
+  partial ratios. Deterministic: same code, byte-identical files. Writes `public/sounds/*.wav` (16-bit mono 48 kHz)
+  and `manifest.json`.
+- **Loudness**: the loudest 100 ms window of the K-weighted signal (BS.1770 filters; gated integrated loudness is
+  meaningless for 60 ms sounds), per-sound targets relative to the move (-26), true peak below -1 dBTP (4x
+  oversampled). Files play at gain 1.0: about 2 dB quieter than the old synthesized sounds at 0.8, because the
+  capture's peak leaves no more room.
+- **Reference**: Lichess's standard Move and Capture (non-free) were downloaded to a scratch folder with the user's
+  OK, measured (energy 91 % in 250 Hz to 1 kHz, resonances near 600 and 870 Hz, -27 dB after 15 ms; capture's
+  second hit 35 ms later at -9 dB) and deleted. Only those measurements shaped `MOVE_A` and `PIECE_ON_PIECE`.
+  Chess.com was a reference by description only.
+- **Sound Lab** (`sound-lab/`, dev server only at `/sound-lab/`, not in the build): plays every file with its
+  waveform and measurements, A/B options, takes, game-pace tests, the old sounds for comparison, and
+  approve/notes per effect saved per manifest version (`cot.soundlab.v<n>`, dev only). Five review rounds.
+- **Approved**: move A (6 takes), capture A (3 takes), castling B (2 takes), checkmate, promotion and
+  puzzle-correct (round 1), game-over and puzzle-wrong (round 2). Still open: check A or B (A is used), and
+  whether checkmate, promotion, game-over and puzzle-correct take the new move hit (`<name>-new.wav`; the
+  approved originals are used). Both are one line in `src/audio/sound-files.ts`.
+- **App**: `SoundName` grew to move, capture, castle, check, promotion, checkmate, game-over, puzzle-correct,
+  puzzle-wrong (`soundForMove`: checkmate > other game end > check > promotion > castle > capture > move).
+  `src/audio/sound-files.ts` maps each to its files. `synth.ts` preloads and decodes every file in an
+  OfflineAudioContext (no gesture needed, so no autoplay warning), picks a random take never repeated twice in
+  a row, fades the previous sound out in 8 ms, and falls back to the old synthesized sound (`wood.ts`) while a
+  file is not decoded or failed. `useMoveSounds(store, resolve?)` preloads when sound is on and takes an optional
+  override; `ChessWorkspace` passes `soundFor`. Puzzles: a correct solver move plays puzzle-correct instead of
+  the move sound (`PuzzleSession.takeSoundCue`), a wrong attempt plays puzzle-wrong (PuzzlesPage, mistakes
+  counter). `cot.sound` on/off is unchanged.
+- Tests: `sound-files.test.ts` (every file exists and is valid 16-bit mono 48 kHz, peak, fallback table, and the
+  player in a fake Web Audio: preload, no repeated take, cutting, fallback level), `move-sounds.test.ts`
+  (checkmate, stalemate, promotion, promotion with check), `puzzles.test.ts` (sound cue). 81 files, 968 tests pass.
+- Browser (dev server, /analysis/free): all 17 files load with 200, e4 / d5 / exd5 played two different move takes
+  and a capture from the files, no console errors. Not verified: puzzles in the browser (members-only page; covered
+  by unit tests), iOS Safari and Android, and the sound by ear (the user's approvals are the ear test).
+- `public/sounds` also holds the Lab's unchosen candidates (`check-b`, `*-new`) and `manifest.json`, about 200 KB
+  the app never requests; prune them when the open choices are settled.
+

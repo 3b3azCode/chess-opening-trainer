@@ -19,10 +19,11 @@ import {
   X,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { CSSProperties, ReactNode } from 'react'
 import { useStore } from 'zustand'
 import { featureTint } from '@/app/feature-colors'
+import { playSound } from '@/audio/synth'
 import { Dropdown } from '@/components/ui/Dropdown'
 import { IconTile } from '@/components/ui/IconTile'
 import { SmoothIcon } from '@/components/ui/SmoothIcon'
@@ -37,6 +38,7 @@ import type { PuzzleSession } from '@/puzzles/puzzle.session'
 import { filterPuzzles, lichessPuzzleUrl, openingName, pickNextPuzzle, THEME_FILTERS } from '@/puzzles/puzzles'
 import type { Difficulty, Puzzle, PuzzleFilter, ThemeFilter } from '@/puzzles/puzzles'
 import { useFocusStore } from '@/stores/focus.store'
+import { useSoundStore } from '@/stores/sound.store'
 
 const DIFFICULTIES: readonly Difficulty[] = ['all', 'easy', 'medium', 'hard']
 const BTN =
@@ -78,6 +80,8 @@ export function PuzzlesPage() {
     [puzzle, round],
   )
   useEffect(() => () => session?.dispose(), [session])
+  usePuzzleSounds(session)
+  const soundFor = useCallback(() => session?.takeSoundCue(), [session])
 
   const panel = (
     <PuzzlePanel
@@ -99,7 +103,19 @@ export function PuzzlesPage() {
       evalBar={false}
       playerBars={false}
       centerBoard
+      soundFor={soundFor}
     />
+  )
+}
+
+/** A wrong attempt snaps back (the board does not change), so its sound is played here. */
+function usePuzzleSounds(session: PuzzleSession | null): void {
+  useEffect(
+    () =>
+      session?.state.subscribe((state, previous) => {
+        if (state.mistakes > previous.mistakes && useSoundStore.getState().enabled) playSound('puzzle-wrong')
+      }),
+    [session],
   )
 }
 

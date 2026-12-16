@@ -6,6 +6,7 @@
  */
 import { Chess } from 'chess.js'
 import { createStore } from 'zustand/vanilla'
+import type { SoundName } from '@/audio/move-sounds'
 import type { StoreApi } from 'zustand/vanilla'
 import { ChessService, parseUci, toUci } from '@/chess'
 import type { MoveInput, Square } from '@/chess'
@@ -43,6 +44,11 @@ export interface PuzzleSession {
   hint: () => void
   /** Plays the rest of the solution. */
   reveal: () => void
+  /**
+   * The sound for the board change that just happened, if the puzzle has one: a correct solver move plays the
+   * puzzle's "correct" sound instead of the move sound. Undefined keeps the board's own sound. Consumed once.
+   */
+  takeSoundCue: () => SoundName | undefined
   dispose: () => void
 }
 
@@ -75,6 +81,7 @@ export function createPuzzleSession(puzzle: Puzzle, options: PuzzleSessionOption
   if (!loaded.ok) throw new Error(`Puzzle ${puzzle.id}: ${loaded.error.message}`)
   let timer: ReturnType<typeof setTimeout> | null = null
   let finished = false
+  let soundCue: SoundName | undefined
 
   const state = createStore<PuzzleSessionState>()(() => ({
     puzzle,
@@ -128,7 +135,11 @@ export function createPuzzleSession(puzzle: Puzzle, options: PuzzleSessionOption
       state.setState({ mistakes: current.mistakes + 1, wrong: true, clean: false })
       return false
     }
-    if (!play(uci)) return false
+    // Set before the move lands: the board's sound listener runs during play() and takes the cue.
+    soundCue = 'puzzle-correct'
+    const played = play(uci)
+    soundCue = undefined
+    if (!played) return false
     board.getState().clearAnnotations('hint')
     const ply = current.ply + 1
     state.setState({ ply, wrong: false })
@@ -170,6 +181,11 @@ export function createPuzzleSession(puzzle: Puzzle, options: PuzzleSessionOption
       }
       state.setState({ phase: 'opponent' })
       step()
+    },
+    takeSoundCue: () => {
+      const cue = soundCue
+      soundCue = undefined
+      return cue
     },
     dispose: () => {
       if (timer !== null) clearTimeout(timer)

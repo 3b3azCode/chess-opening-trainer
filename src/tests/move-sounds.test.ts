@@ -12,7 +12,7 @@ function play(service: ChessService, from: Square, to: Square): GameSnapshot {
 }
 
 describe('soundForMove', () => {
-  it('distinguishes move, capture, castle, check and game end', () => {
+  it('distinguishes move, capture, castle, check, promotion, checkmate and other game ends', () => {
     const s = new ChessService()
     const start = s.getSnapshot()
     const e4 = play(s, 'e2', 'e4')
@@ -33,7 +33,25 @@ describe('soundForMove', () => {
 
     const mate = new ChessService()
     mate.loadFen('6k1/5ppp/8/8/8/8/8/R5K1 w - - 0 1')
-    expect(soundForMove(play(mate, 'a1', 'a8').lastMove!)).toBe('game-end')
+    expect(soundForMove(play(mate, 'a1', 'a8').lastMove!)).toBe('checkmate')
+
+    // Stalemate: the game is over without a mate.
+    const stalemate = new ChessService()
+    stalemate.loadFen('7k/8/6Q1/8/8/8/8/K7 w - - 0 1')
+    expect(soundForMove(play(stalemate, 'g6', 'f7').lastMove!)).toBe('game-over')
+
+    const promotion = new ChessService()
+    promotion.loadFen('8/P6k/8/8/8/8/7p/K7 w - - 0 1')
+    const promoted = promotion.move({ from: 'a7', to: 'a8', promotion: 'n' })
+    if (!promoted.ok) throw new Error('promotion')
+    expect(soundForMove(promoted.value.lastMove!)).toBe('promotion')
+
+    // A promotion that gives check: the check wins.
+    const promoteCheck = new ChessService()
+    promoteCheck.loadFen('7k/P7/8/8/8/8/8/K7 w - - 0 1')
+    const checking = promoteCheck.move({ from: 'a7', to: 'a8', promotion: 'q' })
+    if (!checking.ok) throw new Error('promotion check')
+    expect(soundForMove(checking.value.lastMove!)).toBe('check')
   })
 })
 

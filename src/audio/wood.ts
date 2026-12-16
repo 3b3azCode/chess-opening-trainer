@@ -1,7 +1,8 @@
-import type { SoundName } from './move-sounds'
+/** The sounds this synthesizer can make: the fallback when a sound file cannot be loaded (see synth.ts). */
+export type SynthSound = 'move' | 'capture' | 'castle' | 'check' | 'game-end'
 
 /**
- * Original wooden-board sounds, computed as samples: no audio files, so no licensing questions and
+ * Fallback sounds (the app's sounds before the generated files, see synth.ts), computed as samples: no audio files, so no licensing questions and
  * nothing to download. A struck piece of wood rings in a few unrelated pitches that die within
  * hundredths of a second, so each knock is a sum of such modes plus the tiny tap of the contact.
  * Nothing glides in pitch: that is what makes a knock sound electronic.
@@ -45,7 +46,7 @@ interface Strike {
 
 const set = (at: number, gain = 1): Strike => ({ at, modes: BOARD, gain, tap: 0.3 })
 
-const SOUNDS: Record<SoundName, { seconds: number; peak: number; strikes: readonly Strike[] }> = {
+const SOUNDS: Record<SynthSound, { seconds: number; peak: number; strikes: readonly Strike[] }> = {
   move: { seconds: 0.25, peak: 0.7, strikes: [set(0)] },
   // The taken piece is knocked first, then the new one lands.
   capture: { seconds: 0.32, peak: 0.85, strikes: [{ at: 0, modes: PIECE, gain: 0.85, tap: 0.45 }, set(0.052, 1.1)] },
@@ -66,7 +67,7 @@ const ROOM: readonly (readonly [number, number])[] = [
 ]
 
 /** The samples (-1 to 1) of a sound. Deterministic: the same input gives the same samples. */
-export function renderSound(name: SoundName, sampleRate: number): Float32Array<ArrayBuffer> {
+export function renderSound(name: SynthSound, sampleRate: number): Float32Array<ArrayBuffer> {
   const { seconds, peak, strikes } = SOUNDS[name]
   const length = Math.ceil(seconds * sampleRate)
   const dry = new Float32Array(length)

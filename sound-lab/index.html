@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sound Lab: Opening Trainer</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="stylesheet" href="./lab.css" />
+  </head>
+  <body>
+    <header class="top">
+      <div>
+        <h1>Sound Lab</h1>
+        <p id="round" class="round"></p>
+        <p class="muted">
+          Local preview of the procedural sound library (<code>npm run sounds:generate</code>). Dev server only: this
+          page is not part of the production build.
+        </p>
+      </div>
+      <div class="controls">
+        <label>Volume <input id="volume" type="range" min="0" max="100" value="80" /> <span id="volume-value">80%</span></label>
+        <label class="check"><input id="cut" type="checkbox" checked /> Cut the previous sound</label>
+        <button id="stop" type="button">Stop</button>
+      </div>
+    </header>
+
+    <section class="block">
+      <h2>Game-pace tests</h2>
+      <p class="muted">Listen in context: repetition, overlap and how the events stand out. Options use your current A/B choice.</p>
+      <div id="sequences" class="row"></div>
+    </section>
+
+    <section class="block">
+      <h2>Effects</h2>
+      <div id="effects" class="grid"></div>
+    </section>
+
+    <section class="block">
+      <h2>Current sounds (for comparison)</h2>
+      <p class="muted">The sounds the app plays today, synthesized in the browser by <code>src/audio/wood.ts</code>.</p>
+      <div id="current" class="row"></div>
+    </section>
+
+    <section class="block">
+      <h2>Your decisions</h2>
+      <p class="muted">Saved in this browser. Copy them and paste them into the chat.</p>
+      <div class="row"><button id="copy" type="button" class="primary">Copy decisions</button> <span id="copied" class="muted"></span></div>
+      <pre id="summary"></pre>
+    </section>
+
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

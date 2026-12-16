@@ -14,6 +14,7 @@ import { useBoardSize } from '@/hooks/useBoardSize'
 import { BELOW_LG_QUERY, PHONE_QUERY, useMediaQuery } from '@/hooks/useMediaQuery'
 import { useSwipeNavigation } from '@/hooks/useSwipeNavigation'
 import { useMoveSounds } from '@/hooks/useMoveSounds'
+import type { SoundResolver } from '@/hooks/useMoveSounds'
 import { useI18n } from '@/i18n'
 import { chessStore } from '@/stores/chess.store'
 import type { ChessStore } from '@/stores/chess.store'
@@ -71,6 +72,11 @@ interface ChessWorkspaceProps {
   /** false: no evaluation bar at all (pages that never use the engine). Default true. */
   evalBar?: boolean
   /**
+   * Replaces the board's automatic sound for one change of position (see useMoveSounds): return a sound,
+   * null for silence, or undefined to keep the automatic one. Puzzles use it for their correct-move sound.
+   */
+  soundFor?: SoundResolver
+  /**
    * false: no player bars above and below the board, so on wide screens the board takes their
    * height too (pages where the side to move is shown elsewhere). Default true.
    */
@@ -99,9 +105,10 @@ export function ChessWorkspace({
   centerBoard = false,
   evalBar = true,
   playerBars = true,
+  soundFor,
 }: ChessWorkspaceProps) {
   const pieceTheme = useActivePieceTheme()
-  useMoveSounds(store)
+  useMoveSounds(store, soundFor)
   const { m, dir } = useI18n()
   const stageRef = useRef<HTMLDivElement>(null)
   const rootRef = useRef<HTMLDivElement>(null)
