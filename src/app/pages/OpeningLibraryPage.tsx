@@ -107,7 +107,7 @@ function OpeningCard({ repertoire }: { repertoire: RepertoireService }) {
         <ScopeProgress repertoire={repertoire} scope={ALL} name={name} />
 
         <div className="mt-auto grid grid-cols-2 gap-1.5 pt-1 @[40rem]:gap-2 @[52rem]:grid-cols-4">
-          <Link to={`/openings/${opening.id}`} className="play-start inline-flex h-9 @[40rem]:h-10 items-center justify-center gap-1.5 rounded-lg bg-elevated px-2 text-xs font-bold text-fg hover:bg-line">
+          <Link to={`/openings/${opening.id}`} className="play-start inline-flex h-9 @[40rem]:h-10 items-center justify-center gap-1.5 rounded-lg bg-elevated px-2 text-xs font-bold text-fg hover:bg-line rtl:font-semibold">
             {m.library.explore}
             <SmoothIcon icon={ArrowRight} className="size-3.5 rtl:rotate-180" />
           </Link>

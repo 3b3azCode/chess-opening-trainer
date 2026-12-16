@@ -450,6 +450,10 @@
 .play-start:hover .smooth-icon { transform: translateX(3px); }
 [dir="rtl"] .play-start:hover .smooth-icon { transform: translateX(-3px); }
 
+/* Arabic: weight 800 picks Segoe UI Black, which has no Arabic glyphs, so the browser fell back to
+   Times New Roman for every extrabold Arabic heading. 700 (Segoe UI Bold) has them. */
+:root[dir="rtl"] .font-extrabold { font-weight: 700; }
+
 /* ---------------------------------------------------------------- Page transitions and entrances
    Each animation ends on `transform: none` / `filter: none`, so nothing is left behind that would
    create a containing block for fixed-position dialogs. Reduced motion collapses them (base layer). */
