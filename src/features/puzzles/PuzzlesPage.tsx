@@ -277,18 +277,18 @@ function PuzzleBody({ session, onNext, onRetry }: { session: PuzzleSession; onNe
     <div className="flex flex-col gap-4 px-4 pb-4 pt-2">
       {/* The task: no card, a soft glow in the goal's colour behind it. */}
       <div
-        className="relative isolate"
+        className="relative"
         style={{ '--goal': look.tint } as CSSProperties}
         data-testid="puzzle-goal-card"
         data-puzzle-id={puzzle.id}
       >
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -inset-x-4 -top-6 bottom-0 -z-10 bg-[radial-gradient(70%_90%_at_20%_10%,color-mix(in_srgb,var(--goal)_16%,transparent),transparent_70%)] rtl:bg-[radial-gradient(70%_90%_at_80%_10%,color-mix(in_srgb,var(--goal)_16%,transparent),transparent_70%)]"
-        />
         <div key={puzzle.id} className="flex animate-fade-up items-center gap-3.5">
-          <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-[color-mix(in_srgb,var(--goal)_16%,transparent)] text-[var(--goal)] shadow-[0_8px_24px_-10px_var(--goal)]">
-            <SmoothIcon icon={look.icon} className="size-6" />
+          <span className="relative grid size-12 shrink-0 place-items-center">
+            {/* A round, blurred light behind the icon: it fades out on every side, so it has no edge. */}
+            <span aria-hidden="true" className="absolute inset-1 rounded-full bg-[var(--goal)] opacity-30 blur-lg" />
+            <span className="relative grid size-12 place-items-center rounded-2xl bg-[color-mix(in_srgb,var(--goal)_16%,transparent)] text-[var(--goal)]">
+              <SmoothIcon icon={look.icon} className="size-6" />
+            </span>
           </span>
           <div className="min-w-0">
             <p className="text-xl font-bold leading-tight" data-testid="puzzle-goal" data-goal={goal.kind}>
