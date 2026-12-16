@@ -4,12 +4,13 @@
  *
  * Graphs are built and validated lazily, once per opening, on first use.
  */
+import { caroKann } from './data/caro-kann/index.ts'
 import { italianGame } from './data/italian-game/index.ts'
 import type { OpeningDefinition, ValidationIssue } from './opening.types.ts'
 import { buildRepertoireGraph } from './repertoire.graph.ts'
 import { RepertoireService } from './repertoire.service.ts'
 
-export const OPENING_DEFINITIONS: readonly OpeningDefinition[] = [italianGame]
+export const OPENING_DEFINITIONS: readonly OpeningDefinition[] = [italianGame, caroKann]
 
 export class RepertoireValidationError extends Error {
   readonly issues: readonly ValidationIssue[]

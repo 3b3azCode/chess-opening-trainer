@@ -130,7 +130,7 @@ describe('progress page', () => {
     // Mastery: opening value plus one row per variation with a working practice link.
     const mastery = screen.getByTestId('mastery-italian-game')
     expect(within(mastery).getByTestId('opening-mastery-value')).toHaveTextContent('%')
-    const rows = within(screen.getByTestId('variation-mastery')).getAllByRole('listitem')
+    const rows = within(within(mastery).getByTestId('variation-mastery')).getAllByRole('listitem')
     expect(rows).toHaveLength(repertoire.getVariations().length)
     expect(within(mastery).getByRole('link', { name: 'Practice Giuoco Pianissimo' })).toHaveAttribute(
       'href',

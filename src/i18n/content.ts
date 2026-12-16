@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import { contentKey } from '@/openings/content-keys'
 import type { ContentCatalog } from '@/openings/content-keys'
+import { caroKannAr } from '@/openings/data/caro-kann/i18n'
 import { italianGameAr } from '@/openings/data/italian-game/i18n'
 import type { MoveNote } from '@/openings/opening.types'
 import { isolateLatin } from './bidi'
@@ -9,7 +10,7 @@ import type { Locale } from './locale.store'
 
 /** Translated opening content per locale and opening id. English is the source data itself. */
 const CATALOGS: Readonly<Partial<Record<Locale, Readonly<Record<string, ContentCatalog>>>>> = {
-  ar: { 'italian-game': italianGameAr },
+  ar: { 'italian-game': italianGameAr, 'caro-kann': caroKannAr },
 }
 
 export interface TranslatedNote {

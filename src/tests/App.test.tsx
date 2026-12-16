@@ -34,8 +34,9 @@ describe('App shell', () => {
     expect(screen.getByRole('radio', { name: 'Guided practice' })).toBeChecked()
     fireEvent.click(screen.getByRole('radio', { name: 'Repertoire drill' }))
     expect(screen.getByText(/memory test without hints/)).toBeInTheDocument()
-    // One registered opening is not a choice.
-    expect(screen.queryByRole('combobox', { name: 'Opening' })).not.toBeInTheDocument()
+    // With more than one registered opening, the setup offers the choice.
+    const opening = screen.getByRole('combobox', { name: 'Opening' })
+    expect(within(opening).getAllByRole('option').map((option) => option.getAttribute('value'))).toEqual(['italian-game', 'caro-kann'])
   })
 
   it('renders the settings page on the settings route', () => {

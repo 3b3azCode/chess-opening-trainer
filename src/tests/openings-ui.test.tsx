@@ -24,6 +24,11 @@ function renderRoutes(path: string) {
 const repertoire = getRepertoire('italian-game')!
 const metrics = repertoire.coverage()
 
+/** The Italian Game's card in the library (other openings have their own). */
+function italianCard(): HTMLElement {
+  return screen.getAllByTestId('opening-card').find((card) => within(card).queryByRole('heading', { name: 'Italian Game' }) !== null)!
+}
+
 describe('Opening Library', () => {
   it('lists the Italian Game with metrics taken from the graph', () => {
     renderRoutes('/openings')
@@ -39,7 +44,7 @@ describe('Opening Library', () => {
     renderRoutes('/openings')
     expect(screen.getByRole('link', { name: 'Learn Italian Game' })).toHaveAttribute('href', '/learn?opening=italian-game&scope=all&run=1')
     expect(screen.getByRole('link', { name: 'Practice Italian Game' })).toHaveAttribute('href', '/practice?opening=italian-game&scope=all&run=1')
-    expect(screen.getByRole('link', { name: /Mixed practice/ })).toHaveAttribute(
+    expect(within(italianCard()).getByRole('link', { name: /Mixed practice/ })).toHaveAttribute(
       'href',
       '/practice?opening=italian-game&scope=all&strategy=random&length=all&run=1',
     )
@@ -47,7 +52,7 @@ describe('Opening Library', () => {
 
   it('shows the Italian flag next to the opening name without changing its accessible name', () => {
     renderRoutes('/openings')
-    const card = screen.getByTestId('opening-card')
+    const card = italianCard()
     const flag = within(card).getByTestId('flag-it')
     expect(flag).toHaveAttribute('title', 'Italy')
     expect(flag.querySelector('svg')).toHaveAttribute('aria-hidden', 'true')
@@ -56,7 +61,7 @@ describe('Opening Library', () => {
 
   it('shows a compact card: name, starting moves, counts and actions only, with an LTR board', () => {
     renderRoutes('/openings')
-    const card = screen.getByTestId('opening-card')
+    const card = italianCard()
     expect(within(card).getByRole('heading', { name: 'Italian Game' })).toBeInTheDocument()
     expect(within(card).getByText(repertoire.opening.rootMoves)).toHaveAttribute('dir', 'ltr')
     expect(within(card).getByText(String(metrics.variations))).toBeInTheDocument()

@@ -27,7 +27,7 @@ describe('Italian Game data', () => {
     const { graph, issues } = buildRepertoireGraph(italianGame)
     expect(issues).toEqual([])
     expect(graph).not.toBeNull()
-    expect(listOpenings().map((opening) => opening.id)).toEqual(['italian-game'])
+    expect(listOpenings().map((opening) => opening.id)).toEqual(['italian-game', 'caro-kann'])
   })
 
   it('covers all required modules', () => {

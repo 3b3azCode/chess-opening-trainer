@@ -2698,6 +2698,27 @@ a time on the standard workspace (no engine; the evaluation bar shows "Engine of
   separate wrong-move sound was removed (the session's sound cue plays it). Tests: `puzzles.test.ts`,
   e2e `a wrong move lands on the board, is marked, then goes back`.
 
+## Caro-Kann Defense (Black), batch 1 (2026-12-16)
+
+Second opening, played as Black (`src/openings/data/caro-kann`, `trainingSide: 'b'`, root 1.e4 c6).
+The user approved a four-batch plan: 1 Fundamentals + Classical + Advance (this batch),
+2 Exchange + Panov, 3 Advance sub-variations (Short, Van der Wiel, Tal, Bayonet),
+4 2.Nc3 Two Knights, 3.f3 (named "Maróczy Variation" by Lichess), 2.c4 Accelerated Panov and the
+...Nd7 5.Qe2 Ngf6?? 6.Nd6# trap.
+- Moves: every move is the most played master move at its position in the Lichess masters
+  database (explorer.lichess.ovh/masters, queried during authoring; source `lichess-masters`, no
+  statistics shown). Names/ECO from the lichess dataset (B10, B12, B15, B18, B19 reached).
+- Variations: `caro.fundamentals` (1.e4 c6 2.d4 d5; 3.Nd2 transposes to the Classical),
+  `caro.classical` (B18, main line to 13.Kb1 O-O; 7.h5 transposition, 6.Nf3, 5.Nc5),
+  `caro.advance` (B12, Short Variation 4.Nf3 e6 5.Be2 c5 with 6.Be3 and 6.O-O). 8 lines, no traps yet.
+- Engine: `npm run openings:verify-engine -- --opening caro-kann`: 5 checks at depth 20, all
+  +0.07 to +0.37 (claims "close to equal"), audit of 32 Black moves flagged none.
+- Arabic catalog `data/caro-kann/i18n`. Tests: `caro-kann.test.ts` (roles, classification,
+  ECO, Nd2/Nc3 transposition, engine checks within half a pawn). Tests that assumed one opening
+  now target the Italian card; the setup page shows the opening picker.
+- Not covered yet: puzzles (Italian only), the home page and landing texts still speak of the
+  Italian Game.
+
 ## Black openings: fixes before the first one (2026-12-16)
 
 The user plans a Black opening (Caro-Kann). The domain already handled `trainingSide: 'b'`

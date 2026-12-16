@@ -1,0 +1,36 @@
+import type { ContentCatalog } from '@/openings/content-keys'
+
+export const advanceAr: ContentCatalog = {
+  'variation.caro.advance.name': 'متغير التقدّم',
+  'variation.caro.advance.description':
+    'يغلق الأبيض المركز بـ3.e5 ويكسب مساحة. يطوّر الأسود أولًا الفيل الأبيض خارج سلسلة البيادق، ثم يلعب ...e6 ويهاجم قاعدة السلسلة بـ...c5.',
+  'line.ck.advance.main.name': 'متغير شورت: 4.Nf3 e6 5.Be2 c5 6.Be3',
+  'line.ck.advance.main.endpoint.title': 'ضغط على المركز',
+  'line.ck.advance.main.endpoint.summary':
+    'فتح الأسود العمود c وجلب الحصانين نحو d4 وe5. على الأبيض أن يحمي بيدق e5، بينما يكمل الأسود بـ...Qb6 أو ...Ng6.',
+  'note.ck.advance.main.3.e5.text': 'يتقدم الأبيض ويغلق المركز. بيدق e5 يأخذ مربع f6 من حصان الأسود ويمنح الأبيض مساحة أكبر.',
+  'note.ck.advance.main.3...Bf5.text': 'الفكرة الأساسية في كارو-كان: الفيل يخرج قبل ...e6. في الدفاع الفرنسي يبقى نفس الفيل محبوسًا خلف بيدق e6.',
+  'note.ck.advance.main.3...Bf5.plan': 'العب ...e6 بعدها، ثم هاجم d4 بـ...c5.',
+  'note.ck.advance.main.4.Nf3.text': 'نقلة تطوير هادئة. يحضّر الأبيض Be2 والتبييت.',
+  'note.ck.advance.main.4...e6.text': 'الآن لا عيب في ...e6: تدعم d5 وتفتح الطريق لفيل f8.',
+  'note.ck.advance.main.5.Be2.text': 'يحضّر الأبيض التبييت القصير.',
+  'note.ck.advance.main.5...c5.text': 'الكسر المعتاد. يهاجم الأسود d4، البيدق الذي يحمل سلسلة الأبيض كلها d4-e5.',
+  'note.ck.advance.main.5...c5.plan': 'طوّر الحصانين إلى e7 وc6 واستمر في الضغط على d4 وe5.',
+  'note.ck.advance.main.6.Be3.text': 'الفيل يحمي d4.',
+  'note.ck.advance.main.6...cxd4.text': 'يبادل الأسود ويفتح العمود c.',
+  'note.ck.advance.main.7.Nxd4.text': 'يستعيد الأبيض بالحصان. بيدق e5 لم يعد محميًا ببيدق.',
+  'note.ck.advance.main.7...Ne7.text': 'الحصان يتجه إلى c6 أو g6 ليضرب d4 أو e5. وعلى e7 لا يسد طريق فيل f8 ولا الحصان الآخر.',
+  'note.ck.advance.main.8.Nd2.text': 'يطوّر الأبيض آخر حصان نحو f3، حيث سيحمي d4 وe5.',
+  'note.ck.advance.main.8...Nbc6.text': 'الحصان ينضم إلى المعركة على d4 وe5.',
+  'claim.ck.advance.main.8...Nbc6': 'الوضع قريب من التعادل.',
+  'line.ck.advance.castle.name': 'متغير شورت: 6.O-O Nc6 7.c3',
+  'line.ck.advance.castle.endpoint.title': 'العمود c المفتوح',
+  'line.ck.advance.castle.endpoint.summary': 'بادل الأسود على d4 وفتح العمود c. تأتي بعدها ...Nf5 أو ...Ng6 ضد مركز الأبيض و...Rc8 على العمود المفتوح.',
+  'note.ck.advance.castle.6.O-O.text': 'يبيّت الأبيض ويترك d4 يدافع عن نفسه لنقلة واحدة.',
+  'note.ck.advance.castle.6...Nc6.text': 'الحصان يزيد الضغط على d4.',
+  'note.ck.advance.castle.7.c3.text': 'يدعم الأبيض d4 ببيدق ويحافظ على السلسلة c3-d4-e5.',
+  'note.ck.advance.castle.7...cxd4.text': 'يبادل الأسود ويفتح العمود c.',
+  'note.ck.advance.castle.8.cxd4.text': 'يستعيد الأبيض بالبيدق. المركز صامد، لكن العمود c أصبح مفتوحًا للأسود.',
+  'note.ck.advance.castle.8...Nge7.text': 'الحصان يذهب إلى e7 ويمكنه أن يكمل إلى c8-b6 أو g6، أو إلى f5 ليضرب d4 مرة أخرى.',
+  'claim.ck.advance.castle.8...Nge7': 'الوضع قريب من التعادل.',
+}

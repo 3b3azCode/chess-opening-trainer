@@ -61,7 +61,7 @@ describe('progress indicators', () => {
   it('shows the opening mastery and due count on the library card', () => {
     seed()
     renderAt('/openings')
-    const card = screen.getByTestId('opening-card')
+    const card = screen.getAllByTestId('opening-card').find((item) => within(item).queryByRole('heading', { name: 'Italian Game' }) !== null)!
     const indicator = within(card).getByTestId('scope-progress')
     const expected = Math.round(scopeMastery(repertoire, { kind: 'all' }, seeded().cards, NOW).mastery * 100)
     expect(within(indicator).getByTestId('scope-progress-value')).toHaveTextContent(`${expected}%`)

@@ -1,0 +1,158 @@
+{
+  "generatedBy": "scripts/verify-engine-claims.mjs",
+  "generatedAt": "2026-12-16T11:42:10.860Z",
+  "dataVersion": "0.1.0",
+  "engine": {
+    "name": "Stockfish 19 WASM",
+    "nnue": [
+      "nn-1a298aa575a0.nnue"
+    ],
+    "build": "stockfish npm package, \"single\" (full NNUE, single-threaded WASM)",
+    "hashMb": 64,
+    "threads": 1
+  },
+  "checkDepth": 20,
+  "checks": [
+    {
+      "lineId": "ck.classical.main",
+      "label": "13...O-O",
+      "claim": "The position is close to equal.",
+      "fen": "r2q1rk1/pp1nbpp1/2p1pn1p/7P/3P4/3Q1NN1/PPPB1PP1/1K1R3R w - - 6 14",
+      "key": "r2q1rk1/pp1nbpp1/2p1pn1p/7P/3P4/3Q1NN1/PPPB1PP1/1K1R3R w - -",
+      "depth": 20,
+      "perspective": "white",
+      "scoreCp": 20,
+      "mate": null,
+      "terminal": null,
+      "bestMove": "Ne4",
+      "pv": [
+        "Ne4",
+        "c5",
+        "dxc5",
+        "Nxc5",
+        "Qxd8",
+        "Rfxd8",
+        "Nxf6+",
+        "Bxf6",
+        "Be3",
+        "Rxd1+",
+        "Rxd1",
+        "Na4"
+      ]
+    },
+    {
+      "lineId": "ck.classical.nf3",
+      "label": "9...Be7",
+      "claim": "The position is close to equal.",
+      "fen": "r2qk2r/pp1nbppp/2p1pnb1/8/3P4/3B1NN1/PPP2PPP/R1BQR1K1 w kq - 4 10",
+      "key": "r2qk2r/pp1nbppp/2p1pnb1/8/3P4/3B1NN1/PPP2PPP/R1BQR1K1 w kq -",
+      "depth": 20,
+      "perspective": "white",
+      "scoreCp": 7,
+      "mate": null,
+      "terminal": null,
+      "bestMove": "c4",
+      "pv": [
+        "c4",
+        "O-O",
+        "Bf4",
+        "Re8",
+        "Qd2",
+        "a5",
+        "Qc2",
+        "Bxd3",
+        "Qxd3",
+        "a4",
+        "Rad1",
+        "h6"
+      ]
+    },
+    {
+      "lineId": "ck.classical.nc5",
+      "label": "7...Bd6",
+      "claim": "The position is close to equal.",
+      "fen": "rn1qk1nr/p4ppp/1ppbp3/5b2/3P4/1N3N2/PPP2PPP/R1BQKB1R w KQkq - 2 8",
+      "key": "rn1qk1nr/p4ppp/1ppbp3/5b2/3P4/1N3N2/PPP2PPP/R1BQKB1R w KQkq -",
+      "depth": 20,
+      "perspective": "white",
+      "scoreCp": 22,
+      "mate": null,
+      "terminal": null,
+      "bestMove": "g3",
+      "pv": [
+        "g3",
+        "Nf6",
+        "Bg2",
+        "Nbd7",
+        "O-O",
+        "O-O",
+        "Nbd2",
+        "Rc8",
+        "Nc4",
+        "Be7",
+        "Qe2",
+        "c5"
+      ]
+    },
+    {
+      "lineId": "ck.advance.main",
+      "label": "8...Nbc6",
+      "claim": "The position is close to equal.",
+      "fen": "r2qkb1r/pp2nppp/2n1p3/3pPb2/3N4/4B3/PPPNBPPP/R2QK2R w KQkq - 3 9",
+      "key": "r2qkb1r/pp2nppp/2n1p3/3pPb2/3N4/4B3/PPPNBPPP/R2QK2R w KQkq -",
+      "depth": 20,
+      "perspective": "white",
+      "scoreCp": 21,
+      "mate": null,
+      "terminal": null,
+      "bestMove": "N2f3",
+      "pv": [
+        "N2f3",
+        "Be4",
+        "O-O",
+        "Bxf3",
+        "Nxf3",
+        "Ng6",
+        "Rc1",
+        "Be7",
+        "c4",
+        "dxc4",
+        "Rxc4",
+        "O-O"
+      ]
+    },
+    {
+      "lineId": "ck.advance.castle",
+      "label": "8...Nge7",
+      "claim": "The position is close to equal.",
+      "fen": "r2qkb1r/pp2nppp/2n1p3/3pPb2/3P4/5N2/PP2BPPP/RNBQ1RK1 w kq - 1 9",
+      "key": "r2qkb1r/pp2nppp/2n1p3/3pPb2/3P4/5N2/PP2BPPP/RNBQ1RK1 w kq -",
+      "depth": 20,
+      "perspective": "white",
+      "scoreCp": 37,
+      "mate": null,
+      "terminal": null,
+      "bestMove": "Nc3",
+      "pv": [
+        "Nc3",
+        "Bg4",
+        "Nh4",
+        "Bxe2",
+        "Nxe2",
+        "Ng6",
+        "Nf3",
+        "Bb4",
+        "g3",
+        "f6",
+        "Nf4",
+        "Nxf4"
+      ]
+    }
+  ],
+  "audit": {
+    "depth": 14,
+    "thresholdCp": 60,
+    "examined": 32,
+    "flagged": []
+  }
+}

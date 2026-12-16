@@ -3,6 +3,7 @@
  * The app never fabricates these numbers: it only shows what the script recorded,
  * together with the engine, network, depth and perspective it used.
  */
+import caroKannChecks from './data/caro-kann/engine-checks.json'
 import italianGameChecks from './data/italian-game/engine-checks.json'
 
 export interface EngineCheckRecord {
@@ -39,6 +40,7 @@ export interface EngineChecksFile {
 
 const FILES: Readonly<Record<string, EngineChecksFile>> = {
   'italian-game': italianGameChecks as unknown as EngineChecksFile,
+  'caro-kann': caroKannChecks as unknown as EngineChecksFile,
 }
 
 export function getEngineChecks(openingId: string): EngineChecksFile | null {
