@@ -2731,6 +2731,15 @@ The user approved a four-batch plan: 1 Fundamentals + Classical + Advance (this 
   6.e6 Qd6 7.exf7+ Bxf7). 18 lines in all. Engine: 15 checks; the Van der Wiel main line is -0.34
   (Black a pawn down but better), claimed only as "enough activity for the pawn"; the others
   +0.03 to +0.37. Audit of 77 Black moves flagged none.
+- Batch 4 (2026-12-16, dataVersion 0.4.0), new category `other`: `caro.two-knights` (B11,
+  2.Nc3 d5 3.Nf3 Bg4 4.h3 Bxf3; 6.Be2, 6.d4 and 6.d3), `caro.maroczy` (3.f3 e6 4.Nc3 Bb4, and
+  4.Be3 dxe4 5.Nd2 exf3), `caro.accelerated-panov` (B10, 2.c4 d5 to 9...O-O, 5.Bb5+, and 4.d4
+  joining the Panov). Fundamentals gained 2.Nc3 d5 3.d4 (joins the Classical) and the first
+  trap line for the training side's OWN mistake: 4...Nd7 5.Qe2 Ngf6?? 6.Nd6#. Trap lines are
+  skipped by the role and ECO tests in caro-kann.test.ts (4...Nd7 reaches B17, Karpov, which
+  the repertoire does not play). 28 lines. Engine: 22 checks; 6.d4 in the Two Knights is +0.44
+  and is claimed as "White is slightly better, but Black is solid"; audit of 110 Black moves
+  flagged none.
 
 ## Black openings: fixes before the first one (2026-12-16)
 

@@ -5,6 +5,7 @@ import { classicalAr } from './classical.ar'
 import { exchangeAr } from './exchange.ar'
 import { fundamentalsAr } from './fundamentals.ar'
 import { motifsAr, openingAr, themesAr } from './opening.ar'
+import { otherSystemsAr } from './other-systems.ar'
 
 /**
  * Arabic translation of the Caro-Kann content (keys from collectContentStrings).
@@ -19,4 +20,5 @@ export const caroKannAr: ContentCatalog = {
   ...advanceAr,
   ...advanceSystemsAr,
   ...exchangeAr,
+  ...otherSystemsAr,
 }

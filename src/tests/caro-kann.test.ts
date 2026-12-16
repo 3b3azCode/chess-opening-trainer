@@ -15,11 +15,12 @@ describe('Caro-Kann data', () => {
   it('builds without validation issues and is trained as Black', () => {
     expect(buildRepertoireGraph(caroKann).issues).toEqual([])
     expect(repertoire.opening.trainingSide).toBe('b')
-    expect(repertoire.getVariations().map((variation) => variation.id)).toEqual(['caro.fundamentals', 'caro.classical', 'caro.advance', 'caro.advance.van-der-wiel', 'caro.advance.tal', 'caro.advance.bayonet', 'caro.exchange', 'caro.panov'])
+    expect(repertoire.getVariations().map((variation) => variation.id)).toEqual(['caro.fundamentals', 'caro.classical', 'caro.advance', 'caro.advance.van-der-wiel', 'caro.advance.tal', 'caro.advance.bayonet', 'caro.exchange', 'caro.panov', 'caro.two-knights', 'caro.maroczy', 'caro.accelerated-panov'])
   })
 
   it('makes every Black move a repertoire move and every White move an opponent move', () => {
     for (const line of repertoire.graph.lines.values()) {
+      if (line.kind === 'trap') continue // trap lines show moves Black should not play
       for (const ply of line.plies) {
         if (ply.color === 'w') expect(ply.role, `${line.id} ${ply.label}`).toBe('opponent')
         else expect(['primary', 'alternative'], `${line.id} ${ply.label}`).toContain(ply.role)
@@ -39,9 +40,13 @@ describe('Caro-Kann data', () => {
 
   it('declares exactly the Caro-Kann ECO codes the repertoire reaches', () => {
     const reached = new Set<string>()
-    for (const node of repertoire.graph.nodes.values()) {
-      const entry = classification.get(node.key)
-      if (entry !== undefined && !node.isApproach) reached.add(entry.eco)
+    // Trap lines show moves outside the repertoire (4...Nd7 reaches the Karpov Variation, B17): skip them.
+    for (const line of repertoire.graph.lines.values()) {
+      if (line.kind === 'trap') continue
+      for (const ply of line.plies) {
+        const entry = classification.get(ply.toKey)
+        if (entry !== undefined && !repertoire.graph.nodes.get(ply.toKey)?.isApproach) reached.add(entry.eco)
+      }
     }
     // Other openings' codes can be reached by transposition (7.Bd3 in the Panov reaches a Nimzo-Indian, E54).
     expect([...reached].filter((eco) => eco.startsWith('B1')).sort()).toEqual([...caroKann.eco].sort())

@@ -8,7 +8,7 @@ export const openingAr: ContentCatalog = {
     'رد متين على 1.e4. يحضّر الأسود ...d5 بالنقلة ...c6، ويتحدى مركز الأبيض فورًا، ويطوّر الفيل الأبيض قبل أن يغلق الوضع بـ...e6. يعلّمك بنى البيادق السليمة والتطوير الهادئ واختيار اللحظة المناسبة لكسر البيادق.',
   'opening.objectives.0': 'تحدَّ مركز الأبيض فورًا بـ...c6 و...d5',
   'opening.objectives.1': 'طوّر فيل c8 قبل أن تلعب ...e6',
-  'opening.objectives.2': 'اعرف كيف ترد على 3.Nc3 أو 3.Nd2 وعلى 3.e5 و3.exd5',
+  'opening.objectives.2': 'اعرف كيف ترد على 3.Nc3 أو 3.Nd2 وعلى 3.e5 و3.exd5، وعلى أنظمة الأبيض الأخرى',
   'opening.objectives.3': 'اختر كسر البيادق المناسب للبنية: ...c5 في معظم الخطوط',
   'opening.strategicIdeas.0': 'الاحتفاظ ببيدق في المركز بعد التبادل على d5',
   'opening.strategicIdeas.1': 'في الخطوط الكلاسيكية يُبادَل الفيل ويحصل الأسود على وضع متين بلا نقاط ضعف',
@@ -21,6 +21,8 @@ export const openingAr: ContentCatalog = {
   'category.advance.description': 'يدفع الأبيض 3.e5 ويحارب الأسود سلسلة البيادق بـ...c5.',
   'category.exchange.name': 'خطوط التبادل',
   'category.exchange.description': 'يأخذ الأبيض على d5: متغير التبادل الهادئ وهجوم بانوف بـ4.c4.',
+  'category.other.name': 'أنظمة الأبيض الأخرى',
+  'category.other.description': 'يتجنب الأبيض 2.d4 أو يدعم e4 بـf3: هجوم الحصانين، ومتغير ماروتشي، وهجوم بانوف المعجّل.',
   'source.lichess-chess-openings.usage': 'أسماء الافتتاحات ورموز ECO (الإصدار 48a8c0e733facfdc9a3723fe882e51ec28014074).',
   'source.lichess-masters.usage': 'اختيار نقلات كل خط: أكثر نقلات الأساتذة لعبًا في كل وضع. لا تُعرض أي إحصائيات.',
   'source.wikipedia-caro-kann.usage': SOURCE_CHECK,
@@ -45,6 +47,7 @@ export const motifsAr: ContentCatalog = {
   'motif.Activity for material': 'النشاط مقابل المادة',
   'motif.Outpost': 'مربع متقدم',
   'motif.Counterattack': 'هجوم مضاد',
+  'motif.Smothered mate': 'كش مات مخنوق',
 }
 
 /** Strategic themes of the variations (keys: theme.<English theme>), used by level-1 training hints. */
@@ -69,4 +72,10 @@ export const themesAr: ContentCatalog = {
   'theme.The f5 square for a knight': 'المربع f5 للحصان',
   'theme.Answering a threat with a threat': 'الرد على التهديد بتهديد',
   'theme.Using the dark squares weakened by g4 and f3': 'استغلال المربعات السوداء التي أضعفتها g4 وf3',
+  'theme.Giving up the bishop for the f3 knight': 'التخلي عن الفيل مقابل حصان f3',
+  'theme.Pawns on light squares after the bishop trade': 'البيادق على المربعات البيضاء بعد تبادل الفيل',
+  'theme.Pressure on e4': 'الضغط على e4',
+  'theme.Trading the light-squared bishops with ...Ba6': 'تبادل الفيلين الأبيضين بـ...Ba6',
+  'theme.A knight on d5': 'حصان على d5',
+  'theme.Quick development in an open position': 'تطوير سريع في وضع مفتوح',
 }

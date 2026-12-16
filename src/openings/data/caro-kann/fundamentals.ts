@@ -79,5 +79,59 @@ export const caroFundamentals: VariationDefinition = {
       },
       sources: ['lichess-chess-openings', 'lichess-masters'],
     },
+    {
+      id: 'ck.fund.nc3-d4',
+      name: '2.Nc3 d5 3.d4: back to the Classical',
+      kind: 'opponent-branch',
+      moves: '1.e4 c6 2.Nc3 d5 3.d4 dxe4 4.Nxe4 Bf5',
+      notes: {
+        '3.d4': {
+          text: 'With d4 the game reaches the usual Caro-Kann position.',
+        },
+        '3...dxe4': {
+          text: 'Black takes on e4, as in the Classical Variation.',
+        },
+        '4.Nxe4': {
+          text: 'The knight recaptures.',
+        },
+      },
+      endpoint: {
+        kind: 'transposition',
+        title: 'Classical Variation',
+        summary: 'The game has transposed to the Classical Variation.',
+        transposesTo: 'caro.classical',
+      },
+      sources: ['lichess-masters'],
+    },
+    {
+      id: 'ck.fund.trap-nd6',
+      name: 'Trap to avoid: 4...Nd7 5.Qe2 Ngf6?? 6.Nd6#',
+      kind: 'trap',
+      moves: '1.e4 c6 2.d4 d5 3.Nc3 dxe4 4.Nxe4 Nd7 5.Qe2 Ngf6 6.Nd6#',
+      roles: { '5...Ngf6': 'mistake', '6.Nd6#': 'refutation' },
+      notes: {
+        '4...Nd7': {
+          text: 'A different fourth move from our 4...Bf5. It is a good move in itself, but this trap is why the next move matters.',
+        },
+        '5.Qe2': {
+          text: 'The queen stands on the e-file, in line with the e7 pawn and the king on e8. The e7 pawn is now pinned, so it no longer guards d6.',
+          arrows: ['e2e8:red'],
+          squares: ['d6:red'],
+        },
+        '5...Ngf6': {
+          text: 'The most natural developing move, and a blunder. The king on e8 has no free square: d7 is taken by the knight, and d6 is guarded only by the pinned e7 pawn.',
+          warning: 'Against 5.Qe2 the usual move is 5...Ndf6: the d7 knight leaves, so the king keeps d7 as an escape square.',
+        },
+        '6.Nd6#': {
+          text: 'Smothered mate: the knight checks from d6, the e7 pawn cannot take because of the pin, and the king is boxed in by its own pieces.',
+          motifs: ['Smothered mate'],
+        },
+      },
+      endpoint: {
+        kind: 'tactical-result',
+        title: 'Checkmate in six moves',
+        summary: 'Remember the pattern: when a queen sits on the e-file behind your e7 pawn, d6 is not protected. In our repertoire 4...Bf5 avoids the whole problem.',
+      },
+    },
   ],
 }

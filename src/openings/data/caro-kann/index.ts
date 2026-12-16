@@ -3,6 +3,7 @@ import { caroAdvance } from './advance.ts'
 import { caroClassical } from './classical.ts'
 import { caroBayonet, caroTal, caroVanDerWiel } from './advance-systems.ts'
 import { caroExchange, caroPanov } from './exchange.ts'
+import { caroAcceleratedPanov, caroMaroczy, caroTwoKnights } from './other-systems.ts'
 import { caroFundamentals } from './fundamentals.ts'
 
 const STANDARD_FEN = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1'
@@ -20,13 +21,13 @@ export const caroKann: OpeningDefinition = {
   startFen: STANDARD_FEN,
   rootMoves: '1.e4 c6',
   trainingSide: 'b',
-  eco: ['B10', 'B12', 'B13', 'B14', 'B15', 'B18', 'B19'],
+  eco: ['B10', 'B11', 'B12', 'B13', 'B14', 'B15', 'B18', 'B19'],
   difficulty: 'beginner',
   styles: ['solid', 'positional'],
   objectives: [
     'Challenge White\'s center at once with ...c6 and ...d5',
     'Develop the c8-bishop before playing ...e6',
-    'Know how to meet 3.Nc3 or 3.Nd2, 3.e5 and 3.exd5',
+    'Know how to meet 3.Nc3 or 3.Nd2, 3.e5 and 3.exd5, and White\'s other systems',
     'Find the pawn break that fits the structure: ...c5 in most lines',
   ],
   strategicIdeas: [
@@ -39,6 +40,7 @@ export const caroKann: OpeningDefinition = {
     { id: 'classical', icon: 'landmark', tone: 'amber', name: 'Classical lines', description: 'Black takes on e4 and develops the bishop to f5 against 3.Nc3 or 3.Nd2.' },
     { id: 'advance', icon: 'pawn', tone: 'green', name: 'Advance Variation', description: 'White pushes 3.e5 and Black fights the pawn chain with ...c5.' },
     { id: 'exchange', icon: 'rook', tone: 'violet', name: 'Exchange lines', description: 'White takes on d5: the quiet Exchange Variation and the Panov Attack with 4.c4.' },
+    { id: 'other', icon: 'compass', tone: 'orange', name: 'Other White systems', description: 'White avoids 2.d4 or supports e4 with f3: the Two Knights Attack, the Maróczy Variation and the Accelerated Panov.' },
   ],
   sources: [
     {
@@ -69,6 +71,6 @@ export const caroKann: OpeningDefinition = {
       usage: 'Engine checks of the positions at the end of the lines, recorded in engine-checks.json.',
     },
   ],
-  dataVersion: '0.3.0',
-  variations: [caroFundamentals, caroClassical, caroAdvance, caroVanDerWiel, caroTal, caroBayonet, caroExchange, caroPanov],
+  dataVersion: '0.4.0',
+  variations: [caroFundamentals, caroClassical, caroAdvance, caroVanDerWiel, caroTal, caroBayonet, caroExchange, caroPanov, caroTwoKnights, caroMaroczy, caroAcceleratedPanov],
 }
