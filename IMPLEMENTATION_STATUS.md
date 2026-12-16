@@ -2689,6 +2689,15 @@ a time on the standard workspace (no engine; the evaluation bar shows "Engine of
   changed): under React StrictMode the session's first opponent timer is cleared, so on `npm run dev`
   the puzzle waits on "Your opponent moves"; production builds and e2e are not affected.
 
+- Wrong moves land (2026-12-16, user request): a legal wrong move is played on the board (with the
+  puzzle-wrong sound as the piece lands), the session enters phase `mistake` (`wrongSquare` set, the
+  board takes no move) and a red cross badge (`miss` artwork, `MoveClassificationOverlay`) sits on the
+  square; after `mistakeMs` (800 ms) the move is taken back (`service.undo()`, a normal move sound) and
+  the solver plays on. No red square tint (the user rejected red on the green squares for checkmate).
+  Show solution during a mistake takes the move back first. Illegal moves still snap back. The page's
+  separate wrong-move sound was removed (the session's sound cue plays it). Tests: `puzzles.test.ts`,
+  e2e `a wrong move lands on the board, is marked, then goes back`.
+
 ## Sound library: generated files and the Sound Lab (2026-12-16)
 
 Request: an original, premium sound library (moves, captures, castling, check, checkmate, promotion, puzzle

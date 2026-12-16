@@ -1,8 +1,9 @@
 /**
  * One puzzle on a board. The opponent's first move is played after a short pause; each solver
  * move goes through `attempt` (the board's moveHandler): the expected move, or on the last move
- * any move that mates (as Lichess accepts), is played; anything else snaps back and counts as a
- * mistake. Correct moves are answered by the next opponent move after a pause.
+ * any move that mates (as Lichess accepts), is played. Any other legal move also lands on the board,
+ * is marked wrong and counts as a mistake, and is taken back after a moment. Correct moves are
+ * answered by the next opponent move after a pause.
  */
 import { Chess } from 'chess.js'
 import { createStore } from 'zustand/vanilla'
@@ -19,6 +20,8 @@ export type PuzzlePhase =
   | 'opponent'
   /** Waiting for the solver's move. */
   | 'solving'
+  /** A wrong move is on the board for a moment before it is taken back; the board takes no move. */
+  | 'mistake'
   /** Every move found. */
   | 'solved'
   /** The solution was shown after a request. */
@@ -35,6 +38,8 @@ export interface PuzzleSessionState {
   readonly wrong: boolean
   /** No mistake, no hint, no solution. */
   readonly clean: boolean
+  /** Where the wrong move landed, while it is on the board (phase 'mistake'); null otherwise. */
+  readonly wrongSquare: Square | null
 }
 
 export interface PuzzleSession {
@@ -55,6 +60,8 @@ export interface PuzzleSession {
 export interface PuzzleSessionOptions {
   /** Pause before an opponent move, ms. */
   readonly delayMs?: number
+  /** How long a wrong move stays on the board before it is taken back, ms. */
+  readonly mistakeMs?: number
   /** Called once when the puzzle ends: clean solve or not. */
   readonly onFinish?: (clean: boolean) => void
 }
@@ -76,6 +83,7 @@ function mates(fen: string, uci: string): boolean {
 
 export function createPuzzleSession(puzzle: Puzzle, options: PuzzleSessionOptions = {}): PuzzleSession {
   const delayMs = options.delayMs ?? 600
+  const mistakeMs = options.mistakeMs ?? 800
   const service = new ChessService()
   const loaded = service.loadFen(puzzle.fen)
   if (!loaded.ok) throw new Error(`Puzzle ${puzzle.id}: ${loaded.error.message}`)
@@ -91,6 +99,7 @@ export function createPuzzleSession(puzzle: Puzzle, options: PuzzleSessionOption
     hinted: false,
     wrong: false,
     clean: true,
+    wrongSquare: null,
   }))
 
   const finish = (phase: 'solved' | 'revealed'): void => {
@@ -123,6 +132,15 @@ export function createPuzzleSession(puzzle: Puzzle, options: PuzzleSessionOption
     }, delayMs)
   }
 
+  /** Takes the wrong move off the board and hands the position back to the solver. */
+  const takeBack = (): void => {
+    timer = null
+    if (state.getState().phase !== 'mistake') return
+    service.undo()
+    board.getState().sync()
+    state.setState({ phase: 'solving', wrongSquare: null })
+  }
+
   const attempt = (move: MoveInput): boolean => {
     const current = state.getState()
     if (current.phase !== 'solving') return false
@@ -132,8 +150,16 @@ export function createPuzzleSession(puzzle: Puzzle, options: PuzzleSessionOption
     const last = current.ply === puzzle.moves.length - 1
     const correct = uci === expected || (last && mates(service.getLiveFen(), uci))
     if (!correct) {
+      // The wrong move lands (with the "wrong" sound), is marked, then goes back after a moment.
+      soundCue = 'puzzle-wrong'
+      const landed = play(uci)
+      soundCue = undefined
       state.setState({ mistakes: current.mistakes + 1, wrong: true, clean: false })
-      return false
+      if (!landed) return false
+      board.getState().clearAnnotations('hint')
+      state.setState({ phase: 'mistake', wrongSquare: move.to })
+      timer = setTimeout(takeBack, mistakeMs)
+      return true
     }
     // Set before the move lands: the board's sound listener runs during play() and takes the cue.
     soundCue = 'puzzle-correct'
@@ -167,6 +193,7 @@ export function createPuzzleSession(puzzle: Puzzle, options: PuzzleSessionOption
       if (phase === 'solved' || phase === 'revealed') return
       if (timer !== null) clearTimeout(timer)
       timer = null
+      if (phase === 'mistake') takeBack()
       board.getState().clearAnnotations('hint')
       state.setState({ clean: false })
       const step = (): void => {

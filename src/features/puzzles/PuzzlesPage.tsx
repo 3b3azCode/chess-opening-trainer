@@ -23,10 +23,10 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { CSSProperties, ReactNode } from 'react'
 import { useStore } from 'zustand'
 import { featureTint } from '@/app/feature-colors'
-import { playSound } from '@/audio/synth'
 import { Dropdown } from '@/components/ui/Dropdown'
 import { IconTile } from '@/components/ui/IconTile'
 import { SmoothIcon } from '@/components/ui/SmoothIcon'
+import { MoveClassificationOverlay } from '@/components/training/MoveClassificationOverlay'
 import { ChessWorkspace } from '@/components/workspace/ChessWorkspace'
 import { useBoardShortcuts } from '@/hooks/useBoardShortcuts'
 import { useI18n } from '@/i18n'
@@ -38,7 +38,6 @@ import type { PuzzleSession } from '@/puzzles/puzzle.session'
 import { filterPuzzles, lichessPuzzleUrl, openingName, pickNextPuzzle, THEME_FILTERS } from '@/puzzles/puzzles'
 import type { Difficulty, Puzzle, PuzzleFilter, ThemeFilter } from '@/puzzles/puzzles'
 import { useFocusStore } from '@/stores/focus.store'
-import { useSoundStore } from '@/stores/sound.store'
 
 const DIFFICULTIES: readonly Difficulty[] = ['all', 'easy', 'medium', 'hard']
 /**
@@ -91,7 +90,6 @@ export function PuzzlesPage() {
     [puzzle, round],
   )
   useEffect(() => () => session?.dispose(), [session])
-  usePuzzleSounds(session)
   const soundFor = useCallback(() => session?.takeSoundCue(), [session])
 
   const panel = (
@@ -115,18 +113,8 @@ export function PuzzlesPage() {
       playerBars={false}
       centerBoard
       soundFor={soundFor}
+      boardOverlay={<WrongMoveBadge session={session} />}
     />
-  )
-}
-
-/** A wrong attempt snaps back (the board does not change), so its sound is played here. */
-function usePuzzleSounds(session: PuzzleSession | null): void {
-  useEffect(
-    () =>
-      session?.state.subscribe((state, previous) => {
-        if (state.mistakes > previous.mistakes && useSoundStore.getState().enabled) playSound('puzzle-wrong')
-      }),
-    [session],
   )
 }
 
@@ -142,6 +130,15 @@ function useFocusMode(): void {
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
   }, [focus])
+}
+
+/** A red cross on the square where a wrong move landed, while that move is on the board. */
+function WrongMoveBadge({ session }: { session: PuzzleSession }) {
+  const { m } = useI18n()
+  const square = useStore(session.state, (s) => s.wrongSquare)
+  const orientation = useStore(session.board, (s) => s.orientation)
+  if (square === null) return null
+  return <MoveClassificationOverlay key={square} square={square} orientation={orientation} kind="miss" label={m.puzzles.status.wrong} />
 }
 
 function next(candidates: readonly Puzzle[], currentId: string | null): Puzzle | null {

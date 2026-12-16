@@ -78,16 +78,39 @@ describe('puzzle session', () => {
     session.dispose()
   })
 
-  it('rejects a wrong move, keeps the position and counts the mistake', () => {
+  it('a wrong move lands, is marked, counts as a mistake and goes back after a moment', () => {
     const onFinish = vi.fn()
-    const session = createPuzzleSession(mateInOne, { delayMs: DELAY, onFinish })
+    const session = createPuzzleSession(mateInOne, { delayMs: DELAY, mistakeMs: 300, onFinish })
     vi.advanceTimersByTime(DELAY)
-    expect(drop(session, 'g8h8')).toBe('rejected')
-    expect(session.state.getState()).toMatchObject({ mistakes: 1, wrong: true, clean: false, phase: 'solving' })
+    const cues: (string | undefined)[] = []
+    session.board.subscribe((state, previous) => {
+      if (state.snapshot !== previous.snapshot) cues.push(session.takeSoundCue())
+    })
+    expect(drop(session, 'g8h8')).toBe('moved')
+    expect(cues).toEqual(['puzzle-wrong'])
+    expect(session.state.getState()).toMatchObject({ mistakes: 1, wrong: true, clean: false, phase: 'mistake', wrongSquare: 'h8' })
+    expect(session.board.getState().snapshot.moves).toHaveLength(2)
+    expect(session.board.getState().annotations).toEqual([])
+    // While the wrong move is shown, the board takes no other move.
+    expect(drop(session, 'g5g2')).toBe('rejected')
+
+    vi.advanceTimersByTime(300)
+    expect(session.state.getState()).toMatchObject({ phase: 'solving', wrongSquare: null, wrong: true, mistakes: 1 })
     expect(session.board.getState().snapshot.moves).toHaveLength(1)
+    expect(session.board.getState().annotations).toEqual([])
     expect(drop(session, 'g5g2')).toBe('moved')
-    expect(session.state.getState().phase).toBe('solved')
+    expect(session.state.getState()).toMatchObject({ phase: 'solved', wrong: false })
     expect(onFinish).toHaveBeenCalledWith(false)
+  })
+
+  it('Show solution during a wrong move takes it back first', () => {
+    const session = createPuzzleSession(mateInOne, { delayMs: DELAY })
+    vi.advanceTimersByTime(DELAY)
+    drop(session, 'g8h8')
+    session.reveal()
+    expect(session.state.getState().wrongSquare).toBeNull()
+    expect(session.board.getState().snapshot.moves.map((move) => move.uci)).toEqual(['d2f3', 'g5g2'])
+    session.dispose()
   })
 
   it('a clean solve of a longer puzzle answers each correct move', () => {

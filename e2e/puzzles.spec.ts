@@ -1,9 +1,23 @@
 /** Puzzles: a puzzle loads, the solution can be shown, the next puzzle follows; no sideways scroll. */
 import { readFileSync } from 'node:fs'
+import { Chess } from 'chess.js'
 import { clickMove, expect, expectNoHorizontalOverflow, test } from './fixtures'
 
 const DATA = JSON.parse(readFileSync('src/puzzles/data/italian-game.json', 'utf8')) as { puzzles: [string, string, string][] }
 const movesOf = (id: string): string[] => DATA.puzzles.find(([pid]) => pid === id)![2].split(' ')
+/** A legal move for the solver after the opponent's first move that is not the solution and does not mate. */
+function wrongMoveOf(id: string): string {
+  const [, fen, line] = DATA.puzzles.find(([pid]) => pid === id)!
+  const [first, answer] = line.split(' ') as [string, string]
+  const chess = new Chess(fen)
+  chess.move({ from: first.slice(0, 2), to: first.slice(2, 4), promotion: first[4] })
+  for (const move of chess.moves({ verbose: true })) {
+    const uci = move.from + move.to + (move.promotion ?? '')
+    if (uci === answer || move.promotion !== undefined || move.san.endsWith('#')) continue
+    return uci
+  }
+  throw new Error(`No wrong move for ${id}`)
+}
 
 const SHOTS = process.env.PUZZLE_SHOTS
 
@@ -125,6 +139,29 @@ test('a checkmate that solves the puzzle shows the win; no engine bar on this pa
   // Retry starts again from the first move: no marks.
   await page.getByRole('button', { name: 'Retry' }).click()
   await expect(page.getByTestId('mate-sequence')).toHaveCount(0)
+})
+
+test('a wrong move lands on the board, is marked, then goes back', async ({ page }) => {
+  await page.goto('/puzzles')
+  await expect(page.getByTestId('puzzle-status')).toHaveAttribute('data-phase', 'solving')
+  const id = (await page.getByTestId('puzzle-goal-card').getAttribute('data-puzzle-id'))!
+  const wrong = wrongMoveOf(id)
+  const [from, to] = [wrong.slice(0, 2), wrong.slice(2, 4)]
+  const board = page.getByTestId('chess-board')
+  await clickMove(page, from, to)
+  await expect(page.getByTestId('puzzle-status')).toHaveAttribute('data-phase', 'mistake')
+  await expect(page.getByTestId('puzzle-status')).toHaveText('Not this move. Try again')
+  await expect(board.locator(`[data-square="${to}"] [data-piece]`)).toHaveCount(1)
+  await expect(page.getByTestId('classification-overlay').locator(`[data-square="${to}"]`)).toBeVisible()
+  if (SHOTS) {
+    await page.waitForTimeout(250)
+    await page.screenshot({ path: `${SHOTS}/puzzle-wrong.png` })
+  }
+  // Taken back: the piece is on its square again, the mark is gone, the solver plays on.
+  await expect(page.getByTestId('puzzle-status')).toHaveAttribute('data-phase', 'solving')
+  await expect(board.locator(`[data-square="${from}"] [data-piece]`)).toHaveCount(1)
+  await expect(page.getByTestId('classification-overlay')).toHaveCount(0)
+  await expect(page.getByTestId('puzzle-status')).toHaveText('Not this move. Try again')
 })
 
 test('focus mode hides the navigation and the puzzle choice; Escape leaves it', async ({ page }) => {
