@@ -474,8 +474,8 @@ export const ar: Messages = {
     },
     lineKinds: {
       principal: 'الخط الرئيسي',
-      alternative: 'بديل للأبيض',
-      'opponent-branch': 'بديل للأسود',
+      alternative: 'بديل في الريبرتوار',
+      'opponent-branch': 'بديل للخصم',
       trap: 'فخ',
     },
     endpoints: {

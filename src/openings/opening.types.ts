@@ -39,7 +39,7 @@ export type RepertoireTrack = 'main' | 'aggressive'
 export type LineKind =
   /** The teaching line of the variation. */
   | 'principal'
-  /** A White alternative inside the variation. */
+  /** An alternative move of the training side inside the variation. */
   | 'alternative'
   /** A different opponent reply inside the variation. */
   | 'opponent-branch'

@@ -78,7 +78,8 @@ export function TrainingSetup({ initial, modes, onStart, onStartQueue }: Trainin
                   id={id}
                   value={config.openingId}
                   onChange={(event) => {
-                    const next = defaultConfig(event.target.value, config.mode, config.side)
+                    const chosen = openings.find((opening) => opening.id === event.target.value)
+                    const next = defaultConfig(event.target.value, config.mode, chosen?.trainingSide ?? config.side)
                     setConfig({ ...next, hintsEnabled: config.hintsEnabled && config.mode !== 'drill' })
                   }}
                   className={SELECT}

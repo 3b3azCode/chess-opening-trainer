@@ -471,7 +471,7 @@ function learnHref(repertoire: RepertoireService, line: LineRecord): string {
   const { opening } = repertoire
   const scope = { kind: 'variation' as const, variationId: line.variationId }
   const teachable = teachableLines(repertoire, scope, opening.trainingSide).some((candidate) => candidate.id === line.id)
-  const params = configToParams({ ...defaultConfig(opening.id, 'learn'), scope, ...(teachable ? { lineId: line.id } : {}) })
+  const params = configToParams({ ...defaultConfig(opening.id, 'learn', opening.trainingSide), scope, ...(teachable ? { lineId: line.id } : {}) })
   params.set('run', '1')
   return `/learn?${params.toString()}`
 }

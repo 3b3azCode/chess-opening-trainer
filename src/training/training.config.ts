@@ -144,13 +144,21 @@ function parseLength(value: string | null): SessionLength | null {
   return Number.isInteger(count) && count >= 1 && count <= 50 ? { kind: 'rounds', count } : null
 }
 
-/** Reads a configuration from URL parameters; unknown or invalid values fall back to defaults. */
-export function configFromParams(params: URLSearchParams, mode: TrainingMode, fallbackOpening: string): TrainingConfig {
+/**
+ * Reads a configuration from URL parameters; unknown or invalid values fall back to defaults.
+ * The side is not a URL parameter: it is the opening's training side (`sideOf`), White when unknown.
+ */
+export function configFromParams(
+  params: URLSearchParams,
+  mode: TrainingMode,
+  fallbackOpening: string,
+  sideOf: (openingId: string) => Color | undefined = () => undefined,
+): TrainingConfig {
   const openingId = params.get('opening') ?? fallbackOpening
   const requestedMode = params.get('mode')
   const actualMode: TrainingMode =
     mode === 'learn' ? 'learn' : requestedMode === 'drill' || requestedMode === 'guided' ? requestedMode : mode
-  const base = defaultConfig(openingId, actualMode)
+  const base = defaultConfig(openingId, actualMode, sideOf(openingId))
   const strategy = params.get('strategy')
   const start = params.get('start')
   const line = params.get('line')

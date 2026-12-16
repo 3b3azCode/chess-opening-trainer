@@ -32,7 +32,7 @@ export function TrainingPage({ page }: TrainingPageProps) {
   const paramsKey = params.toString()
   const fallbackOpening = listOpenings()[0]?.id ?? ''
   const fromUrl = useMemo(
-    () => configFromParams(new URLSearchParams(paramsKey), page === 'learn' ? 'learn' : 'guided', fallbackOpening),
+    () => configFromParams(new URLSearchParams(paramsKey), page === 'learn' ? 'learn' : 'guided', fallbackOpening, (id) => getRepertoire(id)?.opening.trainingSide),
     [paramsKey, page, fallbackOpening],
   )
   const [review, setReview] = useState<TrainingConfig | null>(null)

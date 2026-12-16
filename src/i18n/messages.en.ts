@@ -432,8 +432,8 @@ export const en = {
     } as Record<MoveRole, string>,
     lineKinds: {
       principal: 'Main line',
-      alternative: 'White alternative',
-      'opponent-branch': 'Black alternative',
+      alternative: 'Repertoire alternative',
+      'opponent-branch': 'Opponent alternative',
       trap: 'Trap',
     } as Record<LineKind, string>,
     endpoints: {

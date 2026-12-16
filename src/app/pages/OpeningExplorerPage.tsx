@@ -29,7 +29,12 @@ export function OpeningExplorerPage() {
 
 function Explorer({ repertoire }: { repertoire: RepertoireService }) {
   const [params, setParams] = useSearchParams()
-  const [store] = useState(() => createChessStore(new ChessService()))
+  const [store] = useState(() => {
+    const created = createChessStore(new ChessService())
+    // The repertoire side sits at the bottom (Black openings are studied from Black's side).
+    created.getState().setOrientation(repertoire.opening.trainingSide)
+    return created
+  })
   useBoardShortcuts(store)
   useViewedOpening(repertoire.opening.id)
 

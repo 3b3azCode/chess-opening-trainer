@@ -28,15 +28,15 @@ LineDefinition      id, name, kind, moves, roles?, notes?, endpoint, engineCheck
 
 - `moves`: numbered SAN from the initial position, e.g. `1.e4 e5 2.Nf3 Nc6 3.Bc4 Bc5 4.c3`.
   SAN must be exactly what chess.js produces (`Nf3`, not `Ngf3`; `O-O`; `+`/`#` included).
-- `kind`: `principal` (the teaching line), `alternative` (another White choice),
-  `opponent-branch` (another Black reply), `trap` (a mistake and its punishment).
-- `track`: `main` (the coherent repertoire: at most one primary White move per position across
-  all main-track variations) or `aggressive` (optional sharper choices).
+- `kind`: `principal` (the teaching line), `alternative` (another choice of the training side),
+  `opponent-branch` (another opponent reply), `trap` (a mistake and its punishment).
+- `track`: `main` (the coherent repertoire: at most one primary move of the training side per
+  position across all main-track variations) or `aggressive` (optional sharper choices).
 - **Roles** (`primary`, `alternative`, `opponent`, `illustrative`, `mistake`, `refutation`) are
   per variation and per move, never a global verdict. Defaults:
   - opponent moves: `opponent`
-  - White moves in principal and opponent-branch lines: `primary`
-  - in alternative lines: the first new White move is `alternative`, later ones `primary`
+  - training-side moves (`trainingSide`) in principal and opponent-branch lines: `primary`
+  - in alternative lines: the first new training-side move is `alternative`, later ones `primary`
   - in trap lines: `illustrative`
   Override with `roles: { '5...Nxe5': 'mistake', '7.Qh5': 'refutation' }`.
 - **Notes** are keyed by move label (`'4.c3'`, `'4...Nf6'`): `text` (required), `plan`,
@@ -55,7 +55,14 @@ LineDefinition      id, name, kind, moves, roles?, notes?, endpoint, engineCheck
 3. Register it in `repertoire.registry.ts` (`OPENING_DEFINITIONS`).
 4. Domain files must stay Node-compatible: relative `.ts` imports for values, only
    `import type` from `@/...`. This lets the Node scripts import the data directly.
-5. Run `npm run validate:openings`, then `npm run openings:verify-engine` (section 7).
+5. Run `npm run validate:openings`, then `npm run openings:verify-engine -- --opening <id>`
+   (section 7) and add its `engine-checks.json` to `FILES` in `src/openings/engine-checks.ts`.
+
+**An opening played as Black** (`trainingSide: 'b'`): lines still start from the initial position,
+so White's first moves are opponent moves and the trainee starts with Black's reply. The explorer,
+Learn and Practice show the board from Black's side and take the side from the opening (training
+links do not carry it). Tested with a small test-only Black repertoire
+(`src/tests/helpers/black-opening.ts`, `black-side.test.ts`, `black-side-ui.test.tsx`).
 
 ## 4. Adding a variation, a branch, an endpoint, annotations
 
@@ -110,10 +117,12 @@ from the `stockfish` npm package (never the lite build) in Node and:
 1. analyses the position after each `engineChecks` label (default depth 20) and writes the
    score (White's point of view), best move, PV, engine name and NNUE network to
    `data/<opening>/engine-checks.json`;
-2. audits every White repertoire move (`primary`/`alternative`) against the engine's best
-   move at depth 14 and lists moves that lose more than 60 centipawns.
+2. audits every repertoire move of the training side (`primary`/`alternative`) against the
+   engine's best move at depth 14 and lists moves that lose more than 60 centipawns for the
+   side that played them.
 
-Options: `--depth 22`, `--audit-depth 16`, `--no-audit`. A full run takes about 2 minutes on
+Without options it verifies every registered opening in turn. Options: `--opening <id>`,
+`--depth 22`, `--audit-depth 16`, `--no-audit`. A full run takes about 2 minutes on
 12 cores (single thread). Re-run it after changing any line, then update notes whose claims
 the engine contradicts. The app only displays these recorded results; it never runs the
 engine for them and never shows a number that was not recorded.

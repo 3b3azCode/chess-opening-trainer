@@ -2698,6 +2698,24 @@ a time on the standard workspace (no engine; the evaluation bar shows "Engine of
   separate wrong-move sound was removed (the session's sound cue plays it). Tests: `puzzles.test.ts`,
   e2e `a wrong move lands on the board, is marked, then goes back`.
 
+## Black openings: fixes before the first one (2026-12-16)
+
+The user plans a Black opening (Caro-Kann). The domain already handled `trainingSide: 'b'`
+(roles, training graph, sessions); these places still assumed White and are fixed:
+- Training links do not carry the side, and `configFromParams` defaulted to White, so a Black
+  opening opened Learn/Practice with `side-not-supported`. It now takes the opening's side
+  (`sideOf`, from TrainingPage). The Explorer's "Train this line" and the setup's opening
+  picker use the opening's side too.
+- The Explorer board turns to the training side.
+- `scripts/verify-engine-claims.mjs` verifies every registered opening (or `--opening <id>`),
+  writes `data/<id>/engine-checks.json` and audits the training side's moves, with the loss
+  measured for the side that played them.
+- Line kinds are side-neutral: "Repertoire alternative" / "Opponent alternative" (AR too).
+Tests: `black-side.test.ts` (graph roles, Practice and Learn sessions as Black, config) and
+`black-side-ui.test.tsx` (explorer orientation and link, Learn from a link), with a test-only
+repertoire in `src/tests/helpers/black-opening.ts` (not registered in the app). Still to do with
+the content: Arabic catalog, `engine-checks.ts` entry, puzzles for the new opening.
+
 ## Sound library: generated files and the Sound Lab (2026-12-16)
 
 Request: an original, premium sound library (moves, captures, castling, check, checkmate, promotion, puzzle
