@@ -10,6 +10,8 @@ import type { UsageRow } from '@/cloud/usage'
 import type { AdminDay, AdminOverview, AdminUser, AdminUserQuery } from '@/cloud/admin'
 import type { PositionCard, SessionSummary } from '@/progress/progress.types'
 import type { SavedGame, StoredReview, StoredVariations } from '@/review/review.storage'
+import type { PuzzleRecord } from '@/puzzles/puzzle.progress'
+import { mergeRecord } from '@/cloud/puzzles-sync'
 
 interface FakeAccount {
   id: string
@@ -19,7 +21,7 @@ interface FakeAccount {
   profile: Profile
   chess: Partial<Record<ChessProvider, string>>
   data: { sessions: Map<string, SessionSummary>; cards: Map<string, PositionCard>; lines: Map<string, RemoteLine>; settings: SyncedSettings; settingsStamps: Record<string, number>; progressResetAt?: number
-    games: Map<string, SavedGame>; reviews: Map<string, StoredReview>; variations: Map<string, StoredVariations> }
+    games: Map<string, SavedGame>; reviews: Map<string, StoredReview>; variations: Map<string, StoredVariations>; puzzles: Map<string, PuzzleRecord> }
 }
 
 export interface SentEmail {
@@ -36,6 +38,8 @@ export class FakeCloud {
   failNext: Partial<Record<'signIn' | 'signUp' | 'reset' | 'update' | 'profile' | 'fetch' | 'upload' | 'usage' | 'admin', AuthErrorCode>> = {}
   /** Uploads seen by the data port (to prove what was or was not sent). */
   uploads = 0
+  /** Like a server where the puzzle_results migration was not applied yet. */
+  noPuzzleTable = false
   /** Admin reports and the emails that may read them. */
   readonly admins = new Set<string>()
   reports: { overview: AdminOverview; days: readonly AdminDay[]; users: readonly AdminUser[] } | null = null
@@ -48,7 +52,7 @@ export class FakeCloud {
   addAccount(email: string, password: string, options: { confirmed?: boolean; displayName?: string } = {}): string {
     this.seq += 1
     const id = `user-${this.seq}`
-    this.accounts.set(email.toLowerCase(), { id, email, password, confirmed: options.confirmed ?? true, profile: { displayName: options.displayName ?? null }, chess: {}, data: { sessions: new Map(), cards: new Map(), lines: new Map(), settings: {}, settingsStamps: {}, games: new Map(), reviews: new Map(), variations: new Map() } })
+    this.accounts.set(email.toLowerCase(), { id, email, password, confirmed: options.confirmed ?? true, profile: { displayName: options.displayName ?? null }, chess: {}, data: { sessions: new Map(), cards: new Map(), lines: new Map(), settings: {}, settingsStamps: {}, games: new Map(), reviews: new Map(), variations: new Map(), puzzles: new Map() } })
     return id
   }
 
@@ -190,6 +194,23 @@ export class FakeCloud {
           account.data.cards.clear()
           account.data.lines.clear()
           account.data.progressResetAt = at
+          return authOk(null)
+        },
+        fetchPuzzleResults: async (userId) => {
+          if (this.noPuzzleTable) return authOk(null)
+          const failure = this.takeFailure('fetch')
+          if (failure !== undefined) return authFail(failure)
+          const account = own(userId)
+          if (account === undefined) return authFail('session-missing')
+          return authOk(Object.fromEntries(account.data.puzzles))
+        },
+        pushPuzzleResults: async (userId, rows) => {
+          const failure = this.takeFailure('upload')
+          if (failure !== undefined) return authFail(failure)
+          const account = own(userId)
+          if (account === undefined) return authFail('session-missing')
+          this.uploads += 1
+          for (const [id, record] of rows) account.data.puzzles.set(id, mergeRecord(account.data.puzzles.get(id), record)!)
           return authOk(null)
         },
         pushUsage: async (userId, rows) => {

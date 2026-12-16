@@ -10,6 +10,8 @@ import { reviewFromRow, reviewRow, savedGameFromRow, savedGameRow, timeOf, varia
 import type { SavedGame, StoredReview, StoredVariations } from '@/review/review.storage'
 import type { PositionCard, SessionSummary } from '@/progress/progress.types'
 import type { TestDatabase } from './database'
+import { puzzleFromRow, puzzleRow } from '@/cloud/puzzles-sync'
+import type { PuzzleRecord } from '@/puzzles/puzzle.progress'
 
 export const SETTINGS_STAMP = 1_700_000_000_000
 
@@ -120,6 +122,30 @@ export function pgliteData(t: TestDatabase): DataPort {
         for (const table of ['training_sessions', 'position_cards', 'line_progress']) await t.asUser(userId, `delete from public.${table} where user_id = $1`, [userId])
         const field = JSON.stringify({ [PROGRESS_RESET_FIELD]: at })
         await t.asUser(userId, 'select public.merge_user_settings($1, $2)', [field, field])
+        return authOk(null)
+      } catch {
+        return authFail('unknown')
+      }
+    },
+    fetchPuzzleResults: async (userId) => {
+      try {
+        const records: Record<string, PuzzleRecord> = {}
+        for (const row of await t.asUser<{ puzzle_id: string; first_result: string; first_at: string; solved_at: string | null }>(
+          userId,
+          `select puzzle_id, first_result, to_char(first_at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') as first_at,
+             to_char(solved_at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') as solved_at from public.puzzle_results`,
+        )) {
+          const record = puzzleFromRow(row)
+          if (record !== null) records[row.puzzle_id] = record
+        }
+        return authOk(records)
+      } catch {
+        return authFail('unknown')
+      }
+    },
+    pushPuzzleResults: async (userId, rows) => {
+      try {
+        if (rows.length > 0) await t.asUser(userId, 'select public.merge_puzzle_results($1)', [JSON.stringify(rows.map(([id, record]) => puzzleRow(id, record)))])
         return authOk(null)
       } catch {
         return authFail('unknown')

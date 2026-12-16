@@ -200,8 +200,26 @@ describe('puzzle progress', () => {
     puzzleProgress.getState().record('a', 'failed')
     puzzleProgress.getState().record('b', 'failed')
     expect(puzzleProgress.getState().results).toEqual({ a: 'solved', b: 'failed' })
-    puzzleProgress.setState({ results: {} })
+    puzzleProgress.setState({ results: {}, records: {} })
     puzzleProgress.getState().reload()
     expect(puzzleProgress.getState().results).toEqual({ a: 'solved', b: 'failed' })
+  })
+
+  it('keeps the first attempt and the time of the first clean solve (for a streak later)', () => {
+    puzzleProgress.getState().record('a', 'failed', 1000)
+    puzzleProgress.getState().record('a', 'solved', 2000)
+    puzzleProgress.getState().record('a', 'solved', 3000)
+    puzzleProgress.getState().record('b', 'solved', 4000)
+    expect(puzzleProgress.getState().records).toEqual({
+      a: { first: 'failed', at: 1000, solvedAt: 2000 },
+      b: { first: 'solved', at: 4000, solvedAt: 4000 },
+    })
+  })
+
+  it('reads results saved by version 1 (no times)', () => {
+    localStorage.setItem('cot.puzzles', JSON.stringify({ version: 1, results: { a: 'solved', b: 'failed', c: 'nonsense' } }))
+    puzzleProgress.getState().reload()
+    expect(puzzleProgress.getState().results).toEqual({ a: 'solved', b: 'failed' })
+    expect(puzzleProgress.getState().records.a).toEqual({ first: 'solved', at: 0, solvedAt: 0 })
   })
 })

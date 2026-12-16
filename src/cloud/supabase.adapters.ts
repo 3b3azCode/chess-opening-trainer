@@ -10,6 +10,8 @@ import { dayFromRow, overviewFromJson, userPageFromRows } from './admin'
 import { PROGRESS_RESET_FIELD, cardFromRow, cardRow, chessFromRows, lineFromRow, lineRow, progressResetFromRow, sessionRow, settingsFromRow, settingsStampsFromRow, summaryFromRow } from './cloud.rows'
 import type { RemoteLine } from './migration'
 import { reviewFromRow, reviewRow, savedGameFromRow, savedGameRow, timeOf, variationFromRow, variationRow } from './games-sync'
+import { puzzleFromRow, puzzleRow } from './puzzles-sync'
+import type { PuzzleRecord } from '@/puzzles/puzzle.progress'
 import type { SavedGame, StoredReview, StoredVariations } from '@/review/review.storage'
 import type { PositionCard, SessionSummary } from '@/progress/progress.types'
 import { authFail, authOk } from './auth.port'
@@ -341,6 +343,30 @@ export function supabaseData(client: SupabaseClient): DataPort {
         // RLS limits every statement to the caller's rows; the filter is required by PostgREST too.
         for (const table of ['training_sessions', 'position_cards', 'line_progress']) check(await client.from(table).delete().eq('user_id', userId))
         check(await client.rpc('merge_user_settings', { changes: { [PROGRESS_RESET_FIELD]: at }, stamps: { [PROGRESS_RESET_FIELD]: at } }))
+        return authOk(null)
+      } catch (error) {
+        return authFail(error instanceof DataError ? error.code : dataError(error))
+      }
+    },
+    fetchPuzzleResults: async (userId) => {
+      try {
+        // PostgREST answers PGRST205 when the table does not exist (migration not applied yet).
+        const probe = await client.from('puzzle_results').select('puzzle_id').eq('user_id', userId).limit(1)
+        if (probe.error !== null && (probe.error as { code?: unknown }).code === 'PGRST205') return authOk(null)
+        const rows = await selectAll<{ puzzle_id: string; first_result: unknown; first_at: unknown; solved_at: unknown }>('puzzle_results', 'puzzle_id, first_result, first_at, solved_at', userId)
+        const records: Record<string, PuzzleRecord> = {}
+        for (const row of rows) {
+          const record = puzzleFromRow(row)
+          if (record !== null) records[row.puzzle_id] = record
+        }
+        return authOk(records)
+      } catch (error) {
+        return authFail(error instanceof DataError ? error.code : dataError(error))
+      }
+    },
+    pushPuzzleResults: async (_userId, rows) => {
+      try {
+        for (const batch of chunks(rows, BATCH)) check(await client.rpc('merge_puzzle_results', { rows: batch.map(([id, record]) => puzzleRow(id, record)) }))
         return authOk(null)
       } catch (error) {
         return authFail(error instanceof DataError ? error.code : dataError(error))

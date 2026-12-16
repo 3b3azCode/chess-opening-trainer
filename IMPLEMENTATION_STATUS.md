@@ -2603,6 +2603,38 @@ CC0, for any use including commercial, without asking; the puzzle file has no ot
 - Licence noted in THIRD_PARTY_NOTICES.md.
 
 
+## Puzzle results sync (2026-12-17)
+
+The user asked for puzzle progress to sync with the account, and for a puzzle streak (puzzles solved
+without a mistake in a row) LATER. The data is shaped for the streak; the streak itself is not built.
+
+- Migration `20261217100000_puzzle_results.sql` (schema v6), applied by the user in the Supabase SQL
+  editor (until then puzzles simply do not sync, see below):
+  - `puzzle_results` (user_id, puzzle_id, first_result solved|failed, first_at, solved_at, revision,
+    updated_at); RLS enabled and forced, owner-only policy, nothing for anon; check: a clean first
+    attempt has a solved_at.
+  - `merge_puzzle_results(rows jsonb)`, SECURITY INVOKER, authenticated only, at most 500 rows: the
+    earlier first attempt wins (outcome and time together), solved_at is the earliest clean solve;
+    nothing ever moves backwards.
+  - `delete_my_data()` also deletes `puzzle_results`. The progress reset (Settings) does not touch
+    puzzles.
+- Local store `src/puzzles/puzzle.progress.ts`, key `cot.puzzles` version 2: per puzzle `{ first, at,
+  solvedAt }`; `results` (solved / failed) is derived, so the page is unchanged. Version 1 data is read
+  with unknown times (0).
+- `src/cloud/puzzles-sync.ts` (pure, same rules as the database), `DataPort.fetchPuzzleResults` /
+  `pushPuzzleResults` (Supabase adapter, the in-memory test backend and the PGlite test backend). The
+  sync store runs it as the last step of a round; a local puzzle result triggers a round (debounced),
+  results pulled from the account do not.
+- Before the migration is applied the server answers PGRST205 (table not found, PostgREST docs): the
+  adapter returns null and the round skips puzzles (results wait on the device), so deploying first is
+  safe. Tested in sync-ui.test.tsx.
+- For the streak later: order the records by `at` (first attempts) and count the most recent run with
+  `first === 'solved'`. Guest puzzle results are not part of the one-time guest import (7.5.3).
+- Tests: `database-rls.test.ts` (puzzle_results in every RLS check, merge rules, bad rows, batch cap),
+  `puzzles-sync.test.ts` (rules, two devices converging through PGlite, accounts apart),
+  `sync-ui.test.tsx` (upload while signed in, pull from another device, guest copy untouched; both fail
+  with the puzzle step switched off), `puzzles.test.ts` (first attempt kept, version 1 read).
+
 ## Puzzles: Caro-Kann puzzles, one file per opening (2026-12-16)
 
 The user asked what more puzzles and openings would cost in space and hosting, then for the
@@ -2634,7 +2666,7 @@ a time on the standard workspace (no engine; the evaluation bar shows "Engine of
   board's moveHandler checks each solver move; on the last move any mate is accepted as on
   Lichess; a wrong move snaps back and counts; Hint marks the piece to move; Show solution plays
   the rest), `src/puzzles/puzzle.progress.ts` (results on this device, key `cot.puzzles` v1, per
-  account through `scopedKey`; not synced to the cloud yet).
+  account through `scopedKey`; synced to the account since 2026-12-17, see "Puzzle results sync").
 - Goal and Retry (2026-12-15, user request): `src/puzzles/puzzle.goal.ts` names what each puzzle asks
   for, from the data only: a Lichess mateInN theme gives "Checkmate in N moves"; otherwise a chess.js
   replay of the solution gives "Win the queen" (solver takes the queen, gains 5 or more) or "Win

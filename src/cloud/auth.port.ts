@@ -3,6 +3,7 @@ import type { GameIndex, GameKeys } from './games-sync'
 import type { UsageRow } from './usage'
 import type { AdminPort } from './admin'
 import type { ReviewRecords } from '@/review/review.storage'
+import type { PuzzleRecord, PuzzleRecords } from '@/puzzles/puzzle.progress'
 
 /**
  * What the app needs from an auth + profile backend. The Supabase adapter implements it
@@ -96,6 +97,13 @@ export interface DataPort {
   readonly pushGameRecords: (userId: string, records: ReviewRecords) => Promise<AuthResult<null>>
   /** Running usage totals of this device; the larger value wins, so repeating is harmless. */
   readonly pushUsage: (userId: string, rows: readonly UsageRow[]) => Promise<AuthResult<null>>
+  /**
+   * Every puzzle result of the account (puzzle_results). null when the server does not have the
+   * table yet (migration not applied): puzzles are then skipped instead of failing every round.
+   */
+  readonly fetchPuzzleResults: (userId: string) => Promise<AuthResult<PuzzleRecords | null>>
+  /** Merges results: the earlier first attempt and the earliest clean solve win (puzzles-sync.ts). */
+  readonly pushPuzzleResults: (userId: string, rows: readonly (readonly [string, PuzzleRecord])[]) => Promise<AuthResult<null>>
 }
 
 export interface CloudPorts {

@@ -20,6 +20,7 @@ import { FakeCloud } from './helpers/cloud'
 import { NOW, position, result } from './helpers/progress'
 import { savedGame, storedReview } from './helpers/reviews'
 import { reviewStorage } from '@/review/review.store'
+import { puzzleProgress } from '@/puzzles/puzzle.progress'
 
 // App routes are code-split; load them up front so pages render synchronously.
 beforeAll(preloadAppRoutes)
@@ -69,6 +70,7 @@ beforeEach(() => {
   // Guest training already in this browser.
   saveProgress(applySessions(EMPTY_PROGRESS, [result('guest', NOW - DAY_MS, [position(1, 'first-try')])]))
   useProgressStore.getState().reload()
+  puzzleProgress.getState().reload()
   cloud = new FakeCloud()
   cloud.addAccount('ana@example.test', 'password-1')
   cloud.addAccount('ben@example.test', 'password-1')
@@ -86,6 +88,7 @@ afterEach(() => {
   resetMigrationForTests()
   localStorage.clear()
   useProgressStore.getState().reload()
+  puzzleProgress.getState().reload()
   useLocaleStore.setState({ locale: 'en' })
 })
 
@@ -229,5 +232,50 @@ describe('reviewed games', () => {
     const account = cloud.dataOf('ana@example.test')
     expect([...account.games.keys()]).toEqual(['lichess:here1'])
     expect(account.reviews.size).toBe(1)
+  })
+})
+
+describe('puzzle results', () => {
+  const records = () => puzzleProgress.getState().records
+
+  it('uploads a puzzle solved while signed in', async () => {
+    await renderAt('/')
+    await signIn('ana@example.test')
+    act(() => puzzleProgress.getState().record('abc12', 'failed', NOW))
+    expect(useSyncStore.getState().status).toBe('pending')
+    await settle()
+    act(() => puzzleProgress.getState().record('abc12', 'solved', NOW + 60_000))
+    await settle()
+    expect(cloud.dataOf('ana@example.test').puzzles.get('abc12')).toEqual({ first: 'failed', at: NOW, solvedAt: NOW + 60_000 })
+    expect(useSyncStore.getState().status).toBe('synced')
+  })
+
+  it('pulls results from another device into the account only, never into the guest copy', async () => {
+    act(() => puzzleProgress.getState().record('guest1', 'solved', NOW))
+    cloud.dataOf('ana@example.test').puzzles.set('phone1', { first: 'solved', at: NOW - DAY_MS, solvedAt: NOW - DAY_MS })
+    await renderAt('/')
+    await signIn('ana@example.test')
+    expect(records()).toEqual({ phone1: { first: 'solved', at: NOW - DAY_MS, solvedAt: NOW - DAY_MS } })
+    expect(puzzleProgress.getState().results).toEqual({ phone1: 'solved' })
+    // Pulling is not a local change, and the guest's result never reaches the account.
+    expect(cloud.uploads).toBe(0)
+    expect(cloud.dataOf('ana@example.test').puzzles.has('guest1')).toBe(false)
+    await signOut()
+    expect(Object.keys(records())).toEqual(['guest1'])
+  })
+  it('keeps syncing everything else when the server has no puzzle table yet', async () => {
+    cloud.noPuzzleTable = true
+    await renderAt('/')
+    await signIn('ana@example.test')
+    act(() => puzzleProgress.getState().record('abc12', 'solved', NOW))
+    train('ana-1')
+    await settle()
+    expect(useSyncStore.getState().status).toBe('synced')
+    expect([...cloud.dataOf('ana@example.test').sessions.keys()]).toEqual(['ana-1'])
+    expect(Object.keys(records())).toEqual(['abc12'])
+    // Once the table exists, the next round uploads what waited on this device.
+    cloud.noPuzzleTable = false
+    await settle()
+    expect(cloud.dataOf('ana@example.test').puzzles.has('abc12')).toBe(true)
   })
 })

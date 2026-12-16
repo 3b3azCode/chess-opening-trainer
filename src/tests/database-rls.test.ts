@@ -18,6 +18,7 @@ const USER_TABLES = [
   'game_variations',
   'game_reviews',
   'daily_activity',
+  'puzzle_results',
 ] as const
 
 let t: TestDatabase
@@ -44,6 +45,7 @@ async function seedRows(user: string, tag: string): Promise<void> {
     [`review-${tag}`, `pgn:${tag}`],
   )
   await t.asUser(user, `insert into public.daily_activity (day, device, openings) values ('2026-12-12', $1, 1)`, [`device-${tag}`])
+  await t.asUser(user, `insert into public.puzzle_results (puzzle_id, first_result, first_at) values ($1, 'failed', now())`, [`p-${tag}`])
 }
 
 async function count(user: string, table: string): Promise<number> {
@@ -118,11 +120,12 @@ describe('row level security', () => {
       game_variations: `(user_id, game_key, content_hash, pgn, client_updated_at) values ($1, 'x', 'h', '*', now())`,
       game_reviews: `(user_id, cache_key, game_key, content_hash, engine_name, engine_build, settings, algorithm_version, result, saved_at) values ($1, 'x', 'g', 'h', 'e', 'b', '{}', 1, '{}', now())`,
       daily_activity: `(user_id, day, device) values ($1, '2026-12-12', 'device-x')`,
+      puzzle_results: `(user_id, puzzle_id, first_result, first_at) values ($1, 'x', 'failed', now())`,
     }
     await expect(t.asUser(alice, `insert into public.${table} ${columns[table]}`, [bob])).rejects.toThrow(/row-level security/)
   })
 
-  it.each(['user_settings', 'chess_accounts', 'position_cards', 'line_progress', 'saved_games', 'game_variations', 'daily_activity'])(
+  it.each(['user_settings', 'chess_accounts', 'position_cards', 'line_progress', 'saved_games', 'game_variations', 'daily_activity', 'puzzle_results'])(
     '%s: updates and deletes never reach another user',
     async (table) => {
       const before = await t.asOwner(`select * from public.${table} where user_id = $1`, [bob])
@@ -143,6 +146,7 @@ describe('row level security', () => {
       await expect(t.asAnon(`select * from public.${table}`), table).rejects.toThrow(/permission denied/)
     }
     await expect(t.asAnon('select public.delete_my_data()')).rejects.toThrow(/permission denied/)
+    await expect(t.asAnon(`select public.merge_puzzle_results('[]')`)).rejects.toThrow(/permission denied/)
   })
 
   it('makes idempotent session uploads possible (insert ... on conflict do nothing)', async () => {
@@ -190,5 +194,45 @@ describe('integrity', () => {
       expect(await t.asOwner(`select 1 from public.${table} where user_id = $1`, [dave]), table).toHaveLength(0)
     }
     expect(await t.asOwner('select 1 from public.profiles where id = $1', [dave])).toHaveLength(0)
+  })
+})
+
+describe('puzzle results (merge_puzzle_results)', () => {
+  type Row = { puzzle_id: string; first_result: string; first_at: string; solved_at: string | null }
+  const merge = (user: string, rows: object[]) => t.asUser(user, 'select public.merge_puzzle_results($1)', [JSON.stringify(rows)])
+  const read = async (user: string, id: string): Promise<Row | undefined> =>
+    (
+      await t.asUser<Row>(
+        user,
+        `select puzzle_id, first_result, to_char(first_at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') as first_at,
+           to_char(solved_at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') as solved_at from public.puzzle_results where puzzle_id = $1`,
+        [id],
+      )
+    )[0]
+
+  it('keeps the earliest first attempt and the earliest clean solve, never moving back', async () => {
+    await merge(alice, [{ puzzle_id: 'm1', first_result: 'failed', first_at: '2026-12-10T10:00:00Z', solved_at: null }])
+    // A later first attempt from another device does not replace it, but its clean solve is kept.
+    await merge(alice, [{ puzzle_id: 'm1', first_result: 'solved', first_at: '2026-12-11T10:00:00Z', solved_at: '2026-12-11T10:00:00Z' }])
+    expect(await read(alice, 'm1')).toEqual({ puzzle_id: 'm1', first_result: 'failed', first_at: '2026-12-10T10:00:00Z', solved_at: '2026-12-11T10:00:00Z' })
+    // An earlier first attempt (from a device that was offline) wins, outcome and time together.
+    await merge(alice, [{ puzzle_id: 'm1', first_result: 'solved', first_at: '2026-12-09T10:00:00Z', solved_at: '2026-12-09T10:00:00Z' }])
+    expect(await read(alice, 'm1')).toEqual({ puzzle_id: 'm1', first_result: 'solved', first_at: '2026-12-09T10:00:00Z', solved_at: '2026-12-09T10:00:00Z' })
+    // Older or unsolved copies change nothing.
+    const [written] = await t.asUser<{ n: number }>(alice, 'select public.merge_puzzle_results($1) as n', [
+      JSON.stringify([{ puzzle_id: 'm1', first_result: 'failed', first_at: '2026-12-12T10:00:00Z', solved_at: null }]),
+    ])
+    expect(written!.n).toBe(0)
+    expect(await read(alice, 'm1')).toMatchObject({ first_result: 'solved', first_at: '2026-12-09T10:00:00Z', solved_at: '2026-12-09T10:00:00Z' })
+  })
+
+  it('writes for the caller only and refuses bad rows and oversized batches', async () => {
+    await merge(bob, [{ puzzle_id: 'm2', first_result: 'failed', first_at: '2026-12-10T10:00:00Z', solved_at: null }])
+    expect(await read(alice, 'm2')).toBeUndefined()
+    expect(await read(bob, 'm2')).toMatchObject({ first_result: 'failed' })
+    await expect(merge(alice, [{ puzzle_id: 'm3', first_result: 'solved', first_at: '2026-12-10T10:00:00Z', solved_at: null }])).rejects.toThrow(/check constraint/)
+    await expect(merge(alice, [{ puzzle_id: 'm3', first_result: 'won', first_at: '2026-12-10T10:00:00Z', solved_at: null }])).rejects.toThrow(/check constraint/)
+    const many = Array.from({ length: 501 }, (_, i) => ({ puzzle_id: `b${i}`, first_result: 'failed', first_at: '2026-12-10T10:00:00Z', solved_at: null }))
+    await expect(merge(alice, many)).rejects.toThrow(/at most 500/)
   })
 })

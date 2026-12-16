@@ -1,6 +1,6 @@
 /**
  * Cross-device sync of the signed-in account (Phase 7.5.4; reviewed games, analysis cache and
- * variations since 7.5.5).
+ * variations since 7.5.5; puzzle results since 2026-12-17).
  *
  * - Runs only while signed in, on the account's own local partition (storage-scope.ts).
  * - Offline first: training always writes locally first. The outbox ("cot.sync.outbox@<userId>")
@@ -16,6 +16,8 @@ import { keysEmpty, planGamesSync, recordsEmpty } from '@/cloud/games-sync'
 import type { ReviewRecords } from '@/review/review.storage'
 import { reviewStorage, reviewStore } from '@/review/review.store'
 import { planIsEmpty } from '@/cloud/migration'
+import { planPuzzleSync } from '@/cloud/puzzles-sync'
+import { puzzleProgress } from '@/puzzles/puzzle.progress'
 import { dropProgressBefore, hasKeys, mergeSettings, pullProgress, pushPlan } from '@/cloud/sync'
 import type { ProgressState } from '@/progress/progress.types'
 import { EMPTY_PROGRESS } from '@/progress/progress.types'
@@ -156,6 +158,29 @@ async function syncGames(userId: string, port: DataPort, active: () => boolean):
   return authOk(null)
 }
 
+/** Puzzle results: the earlier first attempt and the earliest clean solve win (puzzles-sync.ts). */
+async function syncPuzzles(userId: string, port: DataPort, active: () => boolean): Promise<AuthResult<null>> {
+  const remote = await port.fetchPuzzleResults(userId)
+  if (!remote.ok) return remote
+  // The server has no puzzle table yet: keep the results on this device until it has.
+  if (remote.value === null || !active()) return authOk(null)
+  const local = puzzleProgress.getState().records
+  const plan = planPuzzleSync(local, remote.value)
+  if (plan.merged !== local) {
+    applyingRemote = true
+    try {
+      puzzleProgress.getState().applyRemote(plan.merged)
+    } finally {
+      applyingRemote = false
+    }
+  }
+  if (plan.push.length > 0) {
+    const pushed = await port.pushPuzzleResults(userId, plan.push)
+    if (!pushed.ok) return pushed
+  }
+  return authOk(null)
+}
+
 async function round(userId: string, port: DataPort): Promise<void> {
   const active = (): boolean => useSyncStore.getState().userId === userId && storageScope() === userId
   if (typeof navigator !== 'undefined' && navigator.onLine === false) {
@@ -216,6 +241,9 @@ async function round(userId: string, port: DataPort): Promise<void> {
 
   const games = await syncGames(userId, port, active)
   if (!games.ok) return fail(games.error)
+
+  const puzzles = await syncPuzzles(userId, port, active)
+  if (!puzzles.ok) return fail(puzzles.error)
 
   failures = 0
   // Only what was in the outbox when the round started is confirmed; later changes stay pending.
@@ -344,6 +372,9 @@ export function initSync(): () => void {
     watchSettings(onLocalChange),
     reviewStorage.onWrite(() => {
       if (storageScope() === useSyncStore.getState().userId) onLocalChange()
+    }),
+    puzzleProgress.subscribe((state, previous) => {
+      if (!applyingRemote && state.records !== previous.records && storageScope() === useSyncStore.getState().userId) onLocalChange()
     }),
   ]
   const onOnline = (): void => schedule(0)

@@ -26,6 +26,7 @@ Current files, in order:
 3. `20261211150000_settings_sync.sql`: newest-change-per-field settings sync.
 4. `20261211180000_games_sync.sql`: reviewed games, analysis cache and variations sync.
 5. `20261212150000_admin_usage.sql`: daily usage per account and the admin-only reports.
+6. `20261217100000_puzzle_results.sql`: puzzle results per account (puzzle progress sync).
 
 Apply only the ones you have not applied yet, in this order.
 
