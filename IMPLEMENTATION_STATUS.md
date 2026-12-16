@@ -2724,6 +2724,13 @@ The user approved a four-batch plan: 1 Fundamentals + Classical + Advance (this 
   position the dataset files as Nimzo-Indian (E54), a real transposition named in its endpoint;
   the ECO test therefore compares only B1x codes. Engine: 10 checks, +0.03 to +0.37; audit of 55
   Black moves flagged none.
+- Batch 3 (2026-12-16, dataVersion 0.3.0): three children of `caro.advance`, all B12 with the
+  Lichess names: Van der Wiel Attack (4.Nc3 e6 5.g4 Bg6 6.Nge2 c5 7.h4 h5 8.Nf4 Bh7 9.Nxh5 Nc6
+  10.dxc5 Bxc5 11.Bb5 Qc7, and 7.Be3 Nc6 8.dxc5 Nxe5), Tal Variation (4.h4 h5 5.Bd3 Bxd3 6.Qxd3
+  Qa5+ 7.Nd2 e6 8.Nf3 Nh6, and 5.c4 e6 6.Nc3 Ne7 7.Nge2 Nd7), Bayonet Attack (4.g4 Be4 5.f3 Bg6
+  6.e6 Qd6 7.exf7+ Bxf7). 18 lines in all. Engine: 15 checks; the Van der Wiel main line is -0.34
+  (Black a pawn down but better), claimed only as "enough activity for the pawn"; the others
+  +0.03 to +0.37. Audit of 77 Black moves flagged none.
 
 ## Black openings: fixes before the first one (2026-12-16)
 

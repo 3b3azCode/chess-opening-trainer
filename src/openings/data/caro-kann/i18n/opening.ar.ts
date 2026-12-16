@@ -42,6 +42,9 @@ export const motifsAr: ContentCatalog = {
   'motif.Recapturing toward the center': 'الاستعادة نحو المركز',
   'motif.Pin': 'تثبيت',
   'motif.Blockade': 'حصار',
+  'motif.Activity for material': 'النشاط مقابل المادة',
+  'motif.Outpost': 'مربع متقدم',
+  'motif.Counterattack': 'هجوم مضاد',
 }
 
 /** Strategic themes of the variations (keys: theme.<English theme>), used by level-1 training hints. */
@@ -60,4 +63,10 @@ export const themesAr: ContentCatalog = {
   'theme.Blockading the isolated pawn on d5': 'حصار البيدق المعزول على d5',
   'theme.Pressure on d4': 'الضغط على d4',
   'theme.Trading pieces against an isolated pawn': 'تبادل القطع أمام البيدق المعزول',
+  'theme.Answering a wing attack in the center': 'الرد على هجوم الجناح في المركز',
+  'theme.Activity for a pawn': 'النشاط مقابل بيدق',
+  'theme.Stopping the h-pawn with ...h5': 'إيقاف بيدق h بـ...h5',
+  'theme.The f5 square for a knight': 'المربع f5 للحصان',
+  'theme.Answering a threat with a threat': 'الرد على التهديد بتهديد',
+  'theme.Using the dark squares weakened by g4 and f3': 'استغلال المربعات السوداء التي أضعفتها g4 وf3',
 }

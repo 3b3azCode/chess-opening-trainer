@@ -15,7 +15,7 @@ describe('Caro-Kann data', () => {
   it('builds without validation issues and is trained as Black', () => {
     expect(buildRepertoireGraph(caroKann).issues).toEqual([])
     expect(repertoire.opening.trainingSide).toBe('b')
-    expect(repertoire.getVariations().map((variation) => variation.id)).toEqual(['caro.fundamentals', 'caro.classical', 'caro.advance', 'caro.exchange', 'caro.panov'])
+    expect(repertoire.getVariations().map((variation) => variation.id)).toEqual(['caro.fundamentals', 'caro.classical', 'caro.advance', 'caro.advance.van-der-wiel', 'caro.advance.tal', 'caro.advance.bayonet', 'caro.exchange', 'caro.panov'])
   })
 
   it('makes every Black move a repertoire move and every White move an opponent move', () => {

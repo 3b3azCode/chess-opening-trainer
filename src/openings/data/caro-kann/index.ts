@@ -1,6 +1,7 @@
 import type { OpeningDefinition } from '../../opening.types.ts'
 import { caroAdvance } from './advance.ts'
 import { caroClassical } from './classical.ts'
+import { caroBayonet, caroTal, caroVanDerWiel } from './advance-systems.ts'
 import { caroExchange, caroPanov } from './exchange.ts'
 import { caroFundamentals } from './fundamentals.ts'
 
@@ -68,6 +69,6 @@ export const caroKann: OpeningDefinition = {
       usage: 'Engine checks of the positions at the end of the lines, recorded in engine-checks.json.',
     },
   ],
-  dataVersion: '0.2.0',
-  variations: [caroFundamentals, caroClassical, caroAdvance, caroExchange, caroPanov],
+  dataVersion: '0.3.0',
+  variations: [caroFundamentals, caroClassical, caroAdvance, caroVanDerWiel, caroTal, caroBayonet, caroExchange, caroPanov],
 }
