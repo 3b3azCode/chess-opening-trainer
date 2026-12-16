@@ -65,7 +65,7 @@ const GOAL_LOOK: Record<PuzzleGoal['kind'], { icon: LucideIcon; tint: string }> 
 /** The filter is kept while the app is open, so coming back continues with the same choice. */
 let lastFilter: PuzzleFilter = { difficulty: 'all', theme: 'all' }
 
-/** /puzzles: Italian Game puzzles from the Lichess database, one at a time, with a difficulty and theme filter. */
+/** /puzzles: opening puzzles from the Lichess database (every opening mixed), one at a time, with a difficulty and theme filter. */
 export function PuzzlesPage() {
   const [filter, setFilter] = useState<PuzzleFilter>(lastFilter)
   const candidates = useMemo(() => filterPuzzles(filter), [filter])

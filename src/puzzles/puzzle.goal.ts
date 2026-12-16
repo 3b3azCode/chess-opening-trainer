@@ -1,6 +1,6 @@
 /**
  * What a puzzle asks for, worked out from the Lichess data itself (never invented):
- * - a mateInN theme: checkmate in N moves;
+ * - a mate puzzle: checkmate in N moves, N counted from the solution (Lichess's mateIn5 means 5 or more);
  * - otherwise the material the solver gains over the whole solution (chess.js replay,
  *   standard piece values): the queen when the solver takes it and gains 5 or more,
  *   material when the gain is 2 or more;
@@ -27,9 +27,8 @@ export function puzzleGoal(puzzle: Puzzle): PuzzleGoal {
 }
 
 function computeGoal(puzzle: Puzzle): PuzzleGoal {
-  const mateTheme = puzzle.themes.find((theme) => /^mateIn\d$/.test(theme))
-  if (mateTheme !== undefined) return { kind: 'mate', moves: Number(mateTheme.slice(6)) }
-  if (puzzle.themes.includes('mate')) return { kind: 'mate', moves: Math.ceil((puzzle.moves.length - 1) / 2) }
+  // The solver's moves are counted from the solution itself: Lichess's mateIn5 means "5 or more".
+  if (puzzle.themes.includes('mate')) return { kind: 'mate', moves: puzzle.moves.length / 2 }
 
   const chess = new Chess(puzzle.fen)
   const play = (uci: string) => chess.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] })

@@ -58,7 +58,8 @@ describe('checkmateMarks', () => {
       for (const line of mate!.checks) for (const sq of line.path) expect(chess.get(sq as never), puzzle.id).toBeUndefined()
       mates++
     }
-    expect(mates).toBe(158)
+    // 158 Italian Game and 139 Caro-Kann mate puzzles.
+    expect(mates).toBe(297)
   })
 })
 

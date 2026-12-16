@@ -48,7 +48,7 @@ export const ar: Messages = {
     '/openings': { label: 'الافتتاحات', description: 'مكتبة الافتتاحات وشجرة التفريعات.' },
     '/learn': { label: 'تعلّم', description: 'دروس موجّهة مع الشرح.' },
     '/practice': { label: 'تدريب', description: 'تدريب بالتلميحات وتمارين وتحديات متنوعة.' },
-    '/puzzles': { label: 'الألغاز', description: 'تكتيكات من الافتتاح الإيطالي في مباريات حقيقية.' },
+    '/puzzles': { label: 'الألغاز', description: 'تكتيكات من افتتاحاتك، مأخوذة من مباريات حقيقية.' },
     '/play': { label: 'العب', description: 'العب مباراة كاملة ضد الحاسوب.' },
     '/analysis': { label: 'التحليل', description: 'استورد مبارياتك وراجعها نقلة بنقلة بمحرك Stockfish.' },
     '/progress': { label: 'تقدّمي', description: 'الدقة والإتقان والمراجعة المتباعدة.' },

@@ -2603,6 +2603,26 @@ CC0, for any use including commercial, without asking; the puzzle file has no ot
 - Licence noted in THIRD_PARTY_NOTICES.md.
 
 
+## Puzzles: Caro-Kann puzzles, one file per opening (2026-12-16)
+
+The user asked what more puzzles and openings would cost in space and hosting, then for the
+Caro-Kann puzzles, mixed with the Italian ones on the same page (no opening picker, their choice).
+
+- One JSON file per opening in `src/puzzles/data/<opening id>.json`, registered in `PUZZLE_SETS`
+  (`src/puzzles/puzzles.ts`); each `Puzzle` carries its `openingId`. About 110 KB (30 KB gzipped)
+  per 600 puzzles, inside the lazy Puzzles chunk. Past tens of thousands of puzzles the files
+  should be fetched on demand instead of imported.
+- `scripts/import-lichess-puzzles.mjs <file> [opening id ...]` reads the Lichess file once for
+  every opening in its OPENINGS map, or only the ids given. The Italian file was NOT rebuilt, so
+  progress saved against its puzzle ids stays valid.
+- `caro-kann.json`: same file version as P1 (6,217,718 rows), `Caro-Kann_Defense` family (71,451
+  tagged), same selection rules, 600 kept, 0 rejected; 334 solved as White, 266 as Black. Goals:
+  139 mate, 105 queen, 287 material, 69 best move.
+- Fix found with this data: Lichess's `mateIn5` means "mate in 5 or more", so the goal now counts
+  the solver's moves from the solution (one Caro-Kann puzzle is a mate in 7). Italian goals are
+  unchanged.
+- The navigation description no longer says "Italian Game tactics".
+
 ## Puzzles, batch P2: the page (2026-12-15)
 
 `/puzzles` (`src/features/puzzles/PuzzlesPage.tsx`, lazy like the other pages) shows one puzzle at

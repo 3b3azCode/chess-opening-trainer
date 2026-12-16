@@ -18,7 +18,9 @@ function drop(session: ReturnType<typeof createPuzzleSession>, uci: string): str
 
 describe('puzzle data helpers', () => {
   it('loads every puzzle with the solver opposite the side to move', () => {
-    expect(PUZZLES).toHaveLength(600)
+    expect(PUZZLES).toHaveLength(1200)
+    expect(PUZZLES.filter((p) => p.openingId === 'italian-game')).toHaveLength(600)
+    expect(PUZZLES.filter((p) => p.openingId === 'caro-kann')).toHaveLength(600)
     expect(mateInOne.solver).toBe('b')
     expect(mateInOne.moves).toEqual(['d2f3', 'g5g2'])
   })
@@ -30,7 +32,7 @@ describe('puzzle data helpers', () => {
       expect(p.rating).toBeLessThan(1200)
       expect(p.themes).toContain('mate')
     }
-    expect(filterPuzzles({ difficulty: 'all', theme: 'all' })).toHaveLength(600)
+    expect(filterPuzzles({ difficulty: 'all', theme: 'all' })).toHaveLength(1200)
   })
 
   it('picks an unattempted puzzle first and never repeats the current one', () => {
@@ -44,18 +46,24 @@ describe('puzzle data helpers', () => {
 
   it('works out each puzzle goal from the data', () => {
     expect(puzzleGoal(mateInOne)).toEqual({ kind: 'mate', moves: 1 })
-    const counts: Record<string, number> = {}
+    const counts: Record<string, Record<string, number>> = {}
     for (const p of PUZZLES) {
       const goal = puzzleGoal(p)
-      counts[goal.kind] = (counts[goal.kind] ?? 0) + 1
+      const byKind = (counts[p.openingId] ??= {})
+      byKind[goal.kind] = (byKind[goal.kind] ?? 0) + 1
       if (goal.kind === 'mate') expect(goal.moves).toBe((p.moves.length) / 2)
     }
-    expect(counts).toEqual({ mate: 158, queen: 146, material: 243, best: 53 })
+    expect(counts).toEqual({
+      'italian-game': { mate: 158, queen: 146, material: 243, best: 53 },
+      'caro-kann': { mate: 139, queen: 105, material: 287, best: 69 },
+    })
   })
 
   it('names the opening and links the Lichess puzzle', () => {
     expect(openingName('Italian_Game_Two_Knights_Defense')).toBe('Italian Game: Two Knights Defense')
     expect(openingName('Italian_Game')).toBe('Italian Game')
+    expect(openingName('Caro-Kann_Defense_Advance_Variation')).toBe('Caro-Kann Defense: Advance Variation')
+    expect(openingName('Caro-Kann_Defense')).toBe('Caro-Kann Defense')
     expect(lichessPuzzleUrl('BHvlK')).toBe('https://lichess.org/training/BHvlK')
   })
 })

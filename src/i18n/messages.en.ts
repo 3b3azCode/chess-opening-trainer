@@ -23,7 +23,7 @@ export const en = {
     '/openings': { label: 'Openings', description: 'Opening library and variation tree.' },
     '/learn': { label: 'Learn', description: 'Guided lessons with explanations.' },
     '/practice': { label: 'Practice', description: 'Hint-based practice, drills and mixed challenges.' },
-    '/puzzles': { label: 'Puzzles', description: 'Italian Game tactics from real games.' },
+    '/puzzles': { label: 'Puzzles', description: 'Tactics from your openings, taken from real games.' },
     '/play': { label: 'Play', description: 'Play a full game against the computer.' },
     '/analysis': { label: 'Analysis', description: 'Import games and review them move by move with Stockfish.' },
     '/progress': { label: 'My Progress', description: 'Accuracy, mastery and spaced repetition.' },

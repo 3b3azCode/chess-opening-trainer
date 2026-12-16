@@ -1,8 +1,10 @@
 /**
- * Italian Game puzzles from the Lichess puzzle database (CC0), selected by
+ * Opening puzzles from the Lichess puzzle database (CC0), one file per opening, selected by
  * scripts/import-lichess-puzzles.mjs. Framework-free: data, filters and the choice of the next puzzle.
+ * The page shows every opening's puzzles mixed together.
  */
-import data from './data/italian-game.json'
+import caroKann from './data/caro-kann.json'
+import italianGame from './data/italian-game.json'
 
 export interface Puzzle {
   readonly id: string
@@ -14,23 +16,34 @@ export interface Puzzle {
   readonly themes: readonly string[]
   /** Lichess opening tag, e.g. "Italian_Game_Two_Knights_Defense". */
   readonly opening: string
+  /** The repertoire opening this puzzle belongs to, e.g. "italian-game". */
+  readonly openingId: string
   /** The side that solves the puzzle (the side NOT to move in `fen`). */
   readonly solver: 'w' | 'b'
 }
 
 type Row = [id: string, fen: string, moves: string, rating: number, themes: string, opening: string]
 
+/** Opening id -> its puzzle file. Adding an opening's puzzles: import its file and add it here. */
+export const PUZZLE_SETS: Readonly<Record<string, { readonly puzzles: readonly unknown[] }>> = {
+  'italian-game': italianGame,
+  'caro-kann': caroKann,
+}
+
 export const PUZZLES: readonly Puzzle[] = Object.freeze(
-  (data.puzzles as Row[]).map(([id, fen, moves, rating, themes, opening]) =>
-    Object.freeze({
-      id,
-      fen,
-      moves: Object.freeze(moves.split(' ')),
-      rating,
-      themes: Object.freeze(themes.split(' ')),
-      opening,
-      solver: fen.split(' ')[1] === 'w' ? 'b' : 'w',
-    } satisfies Puzzle),
+  Object.entries(PUZZLE_SETS).flatMap(([openingId, set]) =>
+    (set.puzzles as Row[]).map(([id, fen, moves, rating, themes, opening]) =>
+      Object.freeze({
+        id,
+        fen,
+        moves: Object.freeze(moves.split(' ')),
+        rating,
+        themes: Object.freeze(themes.split(' ')),
+        opening,
+        openingId,
+        solver: fen.split(' ')[1] === 'w' ? 'b' : 'w',
+      } satisfies Puzzle),
+    ),
   ),
 )
 
@@ -92,7 +105,10 @@ export function pickNextPuzzle(
   return from[Math.min(from.length - 1, Math.floor(random() * from.length))] ?? null
 }
 
-/** "Italian_Game_Two_Knights_Defense" -> "Italian Game: Two Knights Defense" (Lichess names, CC0). */
+/**
+ * "Italian_Game_Two_Knights_Defense" -> "Italian Game: Two Knights Defense",
+ * "Caro-Kann_Defense_Advance_Variation" -> "Caro-Kann Defense: Advance Variation" (Lichess names, CC0).
+ */
 export function openingName(tag: string): string {
   const words = tag.split('_')
   const family = words.slice(0, 2).join(' ')

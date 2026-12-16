@@ -1,9 +1,14 @@
 /** Puzzles: a puzzle loads, the solution can be shown, the next puzzle follows; no sideways scroll. */
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { Chess } from 'chess.js'
 import { clickMove, expect, expectNoHorizontalOverflow, test } from './fixtures'
 
-const DATA = JSON.parse(readFileSync('src/puzzles/data/italian-game.json', 'utf8')) as { puzzles: [string, string, string][] }
+// Every opening's puzzle file: the page mixes them, so the puzzle shown may come from any of them.
+const DATA = {
+  puzzles: readdirSync('src/puzzles/data')
+    .filter((file) => file.endsWith('.json'))
+    .flatMap((file) => (JSON.parse(readFileSync(`src/puzzles/data/${file}`, 'utf8')) as { puzzles: [string, string, string][] }).puzzles),
+}
 const movesOf = (id: string): string[] => DATA.puzzles.find(([pid]) => pid === id)![2].split(' ')
 /** A legal move for the solver after the opponent's first move that is not the solution and does not mate. */
 function wrongMoveOf(id: string): string {
@@ -64,7 +69,7 @@ test('filters by difficulty and theme', async ({ page }) => {
   await page.goto('/puzzles')
   await page.getByRole('radio', { name: 'Hard' }).click()
   await expect(page.getByRole('radio', { name: 'Hard' })).toHaveAttribute('aria-checked', 'true')
-  await expect(page.getByTestId('puzzle-stats')).toContainText('240 in this selection')
+  await expect(page.getByTestId('puzzle-stats')).toContainText('480 in this selection')
   await expect(page.getByTestId('puzzle-status')).toHaveAttribute('data-phase', 'solving')
 })
 
