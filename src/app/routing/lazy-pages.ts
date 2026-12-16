@@ -7,13 +7,14 @@
 import { createElement, lazy } from 'react'
 import type { ComponentType } from 'react'
 import { matchPath } from 'react-router-dom'
+import { importOrReload } from './stale-build'
 
 type LazyPage = ComponentType & { preload: () => Promise<void> }
 
 function lazyPage<M>(load: () => Promise<M>, pick: (module: M) => ComponentType): LazyPage {
   let loaded: ComponentType | null = null
   const resolve = async (): Promise<ComponentType> => {
-    loaded ??= pick(await load())
+    loaded ??= pick(await importOrReload(load))
     return loaded
   }
   const Lazy = lazy(async () => ({ default: await resolve() }))
