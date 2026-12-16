@@ -6,6 +6,6 @@ export const brownBoardTheme: BoardTheme = {
   ...greenBoardTheme,
   id: 'brown',
   displayName: 'Brown',
-  light: '#eddcc0',
-  dark: '#a87c58',
+  light: '#edd6b0',
+  dark: '#b88762',
 }
