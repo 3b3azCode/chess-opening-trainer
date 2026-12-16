@@ -1,6 +1,7 @@
 import type { ContentCatalog } from '@/openings/content-keys'
 import { advanceAr } from './advance.ar'
 import { classicalAr } from './classical.ar'
+import { exchangeAr } from './exchange.ar'
 import { fundamentalsAr } from './fundamentals.ar'
 import { motifsAr, openingAr, themesAr } from './opening.ar'
 
@@ -15,4 +16,5 @@ export const caroKannAr: ContentCatalog = {
   ...fundamentalsAr,
   ...classicalAr,
   ...advanceAr,
+  ...exchangeAr,
 }

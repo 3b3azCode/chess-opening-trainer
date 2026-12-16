@@ -8,7 +8,7 @@ export const openingAr: ContentCatalog = {
     'رد متين على 1.e4. يحضّر الأسود ...d5 بالنقلة ...c6، ويتحدى مركز الأبيض فورًا، ويطوّر الفيل الأبيض قبل أن يغلق الوضع بـ...e6. يعلّمك بنى البيادق السليمة والتطوير الهادئ واختيار اللحظة المناسبة لكسر البيادق.',
   'opening.objectives.0': 'تحدَّ مركز الأبيض فورًا بـ...c6 و...d5',
   'opening.objectives.1': 'طوّر فيل c8 قبل أن تلعب ...e6',
-  'opening.objectives.2': 'اعرف كيف ترد على 3.Nc3 أو 3.Nd2 وعلى 3.e5',
+  'opening.objectives.2': 'اعرف كيف ترد على 3.Nc3 أو 3.Nd2 وعلى 3.e5 و3.exd5',
   'opening.objectives.3': 'اختر كسر البيادق المناسب للبنية: ...c5 في معظم الخطوط',
   'opening.strategicIdeas.0': 'الاحتفاظ ببيدق في المركز بعد التبادل على d5',
   'opening.strategicIdeas.1': 'في الخطوط الكلاسيكية يُبادَل الفيل ويحصل الأسود على وضع متين بلا نقاط ضعف',
@@ -19,6 +19,8 @@ export const openingAr: ContentCatalog = {
   'category.classical.description': 'يأخذ الأسود على e4 ويطوّر الفيل إلى f5 أمام 3.Nc3 أو 3.Nd2.',
   'category.advance.name': 'متغير التقدّم',
   'category.advance.description': 'يدفع الأبيض 3.e5 ويحارب الأسود سلسلة البيادق بـ...c5.',
+  'category.exchange.name': 'خطوط التبادل',
+  'category.exchange.description': 'يأخذ الأبيض على d5: متغير التبادل الهادئ وهجوم بانوف بـ4.c4.',
   'source.lichess-chess-openings.usage': 'أسماء الافتتاحات ورموز ECO (الإصدار 48a8c0e733facfdc9a3723fe882e51ec28014074).',
   'source.lichess-masters.usage': 'اختيار نقلات كل خط: أكثر نقلات الأساتذة لعبًا في كل وضع. لا تُعرض أي إحصائيات.',
   'source.wikipedia-caro-kann.usage': SOURCE_CHECK,
@@ -37,6 +39,9 @@ export const motifsAr: ContentCatalog = {
   'motif.Open file for the rook': 'عمود مفتوح للرخ',
   'motif.Developing the c8-bishop early': 'تطوير فيل c8 مبكرًا',
   'motif.Attacking the base of the pawn chain': 'مهاجمة قاعدة سلسلة البيادق',
+  'motif.Recapturing toward the center': 'الاستعادة نحو المركز',
+  'motif.Pin': 'تثبيت',
+  'motif.Blockade': 'حصار',
 }
 
 /** Strategic themes of the variations (keys: theme.<English theme>), used by level-1 training hints. */
@@ -49,4 +54,10 @@ export const themesAr: ContentCatalog = {
   'theme.Solid development and castling': 'تطوير متين ثم التبييت',
   'theme.Attacking the base of the pawn chain with ...c5': 'مهاجمة قاعدة سلسلة البيادق بـ...c5',
   'theme.Pressure on d4 and e5': 'الضغط على d4 وe5',
+  'theme.Recapturing toward the center with ...cxd5': 'الاستعادة نحو المركز بـ...cxd5',
+  'theme.Trading the dark-squared bishops': 'تبادل الفيلين الأسودين',
+  'theme.A queenside minority attack with ...b5-b4': 'هجوم الأقلية على جناح الوزير بـ...b5-b4',
+  'theme.Blockading the isolated pawn on d5': 'حصار البيدق المعزول على d5',
+  'theme.Pressure on d4': 'الضغط على d4',
+  'theme.Trading pieces against an isolated pawn': 'تبادل القطع أمام البيدق المعزول',
 }

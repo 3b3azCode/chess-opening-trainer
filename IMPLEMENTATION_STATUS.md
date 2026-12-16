@@ -2718,6 +2718,12 @@ The user approved a four-batch plan: 1 Fundamentals + Classical + Advance (this 
   now target the Italian card; the setup page shows the opening picker.
 - Not covered yet: puzzles (Italian only), the home page and landing texts still speak of the
   Italian Game.
+- Batch 2 (2026-12-16, dataVersion 0.2.0): `caro.exchange` (B13, 4.Bd3 Nc6 5.c3 Nf6 6.Bf4 Bg4
+  to 10...Qxd6; 6.h3 g6 branch) and its child `caro.panov` (B13/B14, 6...Bb4 7.cxd5 Nxd5 8.Bd2
+  Nc6 9.Bd3 O-O; 8.Qc2 and 7.Bd3 dxc4 branches). 13 lines in all. The 7.Bd3 line reaches a
+  position the dataset files as Nimzo-Indian (E54), a real transposition named in its endpoint;
+  the ECO test therefore compares only B1x codes. Engine: 10 checks, +0.03 to +0.37; audit of 55
+  Black moves flagged none.
 
 ## Black openings: fixes before the first one (2026-12-16)
 
