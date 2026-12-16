@@ -2686,9 +2686,9 @@ correct/wrong), generated procedurally, normalised, integrated without latency, 
   waveform and measurements, A/B options, takes, game-pace tests, the old sounds for comparison, and
   approve/notes per effect saved per manifest version (`cot.soundlab.v<n>`, dev only). Five review rounds.
 - **Approved**: move A (6 takes), capture A (3 takes), castling B (2 takes), checkmate, promotion and
-  puzzle-correct (round 1), game-over and puzzle-wrong (round 2). Still open: check A or B (A is used), and
-  whether checkmate, promotion, game-over and puzzle-correct take the new move hit (`<name>-new.wav`; the
-  approved originals are used). Both are one line in `src/audio/sound-files.ts`.
+  puzzle-correct (round 1), game-over and puzzle-wrong (round 2). Final choices (2026-12-16): check option A,
+  and checkmate, promotion, game-over and puzzle-correct exactly as approved (their original move hit). The
+  library now defines only these 17 files (331 KB); the unchosen candidates were removed.
 - **App**: `SoundName` grew to move, capture, castle, check, promotion, checkmate, game-over, puzzle-correct,
   puzzle-wrong (`soundForMove`: checkmate > other game end > check > promotion > castle > capture > move).
   `src/audio/sound-files.ts` maps each to its files. `synth.ts` preloads and decodes every file in an
@@ -2704,6 +2704,5 @@ correct/wrong), generated procedurally, normalised, integrated without latency, 
 - Browser (dev server, /analysis/free): all 17 files load with 200, e4 / d5 / exd5 played two different move takes
   and a capture from the files, no console errors. Not verified: puzzles in the browser (members-only page; covered
   by unit tests), iOS Safari and Android, and the sound by ear (the user's approvals are the ear test).
-- `public/sounds` also holds the Lab's unchosen candidates (`check-b`, `*-new`) and `manifest.json`, about 200 KB
-  the app never requests; prune them when the open choices are settled.
+- `public/sounds/manifest.json` is only read by the Sound Lab (the app never requests it).
 

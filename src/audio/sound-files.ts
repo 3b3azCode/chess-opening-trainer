@@ -6,9 +6,8 @@ import type { SynthSound } from './wood'
  * user in the Sound Lab, rounds 1 to 5, 2026-12-16). A sound with several takes picks one at random and never
  * the same twice in a row, so repeated moves do not tire the ear.
  *
- * Still the user's choice (pending in round 5): check uses option A ('check-a', option B is 'check-b'), and
- * checkmate, promotion, game-over and puzzle-correct use the files exactly as approved ('<name>-new' are the
- * same sounds with the approved move hit).
+ * Final choices (2026-12-16): check option A; checkmate, promotion, game-over and puzzle-correct exactly as
+ * approved in rounds 1 and 2 (with their original move hit).
  */
 export const SOUND_FILES: Readonly<Record<SoundName, readonly string[]>> = {
   move: ['move-a-1', 'move-a-2', 'move-a-3', 'move-a-4', 'move-a-5', 'move-a-6'],

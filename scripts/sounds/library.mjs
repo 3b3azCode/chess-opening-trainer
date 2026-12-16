@@ -11,6 +11,7 @@
 // Approved in round 2: game-over A, puzzle-wrong A.
 // Round 4: user notes: a deep wooden move, castle = move + tiny scratch, check = move + a check signal.
 // Approved in round 4: move A, castle B. Round 5: capture more audible, check = clear move + threat.
+// Final (2026-12-16): capture A and check A approved; the round 1 and 2 sounds stay exactly as approved.
 
 /** Mode tables: [frequency Hz, amplitude, T60 s]. Wood is heavily damped, so every mode dies fast. */
 
@@ -204,11 +205,8 @@ const DRAW_ACCENT = [
 const variants = (count, file, seed, events) =>
   Array.from({ length: count }, (_, i) => ({ file: `${file}-${i + 1}`, seed: seed + i, vary: 1, events: events(i) }))
 
-/** An approved sound kept exactly as approved, next to the same accent on the new move hit. */
-const keepOrNewHit = (file, approvedSeed, approvedHit, newHit, accent, round) => [
-  { option: 'Approved', note: `Exactly as you approved it (round ${round} move hit).`, file, seed: approvedSeed, events: [approvedHit, ...accent] },
-  { option: 'New hit', note: 'Same accent, new wooden move hit (move option A).', file: `${file}-new`, seed: approvedSeed + 10000, events: [newHit, ...accent] },
-]
+/** A sound kept exactly as approved: its move hit and its accent. */
+const approvedAs = (file, seed, hit, accent) => [{ file, seed, events: [hit, ...accent] }]
 
 /**
  * The library. `variants` of one effect are all used by the app (one picked at random per play, never the
@@ -228,8 +226,9 @@ export const EFFECTS = [
   {
     id: 'capture',
     label: 'Capture',
-    description: 'Round 4 option A, more audible: louder overall, with a firmer click and landing (same shape).',
+    description: 'Approved in round 5 (option A): a bright piece-on-piece click, then the landing. Three takes.',
     target: TARGET.capture,
+    approved: 5,
     variants: variants(3, 'capture-a', 3301, (i) => [
       snap(0, { gain: 1.2, contact: 0.00035 }),
       tock(0.033 + i * 0.003, { gain: 1.0 }),
@@ -250,12 +249,11 @@ export const EFFECTS = [
   {
     id: 'check',
     label: 'Check',
-    description: 'The approved move sound first, clearly heard, then a threatening sound just after it.',
+    description: 'Approved in round 5 (option A): the move, then a dark low "DUM", a drum hit with a clashing low bell chord.',
     target: TARGET.check,
-    options: [
+    approved: 5,
+    variants: [
       {
-        option: 'A',
-        note: 'Move, then a dark low "DUM": a drum hit with a clashing low bell chord.',
         file: 'check-a',
         seed: 3801,
         events: [
@@ -265,52 +263,39 @@ export const EFFECTS = [
           bar(0.077, NOTE.E5, { partials: BELL, t60: 0.35, gain: 0.3, contact: 0.0003 }),
         ],
       },
-      {
-        option: 'B',
-        note: 'Move, then an alarm: two quick strikes of a tense bell chord.',
-        file: 'check-b',
-        seed: 3802,
-        events: [
-          tock(0, { gain: 1.1 }),
-          bar(0.075, NOTE.D5, { partials: BELL, t60: 0.28, gain: 0.34, contact: 0.00025 }),
-          bar(0.076, NOTE.Gs5, { partials: BELL, t60: 0.25, gain: 0.26, contact: 0.00025 }),
-          bar(0.19, NOTE.D5, { partials: BELL, t60: 0.38, gain: 0.34, contact: 0.00025 }),
-          bar(0.191, NOTE.Gs5, { partials: BELL, t60: 0.33, gain: 0.26, contact: 0.00025 }),
-        ],
-      },
     ],
   },
   {
     id: 'checkmate',
     label: 'Checkmate',
-    description: 'Approved in round 1. Keep it as approved, or with the new wooden move hit at the start.',
+    description: 'Approved in round 1 (option A): the move, then two descending marimba notes (E5, A4).',
     target: TARGET.checkmate,
     approved: 1,
-    options: keepOrNewHit('checkmate', 501, felt(0, { gain: 1.0, pitch: 0.95, thump: 1.4 }), tock(0, { gain: 0.55, pitch: 0.95, thump: 1.4 }), CHECKMATE_ACCENT, 1),
+    variants: approvedAs('checkmate', 501, felt(0, { gain: 1.0, pitch: 0.95, thump: 1.4 }), CHECKMATE_ACCENT),
   },
   {
     id: 'promotion',
     label: 'Promotion',
-    description: 'Approved in round 1. Keep it as approved, or with the new wooden move hit at the start.',
+    description: 'Approved in round 1 (option A): the move, then two tiny ascending wood ticks (C6, G6).',
     target: TARGET.promotion,
     approved: 1,
-    options: keepOrNewHit('promotion', 601, felt(0), tock(0), PROMOTION_ACCENT, 1),
+    variants: approvedAs('promotion', 601, felt(0), PROMOTION_ACCENT),
   },
   {
     id: 'game-over',
     label: 'Game over (draw)',
-    description: 'Approved in round 2 (option A). Keep it as approved, or with the new wooden move hit at the start.',
+    description: 'Approved in round 2 (option A): the move, then two soft notes falling a minor third (E-flat 5, C5).',
     target: TARGET['game-over'],
     approved: 2,
-    options: keepOrNewHit('game-over', 1701, set(0), tock(0), DRAW_ACCENT, 2),
+    variants: approvedAs('game-over', 1701, set(0), DRAW_ACCENT),
   },
   {
     id: 'puzzle-correct',
     label: 'Puzzle: correct move',
-    description: 'Approved in round 1. Keep it as approved, or with the new wooden move hit at the start.',
+    description: 'Approved in round 1 (option B): the move, then three quick rising marimba notes (G4, D5, G5).',
     target: TARGET['puzzle-correct'],
     approved: 1,
-    options: keepOrNewHit('puzzle-correct', 802, felt(0, { gain: 0.9 }), tock(0, { gain: 0.9 }), CORRECT_ACCENT, 1),
+    variants: approvedAs('puzzle-correct', 802, felt(0, { gain: 0.9 }), CORRECT_ACCENT),
   },
   {
     id: 'puzzle-wrong',
