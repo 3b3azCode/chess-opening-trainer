@@ -1,13 +1,17 @@
 import {
+  ArrowLeft,
   BookOpen,
+  CircleCheck,
   ChessPawn,
   ChevronDown,
   ChevronFirst,
   ChevronLast,
   ChevronLeft,
   ChevronRight,
+  ChevronsRight,
   Cpu,
   Eye,
+  GraduationCap,
   Lightbulb,
   ListTree,
   RefreshCcw,
@@ -18,6 +22,8 @@ import {
   TriangleAlert,
   type LucideIcon,
 } from 'lucide-react'
+import { useId, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { SmoothIcon } from '@/components/ui/SmoothIcon'
 import { useStore } from 'zustand'
 import { useShallow } from 'zustand/react/shallow'
@@ -36,12 +42,14 @@ import type { EngineCheckRecord } from '@/openings/engine-checks'
 import type { LinePly, LineRecord, MoveNote, MoveRole, VariationRecord } from '@/openings/opening.types'
 import type { RepertoireService } from '@/openings/repertoire.service'
 import type { ChessStore } from '@/stores/chess.store'
+import { configToParams, defaultConfig, teachableLines } from '@/training/training.config'
 import { Breadcrumbs } from './Breadcrumbs'
 import { DifficultyDots } from './DifficultyDots'
 import { CATEGORY_ICONS, ENDPOINT_ICONS, LINE_KIND_ICONS, TRACK_ICONS } from './icons'
 import { ROLE_STYLES } from './labels'
 import { TONES } from './tones'
 import { OpeningFlag } from '@/components/openings/OpeningFlag'
+import { nextVariationOf } from './opening-view.utils'
 import { VariationTree } from './VariationTree'
 
 interface ExplorerPanelProps {
@@ -94,6 +102,14 @@ export function ExplorerPanel({
   const nextInLine = line?.plies[cursor] ?? null
   const check = line !== null && currentPly !== null ? findEngineCheck(opening.id, line.id, currentPly.label) : null
   const compact = useMediaQuery(BELOW_LG_QUERY)
+  const [pickerOpen, setPickerOpen] = useState(false)
+  const pickerId = useId()
+
+  // What comes after this line: the next line of the same list, the next variation of the tree.
+  const lineIndex = line === null ? -1 : lines.findIndex((candidate) => candidate.id === line.id)
+  const nextLine = lineIndex < 0 ? null : (lines[lineIndex + 1] ?? null)
+  const nextVariation = nextVariationOf(repertoire, variation.id)
+  const trainHref = line === null ? null : learnHref(repertoire, line)
 
   const linesList = (
     <ul className="space-y-0.5">
@@ -144,12 +160,14 @@ export function ExplorerPanel({
   const EndpointIcon = line === null ? null : ENDPOINT_ICONS[line.endpoint.kind]
   const endpointCard =
     atEnd && line !== null ? (
-      <div className="animate-pop rounded-md border border-fg-subtle/40 bg-fg/8 p-3 text-sm" data-testid="line-endpoint">
-        <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-fg">
-          {EndpointIcon !== null && <SmoothIcon icon={EndpointIcon} className="size-4" />} {m.labels.endpoints[line.endpoint.kind]}
+      <div className="animate-pop rounded-md border border-line bg-sidebar/50 p-3 text-sm" data-testid="line-endpoint">
+        <p className="flex items-center gap-1.5 text-xs font-semibold text-fg-muted">
+          <SmoothIcon icon={CircleCheck} className="size-4 text-fg" /> {m.explorer.lineComplete}
+          <span aria-hidden="true">·</span>
+          {EndpointIcon !== null && <SmoothIcon icon={EndpointIcon} className="size-3.5" />} {m.labels.endpoints[line.endpoint.kind]}
         </p>
-        <p className="mt-1 font-bold">{content.endpointTitle(line)}</p>
-        <p className="mt-1 text-fg-muted">{content.endpointSummary(line)}</p>
+        <p className="mt-1.5 font-bold">{content.endpointTitle(line)}</p>
+        <p className="mt-1 line-clamp-3 text-fg-muted">{content.endpointSummary(line)}</p>
         {line.endpoint.transposesTo !== undefined && (
           <button
             type="button"
@@ -160,6 +178,42 @@ export function ExplorerPanel({
             {m.explorer.continueIn(nameOf(line.endpoint.transposesTo) ?? '')}
           </button>
         )}
+        <div className="mt-3 flex flex-col gap-2" role="group" aria-label={m.explorer.whatNext} data-testid="line-next-actions">
+          {trainHref !== null && (
+            <Link
+              to={trainHref}
+              className="inline-flex h-10 items-center justify-center gap-2 rounded-md bg-accent px-4 text-sm font-bold text-on-accent transition-colors hover:bg-accent-hover max-lg:h-11"
+            >
+              <SmoothIcon icon={GraduationCap} className="size-4" /> {m.explorer.trainLine}
+            </Link>
+          )}
+          {(nextLine !== null || nextVariation !== null) && (
+            <div className="grid grid-cols-2 gap-2">
+              {nextLine !== null && (
+                <button
+                  type="button"
+                  title={content.lineName(nextLine)}
+                  onClick={() => onSelectLine(nextLine.id, variation.id)}
+                  className={`${NEXT_ACTION} ${nextVariation === null ? 'col-span-2' : ''}`}
+                >
+                  <span className="truncate">{m.explorer.nextLine}</span>
+                  <SmoothIcon icon={ChevronRight} className="size-4 shrink-0 rtl:rotate-180" />
+                </button>
+              )}
+              {nextVariation !== null && (
+                <button
+                  type="button"
+                  title={content.variationName(nextVariation)}
+                  onClick={() => onSelectVariation(nextVariation.id)}
+                  className={`${NEXT_ACTION} ${nextLine === null ? 'col-span-2' : ''}`}
+                >
+                  <span className="truncate">{m.explorer.nextVariation}</span>
+                  <SmoothIcon icon={ChevronsRight} className="size-4 shrink-0 rtl:rotate-180" />
+                </button>
+              )}
+            </div>
+          )}
+        </div>
       </div>
     ) : null
 
@@ -309,36 +363,76 @@ export function ExplorerPanel({
     )
   }
 
+  // Desktop: one line in focus. Name, progress, moves, the current move and, at the end, what to do
+  // next. Everything else (other lines and variations, theory, engine check, other moves) is folded.
+  const currentNote = note === null ? null : content.note(note)
+  const hasTheory = currentNote !== null && (currentNote.threat !== undefined || currentNote.plan !== undefined || currentNote.warning !== undefined || (currentNote.motifs?.length ?? 0) > 0)
+  const LineIcon = line === null ? null : LINE_KIND_ICONS[line.kind]
+  const closePicker = (action: () => void) => () => {
+    setPickerOpen(false)
+    action()
+  }
   return (
-    <div className="flex min-h-0 flex-1 flex-col lg:overflow-y-auto">
+    <div className="flex min-h-0 flex-1 flex-col lg:overflow-y-auto" data-testid="explorer-focused">
       <header className="border-b border-line px-4 py-3">
-        {breadcrumbs}
-        {title}
-        <div className="mt-2">{chips}</div>
-        {ancestryLinks !== null && <div className="mt-2">{ancestryLinks}</div>}
-        <details className="group mt-2">
-          <summary className="flex cursor-pointer list-none items-center gap-1 text-xs font-semibold text-fg-muted hover:text-fg">
-            {m.explorer.about}
-            <SmoothIcon icon={ChevronDown} className="size-3.5 transition-transform group-open:rotate-180" />
-          </summary>
-          <p className="mt-1.5 animate-fade-in text-sm text-fg-muted">{content.variationDescription(variation)}</p>
-        </details>
+        <Link to={`/openings/${opening.id}`} className="inline-flex items-center gap-1.5 text-xs font-semibold text-fg-subtle transition-colors hover:text-fg">
+          <SmoothIcon icon={ArrowLeft} className="size-3.5 rtl:rotate-180" />
+          <span className="sr-only">{m.explorer.backTo(content.openingName(opening.name))}</span>
+          <span aria-hidden="true">{content.openingName(opening.name)}</span>
+        </Link>
+        <h1 className="mt-1 text-lg font-bold leading-tight">{content.variationName(variation)}</h1>
+        {line !== null && (
+          <button
+            type="button"
+            aria-expanded={pickerOpen}
+            aria-controls={pickerId}
+            title={m.explorer.changeLine}
+            onClick={() => setPickerOpen((open) => !open)}
+            className={`mt-2 flex w-full items-center gap-2 rounded-md border px-3 py-2 text-start text-sm transition-colors ${
+              pickerOpen ? 'border-fg-subtle/40 bg-elevated' : 'border-line bg-elevated/40 hover:bg-elevated'
+            }`}
+            data-testid="line-picker"
+          >
+            {LineIcon !== null && <SmoothIcon icon={LineIcon} className="size-4 shrink-0 text-fg-subtle" />}
+            <span className="sr-only">{m.explorer.changeLine}: </span>
+            <span className="min-w-0 flex-1 truncate font-semibold">{content.lineName(line)}</span>
+            <SmoothIcon icon={ChevronDown} className={`size-4 shrink-0 text-fg-subtle transition-transform duration-300 ${pickerOpen ? 'rotate-180' : ''}`} />
+          </button>
+        )}
+        {pickerOpen && (
+          <div id={pickerId} className="mt-2 animate-fade-in rounded-md border border-line bg-sidebar/50 p-2">
+            <p className="px-2 pb-1 text-xs font-semibold text-fg-subtle">{m.explorer.otherLines}</p>
+            <ul className="space-y-0.5">
+              {lines.map((candidate) => {
+                const selected = candidate.id === line?.id
+                const KindIcon = LINE_KIND_ICONS[candidate.kind]
+                return (
+                  <li key={candidate.id}>
+                    <button
+                      type="button"
+                      aria-pressed={selected}
+                      onClick={closePicker(() => onSelectLine(candidate.id, variation.id))}
+                      className={`flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-start text-sm transition-colors ${
+                        selected ? 'bg-elevated font-semibold text-fg' : 'text-fg-muted hover:bg-elevated/60 hover:text-fg'
+                      }`}
+                    >
+                      <SmoothIcon icon={KindIcon} className="size-4 shrink-0 text-fg-subtle" />
+                      <span className="min-w-0 truncate">{content.lineName(candidate)}</span>
+                    </button>
+                  </li>
+                )
+              })}
+            </ul>
+            <p className="mt-2 flex items-center gap-1.5 border-t border-line px-2 pb-0.5 pt-2 text-xs font-semibold text-fg-subtle">
+              <SmoothIcon icon={ListTree} className="size-3.5" /> {m.explorer.allVariations}
+            </p>
+            <VariationTree repertoire={repertoire} selectedId={variation.id} onSelect={(id) => closePicker(() => onSelectVariation(id))()} />
+          </div>
+        )}
+        {line !== null && <StudyProgress current={cursor} total={line.plies.length} label={m.mobileStudy.progressLabel} text={m.mobileStudy.progress(cursor, line.plies.length)} />}
       </header>
 
-      <details className="group border-b border-line px-4 py-2">
-        <summary className="flex cursor-pointer list-none items-center justify-between py-1 text-sm font-bold">
-          <span className="inline-flex items-center gap-2"><SmoothIcon icon={ListTree} className="size-4 text-fg-muted" /> {m.explorer.allVariations}</span>
-          <SmoothIcon icon={ChevronDown} className="size-4 text-fg-subtle transition-transform group-open:rotate-180" />
-        </summary>
-        <VariationTree repertoire={repertoire} selectedId={variation.id} onSelect={onSelectVariation} />
-      </details>
-
-      <section aria-labelledby="lines-heading" className="border-b border-line px-4 py-2">
-        <h2 id="lines-heading" className="flex items-center gap-2 py-1 text-sm font-bold"><SmoothIcon icon={ScrollText} className="size-4 text-fg-muted" /> {m.explorer.lines}</h2>
-        {linesList}
-      </section>
-
-      {moveHistory('max-h-48 min-h-20')}
+      {moveHistory('max-h-40 min-h-16')}
       <div className="flex gap-1.5 border-y border-line px-4 py-2" role="group" aria-label={m.controls.lineNavigation} dir="ltr">
         <ControlButton label={m.controls.first} shortcut="Home" icon={ChevronFirst} onClick={() => store.getState().goToStart()} disabled={cursor === 0} />
         <ControlButton label={m.controls.previous} shortcut="ArrowLeft" icon={ChevronLeft} onClick={() => store.getState().goToPrevious()} disabled={cursor === 0} />
@@ -348,20 +442,42 @@ export function ExplorerPanel({
       </div>
 
       <section aria-live="polite" aria-label={m.explorer.currentMove} className="space-y-3 px-4 py-3">
-        {currentMoveCard(false)}
-        {check !== null && <EngineCheckCard check={check} openingId={opening.id} m={m} content={content} />}
+        {currentMoveCard(true)}
         {endpointCard}
       </section>
 
-      {continuationList !== null && (
-        <section aria-labelledby="continuations-heading" className="border-t border-line px-4 py-3">
-          <h2 id="continuations-heading" className="flex items-center gap-2 text-sm font-bold"><SmoothIcon icon={Split} className="size-4 text-fg-muted" /> {m.explorer.nextMoves}</h2>
-          <div className="mt-2">{continuationList}</div>
-        </section>
-      )}
+      <div className="mt-auto flex flex-col gap-2 px-3 pb-3">
+        <Collapsible title={m.explorer.details} icon={BookOpen} level={2}>
+          <div className="space-y-2.5 text-sm">
+            {chips}
+            {ancestryLinks}
+            <p className="text-fg-muted">{content.variationDescription(variation)}</p>
+            {hasTheory && currentNote !== null && <NoteBody note={{ ...currentNote, text: '' }} m={m} />}
+            {check !== null && <EngineCheckCard check={check} openingId={opening.id} m={m} content={content} />}
+          </div>
+        </Collapsible>
+        {continuationList !== null && (
+          <Collapsible title={m.mobileStudy.otherMoves} icon={Split} hint={String(continuations.length)} level={2}>
+            <div role="region" aria-label={m.explorer.nextMoves}>{continuationList}</div>
+          </Collapsible>
+        )}
+      </div>
     </div>
   )
 }
+
+/** Learn session for this line (or, if the trainee's side plays a mistake in it, for its variation). */
+function learnHref(repertoire: RepertoireService, line: LineRecord): string {
+  const { opening } = repertoire
+  const scope = { kind: 'variation' as const, variationId: line.variationId }
+  const teachable = teachableLines(repertoire, scope, opening.trainingSide).some((candidate) => candidate.id === line.id)
+  const params = configToParams({ ...defaultConfig(opening.id, 'learn'), scope, ...(teachable ? { lineId: line.id } : {}) })
+  params.set('run', '1')
+  return `/learn?${params.toString()}`
+}
+
+const NEXT_ACTION =
+  'inline-flex h-9 min-w-0 items-center justify-center gap-1.5 rounded-md border border-line bg-elevated px-2 text-sm font-semibold text-fg-muted transition-colors hover:border-fg-subtle/40 hover:text-fg max-lg:h-11'
 
 function EngineCheckCard({
   check,

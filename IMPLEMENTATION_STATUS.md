@@ -35,6 +35,19 @@ hosting, colours, landing polish, Puzzles) done and live. See "Current state" be
   quieter: one header row (back arrow, title, the free play note) instead of five, and the engine's
   Stop / Restart are icons next to its status (also in Game Review). e2e: `e2e/board.spec.ts`.
 
+- **2026-12-16 (user request, awaiting approval): Explorer panel, one line in focus.** On desktop
+  (`ExplorerPanel`, `data-testid="explorer-focused"`) the panel shows only a back link to the opening,
+  the variation name, a line picker (`line-picker`: the current line's name; it opens the variation's
+  lines and the variation tree), the line progress, the move list, the navigation row and the current
+  move with its main explanation. Chips, "About", threat / plan / warning, the recorded engine check
+  ("Details") and the other moves ("Other moves here") are collapsed. At the end of a line (desktop and
+  phone) the endpoint card offers "Train this line" (Learn on that line, `learnHref`; the variation if
+  the line has a trainee mistake), "Next line" (next in the variation's line list) and "Next variation"
+  (next in tree order, `nextVariationOf` in `opening-view.utils.ts`). New strings `explorer.backTo`,
+  `changeLine`, `otherLines`, `lineComplete`, `whatNext`, `trainLine`, `nextLine`, `nextVariation`,
+  `details` (EN + AR). Tests in `openings-ui.test.tsx`. Checked in the browser at 1600x900 and 375x812,
+  English and Arabic.
+
 ## Known issues (current)
 
 - Puzzle results stay on the device (`cot.puzzles`), not synced to the cloud.

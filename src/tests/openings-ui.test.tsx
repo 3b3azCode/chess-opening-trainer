@@ -164,11 +164,53 @@ describe('Variation explorer', () => {
   it('switches line through a covered continuation', () => {
     renderRoutes('/openings/italian-game/explore?variation=italian.two-knights.fried-liver')
     for (let i = 0; i < 5; i += 1) fireEvent.click(screen.getByRole('button', { name: 'Next move' }))
+    fireEvent.click(screen.getByRole('button', { name: /Other moves here/ }))
     const continuations = screen.getByRole('region', { name: 'Next moves' })
     fireEvent.click(within(continuations).getByRole('button', { name: /^a3/ }))
     const current = screen.getByRole('region', { name: 'Current move' })
     expect(within(current).getByText('9.a3')).toBeInTheDocument()
     expect(within(current).getByText('Mistake')).toBeInTheDocument()
+  })
+})
+
+describe('Variation explorer: one line in focus', () => {
+  const classical = '/openings/italian-game/explore?variation=italian.giuoco-piano.classical&line=gp.classical.main'
+
+  it('keeps other lines, the variation tree and the details folded', () => {
+    renderRoutes(classical)
+    const picker = screen.getByTestId('line-picker')
+    expect(picker).toHaveTextContent('Main line: 7.Bd2 Bxd2+ 8.Nbxd2 d5')
+    expect(picker).toHaveAttribute('aria-expanded', 'false')
+    expect(screen.queryByRole('tree', { name: 'Variation tree' })).toBeNull()
+    expect(screen.getByRole('button', { name: /Details/ })).toHaveAttribute('aria-expanded', 'false')
+    expect(screen.queryByTestId('line-next-actions')).toBeNull()
+
+    fireEvent.click(picker)
+    expect(screen.getByRole('tree', { name: 'Variation tree' })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: /Krause Variation/ }))
+    expect(screen.getByTestId('line-picker')).toHaveTextContent('Krause Variation')
+    expect(screen.queryByRole('tree', { name: 'Variation tree' })).toBeNull()
+  })
+
+  it('offers training, the next line and the next variation at the end of the line', () => {
+    renderRoutes(classical)
+    fireEvent.click(screen.getByRole('button', { name: 'Last move' }))
+    const actions = screen.getByRole('group', { name: 'What next?' })
+    expect(within(actions).getByRole('link', { name: /Train this line/ })).toHaveAttribute(
+      'href',
+      '/learn?opening=italian-game&scope=variation%3Aitalian.giuoco-piano.classical&line=gp.classical.main&run=1',
+    )
+
+    // Next line: the following line of the same list, opened at the variation's first move.
+    const lines = repertoire.getLines('italian.giuoco-piano.classical')
+    fireEvent.click(within(actions).getByRole('button', { name: /Next line/ }))
+    expect(screen.getByTestId('line-picker')).toHaveTextContent(lines[1]!.name)
+    expect(screen.queryByTestId('line-next-actions')).toBeNull()
+
+    // Next variation: the following one in the variation tree.
+    fireEvent.click(screen.getByRole('button', { name: 'Last move' }))
+    fireEvent.click(within(screen.getByRole('group', { name: 'What next?' })).getByRole('button', { name: /Next variation/ }))
+    expect(screen.getByRole('heading', { name: 'Giuoco Pianissimo', level: 1 })).toBeInTheDocument()
   })
 })
 

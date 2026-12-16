@@ -52,3 +52,21 @@ export function topLevelFor(repertoire: RepertoireService, filter: string): read
     .getVariationsByCategory(filter)
     .filter((variation) => !repertoire.getAncestry(variation.id).slice(0, -1).some((ancestor) => ancestor.category === filter))
 }
+
+/** Every variation in the order of the variation tree (parent first, then its children, depth first). */
+export function variationsInTreeOrder(repertoire: RepertoireService): readonly VariationRecord[] {
+  const ordered: VariationRecord[] = []
+  const visit = (variation: VariationRecord): void => {
+    ordered.push(variation)
+    for (const child of repertoire.getChildren(variation.id)) visit(child)
+  }
+  for (const root of repertoire.getRootVariations()) visit(root)
+  return ordered
+}
+
+/** The variation after `variationId` in tree order, or null at the end of the tree. */
+export function nextVariationOf(repertoire: RepertoireService, variationId: string): VariationRecord | null {
+  const ordered = variationsInTreeOrder(repertoire)
+  const index = ordered.findIndex((variation) => variation.id === variationId)
+  return index < 0 ? null : (ordered[index + 1] ?? null)
+}
