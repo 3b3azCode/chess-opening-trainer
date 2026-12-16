@@ -2676,6 +2676,19 @@ a time on the standard workspace (no engine; the evaluation bar shows "Engine of
   solution, next, filters, phone width, Arabic); e2e shell tests now open Puzzles from the sidebar
   and the tab bar.
 
+- Panel redesign (2026-12-16, user request: "less classic, more interactive, nicer buttons, the goal
+  without its box"): the goal has no card or border, only a soft glow in its colour behind the icon,
+  with "White to move" and the rating as two small pills (`sideToMove`, `rating`). A segmented bar
+  shows the solver's moves (`puzzle-steps`, one segment per solver move: done in the goal's colour,
+  the current one pulsing, red after a wrong move, grey when the solution was shown). The status line
+  animates (shake on a wrong move, `animate-shake` in index.css; pop on the end). Move navigation is
+  one rounded bar with ghost buttons. Hint and Show solution are tiles with a coloured icon chip
+  that lift on hover; Retry and Next puzzle are quiet text buttons; after the end, Next puzzle is
+  the green main button. The filters sit in one soft block; the selected difficulty is a gold pill
+  that slides to it (RTL checked); a thin bar shows the solved share. Known dev-only issue (not
+  changed): under React StrictMode the session's first opponent timer is cleared, so on `npm run dev`
+  the puzzle waits on "Your opponent moves"; production builds and e2e are not affected.
+
 ## Sound library: generated files and the Sound Lab (2026-12-16)
 
 Request: an original, premium sound library (moves, captures, castling, check, checkmate, promotion, puzzle

@@ -32,6 +32,9 @@ export const puzzlesAr: PuzzleMessages = {
     best: 'ابحث عن أفضل نقلة',
   },
   toMove: (white, rating) => `الدور ${white ? 'للأبيض' : 'للأسود'} · التقييم ${rating}`,
+  sideToMove: (white) => `الدور ${white ? 'للأبيض' : 'للأسود'}`,
+  rating: (rating) => `التقييم ${rating}`,
+  steps: (done, total) => `تقدّم الحل: ${done} من ${total} نقلات`,
   status: {
     opponent: 'الخصم يلعب…',
     yourMove: 'دورك',
@@ -55,6 +58,7 @@ export const puzzlesAr: PuzzleMessages = {
   next: 'اللغز التالي',
   retry: 'أعد المحاولة',
   onLichess: 'افتحه على Lichess',
+  solvedShare: 'المحلول في هذا الاختيار',
   stats: (solved, attempted, total) => `${solved} محلول · ${attempted} تمت تجربته · ${total} في هذا الاختيار`,
   empty: 'لا يوجد لغز بهذا الاختيار. اختر صعوبة أو فكرة أخرى.',
   source: 'الألغاز من قاعدة ألغاز Lichess (CC0)',

@@ -41,8 +41,9 @@ import { useFocusStore } from '@/stores/focus.store'
 import { useSoundStore } from '@/stores/sound.store'
 
 const DIFFICULTIES: readonly Difficulty[] = ['all', 'easy', 'medium', 'hard']
-const BTN =
-  'flex min-h-10 items-center justify-center gap-1.5 rounded-sm bg-fg/[0.07] px-3 text-sm font-semibold transition-colors hover:bg-fg/[0.14] max-lg:min-h-11 disabled:cursor-not-allowed disabled:opacity-40'
+/** Secondary actions: quiet text buttons that light up on hover. */
+const GHOST =
+  'flex min-h-9 items-center justify-center gap-1.5 rounded-lg px-3 text-sm font-semibold text-fg-muted transition-[color,background-color,transform] duration-150 hover:bg-fg/[0.07] hover:text-fg active:scale-[0.97] max-lg:min-h-11 disabled:pointer-events-none disabled:opacity-35'
 
 /** Each goal has its own icon and colour, so the task reads at a glance. */
 const GOAL_LOOK: Record<PuzzleGoal['kind'], { icon: LucideIcon; tint: string }> = {
@@ -159,7 +160,7 @@ function PuzzlePanel({ filter, onFilter, candidates, session, onNext, onRetry }:
 
   return (
     <div className="flex min-h-0 flex-1 flex-col lg:overflow-y-auto">
-      <header className="flex items-center gap-3 border-b border-fg/[0.08] px-4 py-3">
+      <header className="flex items-center gap-3 px-4 pb-1 pt-3">
         <IconTile icon={PuzzleIcon} size="md" tint={featureTint('/puzzles')} />
         <h1 className="text-base font-semibold">{t.title}</h1>
         {session !== null && (
@@ -195,10 +196,18 @@ function PuzzleFilters({ filter, onFilter, candidates }: Pick<PuzzlePanelProps, 
   const ids = new Set(candidates.map((p) => p.id))
   const tried = Object.keys(results).filter((id) => ids.has(id))
   const solved = tried.filter((id) => results[id] === 'solved').length
+  const selected = Math.max(0, DIFFICULTIES.indexOf(filter.difficulty))
+  const share = candidates.length === 0 ? 0 : solved / candidates.length
   return (
-    <section aria-label={t.choose} className="flex flex-col gap-3 border-t border-fg/[0.08] p-4">
-      <h2 className="text-xs font-semibold text-fg-muted">{t.choose}</h2>
-      <div role="radiogroup" aria-label={t.difficultyLabel} className="grid grid-cols-4 gap-1 rounded-md bg-fg/[0.05] p-1">
+    <section aria-label={t.choose} className="mx-4 mb-2 mt-1 flex flex-col gap-3 rounded-2xl bg-fg/[0.035] p-3">
+      <h2 className="px-1 text-xs font-semibold text-fg-subtle">{t.choose}</h2>
+      {/* The selected difficulty: one gold pill that slides to it. */}
+      <div role="radiogroup" aria-label={t.difficultyLabel} className="relative grid grid-cols-4 rounded-xl bg-fg/[0.05] p-1">
+        <span
+          aria-hidden="true"
+          className="nav-active pointer-events-none absolute inset-y-1 w-[calc((100%-0.5rem)/4)] rounded-lg transition-[inset-inline-start] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+          style={{ insetInlineStart: `calc(0.25rem + ${selected} * (100% - 0.5rem) / 4)` }}
+        />
         {DIFFICULTIES.map((d) => (
           <button
             key={d}
@@ -206,7 +215,7 @@ function PuzzleFilters({ filter, onFilter, candidates }: Pick<PuzzlePanelProps, 
             role="radio"
             aria-checked={filter.difficulty === d}
             onClick={() => onFilter({ difficulty: d })}
-            className={`min-h-9 rounded-sm px-2 text-sm font-semibold transition-colors max-lg:min-h-11 ${filter.difficulty === d ? 'bg-elevated text-fg shadow-sm' : 'text-fg-muted hover:text-fg'}`}
+            className={`relative min-h-9 rounded-lg px-2 text-sm font-semibold transition-colors duration-200 max-lg:min-h-11 ${filter.difficulty === d ? 'text-secondary' : 'text-fg-muted hover:text-fg'}`}
           >
             {t.difficulty[d]}
           </button>
@@ -218,9 +227,21 @@ function PuzzleFilters({ filter, onFilter, candidates }: Pick<PuzzlePanelProps, 
         options={(['all', ...THEME_FILTERS] as const).map((value) => ({ value, label: t.themes[value] }))}
         onChange={(theme) => onFilter({ theme })}
       />
-      <p className="text-xs text-fg-subtle tabular-nums" data-testid="puzzle-stats">
-        {t.stats(solved, tried.length, candidates.length)}
-      </p>
+      <div className="flex flex-col gap-1.5 px-1">
+        <div
+          role="progressbar"
+          aria-label={t.solvedShare}
+          aria-valuemin={0}
+          aria-valuemax={candidates.length}
+          aria-valuenow={solved}
+          className="h-1 overflow-hidden rounded-full bg-fg/[0.08]"
+        >
+          <div className="h-full rounded-full bg-fg-muted transition-[width] duration-500" style={{ width: `${share * 100}%` }} />
+        </div>
+        <p className="text-xs text-fg-subtle tabular-nums" data-testid="puzzle-stats">
+          {t.stats(solved, tried.length, candidates.length)}
+        </p>
+      </div>
     </section>
   )
 }
@@ -247,28 +268,81 @@ function PuzzleBody({ session, onNext, onRetry }: { session: PuzzleSession; onNe
         ? { text: ply > 1 ? t.status.keepGoing : t.status.opponent, tone: ply > 1 ? 'text-success' : 'text-fg-muted', icon: ply > 1 ? Check : null }
         : { text: t.status.yourMove, tone: 'text-fg-muted', icon: null }
 
+  // Solution progress: one segment per move of the solver (the opponent's moves are not counted).
+  const totalSteps = Math.floor(puzzle.moves.length / 2)
+  const doneSteps = done ? totalSteps : Math.min(totalSteps, Math.floor(ply / 2))
+  const statusKey = `${phase}:${wrong ? state.mistakes : 0}:${status.text}`
+
   return (
-    <div className="flex flex-col gap-3 p-4">
-      {/* The task first: its own colour and icon, the side to move and the rating under it. */}
+    <div className="flex flex-col gap-4 px-4 pb-4 pt-2">
+      {/* The task: no card, a soft glow in the goal's colour behind it. */}
       <div
-        className="rounded-lg border border-[color-mix(in_srgb,var(--goal)_40%,transparent)] bg-[color-mix(in_srgb,var(--goal)_12%,transparent)] p-3"
+        className="relative isolate"
         style={{ '--goal': look.tint } as CSSProperties}
         data-testid="puzzle-goal-card"
         data-puzzle-id={puzzle.id}
       >
-        <div className="flex items-center gap-3">
-          <span className="grid size-11 shrink-0 place-items-center rounded-lg bg-[color-mix(in_srgb,var(--goal)_22%,transparent)] text-[var(--goal)]">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -inset-x-4 -top-6 bottom-0 -z-10 bg-[radial-gradient(70%_90%_at_20%_10%,color-mix(in_srgb,var(--goal)_16%,transparent),transparent_70%)] rtl:bg-[radial-gradient(70%_90%_at_80%_10%,color-mix(in_srgb,var(--goal)_16%,transparent),transparent_70%)]"
+        />
+        <div key={puzzle.id} className="flex animate-fade-up items-center gap-3.5">
+          <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-[color-mix(in_srgb,var(--goal)_16%,transparent)] text-[var(--goal)] shadow-[0_8px_24px_-10px_var(--goal)]">
             <SmoothIcon icon={look.icon} className="size-6" />
           </span>
           <div className="min-w-0">
-            <p className="text-xl font-semibold leading-tight" data-testid="puzzle-goal" data-goal={goal.kind}>
+            <p className="text-xl font-bold leading-tight" data-testid="puzzle-goal" data-goal={goal.kind}>
               {goal.kind === 'mate' ? t.goal.mate(goal.moves) : t.goal[goal.kind]}
             </p>
-            <p className="mt-0.5 text-xs text-fg-muted tabular-nums">{t.toMove(puzzle.solver === 'w', puzzle.rating)}</p>
+            <p className="mt-1.5 flex flex-wrap items-center gap-1.5 text-xs font-medium text-fg-muted tabular-nums">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-fg/[0.07] py-0.5 pe-2 ps-1.5">
+                <span aria-hidden="true" className={`size-2.5 rounded-full ring-1 ${puzzle.solver === 'w' ? 'bg-white ring-black/30' : 'bg-black ring-white/40'}`} />
+                {t.sideToMove(puzzle.solver === 'w')}
+              </span>
+              <span className="rounded-full bg-fg/[0.07] px-2 py-0.5">{t.rating(puzzle.rating)}</span>
+            </p>
           </div>
         </div>
-        <p className={`mt-3 flex min-h-5 items-center gap-1.5 text-sm font-semibold ${status.tone}`} aria-live="polite" data-testid="puzzle-status" data-phase={phase}>
-          {status.icon !== null && <SmoothIcon icon={status.icon} className="size-4 shrink-0" />}
+
+        <div
+          className="mt-4 flex gap-1"
+          role="progressbar"
+          aria-label={t.steps(doneSteps, totalSteps)}
+          aria-valuemin={0}
+          aria-valuemax={totalSteps}
+          aria-valuenow={doneSteps}
+          data-testid="puzzle-steps"
+        >
+          {Array.from({ length: totalSteps }, (_, index) => {
+            const filled = index < doneSteps
+            const current = !done && index === doneSteps
+            return (
+              <span
+                key={index}
+                className={`h-1.5 flex-1 rounded-full transition-colors duration-300 ${
+                  filled
+                    ? phase === 'revealed' ? 'bg-fg-subtle' : 'bg-[var(--goal)]'
+                    : current
+                      ? wrong ? 'bg-danger/70' : 'animate-pulse bg-fg/25'
+                      : 'bg-fg/[0.08]'
+                }`}
+              />
+            )
+          })}
+        </div>
+
+        <p
+          key={statusKey}
+          className={`mt-3 flex min-h-5 items-center gap-1.5 text-sm font-semibold ${status.tone} ${wrong ? 'animate-shake' : done ? 'animate-pop' : 'animate-fade-in'}`}
+          aria-live="polite"
+          data-testid="puzzle-status"
+          data-phase={phase}
+        >
+          {status.icon !== null ? (
+            <SmoothIcon icon={status.icon} className="size-4 shrink-0" />
+          ) : (
+            phase === 'solving' && <span aria-hidden="true" className="size-2 shrink-0 animate-pulse rounded-full bg-[var(--goal)]" />
+          )}
           {status.text}
         </p>
       </div>
@@ -276,44 +350,65 @@ function PuzzleBody({ session, onNext, onRetry }: { session: PuzzleSession; onNe
       <MoveNavigation session={session} />
 
       {done ? (
-        <>
-          <button type="button" onClick={onNext} className="flex h-12 items-center justify-center gap-2 rounded-md bg-accent font-semibold text-on-accent transition-colors hover:bg-accent-hover" data-magnetic>
+        <div className="flex animate-fade-up flex-col gap-2">
+          <button
+            type="button"
+            onClick={onNext}
+            className="group flex h-12 items-center justify-center gap-2 rounded-xl bg-accent font-semibold text-on-accent shadow-[0_10px_28px_-14px_var(--color-accent)] transition-[background-color,transform] duration-150 hover:bg-accent-hover active:scale-[0.98]"
+            data-magnetic
+          >
             {t.next}
-            <SmoothIcon icon={ArrowRight} className="size-4 rtl:-scale-x-100" />
+            <SmoothIcon icon={ArrowRight} className="size-4 transition-transform duration-200 group-hover:translate-x-0.5 rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5" />
           </button>
-          <button type="button" onClick={onRetry} className={BTN}>
+          <button type="button" onClick={onRetry} className={GHOST}>
             <SmoothIcon icon={RotateCcw} className="size-4" />
             {t.retry}
           </button>
-          <p className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs text-fg-muted">
+          <p className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-1 text-xs text-fg-muted">
             <span dir="ltr">{openingName(puzzle.opening)}</span>
             <a href={lichessPuzzleUrl(puzzle.id)} target="_blank" rel="noreferrer" className="flex items-center gap-1 font-semibold hover:text-fg">
               <SmoothIcon icon={ExternalLink} className="size-3.5" />
               {t.onLichess}
             </a>
           </p>
-        </>
+        </div>
       ) : (
-        <div className="grid grid-cols-2 gap-2">
-          <button type="button" onClick={session.hint} disabled={phase !== 'solving'} className={BTN}>
-            <SmoothIcon icon={Lightbulb} className="size-4" />
-            {t.hint}
-          </button>
-          <button type="button" onClick={session.reveal} className={BTN}>
-            <SmoothIcon icon={Eye} className="size-4" />
-            {t.solution}
-          </button>
-          <button type="button" onClick={onRetry} disabled={ply <= 1} className={BTN}>
-            <SmoothIcon icon={RotateCcw} className="size-4" />
-            {t.retry}
-          </button>
-          <button type="button" onClick={onNext} className={BTN}>
-            {t.next}
-            <SmoothIcon icon={ArrowRight} className="size-4 rtl:-scale-x-100" />
-          </button>
+        <div className="flex flex-col gap-2">
+          <div className="grid grid-cols-2 gap-2">
+            <ActionTile icon={Lightbulb} tint="#fbbf24" label={t.hint} onClick={session.hint} disabled={phase !== 'solving'} />
+            <ActionTile icon={Eye} tint="#38bdf8" label={t.solution} onClick={session.reveal} />
+          </div>
+          <div className="flex items-center justify-between">
+            <button type="button" onClick={onRetry} disabled={ply <= 1} className={GHOST}>
+              <SmoothIcon icon={RotateCcw} className="size-4" />
+              {t.retry}
+            </button>
+            <button type="button" onClick={onNext} className={`${GHOST} group`}>
+              {t.next}
+              <SmoothIcon icon={ArrowRight} className="size-4 transition-transform duration-200 group-hover:translate-x-0.5 rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5" />
+            </button>
+          </div>
         </div>
       )}
     </div>
+  )
+}
+
+/** A main helper action: an icon chip in its own colour that lifts on hover. */
+function ActionTile({ icon, tint, label, onClick, disabled = false }: { icon: LucideIcon; tint: string; label: string; onClick: () => void; disabled?: boolean }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={disabled}
+      style={{ '--tint': tint } as CSSProperties}
+      className="group flex min-h-[4.5rem] flex-col items-center justify-center gap-1.5 rounded-xl bg-fg/[0.06] px-2 py-2.5 text-center text-sm font-semibold ring-1 ring-inset ring-fg/[0.06] transition-[background-color,transform,box-shadow] duration-150 hover:-translate-y-0.5 hover:bg-fg/[0.1] hover:ring-[color-mix(in_srgb,var(--tint)_35%,transparent)] active:translate-y-0 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-40"
+    >
+      <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-[color-mix(in_srgb,var(--tint)_15%,transparent)] text-[var(--tint)] transition-transform duration-200 group-hover:scale-110">
+        <SmoothIcon icon={icon} className="size-4" />
+      </span>
+      <span className="leading-tight">{label}</span>
+    </button>
   )
 }
 
@@ -329,23 +424,30 @@ function MoveNavigation({ session }: { session: PuzzleSession }) {
   const shown = cursor > 0 ? moves[cursor - 1] : undefined
   return (
     <div className="flex flex-col gap-1.5">
-      <div role="group" aria-label={m.controls.moveNavigation} dir="ltr" className="flex items-center gap-1.5">
+      <div role="group" aria-label={m.controls.moveNavigation} dir="ltr" className="flex items-center gap-0.5 rounded-xl bg-fg/[0.05] p-1">
         <NavButton label={m.controls.first} icon={ChevronFirst} onClick={board.goToStart} disabled={cursor === 0} />
         <NavButton label={m.controls.previous} icon={ChevronLeft} onClick={board.goToPrevious} disabled={cursor === 0} />
-        <span className="min-w-0 flex-1 truncate text-center font-mono text-sm tabular-nums" data-testid="puzzle-move">
+        <span key={cursor} className={`min-w-0 flex-1 animate-fade-in truncate text-center text-sm font-semibold tabular-nums ${shown === undefined ? 'text-fg-muted' : 'font-mono'}`} data-testid="puzzle-move">
           {shown === undefined ? m.puzzles.start : `${shown.moveNumber}${shown.color === 'w' ? '.' : '...'} ${shown.san}`}
         </span>
         <NavButton label={m.controls.next} icon={ChevronRight} onClick={board.goToNext} disabled={isLive} />
         <NavButton label={m.controls.last} icon={ChevronLast} onClick={board.goToLive} disabled={isLive} />
       </div>
-      {!isLive && <p className="text-xs text-fg-muted">{m.puzzles.earlier}</p>}
+      {!isLive && <p className="animate-fade-in px-1 text-xs text-fg-muted">{m.puzzles.earlier}</p>}
     </div>
   )
 }
 
 function NavButton({ label, icon, onClick, disabled }: { label: string; icon: LucideIcon; onClick: () => void; disabled: boolean }) {
   return (
-    <button type="button" aria-label={label} title={label} onClick={onClick} disabled={disabled} className={`${BTN} w-11 shrink-0 px-0`}>
+    <button
+      type="button"
+      aria-label={label}
+      title={label}
+      onClick={onClick}
+      disabled={disabled}
+      className="grid size-9 shrink-0 place-items-center rounded-lg text-fg-muted transition-[color,background-color,transform] duration-150 hover:bg-fg/[0.09] hover:text-fg active:scale-90 max-lg:size-11 disabled:pointer-events-none disabled:opacity-30"
+    >
       <SmoothIcon icon={icon} className="size-4" />
     </button>
   )

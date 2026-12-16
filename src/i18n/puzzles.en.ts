@@ -31,6 +31,9 @@ export const puzzlesEn = {
     best: 'Find the best move',
   },
   toMove: (white: boolean, rating: number) => `${white ? 'White' : 'Black'} to move · Rating ${rating}`,
+  sideToMove: (white: boolean) => `${white ? 'White' : 'Black'} to move`,
+  rating: (rating: number) => `Rating ${rating}`,
+  steps: (done: number, total: number) => `Solution progress: ${done} of ${total} moves`,
   status: {
     opponent: 'Your opponent moves…',
     yourMove: 'Your move',
@@ -54,6 +57,7 @@ export const puzzlesEn = {
   next: 'Next puzzle',
   retry: 'Retry',
   onLichess: 'View on Lichess',
+  solvedShare: 'Solved in this selection',
   stats: (solved: number, attempted: number, total: number) => `${solved} solved · ${attempted} tried · ${total} in this selection`,
   empty: 'No puzzle matches this choice. Pick another difficulty or theme.',
   source: 'Puzzles from the Lichess puzzle database (CC0)',
