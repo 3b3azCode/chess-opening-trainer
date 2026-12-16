@@ -9,7 +9,7 @@ const SHORT = 'h-10 [@media(max-height:780px)]:h-9'
 /** Icons only (collapsed): larger tabs and icons. */
 const RAIL_ROW = `${SHORT} justify-center [@media(min-height:861px)]:h-12`
 /** Labels from lg up, icons only below it. */
-const WIDE_ROW = `${SHORT} max-lg:justify-center max-lg:[@media(min-height:861px)]:h-12 lg:px-3`
+const WIDE_ROW = `${SHORT} max-lg:justify-center max-lg:[@media(min-height:861px)]:h-12 lg:gap-3.5 lg:px-3.5 lg:text-[15px] lg:[@media(min-height:861px)]:h-11`
 
 export function navRow(isActive: boolean, size: string): string {
   return `${ROW} ${size} ${isActive ? ACTIVE : IDLE}`
@@ -18,4 +18,4 @@ export function navRow(isActive: boolean, size: string): string {
 export const sidebarRow = (isActive: boolean, wide: boolean): string => navRow(isActive, wide ? WIDE_ROW : RAIL_ROW)
 
 export const sidebarIcon = (wide: boolean): string =>
-  `shrink-0 transition-colors duration-200 ${wide ? 'size-6 stroke-2 lg:size-5 lg:stroke-[1.75]' : 'size-6 stroke-2'}`
+  `shrink-0 transition-colors duration-200 ${wide ? 'size-6 stroke-2 lg:size-[21px] lg:stroke-[1.75]' : 'size-6 stroke-2'}`

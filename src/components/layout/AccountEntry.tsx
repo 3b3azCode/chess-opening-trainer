@@ -34,8 +34,8 @@ export function SidebarAccount({ wide }: { wide: boolean }) {
   const signedIn = status === 'signed-in'
   const text = signedIn ? (name ?? m.auth.account) : m.auth.signIn
   return (
-    <NavLink to={signedIn ? '/account' : '/login'} aria-label={signedIn ? `${m.auth.account}: ${text}` : text} title={text} data-testid="sidebar-account" className={({ isActive }) => navRow(isActive, `h-11 ${wide ? 'max-lg:justify-center lg:px-2' : 'justify-center'}`)}>
-      {signedIn ? <Avatar initials={initials} size={wide ? 'size-8 lg:size-7' : 'size-8'} /> : <SmoothIcon icon={LogIn} className={`${sidebarIcon(wide)} rtl:-scale-x-100`} />}
+    <NavLink to={signedIn ? '/account' : '/login'} aria-label={signedIn ? `${m.auth.account}: ${text}` : text} title={text} data-testid="sidebar-account" className={({ isActive }) => navRow(isActive, `h-11 ${wide ? 'max-lg:justify-center lg:h-12 lg:px-2 lg:text-[15px]' : 'justify-center'}`)}>
+      {signedIn ? <Avatar initials={initials} size="size-8" /> : <SmoothIcon icon={LogIn} className={`${sidebarIcon(wide)} rtl:-scale-x-100`} />}
       {wide && <span className="hidden truncate lg:inline">{text}</span>}
     </NavLink>
   )

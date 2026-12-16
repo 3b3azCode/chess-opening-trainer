@@ -34,7 +34,7 @@ export function Sidebar() {
 
   const heading = (text: string) => (
     <>
-      {wide && <p className="hidden px-3 pt-5 pb-1.5 text-xs font-medium text-fg-subtle lg:block [@media(max-height:780px)]:pt-3">{text}</p>}
+      {wide && <p className="hidden px-3.5 pt-5 pb-1.5 text-[13px] font-medium text-fg-subtle lg:block [@media(max-height:780px)]:pt-3">{text}</p>}
       <div className={`mx-2 my-3 border-t border-fg/10 [@media(max-height:780px)]:my-2 ${wide ? 'lg:hidden' : ''}`} />
     </>
   )
@@ -45,11 +45,11 @@ export function Sidebar() {
   return (
     <aside
       aria-label={m.sidebar.primary}
-      className={`side-panel relative z-10 my-3 ms-3 hidden shrink-0 flex-col overflow-hidden rounded-xl border transition-[width] duration-200 md:flex ${collapsed ? 'w-20' : 'w-20 lg:w-60'}`}
+      className={`side-panel relative z-10 my-3 ms-3 hidden shrink-0 flex-col overflow-hidden rounded-xl border transition-[width] duration-200 md:flex ${collapsed ? 'w-20' : 'w-20 lg:w-64 2xl:w-72'}`}
     >
       <div className={`flex shrink-0 items-center gap-2.5 px-3 pt-3.5 pb-3 ${wide ? 'justify-center lg:justify-start' : 'flex-col'}`}>
-        <Logo size={36} className="shrink-0" />
-        {wide && <span className="hidden min-w-0 flex-1 truncate text-[15px] font-bold tracking-tight lg:inline">{m.app.name}</span>}
+        <Logo size={wide ? 40 : 36} className="shrink-0" />
+        {wide && <span className="hidden min-w-0 flex-1 truncate text-[17px] font-bold tracking-tight lg:inline">{m.app.name}</span>}
         <button
           type="button"
           onClick={toggleSidebar}
@@ -86,7 +86,7 @@ export function Sidebar() {
 
       <div className="flex shrink-0 flex-col gap-2 border-t border-fg/8 p-3">
         <SidebarAccount wide={wide} />
-        <NavTools className={wide ? 'flex-col lg:flex-row' : 'flex-col'} labelClass={wide ? 'hidden lg:inline' : 'hidden'} iconClass={wide ? 'size-5 lg:size-4' : 'size-5'} />
+        <NavTools className={wide ? 'flex-col lg:flex-row' : 'flex-col'} labelClass={wide ? 'hidden lg:inline' : 'hidden'} iconClass={wide ? 'size-5 lg:size-[18px]' : 'size-5'} />
       </div>
     </aside>
   )
