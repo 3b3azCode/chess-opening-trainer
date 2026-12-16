@@ -3,7 +3,7 @@
  * Giuoco Piano main line from the built-in Italian Game repertoire (validated by chess.js and a
  * test), with the next move hinted by an arrow and a coach card explaining each move.
  */
-import { ArrowRight, BookOpen, ChevronDown, Cpu, Languages, Repeat } from 'lucide-react'
+import { ArrowRight, BookOpen, ChevronDown, Cpu, Gift, Languages, Repeat } from 'lucide-react'
 import { SmoothIcon } from '@/components/ui/SmoothIcon'
 import { useMemo, useRef } from 'react'
 import type { CSSProperties, PointerEvent } from 'react'
@@ -92,8 +92,9 @@ export function LandingHero() {
               <SmoothIcon icon={ChevronDown} className="size-4" />
             </a>
           </div>
-          <ul className="land-rise mt-8 grid lg:mt-10 gap-x-7 gap-y-3 text-sm text-fg-muted sm:grid-cols-[auto_auto] xl:grid-cols-3" style={{ '--d': '540ms' } as CSSProperties}>
+          <ul className="land-rise mt-8 grid lg:mt-10 gap-x-7 gap-y-3 text-sm text-fg-muted sm:grid-cols-[auto_auto]" style={{ '--d': '540ms' } as CSSProperties}>
             {[
+              { icon: Gift, text: hero.facts.free },
               { icon: Cpu, text: hero.facts.engine },
               { icon: Repeat, text: hero.facts.memory },
               { icon: Languages, text: hero.facts.languages },

@@ -1,8 +1,10 @@
 # Chess Opening Trainer
 
-Learn a chess opening line by line, practise it from memory, play it against Stockfish and review
-your own games. First opening: the Italian Game, from White's side. English and Arabic (right to
-left), dark and light, desktop and phone.
+A free chess opening trainer, and that is the point: no subscription, no paywall, no ads, and the
+source is open (GPLv3). Learn openings line by line, practise them from memory, solve puzzles from
+real games, play against Stockfish and review your own games. Openings so far: the Italian Game
+(White) and the Caro-Kann Defense (Black), with more to come. English and Arabic (right to left),
+dark and light, desktop and phone.
 
 Everything runs in the browser, full-strength Stockfish 19 included. Accounts are optional: without
 configuration the app is a local guest app; with a Supabase project it syncs across devices.

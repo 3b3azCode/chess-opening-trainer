@@ -24,13 +24,14 @@ export const landingEn = {
     loadingPage: 'Loading the page',
   },
   hero: {
-    eyebrow: 'Opening repertoire · Training · Analysis',
-    titleTop: 'Master the opening.',
-    titleBottom: 'Control the game.',
-    body: 'Build your opening repertoire, train your chess memory, play against Stockfish, and understand every move you make.',
+    eyebrow: '100% free · Openings · Training · Analysis',
+    titleTop: 'Learn openings.',
+    titleBottom: 'Always free.',
+    body: 'Learn openings move by move, train them from memory, solve puzzles, play against Stockfish and understand every move you make. Everything is free: no subscription, no paywall, no ads.',
     primary: 'Get started',
     secondary: 'Explore features',
     facts: {
+      free: 'Free forever, and open source',
       engine: 'Full-strength Stockfish, right in your browser',
       memory: 'Spaced repetition for every position you train',
       languages: 'In English and Arabic',
@@ -66,7 +67,7 @@ export const landingEn = {
     library: {
       kicker: 'Opening library',
       title: 'Build your repertoire',
-      body: 'Explore the Italian Game variation by variation, from quiet systems to sharp gambits, including the traps both sides can fall into.',
+      body: 'Explore each opening variation by variation, from quiet systems to sharp gambits, including the traps both sides can fall into. Start with the Italian Game as White or the Caro-Kann Defense as Black; more openings are on the way.',
       points: [
         'Every line checked move by move with chess.js',
         'Transpositions recognised by position, not by move order',
@@ -161,20 +162,20 @@ export const landingEn = {
     kicker: 'How it works',
     title: 'Four steps from your first line to a game you understand',
     steps: [
-      { title: 'Create your account', body: 'Sign up with your email. Your training is saved to your account and follows you to every device.' },
-      { title: 'Learn your lines', body: 'Start with the Italian Game. Study each variation move by move, with the idea behind every move.' },
+      { title: 'Create your free account', body: 'Sign up with your email; it costs nothing. Your training is saved to your account and follows you to every device.' },
+      { title: 'Learn your lines', body: 'Pick an opening for White or for Black. Study each variation move by move, with the idea behind every move.' },
       { title: 'Practise until it sticks', body: 'Play the moves from memory. Spaced repetition brings each position back before you forget it.' },
       { title: 'Play and review', body: 'Test your repertoire against Stockfish, then import your games and review them move by move.' },
     ],
   },
   finalCta: {
     title: 'Your move.',
-    body: 'Create your account and start with the Italian Game.',
-    primary: 'Create your account',
+    body: 'Create your free account and start learning openings today.',
+    primary: 'Create your free account',
     secondary: 'Sign in',
   },
   footer: {
-    tagline: 'Opening repertoire, training and analysis in one place.',
+    tagline: 'Free chess opening training, from your first line to the review of your games.',
     product: 'Product',
     account: 'Account',
     createAccount: 'Create account',
@@ -188,11 +189,11 @@ export const landingEn = {
   auth: {
     showcaseLabel: 'About Opening Trainer',
     login: { title: 'Your repertoire is waiting.', body: 'Pick up where you left off: your lines, your due reviews and your analysed games.' },
-    signup: { title: 'Start building your repertoire.', body: 'Learn the Italian Game line by line, train it from memory and review your own games.' },
+    signup: { title: 'Start building your repertoire.', body: 'Learn openings line by line, train them from memory and review your own games, all for free.' },
   },
   meta: {
-    title: 'Opening Trainer: master your chess openings',
-    description: 'Build your opening repertoire, train it with spaced repetition, play against full-strength Stockfish in your browser and review your games move by move.',
+    title: 'Opening Trainer: learn chess openings for free',
+    description: 'A free chess opening trainer: learn openings move by move, train them with spaced repetition, solve puzzles, play full-strength Stockfish in your browser and review your games. No subscription, no ads.',
   },
 }
 

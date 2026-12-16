@@ -256,7 +256,7 @@ export const en = {
   },
   home: {
     title: 'Chess Opening Trainer',
-    subtitle: 'Learn, practice and master chess openings, then review your own games with Stockfish.',
+    subtitle: 'Learn, practice and master chess openings for free, then review your own games with Stockfish.',
     startHeading: 'Quick actions',
     ctaPractice: 'Start practicing',
     ctaPlay: 'Play a game',
