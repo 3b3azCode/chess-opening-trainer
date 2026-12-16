@@ -1,0 +1,17 @@
+RhosGFX piece set (recoloured and shaded)
+=========================================
+
+Files: wK.svg wQ.svg wR.svg wB.svg wN.svg wP.svg bK.svg bQ.svg bR.svg bB.svg bN.svg bP.svg
+Author: RhosGFX
+Source: lichess-org/lila, public/piece/rhosgfx
+        https://github.com/lichess-org/lila/tree/347ae4a24e764efe40ed436bf7df4f2c10cd2691/public/piece/rhosgfx
+Revision: 347ae4a24e764efe40ed436bf7df4f2c10cd2691
+License: CC0 1.0 Universal, as listed for public/piece/rhosgfx in
+         https://github.com/lichess-org/lila/blob/347ae4a24e764efe40ed436bf7df4f2c10cd2691/COPYING.md
+         https://creativecommons.org/publicdomain/zero/1.0/
+
+CC0 does not require attribution; the author is credited anyway.
+
+Modified for Chess Opening Trainer on 2026-12-16: recoloured to cream and
+charcoal, and shading added (gradients and highlights). The piece shapes are
+unchanged.

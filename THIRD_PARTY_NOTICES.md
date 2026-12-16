@@ -31,6 +31,23 @@ This project bundles the following third-party assets. Each is served locally
 - License: Apache License 2.0. Full text: `public/pieces/modern/LICENSE.txt`
 - Modifications: none (files are included as published)
 
+## MPChess chess pieces
+
+- Used as: the alternative "mpchess" piece theme, `public/pieces/mpchess/*.svg`
+- Author: Maxime Chupin
+- Source: lichess-org/lila, `public/piece/mpchess` (revision `347ae4a24e764efe40ed436bf7df4f2c10cd2691`)
+- License: GNU General Public License, version 3 or any later version (GPLv3+), as listed in lila's COPYING.md.
+  Full text: `public/pieces/mpchess/LICENSE.txt`
+- Modifications: recoloured, shading added and outline widths adjusted on 2026-12-16; piece shapes unchanged
+
+## RhosGFX chess pieces
+
+- Used as: the alternative "rhosgfx" piece theme, `public/pieces/rhosgfx/*.svg`
+- Author: RhosGFX
+- Source: lichess-org/lila, `public/piece/rhosgfx` (revision `347ae4a24e764efe40ed436bf7df4f2c10cd2691`)
+- License: CC0 1.0 Universal, as listed in lila's COPYING.md. Details: `public/pieces/rhosgfx/LICENSE.txt`
+- Modifications: recoloured and shading added on 2026-12-16; piece shapes unchanged
+
 ## Stockfish 19 (chess engine)
 
 - Used as: the analysis engine, `public/engine/stockfish/` (copied from the npm package at

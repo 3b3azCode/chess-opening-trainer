@@ -30,7 +30,7 @@ export const settingsAr: SettingsMessages = {
     colors: 'ألوان الرقعة',
     themes: { green: 'أخضر', brown: 'بني', blue: 'أزرق', gray: 'رمادي' },
     pieces: 'شكل القطع',
-    pieceSets: { cburnett: 'كلاسيكي', modern: 'حديث' },
+    pieceSets: { cburnett: 'كلاسيكي', modern: 'حديث', mpchess: 'حاد', rhosgfx: 'ناعم' },
     coordinates: 'الإحداثيات',
     coordinatesHint: 'الحروف والأرقام على حافة الرقعة.',
     legalMoves: 'نقاط النقلات القانونية',

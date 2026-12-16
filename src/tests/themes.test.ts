@@ -35,7 +35,7 @@ describe('piece themes', () => {
   it('cburnett is the default piece theme and modern stays registered', () => {
     expect(DEFAULT_PIECE_THEME_ID).toBe('cburnett')
     expect(getPieceTheme().id).toBe('cburnett')
-    expect(Object.keys(PIECE_THEMES)).toEqual(['cburnett', 'modern'])
+    expect(Object.keys(PIECE_THEMES)).toEqual(['cburnett', 'modern', 'mpchess', 'rhosgfx'])
     expect(getPieceTheme('modern').id).toBe('modern')
   })
 

@@ -13,6 +13,8 @@ import { grayBoardTheme } from './boards/gray'
 import { greenBoardTheme } from './boards/green'
 import { cburnettPieceTheme } from './pieces/cburnett'
 import { modernPieceTheme } from './pieces/modern'
+import { mpchessPieceTheme } from './pieces/mpchess'
+import { rhosgfxPieceTheme } from './pieces/rhosgfx'
 import type {
   BoardTheme,
   BoardThemeId,
@@ -25,6 +27,8 @@ import type {
 export const PIECE_THEMES: Readonly<Record<PieceThemeId, PieceTheme>> = {
   cburnett: cburnettPieceTheme,
   modern: modernPieceTheme,
+  mpchess: mpchessPieceTheme,
+  rhosgfx: rhosgfxPieceTheme,
 }
 
 export const BOARD_THEMES: Readonly<Record<BoardThemeId, BoardTheme>> = {

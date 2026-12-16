@@ -29,7 +29,7 @@ export const settingsEn = {
     colors: 'Board colors',
     themes: { green: 'Green', brown: 'Brown', blue: 'Blue', gray: 'Gray' } as Record<BoardThemeId, string>,
     pieces: 'Piece set',
-    pieceSets: { cburnett: 'Classic', modern: 'Modern' } as Record<PieceThemeId, string>,
+    pieceSets: { cburnett: 'Classic', modern: 'Modern', mpchess: 'Sharp', rhosgfx: 'Soft' } as Record<PieceThemeId, string>,
     coordinates: 'Coordinates',
     coordinatesHint: 'Letters and numbers along the edge of the board.',
     legalMoves: 'Legal move dots',

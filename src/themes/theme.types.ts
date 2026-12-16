@@ -18,7 +18,7 @@ export interface AssetLicense {
   readonly licenseFile: string
 }
 
-export type PieceThemeId = 'cburnett' | 'modern'
+export type PieceThemeId = 'cburnett' | 'modern' | 'mpchess' | 'rhosgfx'
 
 export interface PieceTheme {
   readonly id: PieceThemeId
