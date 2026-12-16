@@ -123,6 +123,8 @@ test('a checkmate that solves the puzzle shows the win; no engine bar on this pa
   }
   await expect(page.getByTestId('puzzle-status')).toHaveAttribute('data-phase', 'solved')
   await expect(page.getByTestId('mate-sequence')).toBeVisible()
+  // Solved on the first try: the streak counts it.
+  await expect(page.getByTestId('puzzle-streak')).toHaveAttribute('aria-label', 'Streak: 1 in a row, best 1')
   await expect(page.getByTestId('confetti')).toHaveCount(0)
   // The checkmate badge sits on the top-right corner of the mated king's square (polled: it pops in).
   {
@@ -167,6 +169,10 @@ test('a wrong move lands on the board, is marked, then goes back', async ({ page
   await expect(board.locator(`[data-square="${from}"] [data-piece]`)).toHaveCount(1)
   await expect(page.getByTestId('classification-overlay')).toHaveCount(0)
   await expect(page.getByTestId('puzzle-status')).toHaveText('Not this move. Try again')
+  // Once the puzzle ends, the mistake counts as a miss: no streak.
+  await page.getByRole('button', { name: 'Show solution' }).click()
+  await expect(page.getByTestId('puzzle-status')).toHaveAttribute('data-phase', 'revealed')
+  await expect(page.getByTestId('puzzle-streak')).toHaveAttribute('aria-label', 'Streak: 0 in a row, best 0')
 })
 
 test('focus mode hides the navigation and the puzzle choice; Escape leaves it', async ({ page }) => {

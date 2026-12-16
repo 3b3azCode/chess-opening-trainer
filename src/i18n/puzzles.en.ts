@@ -47,6 +47,11 @@ export const puzzlesEn = {
   earlier: 'An earlier position. Go to the last move to play',
   hint: 'Hint',
   choose: 'Choose puzzles',
+  streak: {
+    label: (current: number, best: number) => `Streak: ${current} in a row, best ${best}`,
+    best: (n: number) => `Best ${n}`,
+    title: 'Puzzles solved in a row on the first try, with no mistake, hint or solution',
+  },
   focus: {
     enter: 'Focus',
     exit: 'Exit focus',

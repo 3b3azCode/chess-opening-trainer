@@ -2628,8 +2628,15 @@ without a mistake in a row) LATER. The data is shaped for the streak; the streak
 - Before the migration is applied the server answers PGRST205 (table not found, PostgREST docs): the
   adapter returns null and the round skips puzzles (results wait on the device), so deploying first is
   safe. Tested in sync-ui.test.tsx.
-- For the streak later: order the records by `at` (first attempts) and count the most recent run with
-  `first === 'solved'`. Guest puzzle results are not part of the one-time guest import (7.5.3).
+- Guest puzzle results are not part of the one-time guest import (7.5.3).
+- Puzzle streak (built the same day, user request): `src/puzzles/puzzle.streak.ts` orders the records
+  by first attempt and counts the run of first-try solves (no wrong move, hint or solution; a later
+  clean retry does not count) plus the best run. Shown as a small neutral chip in the panel header
+  (lightning icon, amber only while a run is going, current number and "Best N"; aria-label
+  "Streak: N in a row, best M"), visible in focus mode too. Synced through the records, so it is the
+  same on every device. No flame (the daily streak flame was rejected before). Tests:
+  `puzzles.test.ts` (order, a failed-then-solved puzzle breaks the run), e2e (a clean mate solve gives
+  1, a mistake then Show solution gives 0).
 - Tests: `database-rls.test.ts` (puzzle_results in every RLS check, merge rules, bad rows, batch cap),
   `puzzles-sync.test.ts` (rules, two devices converging through PGlite, accounts apart),
   `sync-ui.test.tsx` (upload while signed in, pull from another device, guest copy untouched; both fail

@@ -17,6 +17,7 @@ import {
   RotateCcw,
   Target,
   X,
+  Zap,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
@@ -33,6 +34,7 @@ import { useI18n } from '@/i18n'
 import { puzzleGoal } from '@/puzzles/puzzle.goal'
 import type { PuzzleGoal } from '@/puzzles/puzzle.goal'
 import { puzzleProgress, usePuzzleProgress } from '@/puzzles/puzzle.progress'
+import { puzzleStreak } from '@/puzzles/puzzle.streak'
 import { createPuzzleSession } from '@/puzzles/puzzle.session'
 import type { PuzzleSession } from '@/puzzles/puzzle.session'
 import { filterPuzzles, lichessPuzzleUrl, openingName, pickNextPuzzle, THEME_FILTERS } from '@/puzzles/puzzles'
@@ -170,13 +172,14 @@ function PuzzlePanel({ filter, onFilter, candidates, session, onNext, onRetry }:
       <header className="flex items-center gap-3 px-4 pb-1 pt-3">
         <IconTile icon={PuzzleIcon} size="md" tint={featureTint('/puzzles')} />
         <h1 className="text-base font-semibold">{t.title}</h1>
+        <StreakChip />
         {session !== null && (
           <button
             type="button"
             onClick={() => setFocus(!focus)}
             aria-pressed={focus}
             title={focus ? t.focus.exitTitle : t.focus.enterTitle}
-            className="ms-auto flex min-h-9 items-center gap-1.5 rounded-sm px-2.5 text-sm font-semibold text-fg-muted transition-colors hover:bg-fg/[0.07] hover:text-fg max-lg:min-h-11"
+            className="flex min-h-9 items-center gap-1.5 rounded-sm px-2.5 text-sm font-semibold text-fg-muted transition-colors hover:bg-fg/[0.07] hover:text-fg max-lg:min-h-11"
           >
             <SmoothIcon icon={focus ? Minimize2 : Focus} className="size-4" />
             {focus ? t.focus.exit : t.focus.enter}
@@ -193,6 +196,30 @@ function PuzzlePanel({ filter, onFilter, candidates, session, onNext, onRetry }:
         </>
       )}
     </div>
+  )
+}
+
+/** Puzzles solved in a row on the first try (puzzle.streak.ts), and the best run. */
+function StreakChip() {
+  const { m } = useI18n()
+  const t = m.puzzles.streak
+  const records = usePuzzleProgress((s) => s.records)
+  const { current, best } = useMemo(() => puzzleStreak(records), [records])
+  return (
+    <p
+      className="ms-auto flex h-7 items-center gap-1.5 rounded-full bg-fg/[0.06] ps-2 pe-2.5 text-xs text-fg-muted tabular-nums"
+      title={t.title}
+      aria-label={t.label(current, best)}
+      data-testid="puzzle-streak"
+    >
+      <SmoothIcon icon={Zap} className={`size-3.5 ${current > 0 ? 'text-amber-400' : 'text-fg-subtle'}`} />
+      <span key={current} aria-hidden="true" className={`font-bold text-fg ${current > 0 ? 'animate-fade-in' : ''}`}>
+        {current}
+      </span>
+      <span aria-hidden="true" className="text-fg-subtle">
+        · {t.best(best)}
+      </span>
+    </p>
   )
 }
 

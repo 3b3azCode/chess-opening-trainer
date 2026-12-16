@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Square } from '@/chess'
 import { puzzleProgress } from '@/puzzles/puzzle.progress'
+import { puzzleStreak } from '@/puzzles/puzzle.streak'
 import { puzzleGoal } from '@/puzzles/puzzle.goal'
 import { createPuzzleSession } from '@/puzzles/puzzle.session'
 import { filterPuzzles, lichessPuzzleUrl, openingName, pickNextPuzzle, PUZZLES } from '@/puzzles/puzzles'
@@ -214,6 +215,17 @@ describe('puzzle progress', () => {
       a: { first: 'failed', at: 1000, solvedAt: 2000 },
       b: { first: 'solved', at: 4000, solvedAt: 4000 },
     })
+  })
+
+  it('counts the streak of first-try solves in the order puzzles were first tried', () => {
+    expect(puzzleStreak({})).toEqual({ current: 0, best: 0 })
+    const solvedAt = (at: number) => ({ first: 'solved' as const, at, solvedAt: at })
+    const failedAt = (at: number, later: number | null = null) => ({ first: 'failed' as const, at, solvedAt: later })
+    // Given out of order on purpose: the order is by first attempt.
+    const records = { e: solvedAt(5), a: solvedAt(1), c: failedAt(3, 30), b: solvedAt(2), d: solvedAt(4), f: solvedAt(6), g: solvedAt(7) }
+    // a b | c (failed, solved only on a retry: still breaks the run) | d e f g
+    expect(puzzleStreak(records)).toEqual({ current: 4, best: 4 })
+    expect(puzzleStreak({ ...records, h: failedAt(8) })).toEqual({ current: 0, best: 4 })
   })
 
   it('reads results saved by version 1 (no times)', () => {

@@ -48,6 +48,11 @@ export const puzzlesAr: PuzzleMessages = {
   earlier: 'هذا موقف سابق. انتقل إلى آخر نقلة لتلعب',
   hint: 'تلميح',
   choose: 'اختر الألغاز',
+  streak: {
+    label: (current: number, best: number) => `السلسلة: ${current} على التوالي، والأفضل ${best}`,
+    best: (n: number) => `الأفضل ${n}`,
+    title: 'ألغاز محلولة على التوالي من أول محاولة، بلا خطأ ولا تلميح ولا عرض للحل',
+  },
   focus: {
     enter: 'تركيز',
     exit: 'إنهاء التركيز',
