@@ -41,6 +41,16 @@ import { useFocusStore } from '@/stores/focus.store'
 import { useSoundStore } from '@/stores/sound.store'
 
 const DIFFICULTIES: readonly Difficulty[] = ['all', 'easy', 'medium', 'hard']
+/**
+ * Each difficulty has its colour (teal, amber, rose: not green, which is kept for the main buttons).
+ * "All" stays the app's gold of a selected item.
+ */
+const DIFFICULTY_TINT: Record<Difficulty, string> = {
+  all: 'var(--color-secondary)',
+  easy: '#2dd4bf',
+  medium: '#fbbf24',
+  hard: '#fb7185',
+}
 /** Secondary actions: quiet text buttons that light up on hover. */
 const GHOST =
   'flex min-h-9 items-center justify-center gap-1.5 rounded-lg px-3 text-sm font-semibold text-fg-muted transition-[color,background-color,transform] duration-150 hover:bg-fg/[0.07] hover:text-fg active:scale-[0.97] max-lg:min-h-11 disabled:pointer-events-none disabled:opacity-35'
@@ -202,24 +212,40 @@ function PuzzleFilters({ filter, onFilter, candidates }: Pick<PuzzlePanelProps, 
     <section aria-label={t.choose} className="mx-4 mb-2 mt-1 flex flex-col gap-3 rounded-2xl bg-fg/[0.035] p-3">
       <h2 className="px-1 text-xs font-semibold text-fg-subtle">{t.choose}</h2>
       {/* The selected difficulty: one gold pill that slides to it. */}
-      <div role="radiogroup" aria-label={t.difficultyLabel} className="relative grid grid-cols-4 rounded-xl bg-fg/[0.05] p-1">
+      <div
+        role="radiogroup"
+        aria-label={t.difficultyLabel}
+        className="relative grid grid-cols-4 rounded-xl bg-fg/[0.05] p-1"
+        style={{ '--pill': DIFFICULTY_TINT[filter.difficulty] } as CSSProperties}
+      >
+        {/* The selected difficulty: one pill in its colour that slides to it. */}
         <span
           aria-hidden="true"
-          className="nav-active pointer-events-none absolute inset-y-1 w-[calc((100%-0.5rem)/4)] rounded-lg transition-[inset-inline-start] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+          className="pointer-events-none absolute inset-y-1 w-[calc((100%-0.5rem)/4)] rounded-lg bg-[color-mix(in_srgb,var(--pill)_16%,transparent)] shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--pill)_35%,transparent)] transition-[inset-inline-start,background-color,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
           style={{ insetInlineStart: `calc(0.25rem + ${selected} * (100% - 0.5rem) / 4)` }}
         />
-        {DIFFICULTIES.map((d) => (
-          <button
-            key={d}
-            type="button"
-            role="radio"
-            aria-checked={filter.difficulty === d}
-            onClick={() => onFilter({ difficulty: d })}
-            className={`relative min-h-9 rounded-lg px-2 text-sm font-semibold transition-colors duration-200 max-lg:min-h-11 ${filter.difficulty === d ? 'text-secondary' : 'text-fg-muted hover:text-fg'}`}
-          >
-            {t.difficulty[d]}
-          </button>
-        ))}
+        {DIFFICULTIES.map((d) => {
+          const active = filter.difficulty === d
+          return (
+            <button
+              key={d}
+              type="button"
+              role="radio"
+              aria-checked={active}
+              onClick={() => onFilter({ difficulty: d })}
+              style={{ '--tint': DIFFICULTY_TINT[d] } as CSSProperties}
+              className={`group relative flex min-h-9 items-center justify-center gap-1.5 rounded-lg px-1.5 text-sm font-semibold transition-colors duration-200 max-lg:min-h-11 ${active ? 'text-[color-mix(in_srgb,var(--tint)_75%,var(--color-fg))]' : 'text-fg-muted hover:text-fg'}`}
+            >
+              {d !== 'all' && (
+                <span
+                  aria-hidden="true"
+                  className={`size-1.5 shrink-0 rounded-full bg-[var(--tint)] transition-transform duration-200 ${active ? 'scale-125' : 'opacity-70 group-hover:scale-125 group-hover:opacity-100'}`}
+                />
+              )}
+              {t.difficulty[d]}
+            </button>
+          )
+        })}
       </div>
       <Dropdown<ThemeFilter>
         label={t.themeLabel}
