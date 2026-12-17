@@ -221,7 +221,11 @@
  * the global rule collapses the animations, so the cards use a still "hold" keyframe instead and
  * the sparks and rings are not drawn.
  * ------------------------------------------------------------------------------------------- */
-.streak-chip { animation: streak-chip-in 380ms cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+.streak-badge { animation: streak-chip-in 380ms cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+/* The badge flame glows in its stage's colour; the glow grows with the stage (data-tier). */
+.streak-glow { filter: drop-shadow(0 0 6px rgb(var(--glow) / 0.5)); }
+.streak-badge[data-tier="2"] .streak-glow, .streak-badge[data-tier="3"] .streak-glow { filter: drop-shadow(0 0 9px rgb(var(--glow) / 0.65)); }
+.streak-badge[data-tier="4"] .streak-glow, .streak-badge[data-tier="5"] .streak-glow { filter: drop-shadow(0 0 12px rgb(var(--glow) / 0.8)); }
 .streak-chip-icon { display: inline-block; animation: streak-icon-in 360ms cubic-bezier(0.34, 1.56, 0.64, 1) both; }
 /* Idle: the flame flickers once every 4.5 s and is still the rest of the time (user request). */
 .streak-idle { transform-origin: 50% 90%; animation: streak-idle 4500ms ease-in-out 1200ms infinite; }
@@ -309,7 +313,7 @@
   12%, 100% { opacity: 1; }
 }
 .fx10-halo {
-  background: radial-gradient(circle, rgb(239 68 68 / 0.55) 0%, rgb(249 115 22 / 0.25) 45%, transparent 70%);
+  background: radial-gradient(circle, rgb(var(--glow) / 0.6) 0%, rgb(var(--glow) / 0.22) 45%, transparent 70%);
   animation: fx10-halo 2100ms cubic-bezier(0.23, 1, 0.32, 1) both;
 }
 @keyframes fx10-halo {
@@ -352,7 +356,7 @@
 .fx10-ember {
   inset-block-start: 55%;
   inset-inline-start: 50%;
-  background: radial-gradient(circle, #fff1c2, #fb923c 55%, #dc2626 100%);
+  background: radial-gradient(circle, #fff7e0, rgb(var(--glow)) 60%, rgb(var(--glow) / 0.6) 100%);
   opacity: 0;
   animation: fx10-ember 950ms cubic-bezier(0.23, 1, 0.32, 1) both;
 }
@@ -372,7 +376,7 @@
   62%, 100% { opacity: 0; transform: scale(1.8); }
 }
 .fx10-ring {
-  border: 3px solid rgb(248 113 113 / 0.85);
+  border: 3px solid rgb(var(--glow) / 0.85);
   opacity: 0;
   animation: fx10-ring 2100ms cubic-bezier(0.23, 1, 0.32, 1) both;
 }
@@ -382,7 +386,7 @@
   76%, 100% { opacity: 0; transform: scale(2.6); }
 }
 .fx10-count {
-  text-shadow: 0 0 18px rgb(220 38 38 / 0.9), 0 3px 10px rgb(69 10 10 / 0.9);
+  text-shadow: 0 0 18px rgb(var(--glow) / 0.95), 0 3px 10px rgb(0 0 0 / 0.75);
   animation: fx10-count 2100ms cubic-bezier(0.23, 1, 0.32, 1) both;
 }
 @keyframes fx10-count {
@@ -392,16 +396,6 @@
   56% { transform: scale(1) translateX(3px); }
   60%, 100% { opacity: 1; transform: none; }
 }
-.fx10-label {
-  background: linear-gradient(135deg, #dc2626, #f97316);
-  box-shadow: 0 10px 28px -10px rgb(220 38 38 / 0.9);
-  animation: fx10-label 2100ms cubic-bezier(0.23, 1, 0.32, 1) both;
-}
-@keyframes fx10-label {
-  0%, 56% { opacity: 0; transform: translateY(12px) scale(0.95); }
-  68%, 100% { opacity: 1; transform: none; }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .streak-card, .fx10 { animation-name: streak-hold; }
   .streak-spark, .fx10-ember, .fx10-flash, .fx10-ring { display: none; }

@@ -38,14 +38,22 @@ export function puzzleStreak(records: PuzzleRecords): PuzzleStreak {
   return streak
 }
 
+/** Streak stages: at each one the flame levels up (colour, size, more tongues). */
+export const STREAK_STAGES = [10, 25, 50, 75, 100] as const
+
+/** 0 below 10, then 1 to 5 for each stage reached. */
+export function streakTier(current: number): number {
+  return STREAK_STAGES.filter((stage) => current >= stage).length
+}
+
 /**
- * The celebration a streak value earns when it is reached: every 10 a burst over the board,
- * 3, 5 and the other multiples of 5 a smaller one in the panel.
+ * The celebration a streak value earns when it is reached: a burst over the board at every stage
+ * (10, 25, 50, 75, 100, then every 100), a smaller card in the panel at 3, 5 and the other fives.
  */
 export type StreakMilestone = 'board' | 'panel' | null
 
 export function streakMilestone(current: number): StreakMilestone {
-  if (current > 0 && current % 10 === 0) return 'board'
+  if ((STREAK_STAGES as readonly number[]).includes(current) || (current > 100 && current % 100 === 0)) return 'board'
   if (current === 3 || (current > 0 && current % 5 === 0)) return 'panel'
   return null
 }

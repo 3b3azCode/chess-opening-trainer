@@ -195,7 +195,7 @@ test('a streak of 3 celebrates in the panel, and the card goes away by itself', 
   await page.goto('/puzzles')
   await expect(page.getByTestId('puzzle-streak')).toHaveAttribute('aria-label', 'Streak: 2 in a row, best 2')
   await solveShown(page)
-  await expect(page.getByTestId('streak-panel-celebration')).toContainText('3 in a row!')
+  await expect(page.getByTestId('streak-panel-celebration')).toHaveText('3')
   await expect(page.getByTestId('streak-board-burst')).toHaveCount(0)
   await expect(page.getByTestId('puzzle-streak')).toHaveAttribute('aria-label', 'Streak: 3 in a row, best 3')
   if (SHOTS) {

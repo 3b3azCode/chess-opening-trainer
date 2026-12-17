@@ -2634,21 +2634,21 @@ without a mistake in a row) LATER. The data is shaped for the streak; the streak
   later clean retry never counts). One miss FREEZES the streak; the next first-try solve thaws it
   without adding to it; a second miss while frozen ends it. Synced through the records, so it is the
   same on every device.
-  - Chip (`src/features/puzzles/StreakEffects.tsx`): absent until the first first-try solve; plain (no
-    pill, user request): an original two-tone flame, the run and "in a row"; frozen: a snowflake and
-    "frozen". The flame flickers once every 4.5 s (user request; the only looping motion). Visible in
-    focus mode. The user asked for the flame here (the earlier daily streak flame stays removed).
-  - Celebrations (raised in the page's onFinish, only for a first attempt, never on load or sync):
-    3, 5, 15, 25...: a card that drops out of the chip in the panel; every 10: a burst in the middle of
-    the board, redone as a 2.1 s "video" at the user's request: a spark grows into a big layered flame
-    (outer, middle, core, two side tongues, each flickering at its own rate), turns from orange to deep
-    red (red copies fade in over the orange layers: opacity only), throws 16 embers upward, flashes with
-    a shock ring, then the number lands with a shake and "N in a row!". Built with Emil Kowalski's
-    `animate` skill (strong ease-out 0.23,1,0.32,1, transform and opacity only). The panel card ends within
-    1.25 s, never take clicks, enter with a slight overshoot and leave faster (ui-ux-pro-max skill:
-    back-out entrances 300-450 ms, exits about two thirds, no looping, reduced motion). Under reduced
-    motion they show still and the sparks and rings are not drawn. CSS only, no new dependency.
-  - Tests: `puzzles.test.ts` (order, freeze / thaw / end, milestones), e2e (clean solve shows 1; a miss
+  - Badge (`src/features/puzzles/StreakEffects.tsx`, user redesign): in the puzzle's goal row, at the end
+    of the line, hidden until the first first-try solve. A 48 px original flame and the number only (no
+    "in a row"); frozen: a snowflake and the number in ice blue. The flame flickers once every 4.5 s.
+  - Stages (`STREAK_STAGES` 10, 25, 50, 75, 100; `streakTier` 0-5): the flame levels up at each one,
+    with original palettes (below 10 orange, 10 red, 25 rose, 50 violet, 75 blue, 100 gold), side
+    tongues from 10, a second taller pair from 50, and a stronger glow from 25 and 75. Not TikTok's art.
+  - Celebrations (raised in the page's onFinish, only for a first attempt, never on load or sync): 3, 5
+    and the other fives: a card with the stage flame and the number under the goal row; every stage
+    (and every 100 after 100): a 2.1 s "video" over the board with only fire and the number. The fire
+    grows from a spark, its layers flicker at their own rates, the previous stage's colours turn into
+    the new stage's (copies fade in: opacity only), embers rise, a flash and a ring in the stage colour,
+    then the number lands with a shake. Built with Emil Kowalski's `animate` skill (strong ease-out
+    0.23,1,0.32,1, transform and opacity only). Under reduced motion both show still, without sparks,
+    embers, flash or ring. CSS only, no new dependency.
+  - Tests: `puzzles.test.ts` (order, freeze / thaw / end, stages and milestones), e2e (clean solve shows 1; a miss
     with no run shows nothing; 2 + a solve shows the panel card at 3 and it goes away; 9 + a solve shows
     the board burst at 10, then a given-up puzzle freezes it at 10).
 

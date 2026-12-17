@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Square } from '@/chess'
 import { puzzleProgress } from '@/puzzles/puzzle.progress'
-import { nextStreak, puzzleStreak, streakMilestone } from '@/puzzles/puzzle.streak'
+import { nextStreak, puzzleStreak, streakMilestone, streakTier } from '@/puzzles/puzzle.streak'
 import { puzzleGoal } from '@/puzzles/puzzle.goal'
 import { createPuzzleSession } from '@/puzzles/puzzle.session'
 import { filterPuzzles, lichessPuzzleUrl, openingName, pickNextPuzzle, PUZZLES } from '@/puzzles/puzzles'
@@ -231,8 +231,11 @@ describe('puzzle progress', () => {
     expect(nextStreak({ current: 0, frozen: false, best: 3 }, false)).toEqual({ current: 0, frozen: false, best: 3 })
   })
 
-  it('celebrates 3, 5 and other fives in the panel, and every 10 on the board', () => {
-    expect([1, 2, 3, 4, 5, 6, 10, 15, 20, 25, 30].map(streakMilestone)).toEqual([null, null, 'panel', null, 'panel', null, 'board', 'panel', 'board', 'panel', 'board'])
+  it('levels the flame up at 10, 25, 50, 75 and 100, with a board burst at each stage', () => {
+    expect([1, 9, 10, 24, 25, 49, 50, 75, 99, 100, 250].map(streakTier)).toEqual([0, 0, 1, 1, 2, 2, 3, 4, 4, 5, 5])
+    expect([1, 2, 3, 4, 5, 6, 10, 15, 20, 25, 30, 50, 75, 100, 150, 200].map(streakMilestone)).toEqual([
+      null, null, 'panel', null, 'panel', null, 'board', 'panel', 'panel', 'board', 'panel', 'board', 'board', 'board', 'panel', 'board',
+    ])
   })
 
   it('reads results saved by version 1 (no times)', () => {

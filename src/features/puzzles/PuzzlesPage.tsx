@@ -34,7 +34,7 @@ import { puzzleGoal } from '@/puzzles/puzzle.goal'
 import type { PuzzleGoal } from '@/puzzles/puzzle.goal'
 import { puzzleProgress, usePuzzleProgress } from '@/puzzles/puzzle.progress'
 import { puzzleStreak } from '@/puzzles/puzzle.streak'
-import { BoardBurst, PanelCelebration, StreakChip } from './StreakEffects'
+import { BoardBurst, PanelCelebration, StreakBadge } from './StreakEffects'
 import { celebrateStreak } from './streak-celebration'
 import { createPuzzleSession } from '@/puzzles/puzzle.session'
 import type { PuzzleSession } from '@/puzzles/puzzle.session'
@@ -179,8 +179,6 @@ function PuzzlePanel({ filter, onFilter, candidates, session, onNext, onRetry }:
   const t = m.puzzles
   const focus = useFocusStore((s) => s.focus)
   const setFocus = useFocusStore((s) => s.setFocus)
-  const records = usePuzzleProgress((s) => s.records)
-  const streak = useMemo(() => puzzleStreak(records), [records])
 
   return (
     <div className="relative flex min-h-0 flex-1 flex-col lg:overflow-y-auto">
@@ -188,14 +186,13 @@ function PuzzlePanel({ filter, onFilter, candidates, session, onNext, onRetry }:
       <header className="flex items-center gap-3 px-4 pb-1 pt-3">
         <IconTile icon={PuzzleIcon} size="md" tint={featureTint('/puzzles')} />
         <h1 className="text-base font-semibold">{t.title}</h1>
-        <StreakChip streak={streak} />
         {session !== null && (
           <button
             type="button"
             onClick={() => setFocus(!focus)}
             aria-pressed={focus}
             title={focus ? t.focus.exitTitle : t.focus.enterTitle}
-            className={`${streak.current === 0 ? 'ms-auto ' : ''}flex min-h-9 items-center gap-1.5 rounded-sm px-2.5 text-sm font-semibold text-fg-muted transition-colors hover:bg-fg/[0.07] hover:text-fg max-lg:min-h-11`}
+            className={`ms-auto flex min-h-9 items-center gap-1.5 rounded-sm px-2.5 text-sm font-semibold text-fg-muted transition-colors hover:bg-fg/[0.07] hover:text-fg max-lg:min-h-11`}
           >
             <SmoothIcon icon={focus ? Minimize2 : Focus} className="size-4" />
             {focus ? t.focus.exit : t.focus.enter}
@@ -296,6 +293,8 @@ function PuzzleBody({ session, onNext, onRetry }: { session: PuzzleSession; onNe
   const done = phase === 'solved' || phase === 'revealed'
   const goal = puzzleGoal(puzzle)
   const look = GOAL_LOOK[goal.kind]
+  const records = usePuzzleProgress((s) => s.records)
+  const streak = useMemo(() => puzzleStreak(records), [records])
   useBoardShortcuts(session.board)
 
   const status = done
@@ -344,6 +343,7 @@ function PuzzleBody({ session, onNext, onRetry }: { session: PuzzleSession; onNe
               <span className="rounded-full bg-fg/[0.07] px-2 py-0.5">{t.rating(puzzle.rating)}</span>
             </p>
           </div>
+          <StreakBadge streak={streak} />
         </div>
 
         <div
