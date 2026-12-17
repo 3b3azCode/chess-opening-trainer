@@ -106,6 +106,34 @@ Key product rules to keep in mind:
    src/themes/classification.ts, .mate-badge in src/styles/index.css). No square colours, no piece motion.
    A plain check is only the theme's red glow on the king. Keep it small; things the user rejected are
    listed in IMPLEMENTATION_STATUS.md "Puzzles, batch P2" (checkmate marks).
+12. 2026-12-16 to 2026-12-17 (my requests, all pushed and live). Read the matching IMPLEMENTATION_STATUS.md
+   section before touching each area:
+   - POSITIONING: the site is a FREE chess opening trainer for every opening, not an Italian Game site. Copy
+     says free first ("Learn openings. Always free.", no subscription, no paywall, no ads, open source). Keep
+     that true: no ads or paid features, and new copy names openings in general, not one opening.
+   - Openings: Caro-Kann Defense for Black (src/openings/data/caro-kann, 11 variations, 28 lines, four
+     batches, B10 to B19, one trap for Black's own mistake). The app supports openings trained as Black.
+     Next opening idea, not started: a Black defence against 1.d4.
+   - Puzzles: one data file per opening in src/puzzles/data/<opening id>.json, registered in PUZZLE_SETS;
+     600 Italian + 600 Caro-Kann, mixed on /puzzles (no opening picker, my choice). Never rebuild an
+     existing file (saved progress uses its puzzle ids); add a new opening with
+     `node scripts/import-lichess-puzzles.mjs <file> <opening id>`.
+   - Puzzle progress syncs with the account: table puzzle_results, migration
+     supabase/migrations/20261217100000_puzzle_results.sql (I apply migrations in the Supabase SQL editor;
+     until then puzzles are skipped, the rest of the sync works). Local key cot.puzzles v2.
+   - Puzzle streak: first-try solves in a row; one miss FREEZES it, the next solve thaws it without adding,
+     a second miss ends it. Badge at the end of the goal row (flame + number only). The flame levels up at
+     10, 25, 50, 75, 100 (original palettes: orange, red, rose, violet, blue, gold); a 2.1 s fire burst over
+     the board at each stage (only fire and the number), a small card at 3, 5 and other fives. I asked
+     for this flame; it is not the removed daily streak flame.
+   - Puzzles on phones: a compact action row under the goal (Hint, Solution, Retry, Next), no scrolling in
+     focus mode; desktop layout unchanged on purpose.
+   - Piece sets: Sharp (mpchess, GPLv3+) and Soft (rhosgfx, CC0) next to Classic and Modern.
+   - Pages without the 3D pieces have a painted SVG background (PaintBackdrop.tsx).
+   - Arabic: extrabold Arabic text falls back to Times New Roman (Segoe UI Black has no Arabic glyphs), so
+     .font-extrabold is 700 in RTL. Check new Arabic headings for the same problem.
+   - Skills installed for me in ~/.claude/skills: frontend-design (Ilm-Alan) and Emil Kowalski's skills
+     (animate, review-animations, ...); the official Figma plugin. I declined Impeccable and Taste.
 
 ## 3. Installed versions (npm ls --depth=0 in project root)
 
@@ -267,6 +295,8 @@ store-owned; the sidebar is icon-only below 1024px. See IMPLEMENTATION_STATUS.md
 UPDATE 2026-12-06 (my decision, overrides the piece-style rules below): the default piece theme is
 now Cburnett (Lichess default), from lichess-org/lila public/piece/cburnett under GPLv2+, in
 public/pieces/cburnett. Chessnut stays registered as "modern". Still: nothing from Chess.com.
+UPDATE 2026-12-17: two more sets, "Sharp" (mpchess, GPLv3+) and "Soft" (rhosgfx, CC0), both recoloured from
+lichess-org/lila, licences in public/pieces/<id>/LICENSE.txt and THIRD_PARTY_NOTICES.md. Cburnett stays default.
 
 - Do NOT use Cburnett-style classic pieces, Unicode symbols or emoji pieces.
 - Default piece style: modern, clean, Neo/Space-inspired (smooth geometric silhouettes, strong piece
