@@ -334,8 +334,9 @@ lichess-org/lila, licences in public/pieces/<id>/LICENSE.txt and THIRD_PARTY_NOT
 
 ## 8. Open items
 
-1. STILL OPEN: create docs/SPEC.md and docs/PHASE2_SPEC.md from the two original prompts (I will
-   paste them or point you to them) so the full requirements live in the repo.
+1. docs/SPEC.md DONE 2026-12-17: the original full project prompt, saved word for word (Markdown formatting
+   only). Later decisions in this file and IMPLEMENTATION_STATUS.md take precedence where they differ.
+   STILL OPEN: docs/PHASE2_SPEC.md from the second original prompt (I will paste it).
 2. DONE 2026-12-12: the project's own licence is GPLv3 (LICENSE, GPL-3.0-only in package.json). New assets and
    dependencies must be GPLv3-compatible. A published site must offer its source code to visitors.
 3. Git commits need `git -c user.name=... -c user.email=...` (no identity configured; never change global config).
