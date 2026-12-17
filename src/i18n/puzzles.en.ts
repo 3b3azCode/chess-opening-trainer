@@ -64,6 +64,8 @@ export const puzzlesEn = {
   },
   solution: 'Show solution',
   next: 'Next puzzle',
+  /** Phone action row: short labels (the full ones stay the accessible names). */
+  short: { solution: 'Solution', next: 'Next' },
   retry: 'Retry',
   onLichess: 'View on Lichess',
   solvedShare: 'Solved in this selection',

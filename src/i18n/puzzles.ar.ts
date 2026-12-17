@@ -65,6 +65,7 @@ export const puzzlesAr: PuzzleMessages = {
   },
   solution: 'اعرض الحل',
   next: 'اللغز التالي',
+  short: { solution: 'الحل', next: 'التالي' },
   retry: 'أعد المحاولة',
   onLichess: 'افتحه على Lichess',
   solvedShare: 'المحلول في هذا الاختيار',

@@ -118,13 +118,13 @@ export function StreakBadge({ streak }: { streak: PuzzleStreak }) {
       data-tier={tier}
     >
       {streak.frozen ? (
-        <SmoothIcon key="ice" icon={Snowflake} className="streak-chip-icon size-9 text-sky-300" />
+        <SmoothIcon key="ice" icon={Snowflake} className="streak-chip-icon size-9 text-sky-300 max-lg:size-7" />
       ) : (
         <span key={`fire-${tier}`} className="streak-chip-icon">
-          <TieredFlame tier={tier} className="streak-idle streak-glow block size-12" />
+          <TieredFlame tier={tier} className="streak-idle streak-glow block size-12 max-lg:size-9" />
         </span>
       )}
-      <span key={streak.current} aria-hidden="true" className={`streak-chip-count text-3xl font-extrabold leading-none ${streak.frozen ? 'text-sky-200' : 'text-fg'}`}>
+      <span key={streak.current} aria-hidden="true" className={`streak-chip-count text-3xl font-extrabold leading-none max-lg:text-2xl ${streak.frozen ? 'text-sky-200' : 'text-fg'}`}>
         {streak.current}
       </span>
     </p>

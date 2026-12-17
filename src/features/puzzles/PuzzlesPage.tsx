@@ -315,7 +315,7 @@ function PuzzleBody({ session, onNext, onRetry }: { session: PuzzleSession; onNe
   const statusKey = `${phase}:${wrong ? state.mistakes : 0}:${status.text}`
 
   return (
-    <div className="flex flex-col gap-4 px-4 pb-4 pt-2">
+    <div className="flex flex-col gap-4 px-4 pb-4 pt-2 max-lg:gap-3 max-lg:pb-3 max-lg:pt-1">
       {/* The task: no card, a soft glow in the goal's colour behind it. */}
       <div
         className="relative"
@@ -323,19 +323,19 @@ function PuzzleBody({ session, onNext, onRetry }: { session: PuzzleSession; onNe
         data-testid="puzzle-goal-card"
         data-puzzle-id={puzzle.id}
       >
-        <div key={puzzle.id} className="flex animate-fade-up items-center gap-3.5">
-          <span className="relative grid size-12 shrink-0 place-items-center">
+        <div key={puzzle.id} className="flex animate-fade-up items-center gap-3.5 max-lg:gap-2.5">
+          <span className="relative grid size-12 shrink-0 place-items-center max-lg:size-10">
             {/* A round, blurred light behind the icon: it fades out on every side, so it has no edge. */}
             <span aria-hidden="true" className="absolute inset-1 rounded-full bg-[var(--goal)] opacity-30 blur-lg" />
-            <span className="relative grid size-12 place-items-center rounded-2xl bg-[color-mix(in_srgb,var(--goal)_16%,transparent)] text-[var(--goal)]">
-              <SmoothIcon icon={look.icon} className="size-6" />
+            <span className="relative grid size-12 place-items-center rounded-2xl bg-[color-mix(in_srgb,var(--goal)_16%,transparent)] text-[var(--goal)] max-lg:size-10 max-lg:rounded-xl">
+              <SmoothIcon icon={look.icon} className="size-6 max-lg:size-5" />
             </span>
           </span>
           <div className="min-w-0">
-            <p className="text-xl font-bold leading-tight" data-testid="puzzle-goal" data-goal={goal.kind}>
+            <p className="text-xl font-bold leading-tight max-lg:text-lg" data-testid="puzzle-goal" data-goal={goal.kind}>
               {goal.kind === 'mate' ? t.goal.mate(goal.moves) : t.goal[goal.kind]}
             </p>
-            <p className="mt-1.5 flex flex-wrap items-center gap-1.5 text-xs font-medium text-fg-muted tabular-nums">
+            <p className="mt-1.5 flex flex-wrap items-center gap-1.5 text-xs font-medium text-fg-muted tabular-nums max-lg:mt-1">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-fg/[0.07] py-0.5 pe-2 ps-1.5">
                 <span aria-hidden="true" className={`size-2.5 rounded-full ring-1 ${puzzle.solver === 'w' ? 'bg-white ring-black/30' : 'bg-black ring-white/40'}`} />
                 {t.sideToMove(puzzle.solver === 'w')}
@@ -347,7 +347,7 @@ function PuzzleBody({ session, onNext, onRetry }: { session: PuzzleSession; onNe
         </div>
 
         <div
-          className="mt-4 flex gap-1"
+          className="mt-4 flex gap-1 max-lg:mt-3"
           role="progressbar"
           aria-label={t.steps(doneSteps, totalSteps)}
           aria-valuemin={0}
@@ -375,7 +375,7 @@ function PuzzleBody({ session, onNext, onRetry }: { session: PuzzleSession; onNe
 
         <p
           key={statusKey}
-          className={`mt-3 flex min-h-5 items-center gap-1.5 text-sm font-semibold ${status.tone} ${wrong ? 'animate-shake' : done ? 'animate-pop' : 'animate-fade-in'}`}
+          className={`mt-3 flex min-h-5 items-center gap-1.5 text-sm font-semibold max-lg:mt-2 ${status.tone} ${wrong ? 'animate-shake' : done ? 'animate-pop' : 'animate-fade-in'}`}
           aria-live="polite"
           data-testid="puzzle-status"
           data-phase={phase}
@@ -389,10 +389,13 @@ function PuzzleBody({ session, onNext, onRetry }: { session: PuzzleSession; onNe
         </p>
       </div>
 
+      {/* Phones: one compact row right under the goal, so nothing needs scrolling. */}
+      <PhoneActions session={session} done={done} canRetry={ply > 1} onNext={onNext} onRetry={onRetry} />
+
       <MoveNavigation session={session} />
 
       {done ? (
-        <div className="flex animate-fade-up flex-col gap-2">
+        <div className="flex animate-fade-up flex-col gap-2 max-lg:hidden">
           <button
             type="button"
             onClick={onNext}
@@ -415,7 +418,7 @@ function PuzzleBody({ session, onNext, onRetry }: { session: PuzzleSession; onNe
           </p>
         </div>
       ) : (
-        <div className="flex flex-col gap-2">
+        <div className="flex flex-col gap-2 max-lg:hidden">
           <div className="grid grid-cols-2 gap-2">
             <ActionTile icon={Lightbulb} tint="#fbbf24" label={t.hint} onClick={session.hint} disabled={phase !== 'solving'} />
             <ActionTile icon={Eye} tint="#38bdf8" label={t.solution} onClick={session.reveal} />
@@ -433,6 +436,82 @@ function PuzzleBody({ session, onNext, onRetry }: { session: PuzzleSession; onNe
         </div>
       )}
     </div>
+  )
+}
+
+/**
+ * Phones and tablets (below lg): the puzzle's actions in one row under the goal. While solving: Hint
+ * and Show solution as small chips, Retry as an icon, Next puzzle as text. Once done: Next puzzle as
+ * the main button with Retry beside it, and the opening name with the Lichess link under it.
+ */
+function PhoneActions({ session, done, canRetry, onNext, onRetry }: { session: PuzzleSession; done: boolean; canRetry: boolean; onNext: () => void; onRetry: () => void }) {
+  const { m } = useI18n()
+  const t = m.puzzles
+  const phase = useStore(session.state, (s) => s.phase)
+  const puzzle = useStore(session.state, (s) => s.puzzle)
+  const retry = (
+    <button
+      type="button"
+      onClick={onRetry}
+      disabled={!done && !canRetry}
+      aria-label={t.retry}
+      title={t.retry}
+      className="grid size-11 shrink-0 place-items-center rounded-xl bg-fg/[0.06] text-fg-muted transition-[background-color,transform] duration-150 active:scale-95 disabled:pointer-events-none disabled:opacity-35"
+    >
+      <SmoothIcon icon={RotateCcw} className="size-[18px]" />
+    </button>
+  )
+  if (done) {
+    return (
+      <div className="flex animate-fade-up flex-col gap-2 lg:hidden" data-testid="puzzle-phone-actions">
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={onNext}
+            className="flex h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-accent font-semibold text-on-accent shadow-[0_10px_28px_-14px_var(--color-accent)] transition-[background-color,transform] duration-150 active:scale-[0.98]"
+          >
+            {t.next}
+            <SmoothIcon icon={ArrowRight} className="size-4 rtl:-scale-x-100" />
+          </button>
+          {retry}
+        </div>
+        <p className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-1 text-xs text-fg-muted">
+          <span dir="ltr">{openingName(puzzle.opening)}</span>
+          <a href={lichessPuzzleUrl(puzzle.id)} target="_blank" rel="noreferrer" className="flex min-h-9 items-center gap-1 font-semibold">
+            <SmoothIcon icon={ExternalLink} className="size-3.5" />
+            {t.onLichess}
+          </a>
+        </p>
+      </div>
+    )
+  }
+  return (
+    <div className="flex items-center gap-1.5 lg:hidden" data-testid="puzzle-phone-actions">
+      <PhoneChip icon={Lightbulb} tint="#fbbf24" label={t.hint} name={t.hint} onClick={session.hint} disabled={phase !== 'solving'} />
+      <PhoneChip icon={Eye} tint="#38bdf8" label={t.short.solution} name={t.solution} onClick={session.reveal} />
+      {retry}
+      <button type="button" onClick={onNext} aria-label={t.next} className="ms-auto flex h-11 shrink-0 items-center gap-1 rounded-xl px-2 text-sm font-semibold text-fg-muted active:scale-95">
+        {t.short.next}
+        <SmoothIcon icon={ArrowRight} className="size-4 rtl:-scale-x-100" />
+      </button>
+    </div>
+  )
+}
+
+/** `label` is shown; `name` is the full accessible name and contains it. */
+function PhoneChip({ icon, tint, label, name, onClick, disabled = false }: { icon: LucideIcon; tint: string; label: string; name: string; onClick: () => void; disabled?: boolean }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={disabled}
+      aria-label={name}
+      style={{ '--tint': tint } as CSSProperties}
+      className="flex h-11 shrink-0 items-center gap-1.5 rounded-xl bg-fg/[0.06] pe-3 ps-2.5 text-sm font-semibold transition-[background-color,transform] duration-150 active:scale-95 disabled:pointer-events-none disabled:opacity-40"
+    >
+      <SmoothIcon icon={icon} className="size-4 text-[var(--tint)]" />
+      {label}
+    </button>
   )
 }
 

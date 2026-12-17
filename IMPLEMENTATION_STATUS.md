@@ -2603,6 +2603,20 @@ CC0, for any use including commercial, without asking; the puzzle file has no ot
 - Licence noted in THIRD_PARTY_NOTICES.md.
 
 
+## Puzzles on phones (2026-12-17)
+
+The user found the puzzle panel too tall on a phone, even in focus mode: Hint and Next puzzle needed
+scrolling. Desktop (lg and up) is unchanged by their request.
+
+- Below lg, `PhoneActions` replaces the big Hint / Show solution tiles and the Retry / Next row: one
+  row right under the goal (Hint and Solution as small chips, Retry as an icon, Next as text; the short
+  labels `puzzles.short` keep the full names as accessible names, which contain them); once done, Next puzzle as the main green button with Retry beside it, then the opening and
+  the Lichess link. The move navigation moves under it. The goal icon, title, streak badge and gaps
+  are smaller on phones.
+- Measured at 390x844 in focus mode: the action row ends at 616 px; at 360x740 at 586 px (650 px once
+  done). Without focus mode it stays above the bottom tab bar. e2e: "on a phone in focus mode, hint,
+  solution and next puzzle are on screen without scrolling".
+
 ## Puzzle results sync (2026-12-17)
 
 The user asked for puzzle progress to sync with the account, and for a puzzle streak (puzzles solved

@@ -81,6 +81,22 @@ test('fits a phone screen', async ({ page }) => {
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/puzzle-phone.png`, fullPage: true })
 })
 
+test('on a phone in focus mode, hint, solution and next puzzle are on screen without scrolling', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/puzzles')
+  await expect(page.getByTestId('puzzle-status')).toHaveAttribute('data-phase', 'solving')
+  await page.getByRole('button', { name: 'Focus', exact: true }).click()
+  const actions = page.getByTestId('puzzle-phone-actions')
+  await expect(actions.getByRole('button', { name: 'Hint' })).toBeInViewport({ ratio: 1 })
+  await expect(actions.getByRole('button', { name: 'Show solution' })).toBeInViewport({ ratio: 1 })
+  await expect(actions.getByRole('button', { name: /Next puzzle/ })).toBeInViewport({ ratio: 1 })
+  // Once the puzzle is over, Next puzzle is the main button, still on screen.
+  await actions.getByRole('button', { name: 'Show solution' }).click()
+  await expect(page.getByTestId('puzzle-status')).toHaveAttribute('data-phase', 'revealed')
+  await expect(page.getByTestId('puzzle-phone-actions').getByRole('button', { name: /Next puzzle/ })).toBeInViewport({ ratio: 1 })
+  await expectNoHorizontalOverflow(page)
+})
+
 test('reads in Arabic', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('cot.locale', JSON.stringify({ state: { locale: 'ar' }, version: 0 })))
   await page.goto('/puzzles')
