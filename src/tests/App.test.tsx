@@ -24,15 +24,15 @@ describe('App shell', () => {
 
   it('renders the Learn setup on the learn route', () => {
     renderAt('/learn')
-    expect(screen.getByRole('heading', { name: 'Learn' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Train' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Start session' })).toBeEnabled()
   })
 
   it('renders the practice setup on the practice route', () => {
     renderAt('/practice')
     expect(screen.getByRole('heading', { level: 1, name: 'Practice' })).toBeInTheDocument()
-    expect(screen.getByRole('radio', { name: 'Guided practice' })).toBeChecked()
-    fireEvent.click(screen.getByRole('radio', { name: 'Repertoire drill' }))
+    expect(screen.getByRole('radio', { name: 'Practice with hints' })).toBeChecked()
+    fireEvent.click(screen.getByRole('radio', { name: 'Practice' }))
     expect(screen.getByText(/memory test without hints/)).toBeInTheDocument()
     // With more than one registered opening, the setup offers the choice.
     const opening = screen.getByRole('combobox', { name: 'Opening' })

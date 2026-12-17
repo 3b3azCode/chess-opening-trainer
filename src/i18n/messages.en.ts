@@ -21,8 +21,8 @@ export const en = {
   nav: {
     '/': { label: 'Home', description: 'Overview and quick start.' },
     '/openings': { label: 'Openings', description: 'Opening library and variation tree.' },
-    '/learn': { label: 'Learn', description: 'Guided lessons with explanations.' },
-    '/practice': { label: 'Practice', description: 'Hint-based practice, drills and mixed challenges.' },
+    '/learn': { label: 'Train', description: 'Play an opening line move by move, with arrows and help.' },
+    '/practice': { label: 'Practice', description: 'Play your lines from memory and track your recall.' },
     '/puzzles': { label: 'Puzzles', description: 'Tactics from your openings, taken from real games.' },
     '/play': { label: 'Play', description: 'Play a full game against the computer.' },
     '/analysis': { label: 'Analysis', description: 'Import games and review them move by move with Stockfish.' },
@@ -458,7 +458,7 @@ export const en = {
     lines: 'Lines',
     traps: 'Traps',
     andUp: (difficulty: string) => `${difficulty} and up`,
-    explore: 'Explore',
+    explore: 'Learn',
     families: 'Variation families',
     hoverHint: 'Hover the board to watch the main line',
     /** Library sections by the side the player trains. */
@@ -475,7 +475,7 @@ export const en = {
     statLines: (n: number): string => (n === 1 ? 'Line' : 'Lines'),
     statTraps: (n: number): string => (n === 1 ? 'Trap' : 'Traps'),
     statChecks: (n: number): string => (n === 1 ? 'Engine check' : 'Engine checks'),
-    explore: 'Explore',
+    explore: 'Learn',
     goals: 'Goals',
     keyIdeas: 'Key ideas',
     variations: 'Variations',
@@ -578,11 +578,23 @@ export const en = {
   analysis: {
     title: 'Analysis Board',
   },
+  /** The three learning stages of a line (src/training/stages.ts). */
+  stages: {
+    label: 'Learning stages',
+    names: { learn: 'Learn', train: 'Train', practice: 'Practice' },
+    hints: {
+      learn: 'Read the line and its ideas',
+      train: 'Play the moves with help',
+      practice: 'Play from memory',
+    },
+    done: 'Done',
+    current: 'You are here',
+  },
   training: {
-    modes: { learn: 'Learn', guided: 'Guided practice', drill: 'Repertoire drill', review: 'Mistake review' } as Record<TrainingMode, string>,
+    modes: { learn: 'Train', guided: 'Practice with hints', drill: 'Practice', review: 'Mistake review' } as Record<TrainingMode, string>,
     modeDescriptions: {
-      learn: 'Step through a line with the recommended move, arrows and explanations.',
-      guided: 'Find the moves yourself, with hints when you get stuck.',
+      learn: 'Play the line yourself, with the recommended move, arrows and explanations.',
+      guided: 'Play from memory; hints are there when you get stuck and are recorded.',
       drill: 'A memory test without hints. Your first try is what counts.',
       review: 'Replay the positions you missed until you find the repertoire move.',
     } as Record<TrainingMode, string>,
@@ -840,12 +852,12 @@ export const en = {
       saved: 'Saved to this browser.',
     },
     library: {
-      learn: 'Learn',
+      learn: 'Train',
       practice: 'Practice',
       drill: 'Drill',
       mixed: 'Mixed practice',
       practiceGroup: (name: string) => `Practice the ${name} group`,
-      learnVariation: (name: string) => `Learn ${name}`,
+      learnVariation: (name: string) => `Train ${name}`,
       practiceVariation: (name: string) => `Practice ${name}`,
     },
   },

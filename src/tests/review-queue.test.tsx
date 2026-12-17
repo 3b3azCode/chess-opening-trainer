@@ -58,7 +58,7 @@ describe('queue planning', () => {
     expect(config.reviewItems).toHaveLength(2)
     expect(modeLabel(en, 'review', 'smart')).toBe('Smart practice')
     expect(modeLabel(en, 'review', 'mistakes')).toBe('Mistake review')
-    expect(modeLabel(en, 'guided')).toBe('Guided practice')
+    expect(modeLabel(en, 'guided')).toBe('Practice with hints')
   })
 
   it('formats relative due times', () => {

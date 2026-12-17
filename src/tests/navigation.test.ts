@@ -6,7 +6,7 @@ describe('navigation', () => {
     expect(NAV_ITEMS.map((i) => i.label)).toEqual([
       'Home',
       'Openings',
-      'Learn',
+      'Train',
       'Practice',
       'Puzzles',
       'Play',

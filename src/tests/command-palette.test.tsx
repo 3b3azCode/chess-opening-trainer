@@ -24,7 +24,7 @@ describe('Command palette', () => {
     const input = screen.getByRole('textbox', { name: /Go to a page/ })
     fireEvent.change(input, { target: { value: 'prog' } })
     expect(screen.getByRole('option', { name: 'My Progress' })).toBeInTheDocument()
-    expect(screen.queryByRole('option', { name: 'Learn' })).toBeNull()
+    expect(screen.queryByRole('option', { name: 'Train' })).toBeNull()
     fireEvent.keyDown(input, { key: 'Escape' })
     expect(screen.queryByRole('dialog', { name: 'Command palette' })).toBeNull()
   })
@@ -32,9 +32,9 @@ describe('Command palette', () => {
   it('navigates to the highlighted page on Enter', () => {
     openPalette()
     const input = screen.getByRole('textbox', { name: /Go to a page/ })
-    fireEvent.change(input, { target: { value: 'learn' } })
+    fireEvent.change(input, { target: { value: 'train' } })
     fireEvent.keyDown(input, { key: 'Enter' })
-    expect(screen.getByRole('heading', { name: 'Learn' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Train' })).toBeInTheDocument()
   })
 
   it('runs the theme action', () => {

@@ -21,8 +21,8 @@ export interface NavItem {
 export const NAV_ITEMS: readonly NavItem[] = [
   { path: '/', label: 'Home', icon: House, description: 'Overview and quick start.' },
   { path: '/openings', label: 'Openings', icon: BookOpen, description: 'Opening library and variation tree.' },
-  { path: '/learn', label: 'Learn', icon: GraduationCap, description: 'Guided lessons with explanations.' },
-  { path: '/practice', label: 'Practice', icon: Target, description: 'Hint-based practice, drills and mixed challenges.' },
+  { path: '/learn', label: 'Train', icon: GraduationCap, description: 'Play an opening line move by move, with arrows and help.' },
+  { path: '/practice', label: 'Practice', icon: Target, description: 'Play your lines from memory and track your recall.' },
   { path: '/puzzles', label: 'Puzzles', icon: Puzzle, description: 'Tactics from your openings, taken from real games.' },
   { path: '/play', label: 'Play', icon: Swords, description: 'Play a full game against the computer.' },
   { path: '/analysis', label: 'Analysis', icon: Activity, description: 'Import games and review them move by move with Stockfish.' },

@@ -28,6 +28,14 @@ import { SessionStatsView } from './SessionStatsView'
 import { SessionSummary } from './SessionSummary'
 import type { SummaryActions } from './SessionSummary'
 import { TrainingFeedback } from './TrainingFeedback'
+import { StageStepper } from './StageStepper'
+import type { StageStepperProps } from './StageStepper'
+import { explorerPath } from '@/components/openings/labels'
+import { lineKey } from '@/progress/progress.types'
+import type { ProgressState } from '@/progress/progress.types'
+import { useProgressStore } from '@/stores/progress.store'
+import { stageOfMode } from '@/training/stages'
+import { configToParams, defaultConfig } from '@/training/training.config'
 
 interface TrainingPanelProps {
   session: TrainingSession
@@ -113,6 +121,8 @@ export function TrainingPanel({ session, state, store, repertoire, summaryAction
           onSetup={onSetup}
         />
       </header>
+
+      <SessionStages state={state} repertoire={repertoire} />
 
       <PhaseStatus state={state} isLive={snapshot.isLive} m={m} lastMove={compact ? (lastMove?.san ?? null) : null} />
 
@@ -230,6 +240,45 @@ function PrimaryButton({ label, onClick, icon: Icon }: { label: string; onClick:
       {label}
     </button>
   )
+}
+
+/** Learn → Train → Practice for the session's line or scope; nothing for mistake review. */
+function SessionStages({ state, repertoire }: { state: TrainingState; repertoire: RepertoireService }) {
+  const progress = useProgressStore((s) => s.progress)
+  const stage = stageOfMode(state.config.mode)
+  if (stage === null) return null
+  return <StageStepper className="px-5 pt-2" {...stageProps(stage, state, repertoire, progress)} />
+}
+
+function stageProps(
+  current: NonNullable<ReturnType<typeof stageOfMode>>,
+  state: TrainingState,
+  repertoire: RepertoireService,
+  progress: ProgressState,
+): StageStepperProps {
+  const { opening } = repertoire
+  const { scope } = state.config
+  const line = state.targetLine
+  const variationId = line?.variationId ?? (scope.kind === 'variation' ? scope.variationId : undefined)
+  const href = (page: 'learn' | 'practice', mode: 'learn' | 'drill', withLine: boolean): string => {
+    const params = configToParams({
+      ...defaultConfig(opening.id, mode, opening.trainingSide),
+      scope,
+      ...(withLine && line !== null ? { lineId: line.id } : {}),
+    })
+    params.set('run', '1')
+    return `/${page}?${params.toString()}`
+  }
+  const key = line === null ? null : lineKey(opening.id, line.id)
+  return {
+    current,
+    links: {
+      learn: explorerPath(opening.id, variationId, line?.id),
+      train: href('learn', 'learn', true),
+      practice: href('practice', 'drill', false),
+    },
+    done: key === null ? {} : { train: progress.learned[key] !== undefined, practice: (progress.lines[key]?.completions ?? 0) > 0 },
+  }
 }
 
 function contextLabel(state: TrainingState, repertoire: RepertoireService, content: ContentText, m: Messages): string {

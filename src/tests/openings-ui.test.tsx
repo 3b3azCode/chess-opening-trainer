@@ -55,7 +55,7 @@ describe('Opening Library', () => {
 
   it('offers Learn, Practice and mixed practice for the opening', () => {
     renderRoutes('/openings')
-    expect(screen.getByRole('link', { name: 'Learn Italian Game' })).toHaveAttribute('href', '/learn?opening=italian-game&scope=all&run=1')
+    expect(screen.getByRole('link', { name: 'Train Italian Game' })).toHaveAttribute('href', '/learn?opening=italian-game&scope=all&run=1')
     expect(screen.getByRole('link', { name: 'Practice Italian Game' })).toHaveAttribute('href', '/practice?opening=italian-game&scope=all&run=1')
     expect(within(italianCard()).getByRole('link', { name: /Mixed practice/ })).toHaveAttribute(
       'href',
@@ -78,7 +78,7 @@ describe('Opening Library', () => {
     expect(within(card).getByRole('heading', { name: 'Italian Game' })).toBeInTheDocument()
     expect(within(card).getByText(repertoire.opening.rootMoves)).toHaveAttribute('dir', 'ltr')
     expect(within(card).getByText(String(metrics.variations))).toBeInTheDocument()
-    expect(within(card).getByRole('link', { name: /Explore/ })).toHaveAttribute('href', '/openings/italian-game')
+    expect(within(card).getByRole('link', { name: 'Learn' })).toHaveAttribute('href', '/openings/italian-game')
     // Removed metadata: variation-family chips, ECO range, difficulty.
     expect(within(card).queryByText('Variation families')).not.toBeInTheDocument()
     expect(within(card).queryByText(/^ECO /)).not.toBeInTheDocument()
@@ -148,7 +148,7 @@ describe('Opening detail page', () => {
       const card = document.getElementById(`var-card-${variation.id}`)!
       expect(card).not.toBeNull()
       expect(within(card).getByRole('img', { name: `${variation.name} position` })).toHaveAttribute('dir', 'ltr')
-      expect(within(card).getByRole('link', { name: `Learn ${variation.name}` })).toBeInTheDocument()
+      expect(within(card).getByRole('link', { name: `Train ${variation.name}` })).toBeInTheDocument()
       expect(within(card).getByRole('link', { name: `Practice ${variation.name}` })).toBeInTheDocument()
     }
   })

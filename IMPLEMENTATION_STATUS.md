@@ -2603,6 +2603,33 @@ CC0, for any use including commercial, without asking; the puzzle file has no ot
 - Licence noted in THIRD_PARTY_NOTICES.md.
 
 
+## Learning flow redesign, batch 1: one vocabulary and the stage stepper (2026-12-17)
+
+The user asked to redesign the opening learning flow (dependent variation/line selectors, three clear
+stages, navigation that always leads back to Learn, separate line and variation completion cards, a
+refined side panel, per-stage progress synced to the account) and chose:
+- Learn = the opening explorer (read the line, free navigation, notes, arrows); Train = the existing
+  Learn mode (play the moves with arrows and help); Practice = recall (drill; guided practice becomes
+  "Practice with hints", hints recorded). Mistake review is not a stage.
+- Stage colours blue / teal / purple: the 60/30/10 rule is kept, green stays on main buttons only.
+- Separate Train and Practice completion per line in the account: a new migration (batch 2).
+- Chrome DevTools MCP failed to connect in the session, so Playwright does the browser checks. No push
+  to main until the whole journey is verified (user's instruction).
+
+Batch 1 (names and stepper, no data change):
+- `src/training/stages.ts`: stages, colours, `stageOfMode` (learn mode -> train, drill/guided ->
+  practice, review -> none). `m.stages` in messages.en/ar.
+- Renamed everywhere by destination: sidebar /learn "Train" (AR تدرّب), /practice "Practice" (AR
+  اختبر); training modes Train / Practice with hints / Practice / Mistake review; library and opening
+  page "Explore" -> "Learn" (explorer) and "Learn" -> "Train" (Learn mode); explorer "Train this line"
+  (AR تدرّب على هذا الخط); session summary "Practice this line" (AR اختبر نفسك في هذا الخط).
+- `StageStepper` in the explorer header and the training panel (not in mistake review): the current stage
+  filled in its colour, the others link to the same line (Practice: its variation) in that stage, a
+  check only from saved progress (Train: `learned`; Practice: line completions). Learn has no stored
+  completion yet (batch 2).
+- Tests: stage-stepper.test.tsx; renamed labels in seven UI tests. Checked in a production build
+  (EN and AR): Learn -> Train -> Practice -> Learn keeps the variation.
+
 ## Preparation for more openings, batch C: library by side (2026-12-17)
 
 - `/openings` lists the openings in two sections by `trainingSide`: "Openings for White" then

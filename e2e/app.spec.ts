@@ -3,7 +3,7 @@ import { expect, expectNoHorizontalOverflow, test } from './fixtures'
 
 const SECTIONS = [
   ['Openings', '/openings', 'Opening Library'],
-  ['Learn', '/learn', 'Learn'],
+  ['Train', '/learn', 'Train'],
   ['Puzzles', '/puzzles', 'Puzzles'],
   ['Play', '/play', 'Play vs Computer'],
   ['Analysis', '/analysis', 'Understand every move you play'],

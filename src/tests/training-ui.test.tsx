@@ -328,7 +328,7 @@ describe('training routes', () => {
 
   it('opens a library variation directly in Learn mode', () => {
     renderRoute('/learn?opening=italian-game&scope=variation:italian.two-knights.fried-liver&run=1')
-    expect(screen.getByRole('heading', { name: 'Learn' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Train' })).toBeInTheDocument()
     expect(screen.getByTestId('recommended-move')).toHaveTextContent('e4')
   })
 

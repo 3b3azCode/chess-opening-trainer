@@ -43,6 +43,9 @@ import type { LinePly, LineRecord, MoveNote, MoveRole, VariationRecord } from '@
 import type { RepertoireService } from '@/openings/repertoire.service'
 import type { ChessStore } from '@/stores/chess.store'
 import { configToParams, defaultConfig, teachableLines } from '@/training/training.config'
+import { StageStepper } from '@/components/training/StageStepper'
+import { lineKey } from '@/progress/progress.types'
+import { useProgressStore } from '@/stores/progress.store'
 import { Breadcrumbs } from './Breadcrumbs'
 import { DifficultyDots } from './DifficultyDots'
 import { CATEGORY_ICONS, ENDPOINT_ICONS, LINE_KIND_ICONS, TRACK_ICONS } from './icons'
@@ -110,6 +113,18 @@ export function ExplorerPanel({
   const nextLine = lineIndex < 0 ? null : (lines[lineIndex + 1] ?? null)
   const nextVariation = nextVariationOf(repertoire, variation.id)
   const trainHref = line === null ? null : learnHref(repertoire, line)
+  // Learn → Train → Practice for this line: links keep the line (Practice: its variation), checks
+  // come from saved progress (Train: the line was played to its end with help; Practice: from memory).
+  const progress = useProgressStore((state) => state.progress)
+  const key = line === null ? null : lineKey(opening.id, line.id)
+  const stepper = (
+    <StageStepper
+      current="learn"
+      className="mt-2"
+      links={{ ...(trainHref !== null && { train: trainHref }), practice: practiceHref(repertoire, variation.id) }}
+      done={key === null ? {} : { train: progress.learned[key] !== undefined, practice: (progress.lines[key]?.completions ?? 0) > 0 }}
+    />
+  )
 
   const linesList = (
     <ul className="space-y-0.5">
@@ -313,6 +328,7 @@ export function ExplorerPanel({
         <header className="px-4 pb-2 pt-3">
           {breadcrumbs}
           {title}
+          {stepper}
           {line !== null && <StudyProgress current={cursor} total={total} label={m.mobileStudy.progressLabel} text={m.mobileStudy.progress(cursor, total)} />}
         </header>
 
@@ -381,6 +397,7 @@ export function ExplorerPanel({
           <span aria-hidden="true">{content.openingName(opening.name)}</span>
         </Link>
         <h1 className="mt-1 text-lg font-bold leading-tight">{content.variationName(variation)}</h1>
+        {stepper}
         {line !== null && (
           <button
             type="button"
@@ -474,6 +491,14 @@ function learnHref(repertoire: RepertoireService, line: LineRecord): string {
   const params = configToParams({ ...defaultConfig(opening.id, 'learn', opening.trainingSide), scope, ...(teachable ? { lineId: line.id } : {}) })
   params.set('run', '1')
   return `/learn?${params.toString()}`
+}
+
+/** Practice (from memory) for a whole variation: the drill, started at once. */
+function practiceHref(repertoire: RepertoireService, variationId: string): string {
+  const { opening } = repertoire
+  const params = configToParams({ ...defaultConfig(opening.id, 'drill', opening.trainingSide), scope: { kind: 'variation', variationId } })
+  params.set('run', '1')
+  return `/practice?${params.toString()}`
 }
 
 const NEXT_ACTION =

@@ -39,7 +39,7 @@ describe('MobileNav', () => {
     fireEvent.click(button)
     const dialog = within(screen.getByRole('dialog', { name: 'Menu' }))
     expect(button).toHaveAttribute('aria-expanded', 'true')
-    expect(dialog.getAllByRole('link').map((link) => link.textContent)).toEqual(['Learn', 'Play', 'My Progress', 'Settings'])
+    expect(dialog.getAllByRole('link').map((link) => link.textContent)).toEqual(['Train', 'Play', 'My Progress', 'Settings'])
     expect(dialog.getByRole('link', { name: 'Settings' })).toHaveFocus()
     fireEvent.keyDown(window, { key: 'Escape' })
     expect(button).toHaveAttribute('aria-expanded', 'false')
@@ -52,9 +52,9 @@ describe('MobileNav', () => {
   it('closes after navigating to another section', () => {
     renderNav('/')
     fireEvent.click(screen.getByRole('button', { name: 'Open menu' }))
-    fireEvent.click(screen.getByRole('link', { name: 'Learn' }))
+    fireEvent.click(screen.getByRole('link', { name: 'Train' }))
     expect(screen.getByRole('button', { name: 'Open menu' })).toHaveAttribute('aria-expanded', 'false')
-    expect(screen.getByRole('banner')).toHaveTextContent('Learn')
+    expect(screen.getByRole('banner')).toHaveTextContent('Train')
   })
 })
 
