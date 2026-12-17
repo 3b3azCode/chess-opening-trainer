@@ -2603,6 +2603,19 @@ CC0, for any use including commercial, without asking; the puzzle file has no ot
 - Licence noted in THIRD_PARTY_NOTICES.md.
 
 
+## Preparation for more openings, batch C: library by side (2026-12-17)
+
+- `/openings` lists the openings in two sections by `trainingSide`: "Openings for White" then
+  "Openings for Black" (a white or black dot, the side hint and the count; `library.sides`,
+  `sideHints`, `sideCount` in messages.en/ar, Arabic counts with the dual and plural). An empty side is
+  not shown; the lone-opening wide card still applies only when the whole library has one opening.
+- With one opening per side today the page is longer than the old single row; it fills as openings are
+  added (the Sicilian systems go to Black).
+- Test: openings-ui.test.tsx (sections, order, which card is where, the hint and count). Checked at
+  1440 px in English and Arabic and at 390 px: no horizontal overflow.
+
+This ends the preparation phase (batches B, A, C) before the Sicilian.
+
 ## Preparation for more openings, batch A: opening translations on demand (2026-12-17)
 
 Before splitting the opening data per opening, the usage was read: 12 places use the registry

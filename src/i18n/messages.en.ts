@@ -461,6 +461,10 @@ export const en = {
     explore: 'Explore',
     families: 'Variation families',
     hoverHint: 'Hover the board to watch the main line',
+    /** Library sections by the side the player trains. */
+    sides: { w: 'Openings for White', b: 'Openings for Black' } as Record<Color, string>,
+    sideHints: { w: 'You play the white pieces', b: 'You play the black pieces' } as Record<Color, string>,
+    sideCount: (n: number) => (n === 1 ? '1 opening' : `${n} openings`),
   },
   detail: {
     openings: 'Openings',

@@ -30,6 +30,19 @@ function italianCard(): HTMLElement {
 }
 
 describe('Opening Library', () => {
+  it('groups the openings by the side the player trains: White first, then Black', () => {
+    renderRoutes('/openings')
+    const white = screen.getByTestId('library-side-w')
+    const black = screen.getByTestId('library-side-b')
+    expect(within(white).getByRole('heading', { level: 2, name: 'Openings for White' })).toBeInTheDocument()
+    expect(within(black).getByRole('heading', { level: 2, name: 'Openings for Black' })).toBeInTheDocument()
+    expect(within(white).getByRole('heading', { name: 'Italian Game' })).toBeInTheDocument()
+    expect(within(black).getByRole('heading', { name: 'Caro-Kann Defense' })).toBeInTheDocument()
+    expect(within(white).queryByRole('heading', { name: 'Caro-Kann Defense' })).toBeNull()
+    expect(white.compareDocumentPosition(black) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(within(black).getByText(/You play the black pieces · 1 opening/)).toBeInTheDocument()
+  })
+
   it('lists the Italian Game with metrics taken from the graph', () => {
     renderRoutes('/openings')
     const link = screen.getAllByRole('link', { name: /Italian Game/ }).find((item) => item.getAttribute('href') === '/openings/italian-game')!

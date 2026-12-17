@@ -16,24 +16,51 @@ import { OpeningFlag } from '@/components/openings/OpeningFlag'
 import { ScopeProgress } from '@/components/progress/ScopeProgress'
 import { defaultTeachingLine } from '@/training/training.config'
 
-/** /openings: every curated opening with its real coverage numbers. */
+const SIDES = ['w', 'b'] as const
+
+/**
+ * /openings: every curated opening with its real coverage numbers, in two sections by the side the
+ * player trains (White, then Black), so the library stays easy to scan as openings are added.
+ */
 export function OpeningLibraryPage() {
   const { m } = useI18n()
   const repertoires = getAllRepertoires()
   return (
     <div className="stagger mx-auto max-w-6xl p-4 sm:p-6 lg:p-8">
       <PageHeader icon={BookOpen} title={m.library.title} subtitle={m.library.subtitle} />
-      {/* Responsive grid: as many ~17rem cards per row as fit, so new openings just add cards.
-          A lone opening gets one wide row instead (the card turns horizontal by container query). */}
-      <ul
-        className={`mt-6 grid gap-4 ${
-          repertoires.length === 1 ? 'max-w-5xl grid-cols-1' : '[grid-template-columns:repeat(auto-fill,minmax(min(100%,17rem),1fr))]'
-        }`}
-      >
-        {repertoires.map((repertoire) => (
-          <OpeningCard key={repertoire.opening.id} repertoire={repertoire} />
-        ))}
-      </ul>
+      {SIDES.map((side) => {
+        const group = repertoires.filter((repertoire) => repertoire.opening.trainingSide === side)
+        if (group.length === 0) return null
+        return (
+          <section key={side} aria-labelledby={`library-${side}`} className="mt-8 first-of-type:mt-6" data-testid={`library-side-${side}`}>
+            <header className="mb-3 flex items-center gap-3">
+              <span
+                aria-hidden="true"
+                className={`size-4 shrink-0 rounded-full ring-1 ${side === 'w' ? 'bg-white ring-black/25' : 'bg-black ring-white/35'}`}
+              />
+              <div className="min-w-0">
+                <h2 id={`library-${side}`} className="text-lg font-bold leading-tight">
+                  {m.library.sides[side]}
+                </h2>
+                <p className="text-xs text-fg-subtle">
+                  {m.library.sideHints[side]} · {m.library.sideCount(group.length)}
+                </p>
+              </div>
+            </header>
+            {/* As many ~17rem cards per row as fit, so new openings just add cards. A lone opening in
+                the whole library gets one wide row instead (the card turns horizontal by container query). */}
+            <ul
+              className={`grid gap-4 ${
+                repertoires.length === 1 ? 'max-w-5xl grid-cols-1' : '[grid-template-columns:repeat(auto-fill,minmax(min(100%,17rem),1fr))]'
+              }`}
+            >
+              {group.map((repertoire) => (
+                <OpeningCard key={repertoire.opening.id} repertoire={repertoire} />
+              ))}
+            </ul>
+          </section>
+        )
+      })}
     </div>
   )
 }
