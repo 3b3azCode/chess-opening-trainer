@@ -207,13 +207,31 @@ test('a streak of 3 celebrates in the panel, and the card goes away by itself', 
 
 test('a streak of 10 bursts over the board; a miss then freezes it', async ({ page }) => {
   await page.addInitScript((records) => localStorage.setItem('cot.puzzles', JSON.stringify({ version: 2, records })), earlier(9))
+  // Screenshots only: keep the burst on screen while its frames are taken one by one.
+  if (SHOTS) {
+    await page.addInitScript(() => {
+      const original = window.setTimeout
+      window.setTimeout = ((handler: TimerHandler, ms?: number, ...rest: unknown[]) =>
+        original(handler, ms === 2150 ? 30_000 : ms, ...rest)) as typeof window.setTimeout
+    })
+  }
   await page.goto('/puzzles')
   await solveShown(page)
   await expect(page.getByTestId('streak-board-burst')).toContainText('10')
   if (SHOTS) {
-    await page.waitForTimeout(350)
-    await page.screenshot({ path: `${SHOTS}/streak-board.png` })
+    // Frames of the ~2 s burst: its animations are held at exact times for each picture.
+    const board = page.getByTestId('chess-board')
+    for (const [index, at] of [150, 400, 800, 1000, 1150, 1500].entries()) {
+      await page.evaluate((time) => {
+        for (const animation of document.getAnimations()) {
+          animation.pause()
+          animation.currentTime = time
+        }
+      }, at)
+      await board.screenshot({ path: `${SHOTS}/streak-board-${index + 1}.png` })
+    }
   }
+  if (SHOTS) return
   await expect(page.getByTestId('streak-board-burst')).toHaveCount(0, { timeout: 3000 })
   // The next puzzle, given up: the streak freezes at 10 instead of ending.
   await page.getByRole('button', { name: /Next puzzle/ }).click()
