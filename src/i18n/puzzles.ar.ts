@@ -71,5 +71,10 @@ export const puzzlesAr: PuzzleMessages = {
   solvedShare: 'المحلول في هذا الاختيار',
   stats: (solved, attempted, total) => `${solved} محلول · ${attempted} تمت تجربته · ${total} في هذا الاختيار`,
   empty: 'لا يوجد لغز بهذا الاختيار. اختر صعوبة أو فكرة أخرى.',
+  openingLabel: 'الافتتاح',
+  openings: { all: 'كل الافتتاحات', 'italian-game': 'الافتتاح الإيطالي', 'caro-kann': 'دفاع كارو-كان' },
+  loading: 'جارٍ تحميل الألغاز…',
+  loadFailed: 'تعذّر تحميل الألغاز. تحقّق من اتصالك.',
+  tryAgain: 'حاول مرة أخرى',
   source: 'الألغاز من قاعدة ألغاز Lichess (CC0)',
 }

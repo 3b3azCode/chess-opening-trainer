@@ -73,6 +73,27 @@ test('filters by difficulty and theme', async ({ page }) => {
   await expect(page.getByTestId('puzzle-status')).toHaveAttribute('data-phase', 'solving')
 })
 
+test('the opening filter loads only that opening and keeps its puzzles', async ({ page }) => {
+  const caro = new Set((JSON.parse(readFileSync('src/puzzles/data/caro-kann.json', 'utf8')) as { puzzles: [string][] }).puzzles.map(([id]) => id))
+  const loads: string[] = []
+  page.on('request', (request) => {
+    const match = /\/(italian-game|caro-kann)-[\w-]+\.js/.exec(request.url())
+    if (match !== null) loads.push(match[1]!)
+  })
+  await page.goto('/puzzles')
+  await expect(page.getByTestId('puzzle-stats')).toContainText('1200 in this selection')
+  await page.getByRole('button', { name: /^Opening:/ }).click()
+  await page.getByRole('option', { name: 'Caro-Kann Defense' }).click()
+  await expect(page.getByTestId('puzzle-stats')).toContainText('600 in this selection')
+  for (let i = 0; i < 3; i++) {
+    const id = (await page.getByTestId('puzzle-goal-card').getAttribute('data-puzzle-id'))!
+    expect(caro.has(id), id).toBe(true)
+    await page.getByRole('button', { name: /Next puzzle/ }).first().click()
+  }
+  // Each opening's file is its own download, fetched once.
+  expect(loads.filter((name) => name === 'caro-kann')).toHaveLength(1)
+})
+
 test('fits a phone screen', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/puzzles')

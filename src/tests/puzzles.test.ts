@@ -4,10 +4,11 @@ import { puzzleProgress } from '@/puzzles/puzzle.progress'
 import { nextStreak, puzzleStreak, streakMilestone, streakTier } from '@/puzzles/puzzle.streak'
 import { puzzleGoal } from '@/puzzles/puzzle.goal'
 import { createPuzzleSession } from '@/puzzles/puzzle.session'
-import { filterPuzzles, lichessPuzzleUrl, openingName, pickNextPuzzle, PUZZLES } from '@/puzzles/puzzles'
+import { filterPuzzles, lichessPuzzleUrl, loadPuzzleSelection, openingName, pickNextPuzzle } from '@/puzzles/puzzles'
 import type { Puzzle } from '@/puzzles/puzzles'
 
 const DELAY = 100
+const PUZZLES = await loadPuzzleSelection('all')
 const byId = (id: string): Puzzle => PUZZLES.find((p) => p.id === id)!
 const mateInOne = byId('BHvlK')
 const longer = PUZZLES.find((p) => p.moves.length === 4)!
@@ -27,13 +28,15 @@ describe('puzzle data helpers', () => {
   })
 
   it('filters by difficulty and theme', () => {
-    const easyMates = filterPuzzles({ difficulty: 'easy', theme: 'mate' })
+    const easyMates = filterPuzzles({ opening: 'all', difficulty: 'easy', theme: 'mate' }, PUZZLES)
     expect(easyMates.length).toBeGreaterThan(0)
     for (const p of easyMates) {
       expect(p.rating).toBeLessThan(1200)
       expect(p.themes).toContain('mate')
     }
-    expect(filterPuzzles({ difficulty: 'all', theme: 'all' })).toHaveLength(1200)
+    expect(filterPuzzles({ opening: 'all', difficulty: 'all', theme: 'all' }, PUZZLES)).toHaveLength(1200)
+    expect(filterPuzzles({ opening: 'caro-kann', difficulty: 'all', theme: 'all' }, PUZZLES)).toHaveLength(600)
+    expect(filterPuzzles({ opening: 'caro-kann', difficulty: 'hard', theme: 'all' }, PUZZLES).every((p) => p.openingId === 'caro-kann' && p.rating >= 1800)).toBe(true)
   })
 
   it('picks an unattempted puzzle first and never repeats the current one', () => {

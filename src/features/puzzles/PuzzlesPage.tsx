@@ -38,8 +38,8 @@ import { BoardBurst, PanelCelebration, StreakBadge } from './StreakEffects'
 import { celebrateStreak } from './streak-celebration'
 import { createPuzzleSession } from '@/puzzles/puzzle.session'
 import type { PuzzleSession } from '@/puzzles/puzzle.session'
-import { filterPuzzles, lichessPuzzleUrl, openingName, pickNextPuzzle, THEME_FILTERS } from '@/puzzles/puzzles'
-import type { Difficulty, Puzzle, PuzzleFilter, ThemeFilter } from '@/puzzles/puzzles'
+import { filterPuzzles, lichessPuzzleUrl, loadPuzzleSelection, openingName, pickNextPuzzle, PUZZLE_OPENINGS, THEME_FILTERS } from '@/puzzles/puzzles'
+import type { Difficulty, Puzzle, PuzzleFilter, PuzzleOpening, ThemeFilter } from '@/puzzles/puzzles'
 import { useFocusStore } from '@/stores/focus.store'
 
 const DIFFICULTIES: readonly Difficulty[] = ['all', 'easy', 'medium', 'hard']
@@ -66,22 +66,52 @@ const GOAL_LOOK: Record<PuzzleGoal['kind'], { icon: LucideIcon; tint: string }> 
 }
 
 /** The filter is kept while the app is open, so coming back continues with the same choice. */
-let lastFilter: PuzzleFilter = { difficulty: 'all', theme: 'all' }
+let lastFilter: PuzzleFilter = { opening: 'all', difficulty: 'all', theme: 'all' }
 
-/** /puzzles: opening puzzles from the Lichess database (every opening mixed), one at a time, with a difficulty and theme filter. */
+/**
+ * /puzzles: opening puzzles from the Lichess database, one at a time, with an opening, difficulty and
+ * theme filter. Only the chosen opening's puzzle files are downloaded (each opening is its own chunk).
+ */
 export function PuzzlesPage() {
   const [filter, setFilter] = useState<PuzzleFilter>(lastFilter)
-  const candidates = useMemo(() => filterPuzzles(filter), [filter])
-  const [puzzle, setPuzzle] = useState<Puzzle | null>(() => next(candidates, null))
+  /** The loaded puzzles of the chosen opening (all openings for "all"); null while they download. */
+  const [pool, setPool] = useState<{ opening: PuzzleOpening; puzzles: readonly Puzzle[] } | null>(null)
+  const [loadFailed, setLoadFailed] = useState(false)
+  const puzzles = pool !== null && pool.opening === filter.opening ? pool.puzzles : null
+  const candidates = useMemo(() => (puzzles === null ? [] : filterPuzzles(filter, puzzles)), [filter, puzzles])
+  const [puzzle, setPuzzle] = useState<Puzzle | null>(null)
   /** Bumped by Retry: the same puzzle again from its first move. */
   const [round, setRound] = useState(0)
+  const [attempt, setAttempt] = useState(0)
   useFocusMode()
+
+  useEffect(() => {
+    let alive = true
+    setLoadFailed(false)
+    loadPuzzleSelection(filter.opening).then(
+      (loadedPuzzles) => {
+        if (!alive) return
+        setPool({ opening: filter.opening, puzzles: loadedPuzzles })
+        setPuzzle((current) =>
+          current !== null && loadedPuzzles.includes(current) ? current : next(filterPuzzles(lastFilter, loadedPuzzles), null),
+        )
+      },
+      () => {
+        if (alive) setLoadFailed(true)
+      },
+    )
+    return () => {
+      alive = false
+    }
+  }, [filter.opening, attempt])
 
   const changeFilter = (patch: Partial<PuzzleFilter>): void => {
     const updated = { ...filter, ...patch }
     lastFilter = updated
     setFilter(updated)
-    setPuzzle(next(filterPuzzles(updated), null))
+    // Another opening: its puzzles load first (the effect above picks the puzzle then).
+    if (updated.opening !== filter.opening) setPuzzle(null)
+    else if (puzzles !== null) setPuzzle(next(filterPuzzles(updated, puzzles), null))
   }
 
   const session = useMemo(
@@ -107,6 +137,9 @@ export function PuzzlesPage() {
       filter={filter}
       onFilter={changeFilter}
       candidates={candidates}
+      loading={puzzles === null}
+      loadFailed={loadFailed}
+      onRetryLoad={() => setAttempt((value) => value + 1)}
       session={session}
       onNext={() => setPuzzle(next(candidates, puzzle?.id ?? null))}
       onRetry={() => setRound((value) => value + 1)}
@@ -169,12 +202,16 @@ interface PuzzlePanelProps {
   filter: PuzzleFilter
   onFilter: (patch: Partial<PuzzleFilter>) => void
   candidates: readonly Puzzle[]
+  /** The chosen opening's puzzles are still downloading. */
+  loading: boolean
+  loadFailed: boolean
+  onRetryLoad: () => void
   session: PuzzleSession | null
   onNext: () => void
   onRetry: () => void
 }
 
-function PuzzlePanel({ filter, onFilter, candidates, session, onNext, onRetry }: PuzzlePanelProps) {
+function PuzzlePanel({ filter, onFilter, candidates, loading, loadFailed, onRetryLoad, session, onNext, onRetry }: PuzzlePanelProps) {
   const { m } = useI18n()
   const t = m.puzzles
   const focus = useFocusStore((s) => s.focus)
@@ -200,7 +237,21 @@ function PuzzlePanel({ filter, onFilter, candidates, session, onNext, onRetry }:
         )}
       </header>
 
-      {session === null ? <p className="p-4 text-sm text-fg-muted">{t.empty}</p> : <PuzzleBody session={session} onNext={onNext} onRetry={onRetry} />}
+      {session !== null ? (
+        <PuzzleBody session={session} onNext={onNext} onRetry={onRetry} />
+      ) : loadFailed ? (
+        <div className="flex flex-col items-start gap-2 p-4 text-sm text-fg-muted" role="alert">
+          {t.loadFailed}
+          <button type="button" onClick={onRetryLoad} className={GHOST}>
+            <SmoothIcon icon={RotateCcw} className="size-4" />
+            {t.tryAgain}
+          </button>
+        </div>
+      ) : (
+        <p className="p-4 text-sm text-fg-muted" role="status" data-testid="puzzle-loading">
+          {loading ? t.loading : t.empty}
+        </p>
+      )}
 
       {!focus && (
         <>
@@ -224,6 +275,12 @@ function PuzzleFilters({ filter, onFilter, candidates }: Pick<PuzzlePanelProps, 
   return (
     <section aria-label={t.choose} className="mx-4 mb-2 mt-1 flex flex-col gap-3 rounded-2xl bg-fg/[0.035] p-3">
       <h2 className="px-1 text-xs font-semibold text-fg-subtle">{t.choose}</h2>
+      <Dropdown<PuzzleOpening>
+        label={t.openingLabel}
+        value={filter.opening}
+        options={(['all', ...PUZZLE_OPENINGS] as const).map((value) => ({ value, label: t.openings[value] ?? value }))}
+        onChange={(opening) => onFilter({ opening })}
+      />
       {/* The selected difficulty: one gold pill that slides to it. */}
       <div
         role="radiogroup"

@@ -71,5 +71,11 @@ export const puzzlesEn = {
   solvedShare: 'Solved in this selection',
   stats: (solved: number, attempted: number, total: number) => `${solved} solved · ${attempted} tried · ${total} in this selection`,
   empty: 'No puzzle matches this choice. Pick another difficulty or theme.',
+  openingLabel: 'Opening',
+  /** Puzzle openings by id (src/puzzles/puzzles.ts PUZZLE_OPENINGS); "all" first. */
+  openings: { all: 'All openings', 'italian-game': 'Italian Game', 'caro-kann': 'Caro-Kann Defense' } as Record<string, string>,
+  loading: 'Loading puzzles…',
+  loadFailed: 'The puzzles could not be loaded. Check your connection.',
+  tryAgain: 'Try again',
   source: 'Puzzles from the Lichess puzzle database (CC0)',
 }

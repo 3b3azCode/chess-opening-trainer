@@ -2,7 +2,9 @@ import { Chess } from 'chess.js'
 import { describe, expect, it } from 'vitest'
 import caroKann from '@/puzzles/data/caro-kann.json'
 import italianGame from '@/puzzles/data/italian-game.json'
-import { PUZZLE_SETS } from '@/puzzles/puzzles'
+import { loadPuzzles, PUZZLE_OPENINGS } from '@/puzzles/puzzles'
+import { puzzlesAr } from '@/i18n/puzzles.ar'
+import { puzzlesEn } from '@/i18n/puzzles.en'
 
 type Row = [id: string, fen: string, moves: string, rating: number, themes: string, tag: string]
 
@@ -12,8 +14,23 @@ const FILES = {
   'caro-kann': { data: caroKann, family: 'Caro-Kann_Defense' },
 }
 
-it('registers every puzzle file', () => {
-  expect(Object.keys(PUZZLE_SETS)).toEqual(Object.keys(FILES))
+it('registers every puzzle file, each loaded on its own', async () => {
+  expect(PUZZLE_OPENINGS).toEqual(Object.keys(FILES))
+  for (const [openingId, { data }] of Object.entries(FILES)) {
+    const loaded = await loadPuzzles(openingId)
+    expect(loaded).toHaveLength(data.puzzles.length)
+    expect(loaded.every((puzzle) => puzzle.openingId === openingId)).toBe(true)
+    // Served from memory the second time.
+    expect(await loadPuzzles(openingId)).toBe(loaded)
+  }
+  expect(await loadPuzzles('no-such-opening')).toEqual([])
+})
+
+it('names every puzzle opening in English and Arabic', () => {
+  for (const id of ['all', ...PUZZLE_OPENINGS]) {
+    expect(puzzlesEn.openings[id], id).toBeTruthy()
+    expect((puzzlesAr.openings as Record<string, string>)[id], id).toMatch(/[\u0600-\u06FF]/)
+  }
 })
 
 it('has no puzzle in two files', () => {

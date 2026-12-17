@@ -2603,6 +2603,24 @@ CC0, for any use including commercial, without asking; the puzzle file has no ot
 - Licence noted in THIRD_PARTY_NOTICES.md.
 
 
+## Preparation for more openings, batch B: puzzles on demand and an opening filter (2026-12-17)
+
+The user plans the Sicilian (Najdorf, Accelerated Dragon, Dragon, Taimanov) in stages and asked for a
+preparation phase first: data loaded on demand, a puzzle opening filter, an organized library.
+Measured first: the opening data is a separate chunk (`labels`, 280 kB, 72 kB gzip) that loads with
+Home and the opening pages, not for visitors; the puzzle data was inside PuzzlesPage (251 kB).
+
+- `src/puzzles/puzzles.ts`: `PUZZLE_FILES` maps each opening to a dynamic import of its JSON, so each
+  file is its own chunk (italian-game 31 kB gzip, caro-kann 31 kB gzip). `loadPuzzles(id)` fetches once
+  and caches (a failed download is retried next time); `loadPuzzleSelection('all' | id)`. The
+  synchronous `PUZZLES` / `PUZZLE_SETS` exports are gone. PuzzlesPage is now 31 kB (10 kB gzip).
+- `PuzzleFilter.opening` ('all' or an id), a Dropdown "Opening" first in "Choose puzzles" (names in
+  puzzles.en/ar `openings`, checked by puzzles-data.test.ts). The page shows "Loading puzzles…" while a
+  selection downloads, and an error with Try again if it fails. The filter is kept while the app is
+  open.
+- e2e: choosing Caro-Kann gives 600 puzzles, every puzzle shown is a Caro-Kann one, and its file is
+  requested once.
+
 ## Puzzles on phones (2026-12-17)
 
 The user found the puzzle panel too tall on a phone, even in focus mode: Hint and Next puzzle needed

@@ -1,7 +1,9 @@
 import { Chess } from 'chess.js'
 import { describe, expect, it } from 'vitest'
 import { checkLines, checkmateMarks, STARTING_FEN } from '@/chess'
-import { PUZZLES } from '@/puzzles/puzzles'
+import { loadPuzzleSelection } from '@/puzzles/puzzles'
+
+const PUZZLES = await loadPuzzleSelection('all')
 
 const play = (fen: string, uci: readonly string[]): string => {
   const chess = new Chess(fen)
