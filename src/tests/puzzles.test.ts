@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Square } from '@/chess'
 import { puzzleProgress } from '@/puzzles/puzzle.progress'
-import { puzzleStreak } from '@/puzzles/puzzle.streak'
+import { nextStreak, puzzleStreak, streakMilestone } from '@/puzzles/puzzle.streak'
 import { puzzleGoal } from '@/puzzles/puzzle.goal'
 import { createPuzzleSession } from '@/puzzles/puzzle.session'
 import { filterPuzzles, lichessPuzzleUrl, openingName, pickNextPuzzle, PUZZLES } from '@/puzzles/puzzles'
@@ -217,15 +217,22 @@ describe('puzzle progress', () => {
     })
   })
 
-  it('counts the streak of first-try solves in the order puzzles were first tried', () => {
-    expect(puzzleStreak({})).toEqual({ current: 0, best: 0 })
+  it('counts first-try solves in order; one miss freezes, the next solve thaws, a second miss ends it', () => {
+    expect(puzzleStreak({})).toEqual({ current: 0, frozen: false, best: 0 })
     const solvedAt = (at: number) => ({ first: 'solved' as const, at, solvedAt: at })
     const failedAt = (at: number, later: number | null = null) => ({ first: 'failed' as const, at, solvedAt: later })
     // Given out of order on purpose: the order is by first attempt.
-    const records = { e: solvedAt(5), a: solvedAt(1), c: failedAt(3, 30), b: solvedAt(2), d: solvedAt(4), f: solvedAt(6), g: solvedAt(7) }
-    // a b | c (failed, solved only on a retry: still breaks the run) | d e f g
-    expect(puzzleStreak(records)).toEqual({ current: 4, best: 4 })
-    expect(puzzleStreak({ ...records, h: failedAt(8) })).toEqual({ current: 0, best: 4 })
+    const records = { e: solvedAt(5), a: solvedAt(1), c: failedAt(3, 30), b: solvedAt(2), d: solvedAt(4), f: solvedAt(6) }
+    // a b (2) | c: frozen at 2 (a later clean retry does not count) | d thaws, no gain | e f (4)
+    expect(puzzleStreak(records)).toEqual({ current: 4, frozen: false, best: 4 })
+    expect(puzzleStreak({ ...records, g: failedAt(7) })).toEqual({ current: 4, frozen: true, best: 4 })
+    expect(puzzleStreak({ ...records, g: failedAt(7), h: failedAt(8) })).toEqual({ current: 0, frozen: false, best: 4 })
+    // A miss with no run going changes nothing.
+    expect(nextStreak({ current: 0, frozen: false, best: 3 }, false)).toEqual({ current: 0, frozen: false, best: 3 })
+  })
+
+  it('celebrates 3, 5 and other fives in the panel, and every 10 on the board', () => {
+    expect([1, 2, 3, 4, 5, 6, 10, 15, 20, 25, 30].map(streakMilestone)).toEqual([null, null, 'panel', null, 'panel', null, 'board', 'panel', 'board', 'panel', 'board'])
   })
 
   it('reads results saved by version 1 (no times)', () => {

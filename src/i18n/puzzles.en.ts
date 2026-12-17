@@ -49,8 +49,12 @@ export const puzzlesEn = {
   choose: 'Choose puzzles',
   streak: {
     label: (current: number, best: number) => `Streak: ${current} in a row, best ${best}`,
-    best: (n: number) => `Best ${n}`,
-    title: 'Puzzles solved in a row on the first try, with no mistake, hint or solution',
+    frozenLabel: (current: number, best: number) => `Streak frozen at ${current}, best ${best}`,
+    inARow: 'in a row',
+    frozen: 'frozen',
+    title: 'Puzzles solved in a row on the first try, with no mistake, hint or solution. One miss freezes the streak.',
+    frozenTitle: 'Frozen after a miss: solve the next puzzle on the first try to keep it. Another miss ends it.',
+    cheer: (n: number) => `${n} in a row!`,
   },
   focus: {
     enter: 'Focus',

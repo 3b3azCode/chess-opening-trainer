@@ -50,8 +50,12 @@ export const puzzlesAr: PuzzleMessages = {
   choose: 'اختر الألغاز',
   streak: {
     label: (current: number, best: number) => `السلسلة: ${current} على التوالي، والأفضل ${best}`,
-    best: (n: number) => `الأفضل ${n}`,
-    title: 'ألغاز محلولة على التوالي من أول محاولة، بلا خطأ ولا تلميح ولا عرض للحل',
+    frozenLabel: (current: number, best: number) => `السلسلة متجمّدة عند ${current}، والأفضل ${best}`,
+    inARow: 'على التوالي',
+    frozen: 'متجمّدة',
+    title: 'ألغاز محلولة على التوالي من أول محاولة، بلا خطأ ولا تلميح ولا عرض للحل. خطأ واحد يجمّد السلسلة.',
+    frozenTitle: 'تجمّدت بعد خطأ: حلّ اللغز التالي من أول محاولة لتحافظ عليها. خطأ آخر ينهيها.',
+    cheer: (n: number) => `${n} على التوالي!`,
   },
   focus: {
     enter: 'تركيز',

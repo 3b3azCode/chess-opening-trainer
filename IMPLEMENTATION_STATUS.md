@@ -2629,18 +2629,23 @@ without a mistake in a row) LATER. The data is shaped for the streak; the streak
   adapter returns null and the round skips puzzles (results wait on the device), so deploying first is
   safe. Tested in sync-ui.test.tsx.
 - Guest puzzle results are not part of the one-time guest import (7.5.3).
-- Puzzle streak (built the same day, user request): `src/puzzles/puzzle.streak.ts` orders the records
-  by first attempt and counts the run of first-try solves (no wrong move, hint or solution; a later
-  clean retry does not count) plus the best run. Shown as a small neutral chip in the panel header
-  (lightning icon, amber only while a run is going, current number and "Best N"; aria-label
-  "Streak: N in a row, best M"), visible in focus mode too. Synced through the records, so it is the
-  same on every device. No flame (the daily streak flame was rejected before). Tests:
-  `puzzles.test.ts` (order, a failed-then-solved puzzle breaks the run), e2e (a clean mate solve gives
-  1, a mistake then Show solution gives 0).
-- Tests: `database-rls.test.ts` (puzzle_results in every RLS check, merge rules, bad rows, batch cap),
-  `puzzles-sync.test.ts` (rules, two devices converging through PGlite, accounts apart),
-  `sync-ui.test.tsx` (upload while signed in, pull from another device, guest copy untouched; both fail
-  with the puzzle step switched off), `puzzles.test.ts` (first attempt kept, version 1 read).
+- Puzzle streak (user request, same day, redesigned after the first version): `src/puzzles/puzzle.streak.ts`
+  orders the records by first attempt and counts first-try solves (no wrong move, hint or solution; a
+  later clean retry never counts). One miss FREEZES the streak; the next first-try solve thaws it
+  without adding to it; a second miss while frozen ends it. Synced through the records, so it is the
+  same on every device.
+  - Chip (`src/features/puzzles/StreakEffects.tsx`): absent until the first first-try solve; an original
+    two-tone flame, the run and "in a row"; frozen: a snowflake, icy tint and "frozen". Visible in focus
+    mode. The user asked for the flame here (the earlier daily streak flame stays removed).
+  - Celebrations (raised in the page's onFinish, only for a first attempt, never on load or sync):
+    3, 5, 15, 25...: a card that drops out of the chip in the panel; every 10: a burst in the middle of
+    the board (dark pool, two rings, ten sparks, flame with the number, "N in a row!"). Both end within
+    1.25 s, never take clicks, enter with a slight overshoot and leave faster (ui-ux-pro-max skill:
+    back-out entrances 300-450 ms, exits about two thirds, no looping, reduced motion). Under reduced
+    motion they show still and the sparks and rings are not drawn. CSS only, no new dependency.
+  - Tests: `puzzles.test.ts` (order, freeze / thaw / end, milestones), e2e (clean solve shows 1; a miss
+    with no run shows nothing; 2 + a solve shows the panel card at 3 and it goes away; 9 + a solve shows
+    the board burst at 10, then a given-up puzzle freezes it at 10).
 
 ## Puzzles: Caro-Kann puzzles, one file per opening (2026-12-16)
 

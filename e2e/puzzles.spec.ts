@@ -169,10 +169,59 @@ test('a wrong move lands on the board, is marked, then goes back', async ({ page
   await expect(board.locator(`[data-square="${from}"] [data-piece]`)).toHaveCount(1)
   await expect(page.getByTestId('classification-overlay')).toHaveCount(0)
   await expect(page.getByTestId('puzzle-status')).toHaveText('Not this move. Try again')
-  // Once the puzzle ends, the mistake counts as a miss: no streak.
+  // Once the puzzle ends, the mistake counts as a miss: with no run going, there is still no streak.
   await page.getByRole('button', { name: 'Show solution' }).click()
   await expect(page.getByTestId('puzzle-status')).toHaveAttribute('data-phase', 'revealed')
-  await expect(page.getByTestId('puzzle-streak')).toHaveAttribute('aria-label', 'Streak: 0 in a row, best 0')
+  await expect(page.getByTestId('puzzle-streak')).toHaveCount(0)
+})
+
+/** Earlier first-try solves (ids that are not puzzles, so the page never picks them). */
+const earlier = (count: number) =>
+  Object.fromEntries(Array.from({ length: count }, (_, i) => [`seen${i}`, { first: 'solved', at: 1_765_000_000_000 + i, solvedAt: 1_765_000_000_000 + i }]))
+
+/** Solves the puzzle on screen with its own solution moves. */
+async function solveShown(page: import('@playwright/test').Page): Promise<void> {
+  await expect(page.getByTestId('puzzle-status')).toHaveAttribute('data-phase', 'solving')
+  const moves = movesOf((await page.getByTestId('puzzle-goal-card').getAttribute('data-puzzle-id'))!)
+  for (let i = 1; i < moves.length; i += 2) {
+    await expect(page.getByTestId('puzzle-status')).toHaveAttribute('data-phase', 'solving')
+    await clickMove(page, moves[i]!.slice(0, 2), moves[i]!.slice(2, 4))
+  }
+  await expect(page.getByTestId('puzzle-status')).toHaveAttribute('data-phase', 'solved')
+}
+
+test('a streak of 3 celebrates in the panel, and the card goes away by itself', async ({ page }) => {
+  await page.addInitScript((records) => localStorage.setItem('cot.puzzles', JSON.stringify({ version: 2, records })), earlier(2))
+  await page.goto('/puzzles')
+  await expect(page.getByTestId('puzzle-streak')).toHaveAttribute('aria-label', 'Streak: 2 in a row, best 2')
+  await solveShown(page)
+  await expect(page.getByTestId('streak-panel-celebration')).toContainText('3 in a row!')
+  await expect(page.getByTestId('streak-board-burst')).toHaveCount(0)
+  await expect(page.getByTestId('puzzle-streak')).toHaveAttribute('aria-label', 'Streak: 3 in a row, best 3')
+  if (SHOTS) {
+    await page.waitForTimeout(450)
+    await page.screenshot({ path: `${SHOTS}/streak-panel.png` })
+  }
+  await expect(page.getByTestId('streak-panel-celebration')).toHaveCount(0, { timeout: 3000 })
+})
+
+test('a streak of 10 bursts over the board; a miss then freezes it', async ({ page }) => {
+  await page.addInitScript((records) => localStorage.setItem('cot.puzzles', JSON.stringify({ version: 2, records })), earlier(9))
+  await page.goto('/puzzles')
+  await solveShown(page)
+  await expect(page.getByTestId('streak-board-burst')).toContainText('10')
+  if (SHOTS) {
+    await page.waitForTimeout(350)
+    await page.screenshot({ path: `${SHOTS}/streak-board.png` })
+  }
+  await expect(page.getByTestId('streak-board-burst')).toHaveCount(0, { timeout: 3000 })
+  // The next puzzle, given up: the streak freezes at 10 instead of ending.
+  await page.getByRole('button', { name: /Next puzzle/ }).click()
+  await expect(page.getByTestId('puzzle-status')).toHaveAttribute('data-phase', 'solving')
+  await page.getByRole('button', { name: 'Show solution' }).click()
+  await expect(page.getByTestId('puzzle-streak')).toHaveAttribute('aria-label', 'Streak frozen at 10, best 10')
+  await expect(page.getByTestId('puzzle-streak')).toHaveAttribute('data-frozen', 'true')
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/streak-frozen.png` })
 })
 
 test('focus mode hides the navigation and the puzzle choice; Escape leaves it', async ({ page }) => {
