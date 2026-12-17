@@ -8,7 +8,7 @@ import { LinePlayback } from '@/components/openings/LinePlayback'
 import { trainingPath } from '@/components/openings/labels'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { useI18n } from '@/i18n'
-import { contentText } from '@/i18n/content'
+import { contentText, useContentCatalogs } from '@/i18n/content'
 import { keyToFen } from '@/openings/position-key'
 import { getAllRepertoires } from '@/openings/repertoire.registry'
 import type { RepertoireService } from '@/openings/repertoire.service'
@@ -40,6 +40,7 @@ export function OpeningLibraryPage() {
 
 function OpeningCard({ repertoire }: { repertoire: RepertoireService }) {
   const { m, locale } = useI18n()
+  useContentCatalogs() // re-render when the opening content's translation arrives
   const [playing, setPlaying] = useState(false)
   const { opening } = repertoire
   const metrics = repertoire.coverage()

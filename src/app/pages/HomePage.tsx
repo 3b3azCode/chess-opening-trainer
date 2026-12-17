@@ -13,7 +13,7 @@ import { featureTint } from '@/app/feature-colors'
 import { Logo } from '@/components/ui/Logo'
 import { computeHomeStats } from '@/features/home/homeStats'
 import { useI18n } from '@/i18n'
-import { contentText } from '@/i18n/content'
+import { contentText, useContentCatalogs } from '@/i18n/content'
 import { keyToFen } from '@/openings/position-key'
 import { getAllRepertoires, getRepertoire } from '@/openings/repertoire.registry'
 import { createDefaultStorage } from '@/review/review.storage'
@@ -180,6 +180,7 @@ export function HomePage() {
 
 function Hero({ continueTo }: { continueTo: string | null }) {
   const { m, locale } = useI18n()
+  useContentCatalogs() // re-render when the opening content's translation arrives
   const repertoire = getAllRepertoires()[0]
   const line = repertoire === undefined ? null : defaultTeachingLine(repertoire, { kind: 'all' }, repertoire.opening.trainingSide)
   const lineName = repertoire === undefined || line === null ? '' : contentText(locale, repertoire.opening.id).lineName(line)
@@ -236,6 +237,7 @@ function StatTile({ icon: Icon, tint, label, value }: { icon: LucideIcon; tint: 
 
 function RecentItem({ result }: { result: SessionResult }) {
   const { m, locale } = useI18n()
+  useContentCatalogs() // re-render when the opening content's translation arrives
   const when = relativeTime(result.endedAt, locale)
   const recall = result.stats.recallAccuracy
   return (

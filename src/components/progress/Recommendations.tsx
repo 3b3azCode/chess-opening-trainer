@@ -6,7 +6,7 @@ import { trainingPath } from '@/components/openings/labels'
 import type { Recommendation, RecommendationKind } from '@/features/progress/dashboard'
 import { useI18n } from '@/i18n'
 import type { Messages } from '@/i18n'
-import { contentText } from '@/i18n/content'
+import { contentText, useContentCatalogs } from '@/i18n/content'
 import type { Locale } from '@/i18n/locale.store'
 import { getRepertoire } from '@/openings/repertoire.registry'
 import { percent } from './chart.utils'
@@ -57,6 +57,7 @@ function view(rec: Recommendation, m: Messages, locale: Locale): View {
 /** Personalized next steps, each one a working link into the matching session. */
 export function Recommendations({ items }: { items: readonly Recommendation[] }) {
   const { m, locale } = useI18n()
+  useContentCatalogs() // re-render when the opening content's translation arrives
   if (items.length === 0) return null
   return (
     <section aria-labelledby="recommendations-title" className="flex flex-col gap-3">

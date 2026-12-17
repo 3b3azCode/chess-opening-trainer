@@ -2603,6 +2603,28 @@ CC0, for any use including commercial, without asking; the puzzle file has no ot
 - Licence noted in THIRD_PARTY_NOTICES.md.
 
 
+## Preparation for more openings, batch A: opening translations on demand (2026-12-17)
+
+Before splitting the opening data per opening, the usage was read: 12 places use the registry
+synchronously, and Home, the library and the progress page need every opening's data (names, counts,
+mastery), so loading openings one by one would save little there. What did weigh: the Arabic content
+catalogs were 180 of the 424 kB of opening source and were downloaded by every user, English ones too.
+
+- `src/i18n/content.ts`: `CATALOG_FILES` loads each opening's Arabic catalog as its own chunk;
+  `loadContent(locale)` fetches all of a locale once (nothing for English; a failed download is retried
+  and English is shown meanwhile); the catalogs live in a small store, `useContent` and the new
+  `useContentCatalogs()` re-render when they arrive; `contentCatalogs()` is async (tests).
+- Loaded before the page renders: `lazyPage(..., { content: true })` for Home, the library, the opening
+  page, the explorer, Learn, Practice and Progress (lazy-pages.ts), and by `useDocumentLocale` when the
+  language changes. Components that call `contentText` directly (Home, library card, opening info,
+  recommendations) subscribe with `useContentCatalogs()`.
+- Measured: the `labels` chunk (opening data) went from 280 kB / 72 kB gzip to 141 kB / 39 kB gzip; the
+  Arabic catalogs are two chunks (12 kB and 21 kB gzip) fetched only in Arabic. Checked in a production
+  build: English loads no catalog; Arabic shows Arabic on the first render of the explorer (no English
+  flash); switching the language live shows the Arabic names.
+- Not done (on purpose): loading each opening's English data on demand. Revisit when the library pages
+  can work from a small per-opening summary instead of the full graphs.
+
 ## Preparation for more openings, batch B: puzzles on demand and an opening filter (2026-12-17)
 
 The user plans the Sicilian (Najdorf, Accelerated Dragon, Dragon, Taimanov) in stages and asked for a

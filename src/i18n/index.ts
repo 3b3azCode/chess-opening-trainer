@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { ar } from './messages.ar'
 import { en } from './messages.en'
 import type { Messages } from './messages.en'
+import { loadContent } from './content'
 import { directionOf, useLocaleStore } from './locale.store'
 import type { Locale } from './locale.store'
 
@@ -29,5 +30,7 @@ export function useDocumentLocale(): void {
   useEffect(() => {
     document.documentElement.lang = locale
     document.documentElement.dir = directionOf(locale)
+    // The opening content's translation for the new language (nothing to fetch for English).
+    void loadContent(locale).catch(() => undefined)
   }, [locale])
 }

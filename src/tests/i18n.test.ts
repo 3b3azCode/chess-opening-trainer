@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { isolateLatin, ltr } from '@/i18n/bidi'
-import { contentCatalogs, contentText } from '@/i18n/content'
+import { contentCatalogs, contentText, loadContent } from '@/i18n/content'
 import { ar } from '@/i18n/messages.ar'
 import { en } from '@/i18n/messages.en'
 import { collectContentStrings } from '@/openings/content-keys'
@@ -41,10 +41,12 @@ describe('UI message catalogs', () => {
   })
 })
 
+const CATALOGS = await contentCatalogs()
+
 describe('opening content translations', () => {
   for (const repertoire of getAllRepertoires()) {
     const id = repertoire.opening.id
-    const catalog = contentCatalogs().ar?.[id]
+    const catalog = CATALOGS.ar?.[id]
 
     it(`${id}: Arabic covers exactly the content keys`, () => {
       expect(catalog).toBeDefined()
@@ -68,6 +70,13 @@ describe('opening content translations', () => {
       expect(missing).toEqual([])
     })
   }
+
+  it('loads the Arabic catalogs on demand, once, and nothing for English', async () => {
+    await expect(loadContent('en')).resolves.toBeUndefined()
+    const first = loadContent('ar')
+    expect(loadContent('ar')).toBe(first)
+    await first
+  })
 
   it('falls back to English for the English locale and isolates Latin runs in Arabic', () => {
     const repertoire = getRepertoire('italian-game')!

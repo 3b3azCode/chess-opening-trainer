@@ -6,7 +6,7 @@ import { useStore } from 'zustand'
 import type { StoreApi } from 'zustand/vanilla'
 import type { GameSnapshot } from '@/chess'
 import { useI18n } from '@/i18n'
-import { contentText } from '@/i18n/content'
+import { contentText, useContentCatalogs } from '@/i18n/content'
 import type { Classifier } from '@/openings/classification/classifier'
 import { loadClassifier } from '@/openings/classification/classifier'
 import { recognizeOpening } from '@/openings/opening.matcher'
@@ -103,6 +103,7 @@ function ClassificationLine({
 
 function RepertoireLine({ recognition, snapshot }: { recognition: OpeningRecognition; snapshot: GameSnapshot }) {
   const { m, locale } = useI18n()
+  useContentCatalogs() // re-render when the opening content's translation arrives
   const result = recognition.repertoire
   if (result.status === 'not-in-repertoire') {
     return <p className="mt-1 text-xs text-fg-subtle">{m.openingInfo.notCovered}</p>

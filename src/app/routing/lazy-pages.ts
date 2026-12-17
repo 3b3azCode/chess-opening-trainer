@@ -7,13 +7,20 @@
 import { createElement, lazy } from 'react'
 import type { ComponentType } from 'react'
 import { matchPath } from 'react-router-dom'
+import { loadContent } from '@/i18n/content'
+import { useLocaleStore } from '@/i18n/locale.store'
 import { importOrReload } from './stale-build'
 
 type LazyPage = ComponentType & { preload: () => Promise<void> }
 
-function lazyPage<M>(load: () => Promise<M>, pick: (module: M) => ComponentType): LazyPage {
+/**
+ * `content`: the page shows opening content, so its translation (loadContent: nothing for English,
+ * one download for Arabic) arrives with the page instead of after it.
+ */
+function lazyPage<M>(load: () => Promise<M>, pick: (module: M) => ComponentType, { content = false } = {}): LazyPage {
   let loaded: ComponentType | null = null
   const resolve = async (): Promise<ComponentType> => {
+    if (content) await loadContent(useLocaleStore.getState().locale).catch(() => undefined)
     loaded ??= pick(await importOrReload(load))
     return loaded
   }
@@ -28,17 +35,17 @@ function lazyPage<M>(load: () => Promise<M>, pick: (module: M) => ComponentType)
 export const LandingPage = lazyPage(() => import('@/features/landing/LandingPage'), (m) => m.LandingPage)
 export const PublicAppLayout = lazyPage(() => import('@/features/landing/PublicAppLayout'), (m) => m.PublicAppLayout)
 export const AppLayout = lazyPage(() => import('@/components/layout/AppLayout'), (m) => m.AppLayout)
-export const HomePage = lazyPage(() => import('@/app/pages/HomePage'), (m) => m.HomePage)
-export const OpeningLibraryPage = lazyPage(() => import('@/app/pages/OpeningLibraryPage'), (m) => m.OpeningLibraryPage)
-export const OpeningDetailPage = lazyPage(() => import('@/app/pages/OpeningDetailPage'), (m) => m.OpeningDetailPage)
-export const OpeningExplorerPage = lazyPage(() => import('@/app/pages/OpeningExplorerPage'), (m) => m.OpeningExplorerPage)
+export const HomePage = lazyPage(() => import('@/app/pages/HomePage'), (m) => m.HomePage, { content: true })
+export const OpeningLibraryPage = lazyPage(() => import('@/app/pages/OpeningLibraryPage'), (m) => m.OpeningLibraryPage, { content: true })
+export const OpeningDetailPage = lazyPage(() => import('@/app/pages/OpeningDetailPage'), (m) => m.OpeningDetailPage, { content: true })
+export const OpeningExplorerPage = lazyPage(() => import('@/app/pages/OpeningExplorerPage'), (m) => m.OpeningExplorerPage, { content: true })
 export const FreeAnalysisPage = lazyPage(() => import('@/app/pages/FreeAnalysisPage'), (m) => m.FreeAnalysisPage)
 export const GameImportPage = lazyPage(() => import('@/app/pages/GameImportPage'), (m) => m.GameImportPage)
-export const LearnPage = lazyPage(() => import('@/app/pages/LearnPage'), (m) => m.LearnPage)
-export const PracticePage = lazyPage(() => import('@/app/pages/PracticePage'), (m) => m.PracticePage)
+export const LearnPage = lazyPage(() => import('@/app/pages/LearnPage'), (m) => m.LearnPage, { content: true })
+export const PracticePage = lazyPage(() => import('@/app/pages/PracticePage'), (m) => m.PracticePage, { content: true })
 export const PuzzlesPage = lazyPage(() => import('@/features/puzzles/PuzzlesPage'), (m) => m.PuzzlesPage)
 export const PlayPage = lazyPage(() => import('@/features/play/PlayPage'), (m) => m.PlayPage)
-export const ProgressPage = lazyPage(() => import('@/features/progress/ProgressPage'), (m) => m.ProgressPage)
+export const ProgressPage = lazyPage(() => import('@/features/progress/ProgressPage'), (m) => m.ProgressPage, { content: true })
 export const SettingsPage = lazyPage(() => import('@/features/settings/SettingsPage'), (m) => m.SettingsPage)
 export const AdminPage = lazyPage(() => import('@/features/admin/AdminPage'), (m) => m.AdminPage)
 export const AccountPage = lazyPage(() => import('@/features/account/AccountPage'), (m) => m.AccountPage)

@@ -1,16 +1,49 @@
 import { useMemo } from 'react'
+import { create } from 'zustand'
 import { contentKey } from '@/openings/content-keys'
 import type { ContentCatalog } from '@/openings/content-keys'
-import { caroKannAr } from '@/openings/data/caro-kann/i18n'
-import { italianGameAr } from '@/openings/data/italian-game/i18n'
 import type { MoveNote } from '@/openings/opening.types'
 import { isolateLatin } from './bidi'
 import { useLocaleStore } from './locale.store'
 import type { Locale } from './locale.store'
 
-/** Translated opening content per locale and opening id. English is the source data itself. */
-const CATALOGS: Readonly<Partial<Record<Locale, Readonly<Record<string, ContentCatalog>>>>> = {
-  ar: { 'italian-game': italianGameAr, 'caro-kann': caroKannAr },
+/**
+ * Translated opening content per locale and opening id; English is the source data itself. Each
+ * catalog is its own chunk, downloaded only for that language (loadContent): an English visitor
+ * never fetches the Arabic notes. The pages that show opening content load it before they render
+ * (lazy-pages.ts), and AppLayout loads it when the language changes.
+ */
+const CATALOG_FILES: Readonly<Partial<Record<Locale, Readonly<Record<string, () => Promise<ContentCatalog>>>>>> = {
+  ar: {
+    'italian-game': () => import('@/openings/data/italian-game/i18n').then((module) => module.italianGameAr),
+    'caro-kann': () => import('@/openings/data/caro-kann/i18n').then((module) => module.caroKannAr),
+  },
+}
+
+type Catalogs = Partial<Record<Locale, Readonly<Record<string, ContentCatalog>>>>
+
+const useCatalogStore = create<{ catalogs: Catalogs }>(() => ({ catalogs: {} }))
+const pending = new Map<Locale, Promise<void>>()
+
+/** Downloads (once) every opening's catalog for a locale; resolves at once for English. */
+export function loadContent(locale: Locale): Promise<void> {
+  const files = CATALOG_FILES[locale]
+  if (files === undefined) return Promise.resolve()
+  let load = pending.get(locale)
+  if (load === undefined) {
+    load = Promise.all(Object.entries(files).map(async ([id, file]) => [id, await file()] as const)).then((entries) => {
+      useCatalogStore.setState((state) => ({ catalogs: { ...state.catalogs, [locale]: Object.fromEntries(entries) } }))
+    })
+    // A failed download is retried next time; meanwhile the English text is shown.
+    load.catch(() => pending.delete(locale))
+    pending.set(locale, load)
+  }
+  return load
+}
+
+/** Re-renders the caller when a catalog arrives (for components that call contentText). */
+export function useContentCatalogs(): Catalogs {
+  return useCatalogStore((state) => state.catalogs)
 }
 
 export interface TranslatedNote {
@@ -43,7 +76,7 @@ export interface ContentText {
 }
 
 export function contentText(locale: Locale, openingId: string): ContentText {
-  const catalog = CATALOGS[locale]?.[openingId]
+  const catalog = useCatalogStore.getState().catalogs[locale]?.[openingId]
   const translated = (key: string): string | undefined => {
     const text = catalog?.[key]
     return text === undefined ? undefined : isolateLatin(text)
@@ -86,10 +119,12 @@ export function contentText(locale: Locale, openingId: string): ContentText {
 /** Opening content (names, notes, endpoints, claims) in the current locale. */
 export function useContent(openingId: string): ContentText {
   const locale = useLocaleStore((state) => state.locale)
-  return useMemo(() => contentText(locale, openingId), [locale, openingId])
+  const catalogs = useContentCatalogs()
+  return useMemo(() => contentText(locale, openingId), [locale, openingId, catalogs]) // eslint-disable-line react-hooks/exhaustive-deps
 }
 
-/** Every catalog, for the completeness test. */
-export function contentCatalogs(): typeof CATALOGS {
-  return CATALOGS
+/** Every catalog, loaded, for the completeness test. */
+export async function contentCatalogs(): Promise<Catalogs> {
+  await Promise.all((Object.keys(CATALOG_FILES) as Locale[]).map(loadContent))
+  return useCatalogStore.getState().catalogs
 }
