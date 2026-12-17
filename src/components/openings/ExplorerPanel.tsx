@@ -22,7 +22,7 @@ import {
   TriangleAlert,
   type LucideIcon,
 } from 'lucide-react'
-import { useId, useState } from 'react'
+import { useEffect, useId, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { SmoothIcon } from '@/components/ui/SmoothIcon'
 import { useStore } from 'zustand'
@@ -117,12 +117,20 @@ export function ExplorerPanel({
   // come from saved progress (Train: the line was played to its end with help; Practice: from memory).
   const progress = useProgressStore((state) => state.progress)
   const key = line === null ? null : lineKey(opening.id, line.id)
+  // LEARN stage done: the line was read to its last move (kept once, synced with the account).
+  useEffect(() => {
+    if (atEnd && line !== null) useProgressStore.getState().recordExplored(opening.id, line.id)
+  }, [atEnd, line, opening.id])
   const stepper = (
     <StageStepper
       current="learn"
       className="mt-2"
       links={{ ...(trainHref !== null && { train: trainHref }), practice: practiceHref(repertoire, variation.id) }}
-      done={key === null ? {} : { train: progress.learned[key] !== undefined, practice: (progress.lines[key]?.completions ?? 0) > 0 }}
+      done={
+        key === null
+          ? {}
+          : { learn: progress.explored[key] !== undefined, train: progress.learned[key] !== undefined, practice: (progress.lines[key]?.completions ?? 0) > 0 }
+      }
     />
   )
 

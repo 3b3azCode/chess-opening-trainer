@@ -217,13 +217,20 @@ export function supabaseData(client: SupabaseClient): DataPort {
       if ((page?.length ?? 0) < PAGE) return rows
     }
   }
+  type LineRowIn = { line_key: string; completions: number; last_completed_at: string | null; learned_at: string | null; explored_at?: string | null }
+  /** Line progress with the LEARN stage (schema v7); an older database (42703: no such column) is read without it. */
+  const selectLines = async (userId: string): Promise<LineRowIn[]> => {
+    const probe = await client.from('line_progress').select('explored_at').eq('user_id', userId).limit(1)
+    const hasStage = !(probe.error !== null && (probe.error as { code?: unknown }).code === '42703')
+    return selectAll<LineRowIn>('line_progress', hasStage ? 'line_key, completions, last_completed_at, learned_at, explored_at' : 'line_key, completions, last_completed_at, learned_at', userId)
+  }
   return {
     fetchRemote: async (userId) => {
       try {
         const [sessions, cardRows, lineRows, settingsRows, chessRows] = await Promise.all([
           selectAll<{ id: string; payload_version: number; payload: unknown }>('training_sessions', 'id, payload_version, payload', userId),
           selectAll<{ card_id: string; card_version: number; card: unknown }>('position_cards', 'card_id, card_version, card', userId),
-          selectAll<{ line_key: string; completions: number; last_completed_at: string | null; learned_at: string | null }>('line_progress', 'line_key, completions, last_completed_at, learned_at', userId),
+          selectLines(userId),
           selectAll<{ settings: unknown; field_updated_at: unknown }>('user_settings', 'settings, field_updated_at', userId),
           selectAll<{ provider: string; username: string }>('chess_accounts', 'provider, username', userId),
         ])

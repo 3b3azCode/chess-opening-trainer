@@ -128,6 +128,13 @@ export function applySessions(state: ProgressState, results: readonly SessionRes
   return [...results].sort((a, b) => a.endedAt - b.endedAt).reduce(applySession, state)
 }
 
+/** LEARN stage: a line read to its end in the explorer. The first time is kept (reading it again changes nothing). */
+export function recordExploredLine(state: ProgressState, openingId: string, lineId: string, now: number): ProgressState {
+  const key = lineKey(openingId, lineId)
+  if (state.explored[key] !== undefined) return state
+  return { ...state, explored: { ...state.explored, [key]: now } }
+}
+
 /** Records a Learn line studied to its end (no SRS scheduling: Learn shows the answers). */
 export function recordLessonLine(state: ProgressState, openingId: string, lineId: string, now: number): ProgressState {
   return { ...state, learned: { ...state.learned, [lineKey(openingId, lineId)]: now } }

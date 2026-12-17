@@ -50,6 +50,7 @@ export function pullProgress(local: ProgressState, remote: Pick<RemoteData, 'ses
   const merged = localLines(local)
   let lines: Record<string, LineProgress> | null = null
   let learned: Record<string, number> | null = null
+  let explored: Record<string, number> | null = null
   for (const [key, remoteLine] of Object.entries(remote.lines) as Array<[string, RemoteLine]>) {
     const next = mergeLine(remoteLine, merged.get(key))
     if (next.completions > 0 && next.lastCompletedAt !== null) {
@@ -63,11 +64,22 @@ export function pullProgress(local: ProgressState, remote: Pick<RemoteData, 'ses
       learned ??= { ...local.learned }
       learned[key] = next.learnedAt
     }
+    if ((next.exploredAt ?? null) !== null && local.explored[key] !== next.exploredAt) {
+      explored ??= { ...local.explored }
+      explored[key] = next.exploredAt!
+    }
   }
-  if (lines !== null || learned !== null) changed = true
+  if (lines !== null || learned !== null || explored !== null) changed = true
 
   if (!changed) return local
-  return { ...local, sessions, cards: cards ?? local.cards, lines: lines ?? local.lines, learned: learned ?? local.learned }
+  return {
+    ...local,
+    sessions,
+    cards: cards ?? local.cards,
+    lines: lines ?? local.lines,
+    learned: learned ?? local.learned,
+    explored: explored ?? local.explored,
+  }
 }
 
 /** This device's progress without anything trained at or before `at` (the account was reset then). */
@@ -80,6 +92,7 @@ export function dropProgressBefore(progress: ProgressState, at: number): Progres
     cards: after(progress.cards, (card) => card.srs.lastReviewedAt),
     lines: after(progress.lines, (line) => line.lastCompletedAt),
     learned: after(progress.learned, (time) => time),
+    explored: after(progress.explored, (time) => time),
   }
 }
 

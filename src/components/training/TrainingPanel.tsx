@@ -277,7 +277,10 @@ function stageProps(
       train: href('learn', 'learn', true),
       practice: href('practice', 'drill', false),
     },
-    done: key === null ? {} : { train: progress.learned[key] !== undefined, practice: (progress.lines[key]?.completions ?? 0) > 0 },
+    done:
+      key === null
+        ? {}
+        : { learn: progress.explored[key] !== undefined, train: progress.learned[key] !== undefined, practice: (progress.lines[key]?.completions ?? 0) > 0 },
   }
 }
 

@@ -13,7 +13,8 @@
  * - Session summaries are immutable: union by id.
  * - Position cards: the copy with more reviews wins; on equal reviews the later lastReviewedAt;
  *   on a full tie the remote copy is kept (no needless write).
- * - Line progress: completions = max, lastCompletedAt = max, learnedAt = max (counters only grow).
+ * - Line progress: completions = max, lastCompletedAt = max, learnedAt = max (counters only grow),
+ *   exploredAt = the earliest (the first time the line was read in the explorer).
  */
 import type { ChessAccounts, ChessProvider } from './auth.port'
 import { CHESS_USERNAME } from './auth.port'
@@ -52,6 +53,8 @@ export interface RemoteLine {
   readonly completions: number
   readonly lastCompletedAt: number | null
   readonly learnedAt: number | null
+  /** LEARN stage: first time the line was read to its end in the explorer (absent: never, or an older account). */
+  readonly exploredAt?: number | null
 }
 
 export interface RemoteData {
@@ -109,7 +112,11 @@ export function localLines(progress: ProgressState): Map<string, RemoteLine> {
   }
   for (const [key, at] of Object.entries(progress.learned)) {
     const current = lines.get(key)
-    lines.set(key, { completions: current?.completions ?? 0, lastCompletedAt: current?.lastCompletedAt ?? null, learnedAt: at })
+    lines.set(key, { ...current, completions: current?.completions ?? 0, lastCompletedAt: current?.lastCompletedAt ?? null, learnedAt: at })
+  }
+  for (const [key, at] of Object.entries(progress.explored ?? {})) {
+    const current = lines.get(key)
+    lines.set(key, { completions: current?.completions ?? 0, lastCompletedAt: current?.lastCompletedAt ?? null, learnedAt: current?.learnedAt ?? null, exploredAt: at })
   }
   return lines
 }
@@ -122,10 +129,21 @@ export function mergeLine(local: RemoteLine, remote: RemoteLine | undefined): Re
     completions: Math.max(local.completions, remote.completions),
     lastCompletedAt: maxOrNull(local.lastCompletedAt, remote.lastCompletedAt),
     learnedAt: maxOrNull(local.learnedAt, remote.learnedAt),
+    // Only present when known, so lines without a Learn stage keep their shape.
+    ...withExplored(minOrNull(local.exploredAt ?? null, remote.exploredAt ?? null)),
   }
 }
 
-const sameLine = (a: RemoteLine, b: RemoteLine): boolean => a.completions === b.completions && a.lastCompletedAt === b.lastCompletedAt && a.learnedAt === b.learnedAt
+const withExplored = (at: number | null): { exploredAt?: number } => (at === null ? {} : { exploredAt: at })
+
+function minOrNull(a: number | null, b: number | null): number | null {
+  if (a === null) return b
+  if (b === null) return a
+  return Math.min(a, b)
+}
+
+const sameLine = (a: RemoteLine, b: RemoteLine): boolean =>
+  a.completions === b.completions && a.lastCompletedAt === b.lastCompletedAt && a.learnedAt === b.learnedAt && (a.exploredAt ?? null) === (b.exploredAt ?? null)
 
 /** True when the local card is strictly further along: more reviews, or as many but a later one. */
 export function localWins(local: PositionCard, remote: PositionCard | undefined): boolean {
@@ -182,7 +200,7 @@ export function localFingerprint(progress: ProgressState): string {
   for (const card of Object.values(progress.cards)) reviews += card.stats.reviews
   const lines = localLines(progress)
   let completions = 0
-  for (const line of lines.values()) completions += line.completions + (line.learnedAt === null ? 0 : 1)
+  for (const line of lines.values()) completions += line.completions + (line.learnedAt === null ? 0 : 1) + (line.exploredAt === null ? 0 : 1)
   return `s${sessions.length}:${sessions.at(-1) ?? ''}|c${Object.keys(progress.cards).length}:${reviews}|l${lines.size}:${completions}`
 }
 

@@ -8,6 +8,8 @@ import { OpeningInfo } from '@/components/openings/OpeningInfo'
 import { ChessService } from '@/chess'
 import { getRepertoire } from '@/openings/repertoire.registry'
 import { createChessStore } from '@/stores/chess.store'
+import { useProgressStore } from '@/stores/progress.store'
+import { EMPTY_PROGRESS } from '@/progress/progress.types'
 
 function renderRoutes(path: string) {
   return render(
@@ -168,6 +170,18 @@ describe('Variation explorer', () => {
     const current = screen.getByRole('region', { name: 'Current move' })
     expect(within(current).getByText('6.Nxf7')).toBeInTheDocument()
     expect(within(current).getByText(/forking the queen and rook/)).toBeInTheDocument()
+  })
+
+  it('records the Learn stage once the line is read to its end, and shows it in the stepper', () => {
+    useProgressStore.setState({ progress: EMPTY_PROGRESS })
+    renderRoutes('/openings/italian-game/explore?variation=italian.two-knights.fried-liver')
+    const stepper = screen.getByTestId('stage-stepper')
+    expect(stepper.querySelector('[data-stage="learn"]')).not.toHaveAttribute('data-done')
+    expect(useProgressStore.getState().progress.explored).toEqual({})
+    fireEvent.click(screen.getByRole('button', { name: 'Last move' }))
+    expect(Object.keys(useProgressStore.getState().progress.explored)).toHaveLength(1)
+    expect(screen.getByTestId('stage-stepper').querySelector('[data-stage="learn"]')).toHaveAttribute('data-done', 'true')
+    useProgressStore.setState({ progress: EMPTY_PROGRESS })
   })
 
   it('shows the endpoint and the recorded engine check at the end of the line', () => {

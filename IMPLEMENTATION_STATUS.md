@@ -2630,6 +2630,29 @@ Batch 1 (names and stepper, no data change):
 - Tests: stage-stepper.test.tsx; renamed labels in seven UI tests. Checked in a production build
   (EN and AR): Learn -> Train -> Practice -> Learn keeps the variation.
 
+## Learning flow redesign, batch 2: the Learn stage is stored and synced (2026-12-17)
+
+Audit first: two of the three stages were already stored per line and synced. Train = `learned`
+(the guided Learn mode reached the end; `line_progress.learned_at`), Practice = line `completions`
+(a practice session reached the endpoint; Learn-mode sessions are recorded with recordLesson and never
+add completions). Only Learn had no record.
+
+- `ProgressState.explored` (`${openingId}|${lineId}` -> first time the line was read to its end in the
+  explorer); older stored copies read it as {} (no version bump). `recordExploredLine` keeps the first
+  time; `useProgressStore.recordExplored`; ExplorerPanel records it when the last move is shown. The
+  stepper's Learn check comes from it (explorer and training panel).
+- Sync: `RemoteLine.exploredAt` (optional: present only when known, so lines without it keep their
+  shape), merged as the EARLIEST time on both sides (cloud/migration.ts `mergeLine`, cloud/sync.ts
+  pull, dropProgressBefore, localFingerprint).
+- Migration `20261218100000_line_learn_stage.sql` (schema v7): `line_progress.explored_at` and
+  `merge_line_progress` with `explored_at = least(...)` (never later). Same table, same RLS (owner only,
+  forced). The user applies it in the Supabase SQL editor. Before that, the Supabase adapter probes the
+  column and reads lines without it (Postgres 42703), and the old merge function ignores the extra JSON
+  field, so the rest of the sync keeps working.
+- Tests: migration-database.test.ts (earliest time kept, later or missing values never move it, read
+  back through the data port), sync.test.ts (pull and push of the Learn stage), openings-ui.test.tsx
+  (reaching the end records it once and the stepper shows the check).
+
 ## Preparation for more openings, batch C: library by side (2026-12-17)
 
 - `/openings` lists the openings in two sections by `trainingSide`: "Openings for White" then

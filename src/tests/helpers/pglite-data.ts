@@ -34,10 +34,11 @@ export function pgliteData(t: TestDatabase): DataPort {
           if (card !== null) cards[card.id] = card
         }
         const lines: Record<string, RemoteLine> = {}
-        for (const row of await t.asUser<{ line_key: string; completions: number; last_completed_at: Date | null; learned_at: Date | null }>(
+        for (const row of await t.asUser<{ line_key: string; completions: number; last_completed_at: Date | null; learned_at: Date | null; explored_at: Date | null }>(
           userId,
           `select line_key, completions, to_char(last_completed_at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') as last_completed_at,
-             to_char(learned_at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') as learned_at from public.line_progress`,
+             to_char(learned_at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') as learned_at,
+             to_char(explored_at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') as explored_at from public.line_progress`,
         )) {
           const parsed = lineFromRow(row)
           if (parsed !== null) lines[row.line_key] = parsed

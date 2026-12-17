@@ -1,7 +1,8 @@
 /**
  * Versioned local storage of long-term progress (localStorage key "cot.progress").
  *
- * Format: { "version": 1, cards, sessions, lines, learned, ingested } (see progress.types.ts).
+ * Format: { "version": 1, cards, sessions, lines, learned, explored, ingested } (see progress.types.ts).
+ * `explored` (2026-12-17) is optional: older copies read as {}.
  * Unknown versions or corrupt data are treated as missing, never thrown.
  * Migration: when the key is missing, progress is rebuilt once from the stored session results
  * ("cot.training.results", newest 20 sessions), so training done before Phase 7 counts.
@@ -36,6 +37,7 @@ function parse(raw: string): ProgressState | null {
       sessions: value.sessions as ProgressState['sessions'],
       lines: value.lines as ProgressState['lines'],
       learned: isRecord(value.learned) ? (value.learned as ProgressState['learned']) : {},
+      explored: isRecord(value.explored) ? (value.explored as ProgressState['explored']) : {},
       ingested: value.ingested.filter((id): id is string => typeof id === 'string'),
     }
   } catch {

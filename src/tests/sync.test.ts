@@ -26,6 +26,16 @@ const remoteOf = (state: typeof otherDevice, extra: Partial<RemoteData> = {}): R
 })
 
 describe('pullProgress', () => {
+  it('brings the Learn stage (first read in the explorer) to the other device and uploads this one', () => {
+    const remote = remoteOf(otherDevice)
+    const withRead = { ...remote, lines: { ...remote.lines, [LINE]: { ...remote.lines[LINE]!, exploredAt: NOW - DAY_MS } } }
+    expect(pullProgress(EMPTY_PROGRESS, withRead).explored).toEqual({ [LINE]: NOW - DAY_MS })
+    // This device read it earlier: the earlier time is kept here and uploaded.
+    const local = { ...EMPTY_PROGRESS, explored: { [LINE]: NOW - 5 * DAY_MS } }
+    expect(pullProgress(local, withRead).explored[LINE]).toBe(NOW - 5 * DAY_MS)
+    expect(pushPlan(local, withRead).lines.find((entry) => entry.key === LINE)?.line.exploredAt).toBe(NOW - 5 * DAY_MS)
+  })
+
   it('fills an empty device with the account', () => {
     const pulled = pullProgress(EMPTY_PROGRESS, remoteOf(otherDevice))
     expect(pulled.sessions.map((session) => session.id)).toEqual(['b1', 'b2'])

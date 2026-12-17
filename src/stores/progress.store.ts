@@ -3,7 +3,7 @@
  * every change is written back at once. Other tabs' changes are picked up via the storage event.
  */
 import { create } from 'zustand'
-import { applySession, recordLessonLine } from '@/progress/progress.ingest'
+import { applySession, recordExploredLine, recordLessonLine } from '@/progress/progress.ingest'
 import type { ProgressState } from '@/progress/progress.types'
 import { EMPTY_PROGRESS } from '@/progress/progress.types'
 import { PROGRESS_KEY, loadProgress, saveProgress } from '@/storage/progress-storage'
@@ -15,6 +15,8 @@ export interface ProgressStore {
   readonly progress: ProgressState
   /** Applies a finished practice / drill / review session (idempotent per session id). */
   readonly recordSession: (result: SessionResult) => void
+  /** LEARN stage: the line was read to its end in the explorer (kept once). */
+  readonly recordExplored: (openingId: string, lineId: string, now?: number) => void
   /** Marks Learn lines studied to their end. */
   readonly recordLesson: (openingId: string, lineIds: readonly string[], now?: number) => void
   readonly reload: () => void
@@ -39,6 +41,10 @@ export const useProgressStore = create<ProgressStore>()((set, get) => {
   return {
     progress: loadProgress(),
     recordSession: (result) => commit(applySession(get().progress, result)),
+    recordExplored: (openingId, lineId, now = Date.now()) => {
+      const next = recordExploredLine(get().progress, openingId, lineId, now)
+      if (next !== get().progress) commit(next)
+    },
     recordLesson: (openingId, lineIds, now = Date.now()) => {
       if (lineIds.length === 0) return
       commit(lineIds.reduce((state, lineId) => recordLessonLine(state, openingId, lineId, now), get().progress))

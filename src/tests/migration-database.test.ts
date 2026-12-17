@@ -114,6 +114,24 @@ describe('import into the database', () => {
     expect(aliceView.ok && aliceView.value.chess).toEqual({ lichess: 'device_a' })
   })
 
+  it('keeps the first time a line was read (Learn stage) and never moves it later', async () => {
+    const merge = (lines: object[]) => t.asUser(alice, 'select public.merge_line_progress($1)', [JSON.stringify(lines)])
+    const read = async () =>
+      (await t.asUser<{ at: string | null }>(alice, `select to_char(explored_at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') as at from public.line_progress where line_key = 'stage-line'`))[0]?.at
+    await merge([{ line_key: 'stage-line', completions: 0, explored_at: '2026-12-15T10:00:00Z' }])
+    expect(await read()).toBe('2026-12-15T10:00:00Z')
+    // A later read from another device changes nothing; an earlier one wins; a row without it keeps it.
+    await merge([{ line_key: 'stage-line', completions: 0, explored_at: '2026-12-16T10:00:00Z' }])
+    expect(await read()).toBe('2026-12-15T10:00:00Z')
+    await merge([{ line_key: 'stage-line', completions: 0, explored_at: '2026-12-14T10:00:00Z' }])
+    expect(await read()).toBe('2026-12-14T10:00:00Z')
+    await merge([{ line_key: 'stage-line', completions: 2, last_completed_at: '2026-12-16T11:00:00Z' }])
+    expect(await read()).toBe('2026-12-14T10:00:00Z')
+    // Read back through the data port, as the sync does.
+    const view = await data.fetchRemote(alice)
+    expect(view.ok && view.value.lines['stage-line']).toMatchObject({ completions: 2, exploredAt: Date.parse('2026-12-14T10:00:00Z') })
+  })
+
   it('refuses the merge functions to anon and oversized batches', async () => {
     await expect(t.asAnon(`select public.merge_position_cards('[]')`)).rejects.toThrow(/permission denied/)
     await expect(t.asAnon(`select public.fill_user_settings('{}', 1)`)).rejects.toThrow(/permission denied/)

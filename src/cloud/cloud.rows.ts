@@ -78,15 +78,30 @@ export interface LineRow {
   readonly completions: number
   readonly last_completed_at: string | null
   readonly learned_at: string | null
+  /** LEARN stage (schema v7). An older database ignores it in merge_line_progress. */
+  readonly explored_at: string | null
 }
 
 export function lineRow(key: string, line: RemoteLine): LineRow {
-  return { line_key: key, completions: line.completions, last_completed_at: iso(line.lastCompletedAt), learned_at: iso(line.learnedAt) }
+  return {
+    line_key: key,
+    completions: line.completions,
+    last_completed_at: iso(line.lastCompletedAt),
+    learned_at: iso(line.learnedAt),
+    explored_at: iso(line.exploredAt ?? null),
+  }
 }
 
-export function lineFromRow(row: { completions?: unknown; last_completed_at?: unknown; learned_at?: unknown }): RemoteLine | null {
+export function lineFromRow(row: { completions?: unknown; last_completed_at?: unknown; learned_at?: unknown; explored_at?: unknown }): RemoteLine | null {
   if (typeof row.completions !== 'number' || row.completions < 0) return null
-  return { completions: row.completions, lastCompletedAt: ms(row.last_completed_at), learnedAt: ms(row.learned_at) }
+  const exploredAt = ms(row.explored_at)
+  return {
+    completions: row.completions,
+    lastCompletedAt: ms(row.last_completed_at),
+    learnedAt: ms(row.learned_at),
+    // Only present when known (absent before schema v7 or when never read).
+    ...(exploredAt === null ? {} : { exploredAt }),
+  }
 }
 
 export interface SettingsRow {

@@ -67,8 +67,13 @@ export interface ProgressState {
   readonly sessions: readonly SessionSummary[]
   /** `${openingId}|${lineId}` -> completions of a repertoire endpoint of that line. */
   readonly lines: Readonly<Record<string, LineProgress>>
-  /** Lines studied to the end in Learn mode: `${openingId}|${lineId}` -> last time. */
+  /**
+   * TRAIN stage: lines played to the end in the guided Learn mode (named "learned" before the
+   * 2026-12-17 stage redesign): `${openingId}|${lineId}` -> last time.
+   */
   readonly learned: Readonly<Record<string, number>>
+  /** LEARN stage: lines read to their end in the opening explorer: `${openingId}|${lineId}` -> first time. */
+  readonly explored: Readonly<Record<string, number>>
   /** Session ids already applied (idempotent re-saves), newest last, bounded. */
   readonly ingested: readonly string[]
 }
@@ -82,6 +87,7 @@ export const EMPTY_PROGRESS: ProgressState = {
   sessions: [],
   lines: {},
   learned: {},
+  explored: {},
   ingested: [],
 }
 
