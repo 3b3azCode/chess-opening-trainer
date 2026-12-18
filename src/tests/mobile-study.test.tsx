@@ -79,12 +79,13 @@ describe('Mobile Opening Explorer (below lg)', () => {
     expect(screen.getByTestId('study-progress')).toHaveTextContent('Move 0 of 5')
     expect(screen.getByTestId('next-move')).toHaveTextContent('1.e4')
 
-    // History, lines and theory are collapsed by default.
-    for (const name of ['Theory & details', 'Lines & variations', 'Move list']) {
+    // History and theory are collapsed by default; the variation is picked from the selector at the top.
+    for (const name of ['Theory & details', 'Move list']) {
       expect(within(compact).getByRole('button', { name: new RegExp(name) })).toHaveAttribute('aria-expanded', 'false')
     }
-    fireEvent.click(within(compact).getByRole('button', { name: /Lines & variations/ }))
-    expect(within(compact).getByRole('button', { name: /Lines & variations/ })).toHaveAttribute('aria-expanded', 'true')
+    expect(within(compact).getByTestId('variation-select')).toHaveAttribute('aria-expanded', 'false')
+    fireEvent.click(within(compact).getByTestId('variation-select'))
+    expect(within(compact).getByTestId('variation-select')).toHaveAttribute('aria-expanded', 'true')
   })
 
   it('navigates with the bar, the next-move card and swipes outside the board', () => {

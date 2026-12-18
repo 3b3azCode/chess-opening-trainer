@@ -3,7 +3,7 @@ import {
   BookOpen,
   CircleCheck,
   ChessPawn,
-  ChevronDown,
+  Check,
   ChevronFirst,
   ChevronLast,
   ChevronLeft,
@@ -13,16 +13,14 @@ import {
   Eye,
   GraduationCap,
   Lightbulb,
-  ListTree,
   RefreshCcw,
   Repeat2,
-  ScrollText,
   Split,
   Swords,
   TriangleAlert,
   type LucideIcon,
 } from 'lucide-react'
-import { useEffect, useId, useState } from 'react'
+import { useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { SmoothIcon } from '@/components/ui/SmoothIcon'
 import { useStore } from 'zustand'
@@ -44,16 +42,20 @@ import type { RepertoireService } from '@/openings/repertoire.service'
 import type { ChessStore } from '@/stores/chess.store'
 import { configToParams, defaultConfig, teachableLines } from '@/training/training.config'
 import { StageStepper } from '@/components/training/StageStepper'
+import { Dropdown } from '@/components/ui/Dropdown'
+import type { DropdownOption } from '@/components/ui/Dropdown'
+import { STAGES, STAGE_TINT } from '@/training/stages'
+import type { LearningStage } from '@/training/stages'
+import type { ProgressState } from '@/progress/progress.types'
+import type { CSSProperties } from 'react'
 import { lineKey } from '@/progress/progress.types'
 import { useProgressStore } from '@/stores/progress.store'
 import { Breadcrumbs } from './Breadcrumbs'
 import { DifficultyDots } from './DifficultyDots'
-import { CATEGORY_ICONS, ENDPOINT_ICONS, LINE_KIND_ICONS, TRACK_ICONS } from './icons'
+import { ENDPOINT_ICONS, LINE_KIND_ICONS, TRACK_ICONS } from './icons'
 import { ROLE_STYLES } from './labels'
-import { TONES } from './tones'
 import { OpeningFlag } from '@/components/openings/OpeningFlag'
 import { nextVariationOf } from './opening-view.utils'
-import { VariationTree } from './VariationTree'
 
 interface ExplorerPanelProps {
   repertoire: RepertoireService
@@ -96,7 +98,6 @@ export function ExplorerPanel({
   const { snapshot } = useStore(store, useShallow((state) => ({ snapshot: state.snapshot })))
   const cursor = snapshot.cursor
   const ancestry = repertoire.getAncestry(variation.id)
-  const category = opening.categories.find((item) => item.id === variation.category)
   const ownLines = repertoire.getLines(variation.id)
   const lines = ownLines.length > 0 ? ownLines : repertoire.getLines(variation.id, { includeDescendants: true })
   const atEnd = line !== null && cursor === line.plies.length
@@ -105,8 +106,6 @@ export function ExplorerPanel({
   const nextInLine = line?.plies[cursor] ?? null
   const check = line !== null && currentPly !== null ? findEngineCheck(opening.id, line.id, currentPly.label) : null
   const compact = useMediaQuery(BELOW_LG_QUERY)
-  const [pickerOpen, setPickerOpen] = useState(false)
-  const pickerId = useId()
 
   // What comes after this line: the next line of the same list, the next variation of the tree.
   const lineIndex = line === null ? -1 : lines.findIndex((candidate) => candidate.id === line.id)
@@ -134,31 +133,72 @@ export function ExplorerPanel({
     />
   )
 
-  const linesList = (
-    <ul className="space-y-0.5">
-      {lines.map((candidate) => {
-        const selected = candidate.id === line?.id
-        const KindIcon = LINE_KIND_ICONS[candidate.kind]
-        return (
-          <li key={candidate.id}>
-            <button
-              type="button"
-              aria-pressed={selected}
-              title={m.labels.lineKinds[candidate.kind]}
-              onClick={() => onSelectLine(candidate.id, candidate.variationId)}
-              className={`flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-start text-sm transition-colors ${
-                selected ? 'bg-elevated font-semibold text-fg' : 'text-fg-muted hover:bg-elevated/60 hover:text-fg'
-              }`}
-            >
-              <SmoothIcon icon={KindIcon} className="size-4 shrink-0 text-fg-subtle" />
-              <span className="sr-only">{m.labels.lineKinds[candidate.kind]}: </span>
-              <span className="min-w-0 truncate">{content.lineName(candidate)}</span>
-            </button>
-          </li>
-        )
-      })}
-    </ul>
+  // Variation and line selectors, with real progress (the LEARN stage counts as "learned").
+  const stagesOf = (lineId: string): Record<LearningStage, boolean> => stageState(progress, opening.id, lineId)
+  const linesOfVariation = (id: string): readonly LineRecord[] => {
+    const own = repertoire.getLines(id)
+    return own.length > 0 ? own : repertoire.getLines(id, { includeDescendants: true })
+  }
+  const variationOptions: DropdownOption<string>[] = []
+  const addVariation = (item: VariationRecord, depth: number): void => {
+    const itemLines = linesOfVariation(item.id)
+    const learned = itemLines.filter((candidate) => stagesOf(candidate.id).learn).length
+    variationOptions.push({
+      value: item.id,
+      label: content.variationName(item),
+      depth,
+      meta: <LearnedCount learned={learned} total={itemLines.length} />,
+      metaLabel: m.explorer.linesLearned(learned, itemLines.length),
+    })
+    for (const child of repertoire.getChildren(item.id)) addVariation(child, depth + 1)
+  }
+  for (const root of repertoire.getRootVariations()) addVariation(root, 0)
+  const lineOptions: DropdownOption<string>[] = lines.map((candidate) => {
+    const stages = stagesOf(candidate.id)
+    return {
+      value: candidate.id,
+      label: content.lineName(candidate),
+      icon: LINE_KIND_ICONS[candidate.kind],
+      meta: <StageDots stages={stages} />,
+      metaLabel: STAGES.map((stage) => `${m.stages.names[stage]}: ${stages[stage] ? m.stages.done : m.stages.notYet}`).join(', '),
+    }
+  })
+  const learnedHere = lines.filter((candidate) => stagesOf(candidate.id).learn).length
+  const selectors = (
+    <div className="mt-2 flex flex-col gap-2" data-testid="explorer-selectors">
+      <Dropdown
+        label={m.explorer.variationLabel}
+        value={variation.id}
+        options={variationOptions}
+        onChange={onSelectVariation}
+        variant="large"
+        testId="variation-select"
+      />
+      {lines.length > 1 && line !== null && (
+        <Dropdown
+          label={m.explorer.lineLabel}
+          value={line.id}
+          options={lineOptions}
+          onChange={(lineId) => {
+            const target = lines.find((candidate) => candidate.id === lineId)
+            if (target !== undefined) onSelectLine(target.id, target.variationId)
+          }}
+          variant="large"
+          testId="line-select"
+        />
+      )}
+      <p className="flex flex-wrap items-center gap-x-2 px-1 text-xs text-fg-subtle tabular-nums" data-testid="explorer-line-progress">
+        {lines.length > 1 && lineIndex >= 0 && (
+          <>
+            <span>{m.explorer.lineOf(lineIndex + 1, lines.length)}</span>
+            <span aria-hidden="true">·</span>
+          </>
+        )}
+        <span>{m.explorer.linesLearned(learnedHere, lines.length)}</span>
+      </p>
+    </div>
   )
+
 
   /** Current move: SAN, role and the note. `concise` keeps only the main explanation (mobile). */
   const currentMoveCard = (concise: boolean) =>
@@ -297,17 +337,6 @@ export function ExplorerPanel({
       </p>
     ) : null
 
-  const CategoryGlyph = category === undefined ? null : CATEGORY_ICONS[category.icon]
-  const title = (
-    <h1 className="mt-2 flex items-center gap-2 text-lg font-bold leading-tight">
-      {category !== undefined && (
-        <span className={`grid size-7 shrink-0 place-items-center rounded-md ${TONES[category.tone].chip}`} aria-hidden="true">
-          {CategoryGlyph !== null && <SmoothIcon icon={CategoryGlyph} className="size-4" />}
-        </span>
-      )}
-      {content.variationName(variation)}
-    </h1>
-  )
   const breadcrumbs = (
     <Breadcrumbs
       items={[
@@ -335,7 +364,8 @@ export function ExplorerPanel({
       <div className="flex flex-col" data-testid="explorer-compact">
         <header className="px-4 pb-2 pt-3">
           {breadcrumbs}
-          {title}
+          <h1 className="sr-only">{content.variationName(variation)}</h1>
+          {selectors}
           {stepper}
           {line !== null && <StudyProgress current={cursor} total={total} label={m.mobileStudy.progressLabel} text={m.mobileStudy.progress(cursor, total)} />}
         </header>
@@ -374,11 +404,6 @@ export function ExplorerPanel({
               {continuationList}
             </Collapsible>
           )}
-          <Collapsible title={m.mobileStudy.linesAndVariations} icon={ScrollText} hint={String(lines.length)} level={3}>
-            {linesList}
-            <p className="mb-1 mt-3 text-xs font-semibold uppercase tracking-wide text-fg-subtle">{m.explorer.allVariations}</p>
-            <VariationTree repertoire={repertoire} selectedId={variation.id} onSelect={onSelectVariation} />
-          </Collapsible>
           <Collapsible title={m.mobileStudy.moveList} icon={ChessPawn} hint={snapshot.moves.length > 0 ? String(snapshot.moves.length) : undefined} level={3}>
             {moveHistory('-mx-4 max-h-56')}
           </Collapsible>
@@ -391,11 +416,6 @@ export function ExplorerPanel({
   // next. Everything else (other lines and variations, theory, engine check, other moves) is folded.
   const currentNote = note === null ? null : content.note(note)
   const hasTheory = currentNote !== null && (currentNote.threat !== undefined || currentNote.plan !== undefined || currentNote.warning !== undefined || (currentNote.motifs?.length ?? 0) > 0)
-  const LineIcon = line === null ? null : LINE_KIND_ICONS[line.kind]
-  const closePicker = (action: () => void) => () => {
-    setPickerOpen(false)
-    action()
-  }
   return (
     <div className="flex min-h-0 flex-1 flex-col lg:overflow-y-auto" data-testid="explorer-focused">
       <header className="border-b border-line px-4 py-3">
@@ -404,56 +424,9 @@ export function ExplorerPanel({
           <span className="sr-only">{m.explorer.backTo(content.openingName(opening.name))}</span>
           <span aria-hidden="true">{content.openingName(opening.name)}</span>
         </Link>
-        <h1 className="mt-1 text-lg font-bold leading-tight">{content.variationName(variation)}</h1>
+        <h1 className="sr-only">{content.variationName(variation)}</h1>
+        {selectors}
         {stepper}
-        {line !== null && (
-          <button
-            type="button"
-            aria-expanded={pickerOpen}
-            aria-controls={pickerId}
-            title={m.explorer.changeLine}
-            onClick={() => setPickerOpen((open) => !open)}
-            className={`mt-2 flex w-full items-center gap-2 rounded-md border px-3 py-2 text-start text-sm transition-colors ${
-              pickerOpen ? 'border-fg-subtle/40 bg-elevated' : 'border-line bg-elevated/40 hover:bg-elevated'
-            }`}
-            data-testid="line-picker"
-          >
-            {LineIcon !== null && <SmoothIcon icon={LineIcon} className="size-4 shrink-0 text-fg-subtle" />}
-            <span className="sr-only">{m.explorer.changeLine}: </span>
-            <span className="min-w-0 flex-1 truncate font-semibold">{content.lineName(line)}</span>
-            <SmoothIcon icon={ChevronDown} className={`size-4 shrink-0 text-fg-subtle transition-transform duration-300 ${pickerOpen ? 'rotate-180' : ''}`} />
-          </button>
-        )}
-        {pickerOpen && (
-          <div id={pickerId} className="mt-2 animate-fade-in rounded-md border border-line bg-sidebar/50 p-2">
-            <p className="px-2 pb-1 text-xs font-semibold text-fg-subtle">{m.explorer.otherLines}</p>
-            <ul className="space-y-0.5">
-              {lines.map((candidate) => {
-                const selected = candidate.id === line?.id
-                const KindIcon = LINE_KIND_ICONS[candidate.kind]
-                return (
-                  <li key={candidate.id}>
-                    <button
-                      type="button"
-                      aria-pressed={selected}
-                      onClick={closePicker(() => onSelectLine(candidate.id, variation.id))}
-                      className={`flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-start text-sm transition-colors ${
-                        selected ? 'bg-elevated font-semibold text-fg' : 'text-fg-muted hover:bg-elevated/60 hover:text-fg'
-                      }`}
-                    >
-                      <SmoothIcon icon={KindIcon} className="size-4 shrink-0 text-fg-subtle" />
-                      <span className="min-w-0 truncate">{content.lineName(candidate)}</span>
-                    </button>
-                  </li>
-                )
-              })}
-            </ul>
-            <p className="mt-2 flex items-center gap-1.5 border-t border-line px-2 pb-0.5 pt-2 text-xs font-semibold text-fg-subtle">
-              <SmoothIcon icon={ListTree} className="size-3.5" /> {m.explorer.allVariations}
-            </p>
-            <VariationTree repertoire={repertoire} selectedId={variation.id} onSelect={(id) => closePicker(() => onSelectVariation(id))()} />
-          </div>
-        )}
         {line !== null && <StudyProgress current={cursor} total={line.plies.length} label={m.mobileStudy.progressLabel} text={m.mobileStudy.progress(cursor, line.plies.length)} />}
       </header>
 
@@ -499,6 +472,43 @@ function learnHref(repertoire: RepertoireService, line: LineRecord): string {
   const params = configToParams({ ...defaultConfig(opening.id, 'learn', opening.trainingSide), scope, ...(teachable ? { lineId: line.id } : {}) })
   params.set('run', '1')
   return `/learn?${params.toString()}`
+}
+
+/** Learn / Train / Practice done for a line, from saved progress. */
+function stageState(progress: ProgressState, openingId: string, lineId: string): Record<LearningStage, boolean> {
+  const key = lineKey(openingId, lineId)
+  return { learn: progress.explored[key] !== undefined, train: progress.learned[key] !== undefined, practice: (progress.lines[key]?.completions ?? 0) > 0 }
+}
+
+/** Three dots, one per stage, filled in the stage colour when done. */
+function StageDots({ stages }: { stages: Record<LearningStage, boolean> }) {
+  return (
+    <span className="flex items-center gap-1" data-testid="stage-dots">
+      {STAGES.map((stage) => (
+        <span
+          key={stage}
+          data-stage={stage}
+          data-done={stages[stage] || undefined}
+          style={{ '--stage': STAGE_TINT[stage] } as CSSProperties}
+          className={`size-2 rounded-full ${stages[stage] ? 'bg-[var(--stage)]' : 'ring-1 ring-inset ring-fg-subtle/50'}`}
+        />
+      ))}
+    </span>
+  )
+}
+
+/** "2/4" lines learned, with a check in the Learn colour when all are. */
+function LearnedCount({ learned, total }: { learned: number; total: number }) {
+  const all = total > 0 && learned === total
+  return (
+    <span
+      className={`inline-flex items-center gap-1 text-xs font-semibold tabular-nums ${all ? 'text-[var(--stage)]' : 'text-fg-subtle'}`}
+      style={{ '--stage': STAGE_TINT.learn } as CSSProperties}
+    >
+      {all && <SmoothIcon icon={Check} className="size-3.5" />}
+      {learned}/{total}
+    </span>
+  )
 }
 
 /** Practice (from memory) for a whole variation: the drill, started at once. */

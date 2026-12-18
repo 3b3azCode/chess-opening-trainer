@@ -2630,6 +2630,24 @@ Batch 1 (names and stepper, no data change):
 - Tests: stage-stepper.test.tsx; renamed labels in seven UI tests. Checked in a production build
   (EN and AR): Learn -> Train -> Practice -> Learn keeps the variation.
 
+## Learning flow redesign, batch 3: variation and line selectors (2026-12-18)
+
+- `Dropdown` (src/components/ui) gains, without changing its defaults (puzzles keep their look):
+  `depth` per option (nested options indented with a guide line), `meta` + `metaLabel` (a trailing
+  mark and its screen-reader text), `variant="large"` (taller trigger, list as wide as the trigger with
+  wrapping labels, the selected option's mark in the trigger) and multi-letter type-ahead (letters typed
+  within 700 ms build one search).
+- Explorer (desktop and phones): two dependent dropdowns replace the line picker, its variation tree
+  and the phone section "Lines & variations". Variation: every variation in tree order, nested ones
+  indented, each with lines learned "2/4" (a check in the Learn colour when all are). Line: only the
+  selected variation's lines (descendants' lines when it has none of its own), each with three stage
+  dots (Learn, Train, Practice) from saved progress; hidden when there is a single line. Under them:
+  "Line 2 of 4 · 2 of 4 lines learned" (AR "الخط 2 من 4 · الخطوط المتعلَّمة: 2 من 4"). The variation
+  name stays the page's h1 for screen readers (visually the selector shows it).
+- Tests: openings-ui.test.tsx (dependent lists, line statuses, nested variations, single-line
+  variation hidden and counted), mobile-study.test.tsx updated. Checked in a production build at 1440
+  px (EN, AR) and 390 px (AR): no horizontal overflow, lists open inside the panel.
+
 ## Learning flow redesign, batch 2: the Learn stage is stored and synced (2026-12-17)
 
 Audit first: two of the three stages were already stored per line and synced. Train = `learned`

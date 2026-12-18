@@ -526,6 +526,11 @@ export const en = {
     session: 'Session',
   },
   explorer: {
+    /** Variation and line selectors (learning flow redesign). */
+    variationLabel: 'Variation',
+    lineLabel: 'Line',
+    lineOf: (index: number, total: number) => `Line ${index} of ${total}`,
+    linesLearned: (learned: number, total: number) => `${learned} of ${total} ${total === 1 ? 'line' : 'lines'} learned`,
     viewOnly: 'View only',
     viewOnlyTitle: 'The board follows the selected line. Moves cannot be played here.',
     about: 'About this variation',
@@ -589,6 +594,7 @@ export const en = {
     },
     done: 'Done',
     current: 'You are here',
+    notYet: 'not yet',
   },
   training: {
     modes: { learn: 'Train', guided: 'Practice with hints', drill: 'Practice', review: 'Mistake review' } as Record<TrainingMode, string>,

@@ -208,20 +208,45 @@ describe('Variation explorer', () => {
 describe('Variation explorer: one line in focus', () => {
   const classical = '/openings/italian-game/explore?variation=italian.giuoco-piano.classical&line=gp.classical.main'
 
-  it('keeps other lines, the variation tree and the details folded', () => {
+  it('picks the variation and the line from two dependent dropdowns, with real progress', () => {
+    useProgressStore.setState({ progress: EMPTY_PROGRESS })
     renderRoutes(classical)
-    const picker = screen.getByTestId('line-picker')
-    expect(picker).toHaveTextContent('Main line: 7.Bd2 Bxd2+ 8.Nbxd2 d5')
-    expect(picker).toHaveAttribute('aria-expanded', 'false')
-    expect(screen.queryByRole('tree', { name: 'Variation tree' })).toBeNull()
+    const variationSelect = screen.getByTestId('variation-select')
+    const lineSelect = screen.getByTestId('line-select')
+    expect(variationSelect).toHaveTextContent('Classical')
+    expect(lineSelect).toHaveTextContent('Main line: 7.Bd2 Bxd2+ 8.Nbxd2 d5')
+    const own = repertoire.getLines('italian.giuoco-piano.classical')
+    expect(screen.getByTestId('explorer-line-progress')).toHaveTextContent(new RegExp(`Line 1 of ${own.length}\\s*·\\s*0 of ${own.length} lines learned`))
     expect(screen.getByRole('button', { name: /Details/ })).toHaveAttribute('aria-expanded', 'false')
     expect(screen.queryByTestId('line-next-actions')).toBeNull()
 
-    fireEvent.click(picker)
-    expect(screen.getByRole('tree', { name: 'Variation tree' })).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: /Krause Variation/ }))
-    expect(screen.getByTestId('line-picker')).toHaveTextContent('Krause Variation')
-    expect(screen.queryByRole('tree', { name: 'Variation tree' })).toBeNull()
+    // The line list holds only this variation's lines, each with its stage status.
+    fireEvent.click(lineSelect)
+    const options = within(screen.getByRole('listbox', { name: 'Line' })).getAllByRole('option')
+    expect(options).toHaveLength(own.length)
+    expect(options[0]).toHaveTextContent('Learn: not yet, Train: not yet, Practice: not yet')
+    fireEvent.click(options[1]!)
+    expect(screen.getByTestId('line-select')).toHaveTextContent(own[1]!.name)
+    expect(screen.getByTestId('explorer-line-progress')).toHaveTextContent(`Line 2 of ${own.length}`)
+
+    // The variation list holds every variation, nested ones indented under their parent.
+    fireEvent.click(screen.getByTestId('variation-select'))
+    const variations = within(screen.getByRole('listbox', { name: 'Variation' })).getAllByRole('option')
+    expect(variations).toHaveLength(repertoire.getVariations().length)
+    fireEvent.click(variations.find((option) => /^Giuoco Pianissimo/.test(option.textContent ?? ''))!)
+    expect(screen.getByTestId('variation-select')).toHaveTextContent('Giuoco Pianissimo')
+    expect(screen.getByRole('heading', { name: 'Giuoco Pianissimo', level: 1 })).toBeInTheDocument()
+    expect(screen.queryByRole('listbox')).toBeNull()
+  })
+
+  it('hides the line dropdown when the variation has a single line, and counts what was learned', () => {
+    const single = repertoire.getVariations().find((item) => repertoire.getLines(item.id).length === 1)!
+    const only = repertoire.getLines(single.id)[0]!
+    useProgressStore.setState({ progress: { ...EMPTY_PROGRESS, explored: { [`italian-game|${only.id}`]: 1 } } })
+    renderRoutes(`/openings/italian-game/explore?variation=${single.id}`)
+    expect(screen.queryByTestId('line-select')).toBeNull()
+    expect(screen.getByTestId('explorer-line-progress')).toHaveTextContent('1 of 1 line learned')
+    useProgressStore.setState({ progress: EMPTY_PROGRESS })
   })
 
   it('offers training, the next line and the next variation at the end of the line', () => {
@@ -236,7 +261,7 @@ describe('Variation explorer: one line in focus', () => {
     // Next line: the following line of the same list, opened at the variation's first move.
     const lines = repertoire.getLines('italian.giuoco-piano.classical')
     fireEvent.click(within(actions).getByRole('button', { name: /Next line/ }))
-    expect(screen.getByTestId('line-picker')).toHaveTextContent(lines[1]!.name)
+    expect(screen.getByTestId('line-select')).toHaveTextContent(lines[1]!.name)
     expect(screen.queryByTestId('line-next-actions')).toBeNull()
 
     // Next variation: the following one in the variation tree.

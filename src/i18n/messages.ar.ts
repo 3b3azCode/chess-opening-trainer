@@ -566,6 +566,10 @@ export const ar: Messages = {
     session: 'الجلسة',
   },
   explorer: {
+    variationLabel: 'التفريعة',
+    lineLabel: 'الخط',
+    lineOf: (index, total) => `الخط ${index} من ${total}`,
+    linesLearned: (learned, total) => `الخطوط المتعلَّمة: ${learned} من ${total}`,
     viewOnly: 'عرض فقط',
     viewOnlyTitle: 'الرقعة تتبع الخط المختار. لا يمكن لعب نقلات هنا.',
     about: 'عن هذه التفريعة',
@@ -627,6 +631,7 @@ export const ar: Messages = {
     },
     done: 'تم',
     current: 'أنت هنا',
+    notYet: 'لم يتم بعد',
   },
   training: {
     modes: { learn: 'تدرّب', guided: 'اختبار مع تلميحات', drill: 'اختبار', review: 'مراجعة الأخطاء' },
