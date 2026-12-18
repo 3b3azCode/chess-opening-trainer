@@ -2630,6 +2630,21 @@ Batch 1 (names and stepper, no data change):
 - Tests: stage-stepper.test.tsx; renamed labels in seven UI tests. Checked in a production build
   (EN and AR): Learn -> Train -> Practice -> Learn keeps the variation.
 
+## Sicilian Najdorf, batch 2: 6.Bg5, 6.Be2 and 6.Bc4 (2026-12-18)
+
+dataVersion 0.2.0; 5 variations, 13 lines, 100 positions. Moves: most played master moves (Lichess
+masters, queried 2026-12-18); names and ECO codes: lichess chess-openings.
+- `najdorf.bg5` (B94, 6.Bg5): the Poisoned Pawn 6...e6 7.f4 Qb6 8.Qd2 Qxb2 9.Rb1 Qa3 (B97); White's 8.Nb3;
+  Black's alternative 7...Be7 8.Qf3 Qc7 9.O-O-O Nbd7 10.g4 b5 11.Bxf6 Nxf6 (B99 Main Line).
+- `najdorf.be2` (B92 Opocensky): 6...e5 7.Nb3 Be7 8.O-O O-O 9.Be3 Be6 10.Qd2 Nbd7; 8.Be3 transposes.
+- `najdorf.bc4` (B90 Lipnitsky Attack): 6...e6 7.Bb3 b5 8.O-O Be7 9.Qf3 Qc7 10.Qg3 O-O 11.Bh6 Ne8 (reaches
+  B87 Sozin, Flank Variation); White's 8.Bg5; 7.O-O transposes.
+- Opening ECO list: B87, B90, B92, B94 to B99 (the test checks it equals the codes reached).
+- Engine (Stockfish 19, depth 20): 9...Qa3 +0.08, 10...Nbd7 +0.11, 11...Ne8 +0.01; audit of 51 Black moves
+  flagged 0.
+- Arabic for the new content in i18n/main-lines.ts. Names made only of notation ("6.Bc4") get an Arabic
+  word in Arabic ("نظام 6.Bc4"), because every Arabic entry must contain Arabic text.
+
 ## Sicilian Najdorf, batch 1: fundamentals and the English Attack (2026-12-18)
 
 The third opening, the first of the planned Sicilian systems for Black (src/openings/data/sicilian-najdorf,

@@ -1,4 +1,7 @@
 import type { OpeningDefinition } from '../../opening.types.ts'
+import { najdorfBc4 } from './bc4.ts'
+import { najdorfBe2 } from './be2.ts'
+import { najdorfBg5 } from './bg5.ts'
 import { najdorfEnglishAttack } from './english-attack.ts'
 import { najdorfFundamentals } from './fundamentals.ts'
 
@@ -17,7 +20,7 @@ export const sicilianNajdorf: OpeningDefinition = {
   startFen: STANDARD_FEN,
   rootMoves: '1.e4 c5 2.Nf3 d6 3.d4 cxd4 4.Nxd4 Nf6 5.Nc3 a6',
   trainingSide: 'b',
-  eco: ['B90'],
+  eco: ['B87', 'B90', 'B92', 'B94', 'B95', 'B96', 'B97', 'B98', 'B99'],
   difficulty: 'advanced',
   styles: ['aggressive', 'tactical'],
   objectives: [
@@ -33,6 +36,9 @@ export const sicilianNajdorf: OpeningDefinition = {
   categories: [
     { id: 'fundamentals', icon: 'book', tone: 'sky', name: 'Fundamentals', description: 'How the Najdorf arises and why Black plays each move up to 5...a6.' },
     { id: 'english', icon: 'pawn', tone: 'red', name: 'English Attack', description: 'White plays 6.Be3, f3, Qd2 and castles long; Black answers with ...e5 and fights for d5.' },
+    { id: 'bg5', icon: 'knight', tone: 'orange', name: '6.Bg5', description: 'The classical attack with 6.Bg5 and 7.f4: the Poisoned Pawn and the quieter 7...Be7.' },
+    { id: 'quiet', icon: 'landmark', tone: 'green', name: 'Quiet systems', description: 'White develops calmly with 6.Be2 and castles short; the game turns on the d5 square.' },
+    { id: 'bc4', icon: 'rook', tone: 'violet', name: '6.Bc4', description: 'The bishop aims at e6 and f7; Black blocks it with ...e6 and expands with ...b5.' },
   ],
   sources: [
     {
@@ -63,6 +69,6 @@ export const sicilianNajdorf: OpeningDefinition = {
       usage: 'Engine checks of the positions at the end of the lines, recorded in engine-checks.json.',
     },
   ],
-  dataVersion: '0.1.0',
-  variations: [najdorfFundamentals, najdorfEnglishAttack],
+  dataVersion: '0.2.0',
+  variations: [najdorfFundamentals, najdorfEnglishAttack, najdorfBg5, najdorfBe2, najdorfBc4],
 }

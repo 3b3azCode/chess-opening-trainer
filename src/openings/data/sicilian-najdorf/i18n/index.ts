@@ -1,10 +1,12 @@
 import type { ContentCatalog } from '@/openings/content-keys'
+import { najdorfMainLinesAr } from './main-lines.ts'
 
 /**
  * Arabic translation of the Sicilian Najdorf content (keys from collectContentStrings).
  * Chess notation stays in Latin letters; the completeness test keeps it in step with the data.
  */
 export const sicilianNajdorfAr: ContentCatalog = {
+  ...najdorfMainLinesAr,
   // Opening
   'opening.name': 'الدفاع الصقلي: متغير نايدورف',
   'opening.description':

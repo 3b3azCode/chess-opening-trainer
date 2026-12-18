@@ -1,7 +1,7 @@
 {
   "generatedBy": "scripts/verify-engine-claims.mjs",
-  "generatedAt": "2026-12-18T12:57:37.887Z",
-  "dataVersion": "0.1.0",
+  "generatedAt": "2026-12-18T13:45:37.180Z",
+  "dataVersion": "0.2.0",
   "engine": {
     "name": "Stockfish 19 WASM",
     "nnue": [
@@ -93,12 +93,93 @@
         "a3",
         "Rc8"
       ]
+    },
+    {
+      "lineId": "nj.bg5.main",
+      "label": "9...Qa3",
+      "claim": "The position is close to equal.",
+      "fen": "rnb1kb1r/1p3ppp/p2ppn2/6B1/3NPP2/q1N5/P1PQ2PP/1R2KB1R w Kkq - 2 10",
+      "key": "rnb1kb1r/1p3ppp/p2ppn2/6B1/3NPP2/q1N5/P1PQ2PP/1R2KB1R w Kkq -",
+      "depth": 20,
+      "perspective": "white",
+      "scoreCp": 8,
+      "mate": null,
+      "terminal": null,
+      "bestMove": "f5",
+      "pv": [
+        "f5",
+        "Be7",
+        "fxe6",
+        "Bxe6",
+        "Nxe6",
+        "fxe6",
+        "Bc4",
+        "Nbd7",
+        "Bxe6",
+        "Nc5",
+        "Bf5",
+        "g6"
+      ]
+    },
+    {
+      "lineId": "nj.be2.main",
+      "label": "10...Nbd7",
+      "claim": "The position is close to equal.",
+      "fen": "r2q1rk1/1p1nbppp/p2pbn2/4p3/4P3/1NN1B3/PPPQBPPP/R4RK1 w - - 8 11",
+      "key": "r2q1rk1/1p1nbppp/p2pbn2/4p3/4P3/1NN1B3/PPPQBPPP/R4RK1 w - -",
+      "depth": 20,
+      "perspective": "white",
+      "scoreCp": 11,
+      "mate": null,
+      "terminal": null,
+      "bestMove": "a4",
+      "pv": [
+        "a4",
+        "Rc8",
+        "a5",
+        "Ng4",
+        "Bxg4",
+        "Bxg4",
+        "Nc1",
+        "Be6",
+        "N1e2",
+        "Nf6",
+        "Ng3",
+        "h6"
+      ]
+    },
+    {
+      "lineId": "nj.bc4.main",
+      "label": "11...Ne8",
+      "claim": "The position is close to equal.",
+      "fen": "rnb1nrk1/2q1bppp/p2pp2B/1p6/3NP3/1BN3Q1/PPP2PPP/R4RK1 w - - 8 12",
+      "key": "rnb1nrk1/2q1bppp/p2pp2B/1p6/3NP3/1BN3Q1/PPP2PPP/R4RK1 w - -",
+      "depth": 20,
+      "perspective": "white",
+      "scoreCp": 1,
+      "mate": null,
+      "terminal": null,
+      "bestMove": "Rad1",
+      "pv": [
+        "Rad1",
+        "Bd7",
+        "a3",
+        "Nc6",
+        "Be3",
+        "Nxd4",
+        "Bxd4",
+        "a5",
+        "e5",
+        "Bc6",
+        "Rfe1",
+        "Rd8"
+      ]
     }
   ],
   "audit": {
     "depth": 14,
     "thresholdCp": 60,
-    "examined": 24,
+    "examined": 51,
     "flagged": []
   }
 }

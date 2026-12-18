@@ -16,7 +16,13 @@ describe('Sicilian Najdorf data', () => {
   it('builds without validation issues and is trained as Black', () => {
     expect(buildRepertoireGraph(sicilianNajdorf).issues).toEqual([])
     expect(repertoire.opening.trainingSide).toBe('b')
-    expect(repertoire.getVariations().map((variation) => variation.id)).toEqual(['najdorf.fundamentals', 'najdorf.english-attack'])
+    expect(repertoire.getVariations().map((variation) => variation.id)).toEqual([
+      'najdorf.fundamentals',
+      'najdorf.english-attack',
+      'najdorf.bg5',
+      'najdorf.be2',
+      'najdorf.bc4',
+    ])
   })
 
   it('makes every Black move a repertoire move and every White move an opponent move', () => {
@@ -28,6 +34,8 @@ describe('Sicilian Najdorf data', () => {
     }
     // 8...Be7 is Black's alternative to the main 8...h5.
     expect(repertoire.graph.lines.get('nj.ea.be7')!.plies.find((ply) => ply.label === '8...Be7')!.role).toBe('alternative')
+    // 7...Be7 is Black's alternative to the Poisoned Pawn 7...Qb6.
+    expect(repertoire.graph.lines.get('nj.bg5.be7')!.plies.find((ply) => ply.label === '7...Be7')!.role).toBe('alternative')
   })
 
   it('names and ECO codes match the lichess classification at each variation start', () => {
