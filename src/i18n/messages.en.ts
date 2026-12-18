@@ -585,6 +585,18 @@ export const en = {
     title: 'Analysis Board',
   },
   /** The three learning stages of a line (src/training/stages.ts). */
+  /** Per-user progress on the opening page and the variation cards. */
+  openingProgress: {
+    overall: 'Your progress',
+    percentDone: (name: string, value: number) => `${name}: ${value}% done`,
+    stage: (stage: string, done: number, total: number) => `${stage}: ${done} of ${total} lines`,
+    done: 'Completed',
+    mastered: 'Mastered',
+    lastActive: 'Last studied',
+    resume: 'Resume',
+    resumeWhere: (stage: string, line: string) => `${stage} · ${line}`,
+    notStarted: 'Not started yet',
+  },
   /** Line and variation completion cards (learning flow redesign). */
   completion: {
     line: { learn: 'Line learned', train: 'Line trained', practice: 'Line recalled from memory' },

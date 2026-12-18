@@ -19,6 +19,10 @@ import type { OpeningCategory } from '@/openings/opening.types'
 import { keyToFen } from '@/openings/position-key'
 import { getRepertoire } from '@/openings/repertoire.registry'
 import { OpeningFlag } from '@/components/openings/OpeningFlag'
+import { ProgressBar, ResumeLink, StageIcons } from '@/components/openings/OpeningProgress'
+import { useStageProgress } from '@/components/openings/opening-progress'
+import { useResumePoint } from '@/stores/resume.store'
+import { STAGES } from '@/training/stages'
 import { ScopeProgress } from '@/components/progress/ScopeProgress'
 import type { RepertoireService } from '@/openings/repertoire.service'
 import { useViewedOpening } from '@/hooks/useViewedOpening'
@@ -81,6 +85,7 @@ function OpeningDetail({ repertoire }: { repertoire: RepertoireService }) {
             <HeroStat icon={Swords} tint="#f87171" value={metrics.trapLines} label={m.detail.statTraps(metrics.trapLines)} />
             <HeroStat icon={Cpu} tint="#34d399" value={checks?.checks.length ?? 0} label={m.detail.statChecks(checks?.checks.length ?? 0)} />
           </dl>
+          <OverallProgress repertoire={repertoire} name={name} />
           <ScopeProgress repertoire={repertoire} scope={{ kind: 'all' }} name={name} variant="full" className="max-w-md" />
           <div className="flex flex-wrap gap-2">
             <Link data-magnetic to={explorerPath(opening.id)} className="play-start inline-flex h-10 items-center gap-2 rounded-lg bg-accent px-5 text-sm font-bold text-on-accent transition-colors hover:bg-accent-hover">
@@ -273,4 +278,47 @@ function tabLabel(m: Messages, content: ContentText, category: OpeningCategory):
 /** 'all' or a category id of this opening (unknown values fall back to 'all'). */
 function categoryFilterOf(repertoire: RepertoireService, value: string | null): string {
   return value !== null && repertoire.opening.categories.some((category) => category.id === value) ? value : 'all'
+}
+
+/**
+ * The opening's own progress, from every line once (Learn / Train / Practice), and Resume when the
+ * trainee has studied it before: the exact line, stage and move.
+ */
+function OverallProgress({ repertoire, name }: { repertoire: RepertoireService; name: string }) {
+  const { m } = useI18n()
+  const p = m.openingProgress
+  const content = useContent(repertoire.opening.id)
+  const value = useStageProgress(repertoire, { kind: 'all' })
+  const point = useResumePoint(repertoire.opening.id)
+  const resumeLine = point?.lineId == null ? null : repertoire.getLine(point.lineId)
+  const resumeVariation = point === null ? null : repertoire.getVariation(point.variationId)
+  return (
+    <section aria-label={p.overall} className="flex max-w-md flex-col gap-2 rounded-xl bg-fg/[0.035] p-3" data-testid="opening-progress" data-progress={value.mastered ? 'mastered' : value.state}>
+      <div className="flex items-center justify-between gap-2">
+        <h2 className="text-xs font-semibold text-fg-subtle">{p.overall}</h2>
+        <StageIcons value={value} size="md" />
+      </div>
+      {value.state === 'untouched' ? (
+        <p className="text-sm text-fg-muted">{p.notStarted}</p>
+      ) : (
+        <ProgressBar value={value} label={p.percentDone(name, Math.round(value.ratio * 100))} tone={value.mastered ? 'gold' : value.state === 'done' ? 'success' : 'neutral'} />
+      )}
+      <p className="flex flex-wrap gap-x-3 gap-y-0.5 text-[11px] text-fg-subtle tabular-nums">
+        {STAGES.map((stage) => (
+          <span key={stage}>{p.stage(m.stages.names[stage], value[stage].done, value[stage].total)}</span>
+        ))}
+      </p>
+      {point !== null && resumeVariation !== null && (
+        <div className="flex items-center justify-between gap-3 border-t border-line pt-2" data-testid="opening-resume">
+          <p className="min-w-0 text-xs">
+            <span className="block font-semibold text-sky-300">{p.lastActive}</span>
+            <span className="block truncate text-fg-muted" title={content.variationName(resumeVariation)}>
+              {p.resumeWhere(m.stages.names[point.stage], resumeLine !== null ? content.lineName(resumeLine) : content.variationName(resumeVariation))}
+            </span>
+          </p>
+          <ResumeLink repertoire={repertoire} point={point} className="h-8 shrink-0" />
+        </div>
+      )}
+    </section>
+  )
 }

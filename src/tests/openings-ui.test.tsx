@@ -9,6 +9,7 @@ import { ChessService } from '@/chess'
 import { getRepertoire } from '@/openings/repertoire.registry'
 import { createChessStore } from '@/stores/chess.store'
 import { useProgressStore } from '@/stores/progress.store'
+import { resumeStore } from '@/stores/resume.store'
 import { EMPTY_PROGRESS } from '@/progress/progress.types'
 
 function renderRoutes(path: string) {
@@ -322,6 +323,50 @@ describe('Completion cards in Learn', () => {
     fireEvent.click(within(card).getByTestId('learn-next-variation'))
     expect(screen.getByRole('heading', { name: 'Giuoco Pianissimo', level: 1 })).toBeInTheDocument()
     useProgressStore.setState({ progress: EMPTY_PROGRESS })
+  })
+})
+
+describe('Opening page: real per-user progress on the variation cards', () => {
+  const cardOf = (name: string): HTMLElement =>
+    screen.getAllByTestId('variation-card').find((card) => within(card).queryByRole('heading', { name }) !== null)!
+
+  it('shows untouched, partial and completed variations, and updates at once when progress changes', () => {
+    useProgressStore.setState({ progress: EMPTY_PROGRESS })
+    resumeStore.setState({ points: {} })
+    renderRoutes('/openings/italian-game')
+    const card = cardOf('Giuoco Piano')
+    expect(card).toHaveAttribute('data-progress', 'untouched')
+    expect(within(card).queryByTestId('variation-progress')).toBeNull()
+    expect(screen.getByTestId('opening-progress')).toHaveTextContent('Not started yet')
+
+    // Learning one line here (no refresh): partial, with a percentage and the Learn icon in progress.
+    const lines = repertoire.getLines('italian.giuoco-piano', { includeDescendants: true })
+    act(() => useProgressStore.setState({ progress: { ...EMPTY_PROGRESS, explored: { [`italian-game|${lines[0]!.id}`]: 1 } } }))
+    expect(cardOf('Giuoco Piano')).toHaveAttribute('data-progress', 'partial')
+    expect(within(cardOf('Giuoco Piano')).getByTestId('stage-progress-value')).not.toHaveTextContent(/^0%$/)
+    expect(within(cardOf('Giuoco Piano')).getByTestId('stage-icons').querySelector('[data-stage="learn"]')).toHaveAttribute('data-state', 'partial')
+
+    // Every line learned, trained and practised: completed, with the green check.
+    const all = Object.fromEntries(lines.map((line) => [`italian-game|${line.id}`, 1]))
+    const completions = Object.fromEntries(lines.map((line) => [`italian-game|${line.id}`, { completions: 1, lastCompletedAt: 1 }]))
+    act(() => useProgressStore.setState({ progress: { ...EMPTY_PROGRESS, explored: all, learned: all, lines: completions } }))
+    expect(cardOf('Giuoco Piano')).toHaveAttribute('data-progress', 'done')
+    expect(within(cardOf('Giuoco Piano')).getByTestId('variation-badge')).toHaveTextContent('Completed')
+    expect(screen.getByTestId('opening-progress')).toHaveAttribute('data-progress', 'partial')
+    useProgressStore.setState({ progress: EMPTY_PROGRESS })
+  })
+
+  it('highlights the last studied variation and resumes the exact line and move', () => {
+    useProgressStore.setState({ progress: EMPTY_PROGRESS })
+    resumeStore.setState({ points: { 'italian-game': { variationId: 'italian.giuoco-piano.pianissimo', lineId: 'pian.main', stage: 'learn', ply: 9, at: 1 } } })
+    renderRoutes('/openings/italian-game')
+    // Nested under Giuoco Piano: the parent starts opened, so the last studied card is visible.
+    const card = cardOf('Giuoco Pianissimo')
+    expect(card).toHaveAttribute('data-active', 'true')
+    expect(within(card).getByTestId('resume')).toHaveAttribute('href', '/openings/italian-game/explore?variation=italian.giuoco-piano.pianissimo&line=pian.main&ply=9')
+    expect(within(screen.getByTestId('opening-resume')).getByTestId('resume')).toHaveAttribute('href', '/openings/italian-game/explore?variation=italian.giuoco-piano.pianissimo&line=pian.main&ply=9')
+    expect(screen.getAllByTestId('variation-card').filter((item) => item.hasAttribute('data-active'))).toHaveLength(1)
+    resumeStore.setState({ points: {} })
   })
 })
 

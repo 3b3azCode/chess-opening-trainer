@@ -622,6 +622,17 @@ export const ar: Messages = {
   analysis: {
     title: 'رقعة التحليل',
   },
+  openingProgress: {
+    overall: 'تقدّمك',
+    percentDone: (name, value) => `${name}: أُنجز ${value}%`,
+    stage: (stage, done, total) => `${stage}: ${done} من ${total} خطوط`,
+    done: 'مكتملة',
+    mastered: 'متقنة',
+    lastActive: 'آخر ما درسته',
+    resume: 'تابع',
+    resumeWhere: (stage, line) => `${stage} · ${line}`,
+    notStarted: 'لم تبدأ بعد',
+  },
   completion: {
     line: { learn: 'تعلّمت الخط', train: 'تدرّبت على الخط', practice: 'تذكّرت الخط من ذاكرتك' },
     variation: 'اكتملت التفريعة',

@@ -2630,6 +2630,35 @@ Batch 1 (names and stepper, no data change):
 - Tests: stage-stepper.test.tsx; renamed labels in seven UI tests. Checked in a production build
   (EN and AR): Learn -> Train -> Practice -> Learn keeps the variation.
 
+## Opening page: real per-user progress on the variation cards (2026-12-18)
+
+- `src/progress/variation-progress.ts` (pure): `scopeLinesOnce` (a variation's own and nested
+  sub-variations' lines, or the whole opening, each line once), `stageProgress` -> Learn / Train /
+  Practice counts (Learn over every line; Train and Practice over the playable lines, so a variation
+  with a trap where the trainee errs can still be completed), `ratio`, `state` untouched / partial /
+  done, `mastered` from the SRS mastery system (every decision position mastered, `summaryLevel`), and
+  the due count. Nothing estimated, nothing written.
+- Variation cards (`VariationCard`): same layout. Untouched: unchanged (no empty bars). Partial: the
+  three stage icons (filled when every line of that stage is done, outlined when some are) and an
+  animated bar with the percentage (transform only, it grows to the value). Done: green border and a
+  check badge on the board. Mastered: gold border, a gold trophy badge and a gold bar. The due badge
+  stays. The mastery bar (`ScopeProgress`) no longer shows on cards; the header keeps it.
+- Header (`OverallProgress` in OpeningDetailPage): "Your progress" with the stage icons, bar and
+  per-stage counts for the whole opening, above the existing mastery line.
+- Resume (`src/stores/resume.store.ts`, key `cot.resume`, per account, device-local on purpose: it
+  changes on every move): the explorer records the variation, line and move; Train and Practice record
+  their line or variation. The last studied variation's card gets a subtle blue ring and "Resume"; its
+  parents start opened; the header shows "Last studied" with Resume. Resume opens the explorer at the
+  same line and move (new `?ply=` parameter) or starts the same line (Train) / variation (Practice)
+  again; a running session cannot be restored mid-way.
+- Live and synced: every view reads the progress store, which sessions write at once and the sync
+  store fills from the account (sign-in, focus, every 5 minutes), so cards change without a reload.
+- Tests: variation-progress.test.ts (nested lines once, the three states, mastery not inferred from
+  line ends, Resume targets); openings-ui.test.tsx (untouched -> partial -> done live, last studied
+  card and Resume links, nested parent opened). Checked in a production build at 1440 px (EN, AR) and
+  390 px (AR) with real-shaped sample progress (a mastered variation built from SRS cards): no
+  horizontal overflow.
+
 ## Learning flow redesign, batch 5: completion cards and the whole journey (2026-12-18)
 
 - `src/components/training/CompletionCards.tsx`:

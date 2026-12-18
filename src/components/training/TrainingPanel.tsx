@@ -34,6 +34,8 @@ import { explorerPath } from '@/components/openings/labels'
 import { lineKey } from '@/progress/progress.types'
 import type { ProgressState } from '@/progress/progress.types'
 import { useProgressStore } from '@/stores/progress.store'
+import { resumeStore } from '@/stores/resume.store'
+import { useEffect } from 'react'
 import { stageOfMode } from '@/training/stages'
 import { configToParams, defaultConfig } from '@/training/training.config'
 
@@ -246,6 +248,14 @@ function PrimaryButton({ label, onClick, icon: Icon }: { label: string; onClick:
 function SessionStages({ state, repertoire }: { state: TrainingState; repertoire: RepertoireService }) {
   const progress = useProgressStore((s) => s.progress)
   const stage = stageOfMode(state.config.mode)
+  // Resume point for the opening page: the line (Train) or variation (Practice) of this session.
+  const { scope } = state.config
+  const variationId = state.targetLine?.variationId ?? (scope.kind === 'variation' ? scope.variationId : null)
+  const lineId = state.targetLine?.id ?? null
+  useEffect(() => {
+    if (stage === null || variationId === null) return
+    resumeStore.getState().record(repertoire.opening.id, { variationId, lineId, stage, ply: 0 })
+  }, [repertoire, stage, variationId, lineId])
   if (stage === null) return null
   return <StageStepper className="px-5 pt-2" {...stageProps(stage, state, repertoire, progress)} />
 }

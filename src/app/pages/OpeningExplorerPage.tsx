@@ -1,3 +1,4 @@
+import { resumeStore } from '@/stores/resume.store'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Navigate, useParams, useSearchParams } from 'react-router-dom'
 import { useStore } from 'zustand'
@@ -43,8 +44,10 @@ function Explorer({ repertoire }: { repertoire: RepertoireService }) {
     (requestedVariation === null ? null : repertoire.getVariation(requestedVariation)) ?? repertoire.getRootVariations()[0]!
   const line = resolveLine(repertoire, variation.id, params.get('line'))
 
-  // Where to place the cursor after the next line load (set by continuation clicks).
-  const pendingCursor = useRef<number | null>(null)
+  // Where to place the cursor after the next line load (set by continuation clicks, and on the first
+  // load by `?ply=`, which Resume uses to return to the exact move).
+  const requestedPly = Number(params.get('ply'))
+  const pendingCursor = useRef<number | null>(Number.isInteger(requestedPly) && requestedPly > 0 ? requestedPly : null)
 
   useEffect(() => {
     if (line === null) return
@@ -59,12 +62,17 @@ function Explorer({ repertoire }: { repertoire: RepertoireService }) {
       else if (attempt !== 'moved') break
     }
     const lineVariation = repertoire.getVariation(line.variationId)
-    const target = pendingCursor.current ?? Math.min(lineVariation?.startPly ?? 0, line.plies.length)
+    const target = Math.min(pendingCursor.current ?? lineVariation?.startPly ?? 0, line.plies.length)
     pendingCursor.current = null
     store.getState().goTo(target)
   }, [line, repertoire, store])
 
   const cursor = useStore(store, (state) => state.snapshot.cursor)
+  // Resume point: this opening was last studied here (variation, line, move).
+  useEffect(() => {
+    if (line === null) return
+    resumeStore.getState().record(repertoire.opening.id, { variationId: variation.id, lineId: line.id, stage: 'learn', ply: cursor })
+  }, [repertoire, variation.id, line, cursor])
   const currentPly = line !== null && cursor > 0 ? (line.plies[cursor - 1] ?? null) : null
   const note = currentPly === null || line === null ? null : repertoire.getNote(currentPly.edgeId, line.variationId)
 
