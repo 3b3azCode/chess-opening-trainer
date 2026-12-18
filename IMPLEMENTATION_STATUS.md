@@ -2630,6 +2630,28 @@ Batch 1 (names and stepper, no data change):
 - Tests: stage-stepper.test.tsx; renamed labels in seven UI tests. Checked in a production build
   (EN and AR): Learn -> Train -> Practice -> Learn keeps the variation.
 
+## Learning flow redesign, batch 4: navigation between stages (2026-12-18)
+
+- `src/training/next-step.ts` (pure): `variationLines` (as in the explorer), `nextUnlearnedLine` (the
+  next line of the variation whose Learn stage is not done, after the current one, then from the start,
+  never the current one), `learnedCount`. Suggestions only; nothing moves the user by itself and every
+  line and stage stays selectable.
+- Explorer, end of a line: one primary action "Train this line"; "Learn next line" (renamed from "Next
+  line", AR تعلّم الخط التالي) now opens the next UNLEARNED line (else simply the next); "Next
+  variation"; and "Back to opening overview".
+- Session summary (`SessionSummary`):
+  - After Train: the primary action is "Learn next: <line>" (the explorer on that line); when every line
+    of the variation is learned it is "Practice the whole variation" with a note; then "Train again",
+    "Back to Learn" (the same line in the explorer), "Practice this line", the rest.
+  - After Practice: "Practice again" leads; "Review this line" (the explorer) and "Learn next line"
+    follow.
+  - "Back to the library" is now "Back to opening overview" (it always opened the opening page).
+  - The primary action and the overview link take a whole row (long line names were cut).
+- Tests: next-step.test.ts; openings-ui.test.tsx (skips learned lines, wraps); training-ui.test.tsx
+  (the Train summary's order and links, the Practice summary's label). Checked in a production build in
+  EN and AR: Learn the Caro-Kann main line to its end, Train it, end the session, "Learn next" opens the
+  next line in the explorer.
+
 ## Learning flow redesign, batch 3: variation and line selectors (2026-12-18)
 
 - `Dropdown` (src/components/ui) gains, without changing its defaults (puzzles keep their look):

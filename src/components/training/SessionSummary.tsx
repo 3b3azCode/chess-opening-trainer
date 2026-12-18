@@ -1,4 +1,4 @@
-import { BookOpen, ChevronRight, Microscope, RotateCcw, Shuffle, Target } from 'lucide-react'
+import { ArrowLeft, BookOpen, ChevronRight, GraduationCap, Microscope, RotateCcw, Shuffle, Target } from 'lucide-react'
 import { SmoothIcon } from '@/components/ui/SmoothIcon'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
@@ -8,6 +8,10 @@ import type { RepertoireService } from '@/openings/repertoire.service'
 import type { SessionStats } from '@/training/session-summary.service'
 import type { TrainingState } from '@/training/training.types'
 import { SessionStatsView } from './SessionStatsView'
+import { explorerPath } from '@/components/openings/labels'
+import { useProgressStore } from '@/stores/progress.store'
+import { learnedCount, nextUnlearnedLine } from '@/training/next-step'
+import { stageOfMode } from '@/training/stages'
 
 export interface SummaryActions {
   onRetry: () => void
@@ -37,6 +41,26 @@ export function SessionSummary({ repertoire, state, stats, actions, saved }: Ses
   const variations = stats.completedVariationIds
     .map((id) => repertoire.getVariation(id))
     .filter((variation) => variation !== null)
+  const progress = useProgressStore((s) => s.progress)
+  // Next steps: after Train, learn the next unlearned line first (never jump into new material).
+  const stage = stageOfMode(state.config.mode)
+  const { scope } = state.config
+  const line = state.targetLine
+  const variationId = line?.variationId ?? (scope.kind === 'variation' ? scope.variationId : null)
+  const opening = repertoire.opening
+  const nextLearn = stage === null || variationId === null ? null : nextUnlearnedLine(repertoire, progress, variationId, line?.id ?? null)
+  const allLearned = variationId !== null && nextLearn === null && (() => {
+    const count = learnedCount(repertoire, progress, variationId)
+    return count.total > 0 && count.learned === count.total
+  })()
+  const learnHere = variationId === null ? null : explorerPath(opening.id, variationId, line?.id)
+  const learnNextLink =
+    nextLearn === null ? null : (
+      <SummaryLink to={explorerPath(opening.id, nextLearn.variationId, nextLearn.id)} primary={stage === 'train'} icon={<SmoothIcon icon={BookOpen} className="size-4" />} testId="summary-learn-next">
+        <span className="truncate">{stage === 'train' ? t.learnNextNamed(content.lineName(nextLearn)) : t.learnNext}</span>
+      </SummaryLink>
+    )
+  const retryLabel = stage === 'practice' ? t.retryPractice : t.retry
 
   return (
     <section aria-label={t.heading} className="flex flex-col border-b border-line" data-testid="session-summary">
@@ -51,16 +75,35 @@ export function SessionSummary({ repertoire, state, stats, actions, saved }: Ses
           <p className="mt-0.5 text-fg-muted">{variations.map((variation) => content.variationName(variation)).join(' · ')}</p>
         </div>
       )}
-      <div className="grid grid-cols-1 gap-2 px-4 py-3 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
-        <SummaryButton primary onClick={actions.onRetry} icon={<SmoothIcon icon={RotateCcw} className="size-4" />}>
-          {t.retry}
+      {stage === 'train' && allLearned && <p className="px-4 text-sm text-fg-muted" data-testid="summary-all-learned">{t.allLearned}</p>}
+      <div className="grid grid-cols-1 gap-2 px-4 py-3 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2" data-testid="summary-actions">
+        {/* One primary action: after Train the next line to learn (else the whole variation from
+            memory); otherwise this session again. */}
+        {stage === 'train' && learnNextLink}
+        {stage === 'train' && nextLearn === null && actions.onPracticeThis !== null && (
+          <SummaryButton primary onClick={actions.onPracticeThis} icon={<SmoothIcon icon={Target} className="size-4" />}>
+            {t.practiceVariation}
+          </SummaryButton>
+        )}
+        <SummaryButton
+          primary={stage !== 'train' || (nextLearn === null && actions.onPracticeThis === null)}
+          onClick={actions.onRetry}
+          icon={<SmoothIcon icon={stage === 'practice' ? Target : RotateCcw} className="size-4" />}
+        >
+          {retryLabel}
         </SummaryButton>
+        {learnHere !== null && stage !== null && (
+          <SummaryLink to={learnHere} icon={<SmoothIcon icon={stage === 'train' ? ArrowLeft : GraduationCap} className="size-4 rtl:-scale-x-100" />} testId="summary-back-to-learn">
+            {stage === 'train' ? t.backToLearn : t.reviewLine}
+          </SummaryLink>
+        )}
+        {stage !== 'train' && learnNextLink}
         {state.config.mode !== 'learn' && (
           <SummaryButton onClick={actions.onReview ?? undefined} disabled={actions.onReview === null} icon={<SmoothIcon icon={Target} className="size-4" />}>
             {actions.onReview === null ? t.noMistakes : t.review(actions.reviewCount)}
           </SummaryButton>
         )}
-        {actions.onPracticeThis !== null && (
+        {actions.onPracticeThis !== null && !(stage === 'train' && nextLearn === null) && (
           <SummaryButton onClick={actions.onPracticeThis} icon={<SmoothIcon icon={Target} className="size-4" />}>
             {t.practiceThis}
           </SummaryButton>
@@ -71,14 +114,9 @@ export function SessionSummary({ repertoire, state, stats, actions, saved }: Ses
         <SummaryButton onClick={actions.onAnalysis} icon={<SmoothIcon icon={Microscope} className="size-4" />}>
           {t.analysis}
         </SummaryButton>
-        <Link
-          to={`/openings/${repertoire.opening.id}`}
-          className="flex h-9 items-center justify-center gap-1.5 rounded-md bg-elevated px-3 text-sm font-semibold text-fg-muted transition-colors hover:bg-line hover:text-fg"
-        >
-          <SmoothIcon icon={BookOpen} className="size-4" />
+        <SummaryLink to={`/openings/${opening.id}`} icon={<SmoothIcon icon={BookOpen} className="size-4" />} trailing={<SmoothIcon icon={ChevronRight} className="size-4 rtl:-scale-x-100" />}>
           {t.library}
-          <SmoothIcon icon={ChevronRight} className="size-4 rtl:-scale-x-100" />
-        </Link>
+        </SummaryLink>
       </div>
       {saved && <p className="px-4 pb-3 text-xs text-fg-subtle">{t.saved}</p>}
     </section>
@@ -103,12 +141,29 @@ function SummaryButton({
       type="button"
       onClick={onClick}
       disabled={disabled}
-      className={`flex h-9 items-center justify-center gap-1.5 rounded-md px-3 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
-        primary ? 'bg-accent text-on-accent hover:bg-accent-hover' : 'bg-elevated text-fg-muted hover:bg-line hover:text-fg'
+      className={`flex h-9 items-center justify-center gap-1.5 rounded-md px-3 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-40 max-lg:h-11 ${
+        primary ? 'col-span-full bg-accent text-on-accent hover:bg-accent-hover' : 'bg-elevated text-fg-muted hover:bg-line hover:text-fg'
       }`}
     >
       {icon}
       {children}
     </button>
+  )
+}
+
+function SummaryLink({ to, primary = false, icon, trailing, testId, children }: { to: string; primary?: boolean; icon: ReactNode; trailing?: ReactNode; testId?: string; children: ReactNode }) {
+  // The primary action and the way back to the overview take a whole row.
+  return (
+    <Link
+      to={to}
+      data-testid={testId}
+      className={`flex h-9 min-w-0 items-center justify-center gap-1.5 rounded-md px-3 text-sm font-semibold transition-colors max-lg:h-11 ${
+        primary ? 'col-span-full bg-accent text-on-accent hover:bg-accent-hover' : 'bg-elevated text-fg-muted hover:bg-line hover:text-fg'
+      } ${trailing !== undefined ? 'col-span-full' : ''}`}
+    >
+      {icon}
+      {children}
+      {trailing}
+    </Link>
   )
 }

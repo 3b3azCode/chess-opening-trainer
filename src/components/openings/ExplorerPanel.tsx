@@ -45,6 +45,7 @@ import { StageStepper } from '@/components/training/StageStepper'
 import { Dropdown } from '@/components/ui/Dropdown'
 import type { DropdownOption } from '@/components/ui/Dropdown'
 import { STAGES, STAGE_TINT } from '@/training/stages'
+import { nextUnlearnedLine } from '@/training/next-step'
 import type { LearningStage } from '@/training/stages'
 import type { ProgressState } from '@/progress/progress.types'
 import type { CSSProperties } from 'react'
@@ -109,7 +110,10 @@ export function ExplorerPanel({
 
   // What comes after this line: the next line of the same list, the next variation of the tree.
   const lineIndex = line === null ? -1 : lines.findIndex((candidate) => candidate.id === line.id)
-  const nextLine = lineIndex < 0 ? null : (lines[lineIndex + 1] ?? null)
+  // "Learn next line": the next line of this variation not learned yet, else simply the next one.
+  const progressNow = useProgressStore((state) => state.progress)
+  const nextLine =
+    (line === null ? null : nextUnlearnedLine(repertoire, progressNow, variation.id, line.id)) ?? (lineIndex < 0 ? null : (lines[lineIndex + 1] ?? null))
   const nextVariation = nextVariationOf(repertoire, variation.id)
   const trainHref = line === null ? null : learnHref(repertoire, line)
   // Learn → Train → Practice for this line: links keep the line (Practice: its variation), checks
@@ -256,7 +260,7 @@ export function ExplorerPanel({
                 <button
                   type="button"
                   title={content.lineName(nextLine)}
-                  onClick={() => onSelectLine(nextLine.id, variation.id)}
+                  onClick={() => onSelectLine(nextLine.id, nextLine.variationId)}
                   className={`${NEXT_ACTION} ${nextVariation === null ? 'col-span-2' : ''}`}
                 >
                   <span className="truncate">{m.explorer.nextLine}</span>
@@ -276,6 +280,14 @@ export function ExplorerPanel({
               )}
             </div>
           )}
+          <Link
+            to={`/openings/${opening.id}`}
+            className="inline-flex min-h-9 items-center justify-center gap-1.5 rounded-md px-2 text-xs font-semibold text-fg-subtle transition-colors hover:text-fg max-lg:min-h-11"
+            data-testid="back-to-overview"
+          >
+            <SmoothIcon icon={ArrowLeft} className="size-3.5 rtl:rotate-180" />
+            {m.explorer.overview}
+          </Link>
         </div>
       </div>
     ) : null

@@ -237,6 +237,30 @@ describe('training screen', () => {
     expect(onAnalysis).toHaveBeenCalledWith(expect.stringContaining('1. e4 e5'))
   })
 
+  it('after Train, the first suggestion is to learn the next line, with a way back to Learn', () => {
+    renderSession({ mode: 'learn', hintsEnabled: true })
+    fireEvent.click(screen.getByRole('button', { name: 'Session menu' }))
+    fireEvent.click(screen.getByRole('button', { name: 'End session' }))
+    const actions = within(screen.getByTestId('summary-actions'))
+    const next = actions.getByTestId('summary-learn-next')
+    expect(next).toHaveTextContent(/^Learn next: /)
+    expect(next.getAttribute('href')).toMatch(/^\/openings\/italian-game\/explore\?variation=.+&line=.+/)
+    // The primary action comes first; Train again and Back to Learn follow.
+    expect(actions.getAllByRole('link')[0]).toBe(next)
+    expect(actions.getByTestId('summary-back-to-learn')).toHaveTextContent('Back to Learn')
+    expect(actions.getByRole('button', { name: 'Train again' })).toBeInTheDocument()
+    expect(actions.getByRole('link', { name: /Back to opening overview/ })).toHaveAttribute('href', '/openings/italian-game')
+  })
+
+  it('after Practice, Practice again leads and the line can be reviewed in Learn', () => {
+    renderSession({ mode: 'drill' })
+    fireEvent.click(screen.getByRole('button', { name: 'Session menu' }))
+    fireEvent.click(screen.getByRole('button', { name: 'End session' }))
+    const actions = within(screen.getByTestId('summary-actions'))
+    expect(actions.getByRole('button', { name: 'Practice again' })).toBeInTheDocument()
+    expect(actions.queryByRole('button', { name: 'Train again' })).toBeNull()
+  })
+
   it('Learn mode shows the recommended move with an arrow and can demonstrate it', () => {
     const { store, reply, h } = renderSession({ mode: 'learn', hintsEnabled: true })
     expect(screen.getByTestId('recommended-move')).toHaveTextContent('e4')

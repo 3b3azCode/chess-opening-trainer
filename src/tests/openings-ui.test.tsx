@@ -205,9 +205,10 @@ describe('Variation explorer', () => {
   })
 })
 
-describe('Variation explorer: one line in focus', () => {
-  const classical = '/openings/italian-game/explore?variation=italian.giuoco-piano.classical&line=gp.classical.main'
+const classical = '/openings/italian-game/explore?variation=italian.giuoco-piano.classical&line=gp.classical.main'
 
+describe('Variation explorer: one line in focus', () => {
+  
   it('picks the variation and the line from two dependent dropdowns, with real progress', () => {
     useProgressStore.setState({ progress: EMPTY_PROGRESS })
     renderRoutes(classical)
@@ -250,6 +251,7 @@ describe('Variation explorer: one line in focus', () => {
   })
 
   it('offers training, the next line and the next variation at the end of the line', () => {
+    useProgressStore.setState({ progress: EMPTY_PROGRESS })
     renderRoutes(classical)
     fireEvent.click(screen.getByRole('button', { name: 'Last move' }))
     const actions = screen.getByRole('group', { name: 'What next?' })
@@ -260,7 +262,8 @@ describe('Variation explorer: one line in focus', () => {
 
     // Next line: the following line of the same list, opened at the variation's first move.
     const lines = repertoire.getLines('italian.giuoco-piano.classical')
-    fireEvent.click(within(actions).getByRole('button', { name: /Next line/ }))
+    expect(within(actions).getByTestId('back-to-overview')).toHaveAttribute('href', '/openings/italian-game')
+    fireEvent.click(within(actions).getByRole('button', { name: /Learn next line/ }))
     expect(screen.getByTestId('line-select')).toHaveTextContent(lines[1]!.name)
     expect(screen.queryByTestId('line-next-actions')).toBeNull()
 
@@ -268,6 +271,20 @@ describe('Variation explorer: one line in focus', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Last move' }))
     fireEvent.click(within(screen.getByRole('group', { name: 'What next?' })).getByRole('button', { name: /Next variation/ }))
     expect(screen.getByRole('heading', { name: 'Giuoco Pianissimo', level: 1 })).toBeInTheDocument()
+  })
+})
+
+describe('Learn next line: the next line not learned yet', () => {
+  it('skips lines already learned and wraps to the start of the variation', () => {
+    const own = repertoire.getLines('italian.giuoco-piano.classical')
+    const key = (id: string) => `italian-game|${id}`
+    // Lines 2 and 3 are learned: from line 1 the next to learn is line 4.
+    useProgressStore.setState({ progress: { ...EMPTY_PROGRESS, explored: { [key(own[1]!.id)]: 1, [key(own[2]!.id)]: 1 } } })
+    renderRoutes(classical)
+    fireEvent.click(screen.getByRole('button', { name: 'Last move' }))
+    fireEvent.click(within(screen.getByRole('group', { name: 'What next?' })).getByRole('button', { name: /Learn next line/ }))
+    expect(screen.getByTestId('line-select')).toHaveTextContent(own[3]!.name)
+    useProgressStore.setState({ progress: EMPTY_PROGRESS })
   })
 })
 
