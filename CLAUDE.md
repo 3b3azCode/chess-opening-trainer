@@ -134,6 +134,26 @@ Key product rules to keep in mind:
      .font-extrabold is 700 in RTL. Check new Arabic headings for the same problem.
    - Skills installed for me in ~/.claude/skills: frontend-design (Ilm-Alan) and Emil Kowalski's skills
      (animate, review-animations, ...); the official Figma plugin. I declined Impeccable and Taste.
+13. 2026-12-17 to 2026-12-18 (my requests, all pushed and live). Read the matching IMPLEMENTATION_STATUS.md
+   section before touching each area:
+   - Preparation for more openings: each opening's puzzle file is its own chunk loaded on demand, with an
+     "Opening" filter on /puzzles; the Arabic opening catalogs load only in Arabic (loadContent); the
+     library is split into "Openings for White" and "Openings for Black". Planned next: the Sicilian as
+     separate openings for Black (Najdorf first, then Accelerated Dragon, Dragon, Taimanov), shared
+     anti-Sicilian systems written once.
+   - LEARNING FLOW (one vocabulary everywhere, never mixed): Learn = the opening explorer (read the line);
+     Train = the guided Learn mode (/learn, arrows and help); Practice = recall (/practice drill; guided
+     practice is "Practice with hints"). Stage colours blue / teal / purple (src/training/stages.ts);
+     green stays for main buttons only (my choice). Per line: Learn = ProgressState.explored
+     (line_progress.explored_at, migration 20261218100000_line_learn_stage.sql, applied), Train =
+     learned, Practice = line completions. Variation / line dropdowns with real progress in the explorer;
+     after Train the first suggestion is the next UNLEARNED line (src/training/next-step.ts), never forced;
+     green line card and gold variation card only from real recorded stages.
+   - Opening page: per-user progress on each variation card (src/progress/variation-progress.ts: own and
+     nested lines once; Learn over all lines, Train / Practice over playable lines). Untouched cards stay
+     plain, partial = stage icons + animated bar, done = green, mastered (SRS mastery only, never from
+     line ends) = gold. Resume (cot.resume, device-local on purpose) reopens the explorer at the same
+     line and move (?ply=) or restarts the same Train line / Practice variation.
 
 ## 3. Installed versions (npm ls --depth=0 in project root)
 
