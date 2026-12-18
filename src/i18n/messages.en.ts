@@ -585,6 +585,16 @@ export const en = {
     title: 'Analysis Board',
   },
   /** The three learning stages of a line (src/training/stages.ts). */
+  /** Line and variation completion cards (learning flow redesign). */
+  completion: {
+    line: { learn: 'Line learned', train: 'Line trained', practice: 'Line recalled from memory' },
+    variation: 'Variation complete',
+    variationStage: { learn: 'You learned every line', train: 'You trained every line', practice: 'You recalled every line from memory' },
+    counts: (done: number, total: number) => `${done}/${total}`,
+    next: (name: string) => `Next: ${name}`,
+    learnNextVariation: 'Learn next variation',
+    practiceVariation: 'Practice the whole variation',
+  },
   stages: {
     label: 'Learning stages',
     names: { learn: 'Learn', train: 'Train', practice: 'Practice' },

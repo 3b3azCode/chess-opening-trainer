@@ -622,6 +622,15 @@ export const ar: Messages = {
   analysis: {
     title: 'رقعة التحليل',
   },
+  completion: {
+    line: { learn: 'تعلّمت الخط', train: 'تدرّبت على الخط', practice: 'تذكّرت الخط من ذاكرتك' },
+    variation: 'اكتملت التفريعة',
+    variationStage: { learn: 'تعلّمت كل الخطوط', train: 'تدرّبت على كل الخطوط', practice: 'تذكّرت كل الخطوط من ذاكرتك' },
+    counts: (done, total) => `${done}/${total}`,
+    next: (name) => `التالي: ${name}`,
+    learnNextVariation: 'تعلّم التفريعة التالية',
+    practiceVariation: 'اختبر نفسك في التفريعة كلها',
+  },
   stages: {
     label: 'مراحل التعلّم',
     names: { learn: 'تعلّم', train: 'تدرّب', practice: 'اختبر' },

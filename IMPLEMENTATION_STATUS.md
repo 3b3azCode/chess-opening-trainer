@@ -2630,6 +2630,33 @@ Batch 1 (names and stepper, no data change):
 - Tests: stage-stepper.test.tsx; renamed labels in seven UI tests. Checked in a production build
   (EN and AR): Learn -> Train -> Practice -> Learn keeps the variation.
 
+## Learning flow redesign, batch 5: completion cards and the whole journey (2026-12-18)
+
+- `src/components/training/CompletionCards.tsx`:
+  - `LineCompleteCard`: compact, in the success green (a status colour, as the puzzle "Solved"
+    status; green stays the only button colour for main actions), a check that draws itself, the stage
+    just finished, the line's three stage states, and "Next: <line>".
+  - `VariationCompleteCard`: soft gold, a trophy that rises, "Variation complete", the stage sentence
+    and real counts per stage with small bars ("2/2", "1/2", "0/2").
+  - Motion (index.css): card 280 ms, check draw 360 ms, trophy 420 ms, strong ease-out; still under
+    reduced motion.
+- `next-step.ts`: `lineStages`, `stageCounts`.
+- Explorer, end of a line: the line card (Learn) wraps the endpoint and its actions; the gold card
+  above it appears only when every line of the variation is learned, with "Practice the whole
+  variation" and "Learn next variation".
+- Session summary: the line card only when the session really reached its end (not ended early) and
+  the stage is recorded; the gold card when every line of the variation is done for that stage (after
+  Train: "Practice the whole variation"; both: "Learn next variation").
+- Mastery is not inferred from reaching the end of a line: the cards only state stages, mastery stays
+  with the existing progress system.
+- e2e `e2e/learning-flow.spec.ts` (the user's requested journey, on the two-line Maróczy variation):
+  Learn a line -> Train it from the stepper (Show the move to the end) -> "Learn next" -> the other line
+  -> the gold card with real counts -> reload keeps "2 of 2 lines learned" -> "Practice the whole
+  variation" opens the drill -> browser back returns -> "Learn next variation". And the cards on a
+  390 px phone in Arabic with no horizontal overflow. Chrome DevTools MCP was not connected, so
+  Playwright ran it.
+- Before pushing: the user applies `20261218100000_line_learn_stage.sql` in Supabase.
+
 ## Learning flow redesign, batch 4: navigation between stages (2026-12-18)
 
 - `src/training/next-step.ts` (pure): `variationLines` (as in the explorer), `nextUnlearnedLine` (the

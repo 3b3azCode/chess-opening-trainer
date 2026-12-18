@@ -288,6 +288,43 @@ describe('Learn next line: the next line not learned yet', () => {
   })
 })
 
+describe('Completion cards in Learn', () => {
+  const own = () => repertoire.getLines('italian.giuoco-piano.classical')
+  const key = (id: string) => `italian-game|${id}`
+
+  it('ends a line with the green line card, its stages and the next line to learn', () => {
+    useProgressStore.setState({ progress: EMPTY_PROGRESS })
+    renderRoutes(classical)
+    fireEvent.click(screen.getByRole('button', { name: 'Last move' }))
+    const card = screen.getByTestId('line-complete')
+    expect(card).toHaveAttribute('data-stage', 'learn')
+    expect(within(card).getByText('Line learned')).toBeInTheDocument()
+    expect(card.querySelector('[data-stage="learn"]')).toHaveAttribute('data-done', 'true')
+    expect(card.querySelector('[data-stage="train"]')).not.toHaveAttribute('data-done')
+    expect(within(card).getByTestId('line-complete-next')).toHaveTextContent(`Next: ${own()[1]!.name}`)
+    // Not every line is learned: no variation card.
+    expect(screen.queryByTestId('variation-complete')).toBeNull()
+    useProgressStore.setState({ progress: EMPTY_PROGRESS })
+  })
+
+  it('shows the gold variation card only once every line of the variation is learned', () => {
+    const others = Object.fromEntries(own().slice(1).map((line) => [key(line.id), 1]))
+    useProgressStore.setState({ progress: { ...EMPTY_PROGRESS, explored: others, learned: { [key(own()[2]!.id)]: 1 } } })
+    renderRoutes(classical)
+    expect(screen.queryByTestId('variation-complete')).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Last move' }))
+    const card = screen.getByTestId('variation-complete')
+    const total = own().length
+    expect(within(card).getByText('Variation complete')).toBeInTheDocument()
+    expect(card.querySelector('li[data-stage="learn"]')).toHaveTextContent(`${total}/${total}`)
+    expect(card.querySelector('li[data-stage="train"]')).toHaveTextContent(`1/${total}`)
+    expect(within(card).getByTestId('practice-variation').getAttribute('href')).toMatch(/^\/practice\?.*scope=variation%3Aitalian\.giuoco-piano\.classical/)
+    fireEvent.click(within(card).getByTestId('learn-next-variation'))
+    expect(screen.getByRole('heading', { name: 'Giuoco Pianissimo', level: 1 })).toBeInTheDocument()
+    useProgressStore.setState({ progress: EMPTY_PROGRESS })
+  })
+})
+
 describe('OpeningInfo (practice board)', () => {
   it('follows moves, navigation and imports', async () => {
     const store = createChessStore(new ChessService())

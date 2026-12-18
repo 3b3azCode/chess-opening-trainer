@@ -41,3 +41,25 @@ export function learnedCount(repertoire: RepertoireService, progress: ProgressSt
   const lines = variationLines(repertoire, variationId)
   return { learned: lines.filter((line) => isLineLearned(progress, repertoire.opening.id, line.id)).length, total: lines.length }
 }
+
+/** Learn / Train / Practice done for one line, from saved progress. */
+export function lineStages(progress: ProgressState, openingId: string, lineId: string): Record<'learn' | 'train' | 'practice', boolean> {
+  const key = lineKey(openingId, lineId)
+  return { learn: progress.explored[key] !== undefined, train: progress.learned[key] !== undefined, practice: (progress.lines[key]?.completions ?? 0) > 0 }
+}
+
+/** How many of a variation's lines are done at each stage. */
+export function stageCounts(
+  repertoire: RepertoireService,
+  progress: ProgressState,
+  variationId: string,
+): { readonly learn: number; readonly train: number; readonly practice: number; readonly total: number } {
+  const lines = variationLines(repertoire, variationId)
+  const stages = lines.map((line) => lineStages(progress, repertoire.opening.id, line.id))
+  return {
+    learn: stages.filter((done) => done.learn).length,
+    train: stages.filter((done) => done.train).length,
+    practice: stages.filter((done) => done.practice).length,
+    total: lines.length,
+  }
+}

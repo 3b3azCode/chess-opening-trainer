@@ -10,7 +10,9 @@ import type { TrainingState } from '@/training/training.types'
 import { SessionStatsView } from './SessionStatsView'
 import { explorerPath } from '@/components/openings/labels'
 import { useProgressStore } from '@/stores/progress.store'
-import { learnedCount, nextUnlearnedLine } from '@/training/next-step'
+import { learnedCount, lineStages, nextUnlearnedLine, stageCounts } from '@/training/next-step'
+import { nextVariationOf } from '@/components/openings/opening-view.utils'
+import { LineCompleteCard, VariationCompleteCard } from './CompletionCards'
 import { stageOfMode } from '@/training/stages'
 
 export interface SummaryActions {
@@ -61,6 +63,14 @@ export function SessionSummary({ repertoire, state, stats, actions, saved }: Ses
       </SummaryLink>
     )
   const retryLabel = stage === 'practice' ? t.retryPractice : t.retry
+  // Completion cards: only when this session really reached the end (not ended early) and the
+  // stage is recorded in progress; the variation card only when every line of it is done.
+  const finishedHere = state.completion !== null && state.completion !== 'user-ended'
+  const lineDone = stage !== null && line !== null && finishedHere ? lineStages(progress, opening.id, line.id) : null
+  const counts = stage !== null && variationId !== null && finishedHere ? stageCounts(repertoire, progress, variationId) : null
+  const variationDone = stage !== null && counts !== null && counts.total > 0 && counts[stage] === counts.total
+  const variationRecord = variationId === null ? null : repertoire.getVariation(variationId)
+  const nextVariation = variationId === null ? null : nextVariationOf(repertoire, variationId)
 
   return (
     <section aria-label={t.heading} className="flex flex-col border-b border-line" data-testid="session-summary">
@@ -75,7 +85,39 @@ export function SessionSummary({ repertoire, state, stats, actions, saved }: Ses
           <p className="mt-0.5 text-fg-muted">{variations.map((variation) => content.variationName(variation)).join(' · ')}</p>
         </div>
       )}
-      {stage === 'train' && allLearned && <p className="px-4 text-sm text-fg-muted" data-testid="summary-all-learned">{t.allLearned}</p>}
+      {(variationDone || (lineDone !== null && stage !== null && lineDone[stage])) && (
+        <div className="flex flex-col gap-3 px-4 pt-3" data-testid="summary-completion">
+          {variationDone && counts !== null && stage !== null && variationRecord !== null && (
+            <VariationCompleteCard stage={stage} variationName={content.variationName(variationRecord)} counts={counts}>
+              <div className="grid grid-cols-1 gap-2">
+                {stage === 'train' && actions.onPracticeThis !== null && (
+                  <button
+                    type="button"
+                    onClick={actions.onPracticeThis}
+                    className="flex h-10 items-center justify-center gap-2 rounded-md bg-secondary/20 px-3 text-sm font-bold text-secondary transition-colors hover:bg-secondary/30"
+                  >
+                    <SmoothIcon icon={Target} className="size-4" /> {m.completion.practiceVariation}
+                  </button>
+                )}
+                {nextVariation !== null && (
+                  <SummaryLink to={explorerPath(opening.id, nextVariation.id)} icon={<SmoothIcon icon={BookOpen} className="size-4" />} testId="summary-next-variation">
+                    {m.completion.learnNextVariation}
+                  </SummaryLink>
+                )}
+              </div>
+            </VariationCompleteCard>
+          )}
+          {lineDone !== null && line !== null && stage !== null && lineDone[stage] && (
+            <LineCompleteCard
+              stage={stage}
+              lineName={content.lineName(line)}
+              done={lineDone}
+              next={nextLearn === null || variationDone ? null : content.lineName(nextLearn)}
+            />
+          )}
+        </div>
+      )}
+      {stage === 'train' && allLearned && !variationDone && <p className="px-4 text-sm text-fg-muted" data-testid="summary-all-learned">{t.allLearned}</p>}
       <div className="grid grid-cols-1 gap-2 px-4 py-3 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2" data-testid="summary-actions">
         {/* One primary action: after Train the next line to learn (else the whole variation from
             memory); otherwise this session again. */}

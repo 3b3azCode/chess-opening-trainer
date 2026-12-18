@@ -1,7 +1,7 @@
 import {
   ArrowLeft,
   BookOpen,
-  CircleCheck,
+  Target,
   ChessPawn,
   Check,
   ChevronFirst,
@@ -45,7 +45,8 @@ import { StageStepper } from '@/components/training/StageStepper'
 import { Dropdown } from '@/components/ui/Dropdown'
 import type { DropdownOption } from '@/components/ui/Dropdown'
 import { STAGES, STAGE_TINT } from '@/training/stages'
-import { nextUnlearnedLine } from '@/training/next-step'
+import { lineStages, nextUnlearnedLine, stageCounts } from '@/training/next-step'
+import { LineCompleteCard, VariationCompleteCard } from '@/components/training/CompletionCards'
 import type { LearningStage } from '@/training/stages'
 import type { ProgressState } from '@/progress/progress.types'
 import type { CSSProperties } from 'react'
@@ -225,12 +226,38 @@ export function ExplorerPanel({
     )
 
   const EndpointIcon = line === null ? null : ENDPOINT_ICONS[line.endpoint.kind]
+  // Completion: the line card, and the variation card once every line of it is learned.
+  const counts = stageCounts(repertoire, progressNow, variation.id)
+  const variationLearned = counts.total > 0 && counts.learn === counts.total
   const endpointCard =
     atEnd && line !== null ? (
-      <div className="animate-pop rounded-md border border-line bg-sidebar/50 p-3 text-sm" data-testid="line-endpoint">
+      <div className="flex flex-col gap-3" data-testid="line-endpoint">
+        {variationLearned && (
+          <VariationCompleteCard stage="learn" variationName={content.variationName(variation)} counts={counts}>
+            <div className="grid grid-cols-1 gap-2" role="group" aria-label={m.completion.variation}>
+              <Link
+                to={practiceHref(repertoire, variation.id)}
+                className="inline-flex h-10 items-center justify-center gap-2 rounded-md bg-secondary/20 px-3 text-sm font-bold text-secondary transition-colors hover:bg-secondary/30 max-lg:h-11"
+                data-testid="practice-variation"
+              >
+                <SmoothIcon icon={Target} className="size-4" /> {m.completion.practiceVariation}
+              </Link>
+              {nextVariation !== null && (
+                <button type="button" onClick={() => onSelectVariation(nextVariation.id)} className={NEXT_ACTION} data-testid="learn-next-variation">
+                  <span className="truncate">{m.completion.learnNextVariation}</span>
+                  <SmoothIcon icon={ChevronsRight} className="size-4 shrink-0 rtl:rotate-180" />
+                </button>
+              )}
+            </div>
+          </VariationCompleteCard>
+        )}
+        <LineCompleteCard
+          stage="learn"
+          lineName={content.lineName(line)}
+          done={{ ...lineStages(progressNow, opening.id, line.id), learn: true }}
+          next={!variationLearned && nextLine !== null ? content.lineName(nextLine) : null}
+        >
         <p className="flex items-center gap-1.5 text-xs font-semibold text-fg-muted">
-          <SmoothIcon icon={CircleCheck} className="size-4 text-fg" /> {m.explorer.lineComplete}
-          <span aria-hidden="true">·</span>
           {EndpointIcon !== null && <SmoothIcon icon={EndpointIcon} className="size-3.5" />} {m.labels.endpoints[line.endpoint.kind]}
         </p>
         <p className="mt-1.5 font-bold">{content.endpointTitle(line)}</p>
@@ -289,6 +316,7 @@ export function ExplorerPanel({
             {m.explorer.overview}
           </Link>
         </div>
+        </LineCompleteCard>
       </div>
     ) : null
 
