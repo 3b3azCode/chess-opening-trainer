@@ -5,6 +5,7 @@
  */
 import caroKannChecks from './data/caro-kann/engine-checks.json'
 import italianGameChecks from './data/italian-game/engine-checks.json'
+import sicilianNajdorfChecks from './data/sicilian-najdorf/engine-checks.json'
 
 export interface EngineCheckRecord {
   readonly lineId: string
@@ -41,6 +42,7 @@ export interface EngineChecksFile {
 const FILES: Readonly<Record<string, EngineChecksFile>> = {
   'italian-game': italianGameChecks as unknown as EngineChecksFile,
   'caro-kann': caroKannChecks as unknown as EngineChecksFile,
+  'sicilian-najdorf': sicilianNajdorfChecks as unknown as EngineChecksFile,
 }
 
 export function getEngineChecks(openingId: string): EngineChecksFile | null {

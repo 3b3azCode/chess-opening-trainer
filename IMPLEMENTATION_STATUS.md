@@ -2630,6 +2630,26 @@ Batch 1 (names and stepper, no data change):
 - Tests: stage-stepper.test.tsx; renamed labels in seven UI tests. Checked in a production build
   (EN and AR): Learn -> Train -> Practice -> Learn keeps the variation.
 
+## Sicilian Najdorf, batch 1: fundamentals and the English Attack (2026-12-18)
+
+The third opening, the first of the planned Sicilian systems for Black (src/openings/data/sicilian-najdorf,
+id `sicilian-najdorf`, dataVersion 0.1.0, ECO B90). Moves: the most played master moves (Lichess
+masters explorer, queried 2026-12-18); names and ECO codes: lichess chess-openings.
+- `najdorf.fundamentals`: 1.e4 c5 2.Nf3 d6 3.d4 cxd4 4.Nxd4 Nf6 5.Nc3 a6, a note on every move.
+- `najdorf.english-attack` (B90, 6.Be3): main line 6...e5 7.Nb3 Be6 8.f3 h5 9.Nd5 Bxd5 10.exd5 Nbd7
+  11.Qd2 g6 12.Be2 Bg7; Black's alternative 8...Be7 (opposite-side castling race to 12.g5 b4);
+  White's 8.Qd2 and 7.Nf3.
+- Engine (Stockfish 19, depth 20): 5...a6 +0.27, 12...Bg7 +0.26, 10...Nc6 +0.05; audit of 24 Black moves
+  flagged 0.
+- Arabic catalog (105 keys) loaded only in Arabic; registered in OPENING_DEFINITIONS, CATALOG_FILES and
+  the engine-check files (a new test checks every registered opening has its engine checks; the page
+  showed "0 engine checks" before that was added).
+- Tests: sicilian-najdorf.test.ts (graph, roles, classification, ECO, engine checks); updated
+  recognition (1.e4 c5 is in the repertoire now; 2.Nc3 Closed Sicilian is not), opening lists, library
+  count. Checked: library (Black, 2 openings), opening page, explorer in EN and AR.
+- Next batches: 6.Bg5 / 6.Be2 / 6.Bc4; anti-Sicilians (2.c3, 2.Nc3, Smith-Morra, 3.Bb5+); traps and
+  Najdorf puzzles.
+
 ## Opening page: real per-user progress on the variation cards (2026-12-18)
 
 - `src/progress/variation-progress.ts` (pure): `scopeLinesOnce` (a variation's own and nested

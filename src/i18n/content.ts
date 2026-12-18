@@ -17,6 +17,7 @@ const CATALOG_FILES: Readonly<Partial<Record<Locale, Readonly<Record<string, () 
   ar: {
     'italian-game': () => import('@/openings/data/italian-game/i18n').then((module) => module.italianGameAr),
     'caro-kann': () => import('@/openings/data/caro-kann/i18n').then((module) => module.caroKannAr),
+    'sicilian-najdorf': () => import('@/openings/data/sicilian-najdorf/i18n').then((module) => module.sicilianNajdorfAr),
   },
 }
 

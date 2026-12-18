@@ -79,9 +79,11 @@ describe('opening recognition', () => {
   })
 
   it('classifies unrelated openings without claiming repertoire support', () => {
-    const result = recognize(['e4', 'c5'])
-    expect(result.classification?.classification.name).toBe('Sicilian Defense')
+    // 1.e4 c5 is in the Najdorf repertoire now; the Closed Sicilian (2.Nc3) is not covered.
+    const result = recognize(['e4', 'c5', 'Nc3'])
+    expect(result.classification?.classification.name).toMatch(/^Sicilian Defense/)
     expect(result.repertoire.status).toBe('not-in-repertoire')
+    expect(recognize(['e4', 'c5']).repertoire.status).toBe('in-repertoire')
     expect(recognize(['d4', 'd5']).repertoire.status).toBe('not-in-repertoire')
   })
 

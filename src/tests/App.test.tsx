@@ -36,7 +36,7 @@ describe('App shell', () => {
     expect(screen.getByText(/memory test without hints/)).toBeInTheDocument()
     // With more than one registered opening, the setup offers the choice.
     const opening = screen.getByRole('combobox', { name: 'Opening' })
-    expect(within(opening).getAllByRole('option').map((option) => option.getAttribute('value'))).toEqual(['italian-game', 'caro-kann'])
+    expect(within(opening).getAllByRole('option').map((option) => option.getAttribute('value'))).toEqual(['italian-game', 'caro-kann', 'sicilian-najdorf'])
   })
 
   it('renders the settings page on the settings route', () => {

@@ -6,11 +6,12 @@
  */
 import { caroKann } from './data/caro-kann/index.ts'
 import { italianGame } from './data/italian-game/index.ts'
+import { sicilianNajdorf } from './data/sicilian-najdorf/index.ts'
 import type { OpeningDefinition, ValidationIssue } from './opening.types.ts'
 import { buildRepertoireGraph } from './repertoire.graph.ts'
 import { RepertoireService } from './repertoire.service.ts'
 
-export const OPENING_DEFINITIONS: readonly OpeningDefinition[] = [italianGame, caroKann]
+export const OPENING_DEFINITIONS: readonly OpeningDefinition[] = [italianGame, caroKann, sicilianNajdorf]
 
 export class RepertoireValidationError extends Error {
   readonly issues: readonly ValidationIssue[]

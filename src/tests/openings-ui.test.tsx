@@ -43,7 +43,8 @@ describe('Opening Library', () => {
     expect(within(black).getByRole('heading', { name: 'Caro-Kann Defense' })).toBeInTheDocument()
     expect(within(white).queryByRole('heading', { name: 'Caro-Kann Defense' })).toBeNull()
     expect(white.compareDocumentPosition(black) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
-    expect(within(black).getByText(/You play the black pieces · 1 opening/)).toBeInTheDocument()
+    expect(within(black).getByRole('heading', { name: 'Sicilian Defense: Najdorf Variation' })).toBeInTheDocument()
+    expect(within(black).getByText(/You play the black pieces · 2 openings/)).toBeInTheDocument()
   })
 
   it('lists the Italian Game with metrics taken from the graph', () => {

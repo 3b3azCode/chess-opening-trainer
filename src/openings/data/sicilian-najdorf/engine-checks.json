@@ -1,0 +1,104 @@
+{
+  "generatedBy": "scripts/verify-engine-claims.mjs",
+  "generatedAt": "2026-12-18T12:57:37.887Z",
+  "dataVersion": "0.1.0",
+  "engine": {
+    "name": "Stockfish 19 WASM",
+    "nnue": [
+      "nn-1a298aa575a0.nnue"
+    ],
+    "build": "stockfish npm package, \"single\" (full NNUE, single-threaded WASM)",
+    "hashMb": 64,
+    "threads": 1
+  },
+  "checkDepth": 20,
+  "checks": [
+    {
+      "lineId": "nj.fund.main",
+      "label": "5...a6",
+      "claim": "The position is close to equal.",
+      "fen": "rnbqkb1r/1p2pppp/p2p1n2/8/3NP3/2N5/PPP2PPP/R1BQKB1R w KQkq - 0 6",
+      "key": "rnbqkb1r/1p2pppp/p2p1n2/8/3NP3/2N5/PPP2PPP/R1BQKB1R w KQkq -",
+      "depth": 20,
+      "perspective": "white",
+      "scoreCp": 27,
+      "mate": null,
+      "terminal": null,
+      "bestMove": "Be3",
+      "pv": [
+        "Be3",
+        "e5",
+        "Nb3",
+        "Be6",
+        "f3",
+        "Nbd7",
+        "g4",
+        "Be7",
+        "Qd2",
+        "b5",
+        "g5",
+        "b4"
+      ]
+    },
+    {
+      "lineId": "nj.ea.main",
+      "label": "12...Bg7",
+      "claim": "The position is close to equal.",
+      "fen": "r2qk2r/1p1n1pb1/p2p1np1/3Pp2p/8/1N2BP2/PPPQB1PP/R3K2R w KQkq - 2 13",
+      "key": "r2qk2r/1p1n1pb1/p2p1np1/3Pp2p/8/1N2BP2/PPPQB1PP/R3K2R w KQkq -",
+      "depth": 20,
+      "perspective": "white",
+      "scoreCp": 26,
+      "mate": null,
+      "terminal": null,
+      "bestMove": "O-O",
+      "pv": [
+        "O-O",
+        "Qc7",
+        "Rad1",
+        "O-O",
+        "Na5",
+        "e4",
+        "f4",
+        "Ng4",
+        "Bxg4",
+        "hxg4",
+        "c4",
+        "f5"
+      ]
+    },
+    {
+      "lineId": "nj.ea.nf3",
+      "label": "10...Nc6",
+      "claim": "The position is close to equal.",
+      "fen": "r2q1rk1/1p2bppp/p1npbn2/4p3/4P3/1BN1BN2/PPP2PPP/R2Q1RK1 w - - 8 11",
+      "key": "r2q1rk1/1p2bppp/p1npbn2/4p3/4P3/1BN1BN2/PPP2PPP/R2Q1RK1 w - -",
+      "depth": 20,
+      "perspective": "white",
+      "scoreCp": 5,
+      "mate": null,
+      "terminal": null,
+      "bestMove": "Bg5",
+      "pv": [
+        "Bg5",
+        "Nd7",
+        "Bxe7",
+        "Qxe7",
+        "Qe2",
+        "Nc5",
+        "Rad1",
+        "Rae8",
+        "Bxe6",
+        "fxe6",
+        "a3",
+        "Rc8"
+      ]
+    }
+  ],
+  "audit": {
+    "depth": 14,
+    "thresholdCp": 60,
+    "examined": 24,
+    "flagged": []
+  }
+}
